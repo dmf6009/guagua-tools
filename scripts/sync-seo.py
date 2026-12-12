@@ -16,15 +16,15 @@ ADSENSE_CLIENT = "ca-pub-3191558815455000"
 
 SUITE_SEO = {
     "pelican-bicycle": {
-        "title": "Pelican Riding a Bicycle 2D Benchmark (12 LLMs) | Guagua Bench",
-        "description": "Compare 12 real 1-shot AI model captures — GPT-6.2 Astra, GPT-6.2 Sol, Gemini 4 Neon & Argon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M3.",
+        "title": "Pelican Riding a Bicycle 2D Benchmark (14 LLMs) | Guagua Bench",
+        "description": "Compare 14 real 1-shot AI captures — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M3.",
         "h1_html": "Pelican Riding a Bicycle <em>(2D Animation)</em>",
         "rubric_heading": "What makes a pelican on a bicycle hard for LLMs?",
         "rubric_copy": "Drawing a static bird is easy; coordinating biological anatomy (long beak, throat pouch, wing-to-handlebar reach) with mechanical geometry (frame triangle, rotating crank, spoked wheels, and synchronized pedaling) exposes spatial reasoning gaps immediately.",
         "next_href": "/spinning-hexagon",
         "next_label": "Next Suite: Hexagon Physics →",
-        "table_heading": "12-Model Pelican 2D Real 1-Shot Capture Log",
-        "table_intro": "Unedited first-try outputs captured on December 12, 2026 using the exact same frozen prompt—showing real output line count, generation latency, and rendering engine.",
+        "table_heading": "14-Model Pelican 2D Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try outputs captured in December 2026 using the exact same frozen prompt—showing real output line count, generation latency, and rendering engine.",
         "faqs": [
             (
                 "What is the Pelican Riding a Bicycle LLM benchmark?",
@@ -32,7 +32,7 @@ SUITE_SEO = {
             ),
             (
                 "Are these Pelican 2D animations real model outputs?",
-                "Yes. All 12 sandboxes on this page are genuine, unedited single-shot (1-Shot) HTML outputs captured on December 12, 2026 from GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Neon, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3."
+                "Yes. All 14 sandboxes on this page are genuine, unedited single-shot (1-Shot) HTML outputs captured from Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3."
             ),
             (
                 "How does Blind Mode work in Guagua Bench?",
@@ -46,13 +46,13 @@ SUITE_SEO = {
     },
     "spinning-hexagon": {
         "title": "Spinning Hexagon 2D Physics LLM Benchmark | Guagua Bench",
-        "description": "Real 1-shot 2D physics benchmark comparing GPT-6.2 Astra, Gemini 4 Neon, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4 on a rotating hexagon.",
+        "description": "Real 1-shot 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4 on a rotating hexagon.",
         "h1_html": "Bouncing Balls in a <em>Spinning Hexagon</em>",
         "rubric_heading": "Why spinning polygons break naive LLM physics.",
         "rubric_copy": "Static bounding boxes are trivial, but rotating polygon walls require transforming into edge-normal coordinates, transferring tangential wall velocity at the contact point, and sub-stepping so fast balls never tunnel out.",
         "next_href": "/one-shot-arcade",
         "next_label": "Next Suite: One-Shot Arcade →",
-        "table_heading": "6-Model Spinning Hexagon Real 1-Shot Capture Log",
+        "table_heading": "8-Model Spinning Hexagon Real 1-Shot Capture Log",
         "table_intro": "Unedited first-try HTML5 Canvas physics simulations captured on December 12, 2026 with objective line count and generation latency.",
         "faqs": [
             (
@@ -71,13 +71,13 @@ SUITE_SEO = {
     },
     "one-shot-arcade": {
         "title": "One-Shot Playable Arcade Game LLM Benchmark | Guagua Bench",
-        "description": "Play and compare 6 real 1-shot HTML5 arcade games built by GPT-6.2 Astra, GPT-6.2 Sol, Gemini 4 Neon, Gemini 4 Argon, Qwen4-Max, and DeepSeek-V4.1-Flash.",
+        "description": "Play and compare 8 real 1-shot HTML5 arcade games built by Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra, Qwen4-Max, and DeepSeek-V4.1-Flash.",
         "h1_html": "One-Shot Playable <em>Arcade Games</em>",
         "rubric_heading": "Shipping a complete playable game loop in one turn.",
         "rubric_copy": "Playable micro-games combine state machines, responsive pointer or keyboard controls, fair hitboxes, particle juice, and clean restart logic—exposing gameplay bugs that static code benchmarks miss.",
         "next_href": "/ui-dashboard",
         "next_label": "Next Suite: Interactive UI Craft →",
-        "table_heading": "6-Model One-Shot Arcade Real Capture Log",
+        "table_heading": "8-Model One-Shot Arcade Real Capture Log",
         "table_intro": "Every game below is an unedited single-shot HTML5 Canvas output captured on December 12, 2026—click any card to play live.",
         "faqs": [
             (
@@ -96,13 +96,13 @@ SUITE_SEO = {
     },
     "ui-dashboard": {
         "title": "Interactive UI Craft LLM Benchmark | Guagua Bench",
-        "description": "Compare 6 real 1-shot zero-framework interactive UI widgets built by GPT-6.2 Astra, GPT-6.2 Sol, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4.",
+        "description": "Compare 8 real 1-shot zero-framework interactive UI widgets built by Claude Opus 5.5, GPT-6.3 Astra, GPT-6.2 Astra, Gemini 4 Argon, Qwen4-Max, and GLM-5.4.",
         "h1_html": "Interactive UI <em>Craft &amp; Layout</em>",
         "rubric_heading": "Frontend taste cannot be unit-tested.",
         "rubric_copy": "Evaluating spacing, contrast, typographic rhythm, and tactile micro-interactions side by side reveals which models genuinely design cohesive interfaces versus merely stacking generic cards.",
         "next_href": "/pelican-bicycle",
         "next_label": "Back to Flagship: Pelican 2D →",
-        "table_heading": "6-Model Interactive UI Real 1-Shot Capture Log",
+        "table_heading": "8-Model Interactive UI Real 1-Shot Capture Log",
         "table_intro": "Unedited first-try zero-framework web widgets generated on December 12, 2026—from wave synthesizers and acoustic engines to focus timers and harmonographs.",
         "faqs": [
             (
@@ -128,7 +128,7 @@ HOME_FAQS = [
     ),
     (
         "Are all outputs on Guagua Bench real model generations?",
-        "Yes. Every single one of the 30 live sandboxes across all 4 suites is a real, unedited 1-Shot Capture collected on December 12, 2026 from frontier models including GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Neon, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3."
+        "Yes. Every single one of the 38 live sandboxes across all 4 suites is a real, unedited 1-Shot Capture from frontier models including Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3."
     ),
     (
         "Why don't you display synthetic AI-generated 1-to-10 scores?",
@@ -410,7 +410,7 @@ def build_home(data: dict) -> str:
 
     title = "Guagua Bench: Real 1-Shot Visual AI Model Benchmarks"
     description = (
-        "Watch 30 unedited 1-shot HTML/SVG/Canvas captures from 12 frontier LLMs side by side: Pelican 2D animation, spinning hexagon physics, arcade games, and UI."
+        "Watch 38 unedited 1-shot HTML/SVG/Canvas captures from 14 frontier LLMs — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon & more — live side by side."
     )
     canonical = f"{SITE_URL}/"
 
@@ -469,8 +469,8 @@ def build_home(data: dict) -> str:
     header = render_header("/")
     table_sec = render_comparison_table(
         flagship,
-        "Flagship 12-Model Pelican 2D Capture Log",
-        "Every frontier model receives the exact same frozen prompt above. All 12 sandboxes are unedited first-try outputs captured on December 12, 2026.",
+        "Flagship 14-Model Pelican 2D Capture Log",
+        "Every frontier model receives the exact same frozen prompt above. All 14 sandboxes are unedited first-try outputs captured in December 2026.",
     )
     faq_sec = render_faq_section(
         "Common Questions",
@@ -495,7 +495,7 @@ def build_home(data: dict) -> str:
         <div>
           <p class="eyebrow"><span></span> Live Visual LLM Benchmark · Sandboxed Side-by-Side</p>
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
-          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>30 unedited, first-try 1-shot HTML, SVG, and Canvas captures</strong> from <strong>GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Neon, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3</strong> live on one screen.</p>
+          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>38 unedited, first-try 1-shot HTML, SVG, and Canvas captures</strong> from <strong>Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra &amp; Sol, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3</strong> live on one screen.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#arena">Watch Live Comparison ↓</a>
             <a class="btn" href="/methodology">How We Evaluate</a>

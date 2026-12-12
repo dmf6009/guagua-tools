@@ -3,28 +3,28 @@
 > Independent visual AI model benchmarks comparing frontier LLMs side by side on identical single-file HTML/SVG/Canvas prompts.
 
 Canonical URL: https://guagua-alvin.top/
-Last updated: 2026-12-12
+Last updated: 2026-12-13
 
 ## Benchmark Suites
 
 ### 01. [Pelican Riding a Bicycle (2D Animation)](https://guagua-alvin.top/pelican-bicycle)
 - Category: 2D Animation · Vector & Canvas
-- Compared models (12): GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), GPT-6 Astra (OpenAI), Gemini 4 Neon (Google), Gemini 4 Argon (Google), Gemini 3.8 Flash (Google), Qwen4-Max (Alibaba), Qwen3.8-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M3 (MiniMax)
+- Compared models (14): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), GPT-6 Astra (OpenAI), Gemini 4 Argon (Google), Gemini 3.8 Flash (Google), Qwen4-Max (Alibaba), Qwen3.8-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M3 (MiniMax)
 - Exact shared prompt: Create a single self-contained HTML file with a 2D animation of a pelican riding a bicycle along a breezy coastal road. The pelican must be clearly recognizable (long beak with throat pouch, wings gripping the handlebars, webbed feet pedaling). Animate rotating spoked wheels, crank & pedal linkage, synchronized leg movement, subtle body bobbing, and a parallax background. No external libraries or image URLs.
 
 ### 02. [Bouncing Balls in a Spinning Hexagon (2D Physics)](https://guagua-alvin.top/spinning-hexagon)
 - Category: 2D Physics · Collision Math
-- Compared models (6): GPT-6.2 Astra (OpenAI), Gemini 4 Neon (Google), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai)
+- Compared models (8): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai)
 - Exact shared prompt: Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.
 
 ### 03. [One-Shot Playable Arcade Game (Interactive Gameplay)](https://guagua-alvin.top/one-shot-arcade)
 - Category: Interactive · Playable Games
-- Compared models (6): GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Neon (Google), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek)
+- Compared models (8): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek)
 - Exact shared prompt: Build a complete, playable retro arcade mini-game in a single HTML file with HTML5 Canvas. Include crisp controls (mouse/touch or keyboard), score tracking, particle effects, game-over/restart flow, and an automatic attract-mode demo until the player clicks inside the canvas. Zero external assets.
 
 ### 04. [Interactive UI Reconstruction (Frontend Design & Craft)](https://guagua-alvin.top/ui-dashboard)
 - Category: Frontend Craft · Micro-UI
-- Compared models (6): GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai)
+- Compared models (8): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai)
 - Exact shared prompt: Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.
 
 ## Reference & Policies

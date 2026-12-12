@@ -1,9 +1,10 @@
 {
   "site": {
     "name": "Guagua Bench",
-    "updated": "2026-12-12"
+    "updated": "2026-12-13"
   },
   "providers": {
+    "Anthropic": { "color": "#c96442" },
     "OpenAI": { "color": "#10a37f" },
     "Google": { "color": "#2f6fed" },
     "Alibaba": { "color": "#d97706" },
@@ -21,7 +22,7 @@
       "title": "Pelican Riding a Bicycle (2D Animation)",
       "permalink": "/pelican-bicycle",
       "featured": true,
-      "subtitle": "Inspired by Simon Willison's classic LLM visual test — upgraded to a full 2D animation prompt across 12 frontier models. Every card below is an unedited, single-shot HTML capture generated on December 12, 2026 from the exact same prompt.",
+      "subtitle": "Inspired by Simon Willison's classic LLM visual test — upgraded to a full 2D animation prompt across 14 frontier models including Claude Opus 5.5, GPT-6.3 Astra, and Gemini 4 Neon. Every card below is an unedited, single-shot HTML capture from the exact same prompt.",
       "prompt": "Create a single self-contained HTML file with a 2D animation of a pelican riding a bicycle along a breezy coastal road. The pelican must be clearly recognizable (long beak with throat pouch, wings gripping the handlebars, webbed feet pedaling). Animate rotating spoked wheels, crank & pedal linkage, synchronized leg movement, subtle body bobbing, and a parallax background. No external libraries or image URLs.",
       "rubric": [
         { "key": "anatomy", "label": "Anatomy", "title": "Pelican Recognizability", "desc": "Distinct long beak, gular pouch, feathered posture, and wings plausibly reaching the handlebars." },
@@ -30,6 +31,48 @@
         { "key": "adherence", "label": "Prompt", "title": "Zero-Dependency Execution", "desc": "Single-file HTML/SVG/Canvas running smoothly at 60fps without broken layouts or external assets." }
       ],
       "models": [
+        {
+          "id": "claude-opus-5-5",
+          "name": "Claude Opus 5.5",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-13",
+          "file": "/benchmarks/pelican-bicycle/claude-opus-5-5.html",
+          "codeLines": 285,
+          "latencySec": 262.4,
+          "artifactTitle": "Pelican Riding a Bicycle on a Coastal Road",
+          "note": "Unedited 1-shot HTML5 Canvas output from Claude Opus 5.5 (High) in 285 lines."
+        },
+        {
+          "id": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "Inline SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-13",
+          "file": "/benchmarks/pelican-bicycle/gpt-6-3-astra.html",
+          "codeLines": 322,
+          "latencySec": 167.5,
+          "artifactTitle": "Pelican Coast",
+          "note": "Unedited 1-shot inline SVG output from OpenAI's flagship GPT-6.3 Astra titled \"Pelican Coast\"."
+        },
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "Inline SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-12",
+          "file": "/benchmarks/pelican-bicycle/gemini-4-neon.html",
+          "codeLines": 108,
+          "latencySec": null,
+          "artifactTitle": "Mid-Century Geometric Pelican SVG",
+          "note": "Direct 1-shot inline SVG animation with mid-century palette, fluttering neck scarf, and synchronized IK pedaling."
+        },
         {
           "id": "gpt-6-2-astra",
           "name": "GPT-6.2 Astra",
@@ -71,20 +114,6 @@
           "latencySec": 63.7,
           "artifactTitle": "Pelican Coast — A Breezy Ride",
           "note": "Unedited 1-shot inline SVG animation titled \"Pelican Coast — A Breezy Ride\"."
-        },
-        {
-          "id": "gemini-4-neon",
-          "name": "Gemini 4 Neon",
-          "provider": "Google",
-          "release": "Dec 2026",
-          "tech": "Inline SVG",
-          "status": "captured",
-          "capturedAt": "2026-12-12",
-          "file": "/benchmarks/pelican-bicycle/gemini-4-neon.html",
-          "codeLines": 108,
-          "latencySec": null,
-          "artifactTitle": "Mid-Century Geometric Pelican SVG",
-          "note": "Direct 1-shot inline SVG animation with mid-century palette, fluttering neck scarf, and synchronized IK pedaling."
         },
         {
           "id": "gemini-4-argon",
@@ -208,7 +237,7 @@
       "title": "Bouncing Balls in a Spinning Hexagon (2D Physics)",
       "permalink": "/spinning-hexagon",
       "featured": false,
-      "subtitle": "The canonical spatial reasoning & 2D physics simulation benchmark. All 6 cards below are unedited single-shot captures testing gravity, rotating polygon edge normals, elastic restitution, and wall containment.",
+      "subtitle": "The canonical spatial reasoning & 2D physics simulation benchmark. All 8 cards below are unedited single-shot captures testing gravity, rotating polygon edge normals, elastic restitution, and wall containment.",
       "prompt": "Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.",
       "rubric": [
         { "key": "anatomy", "label": "Containment", "title": "Zero Wall Tunneling", "desc": "Sub-stepped collision detection keeps every ball strictly inside the rotating hexagon." },
@@ -218,18 +247,32 @@
       ],
       "models": [
         {
-          "id": "gpt-6-2-astra",
-          "name": "GPT-6.2 Astra",
-          "provider": "OpenAI",
+          "id": "claude-opus-5-5",
+          "name": "Claude Opus 5.5",
+          "provider": "Anthropic",
           "release": "Dec 2026",
           "tech": "HTML5 Canvas",
           "status": "captured",
-          "capturedAt": "2026-12-12",
-          "file": "/benchmarks/spinning-hexagon/gpt-6-2-astra.html",
-          "codeLines": 161,
-          "latencySec": 68.3,
-          "artifactTitle": "Hexfield — Kinetic Studies",
-          "note": "Unedited 1-shot physics engine titled \"Hexfield — Kinetic Studies\" in 161 lines."
+          "capturedAt": "2026-12-13",
+          "file": "/benchmarks/spinning-hexagon/claude-opus-5-5.html",
+          "codeLines": 225,
+          "latencySec": 63.3,
+          "artifactTitle": "Balls in a Rotating Hexagon",
+          "note": "Unedited 1-shot HTML5 Canvas physics simulation from Claude Opus 5.5 (High) in 63.3s."
+        },
+        {
+          "id": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "SVG + Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-13",
+          "file": "/benchmarks/spinning-hexagon/gpt-6-3-astra.html",
+          "codeLines": 290,
+          "latencySec": 246.2,
+          "artifactTitle": "Hex Bounce",
+          "note": "Unedited 1-shot capture from GPT-6.3 Astra titled \"Hex Bounce\" in 290 lines."
         },
         {
           "id": "gemini-4-neon",
@@ -244,6 +287,20 @@
           "latencySec": null,
           "artifactTitle": "Ripple & Comet Arcs",
           "note": "Direct 1-shot sub-stepped physics canvas with comet trails and expanding edge-impact ripples."
+        },
+        {
+          "id": "gpt-6-2-astra",
+          "name": "GPT-6.2 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-12",
+          "file": "/benchmarks/spinning-hexagon/gpt-6-2-astra.html",
+          "codeLines": 161,
+          "latencySec": 68.3,
+          "artifactTitle": "Hexfield — Kinetic Studies",
+          "note": "Unedited 1-shot physics engine titled \"Hexfield — Kinetic Studies\" in 161 lines."
         },
         {
           "id": "gemini-4-argon",
@@ -311,7 +368,7 @@
       "title": "One-Shot Playable Arcade Game (Interactive Gameplay)",
       "permalink": "/one-shot-arcade",
       "featured": false,
-      "subtitle": "Tests whether a model can ship a complete, responsive game loop in one generation — input handling, collision rules, scoring, particles, and attract-mode AI. Click any canvas to take over!",
+      "subtitle": "Tests whether a model can ship a complete, responsive game loop in one generation — input handling, collision rules, scoring, particles, and attract-mode AI across 8 frontier models. Click any canvas to take over!",
       "prompt": "Build a complete, playable retro arcade mini-game in a single HTML file with HTML5 Canvas. Include crisp controls (mouse/touch or keyboard), score tracking, particle effects, game-over/restart flow, and an automatic attract-mode demo until the player clicks inside the canvas. Zero external assets.",
       "rubric": [
         { "key": "anatomy", "label": "Playability", "title": "Responsive Controls", "desc": "Smooth mouse, touch, or keyboard responsiveness with fair hitboxes." },
@@ -320,6 +377,48 @@
         { "key": "adherence", "label": "Attract", "title": "Self-Contained Loop", "desc": "Runs an automated preview cleanly and switches seamlessly into live player control." }
       ],
       "models": [
+        {
+          "id": "claude-opus-5-5",
+          "name": "Claude Opus 5.5",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-13",
+          "file": "/benchmarks/one-shot-arcade/claude-opus-5-5.html",
+          "codeLines": 150,
+          "latencySec": 137.1,
+          "artifactTitle": "Neon Invaders",
+          "note": "Unedited 1-shot retro shooter titled \"Neon Invaders\" from Claude Opus 5.5 (High) in 150 lines."
+        },
+        {
+          "id": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-13",
+          "file": "/benchmarks/one-shot-arcade/gpt-6-3-astra.html",
+          "codeLines": 344,
+          "latencySec": 259.8,
+          "artifactTitle": "Neon Overdrive",
+          "note": "Unedited 1-shot arcade game titled \"Neon Overdrive\" from GPT-6.3 Astra in 344 lines."
+        },
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-12",
+          "file": "/benchmarks/one-shot-arcade/gemini-4-neon.html",
+          "codeLines": 79,
+          "latencySec": null,
+          "artifactTitle": "Orbital Dodge",
+          "note": "Direct 1-shot radial survival arcade with one-click orbit reversal and auto-dodge attract mode."
+        },
         {
           "id": "gpt-6-2-astra",
           "name": "GPT-6.2 Astra",
@@ -346,21 +445,7 @@
           "codeLines": 243,
           "latencySec": 23.7,
           "artifactTitle": "Neon Breaker — Arcade Cabinet 01",
-          "note": "Blazing-fast 23.7s 1-shot capture: \"Neon Breaker — Arcade Cabinet 01\"."
-        },
-        {
-          "id": "gemini-4-neon",
-          "name": "Gemini 4 Neon",
-          "provider": "Google",
-          "release": "Dec 2026",
-          "tech": "HTML5 Canvas",
-          "status": "captured",
-          "capturedAt": "2026-12-12",
-          "file": "/benchmarks/one-shot-arcade/gemini-4-neon.html",
-          "codeLines": 79,
-          "latencySec": null,
-          "artifactTitle": "Orbital Dodge",
-          "note": "Direct 1-shot radial survival arcade with one-click orbit reversal and auto-dodge attract mode."
+          "note": "Fast 23.7s 1-shot capture: \"Neon Breaker — Arcade Cabinet 01\"."
         },
         {
           "id": "gemini-4-argon",
@@ -388,7 +473,7 @@
           "codeLines": 286,
           "latencySec": 52.9,
           "artifactTitle": "Retro Canvas Arcade",
-          "note": "286-line unedited 1-shot HTML5 Canvas game generated in 52.9s."
+          "note": "286-line unedited 1-shot HTML5 Canvas output (hits unguarded localStorage SecurityError inside null-origin sandbox)."
         },
         {
           "id": "deepseek-v4-1-flash",
@@ -414,7 +499,7 @@
       "title": "Interactive UI Reconstruction (Frontend Design & Craft)",
       "permalink": "/ui-dashboard",
       "featured": false,
-      "subtitle": "Evaluates typography, spatial hierarchy, color taste, and tactile micro-interactions from one open-ended frontend prompt. Every widget below is an unedited 1-shot API capture running live.",
+      "subtitle": "Evaluates typography, spatial hierarchy, color taste, and tactile micro-interactions from one open-ended frontend prompt across 8 frontier models. Every widget below is an unedited 1-shot capture running live.",
       "prompt": "Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.",
       "rubric": [
         { "key": "anatomy", "label": "Hierarchy", "title": "Typography & Spacing", "desc": "Balanced alignment, crisp contrast, and intentional information density." },
@@ -423,6 +508,34 @@
         { "key": "adherence", "label": "Clean CSS", "title": "Zero-Framework Polish", "desc": "Self-contained semantic HTML/CSS/JS that adapts smoothly to container size." }
       ],
       "models": [
+        {
+          "id": "claude-opus-5-5",
+          "name": "Claude Opus 5.5",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "Inline SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-13",
+          "file": "/benchmarks/ui-dashboard/claude-opus-5-5.html",
+          "codeLines": 231,
+          "latencySec": 100.7,
+          "artifactTitle": "Climate Control",
+          "note": "Unedited 1-shot interactive thermostat UI titled \"Climate Control\" from Claude Opus 5.5 (High)."
+        },
+        {
+          "id": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "Inline SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-13",
+          "file": "/benchmarks/ui-dashboard/gpt-6-3-astra.html",
+          "codeLines": 256,
+          "latencySec": 270.5,
+          "artifactTitle": "Weather · Lake Tahoe",
+          "note": "Unedited 1-shot interactive weather widget titled \"Weather · Lake Tahoe\" from GPT-6.3 Astra."
+        },
         {
           "id": "gpt-6-2-astra",
           "name": "GPT-6.2 Astra",

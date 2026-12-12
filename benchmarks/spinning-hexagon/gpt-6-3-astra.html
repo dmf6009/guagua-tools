@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hex Bounce</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#080b16;color:#eef1ff;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;user-select:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+header{position:absolute;top:0;left:0;right:0;padding:clamp(18px,3.5vw,36px);display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.brand,.controls,.counter,.hint{display:flex;align-items:center}
+.brand{gap:12px}
+.logo{width:39px;height:43px;filter:drop-shadow(0 0 10px #9682ff42)}
+h1{font-size:clamp(19px,2.5vw,25px);letter-spacing:-.8px;line-height:1.15;margin:0;font-weight:680}
+.subtitle{font-size:9px;font-weight:600;letter-spacing:2.2px;color:#7d87a9;margin-top:6px;text-transform:uppercase}
+.controls{gap:9px;pointer-events:auto}
+button,.counter,.hint{background:rgba(20,25,45,.76);border:1px solid #ffffff15;backdrop-filter:blur(12px)}
+button{width:41px;height:41px;display:grid;place-items:center;border-radius:13px;color:#bbc3e1;cursor:pointer;transition:background .2s,color .2s,transform .2s}
+button:hover{background:#292e4c;color:white;transform:translateY(-2px)}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:2px solid #a99aff;outline-offset:3px}
+button svg{width:19px;height:19px}
+.counter{height:41px;border-radius:13px;padding:0 15px;gap:9px;font-size:13px;font-weight:500;color:#aeb7d5;margin-right:5px;font-variant-numeric:tabular-nums}
+.counter strong{color:#eef1ff;font-weight:650}
+.dots{display:flex;align-items:center;padding-left:3px}
+.dots i{width:9px;height:9px;border-radius:50%;margin-left:-3px;box-shadow:0 0 0 1.5px #15192d}
+.dots i:nth-child(1){background:#fd719f}
+.dots i:nth-child(2){background:#ffce64}
+.dots i:nth-child(3){background:#55dfdf}
+footer{position:absolute;bottom:clamp(17px,4vh,38px);left:50%;transform:translateX(-50%);pointer-events:none}
+.hint{border-radius:24px;padding:11px 18px;gap:10px;font-size:13px;letter-spacing:.1px;color:#a5afcf;white-space:nowrap}
+.hint svg{color:#b1a5ff;width:16px;height:19px}
+.hint b{color:#d9def4;font-weight:550}
+#play{display:none}
+.paused #pause{display:none}
+.paused #play{display:block}
+@media(max-width:520px){
+  header{padding:17px}.brand{gap:8px}.logo{width:30px;height:34px}
+  .subtitle{font-size:7px;letter-spacing:1.5px}
+  .controls{gap:6px}button,.counter{height:36px;border-radius:11px}
+  button{width:36px}.counter{padding:0 10px;margin:0;gap:6px}
+  .counter .label{display:none}.hint{font-size:12px}
+}
+@media(max-height:430px){
+  header{padding:12px 16px}.subtitle{display:none}.logo{width:28px;height:31px}
+  button,.counter{height:33px;border-radius:10px}button{width:33px}
+  footer{bottom:10px}.hint{padding:6px 13px;font-size:11px}
+}
+@media(max-width:340px){.dots,.subtitle{display:none}.counter{padding:0 8px}.logo{width:25px}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Colorful balls bouncing inside a rotating hexagon. Click to add a ball."></canvas>
+<header>
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 42 46" fill="none">
+      <path d="M21 2.8 38.5 13v20L21 43.2 3.5 33V13Z" stroke="#aa99ff" stroke-width="2.7" stroke-linejoin="round"/>
+      <path d="m9 27 8-10 9 11 7-12" stroke="#7b79db" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="26" cy="28" r="5.3" fill="#68e5e4" stroke="#101528" stroke-width="1.6"/>
+    </svg>
+    <div><h1>Hex Bounce</h1><div class="subtitle">Physics playground</div></div>
+  </div>
+  <div class="controls">
+    <div class="counter"><span class="dots"><i></i><i></i><i></i></span><span><strong id="count">8</strong> <span class="label">balls</span></span></div>
+    <button id="toggle" aria-label="Pause simulation" title="Pause (Space)">
+      <svg id="pause" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>
+      <svg id="play" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4.8a1.5 1.5 0 0 1 2.3-1.3l12 7.2a1.5 1.5 0 0 1 0 2.6l-12 7.2A1.5 1.5 0 0 1 6 19.2Z"/></svg>
+    </button>
+    <button id="reset" aria-label="Reset simulation" title="Reset (R)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a8.5 8.5 0 1 1 1.8 7.5M3.5 4.5V10H9"/></svg>
+    </button>
+  </div>
+</header>
+<footer><div class="hint">
+  <svg viewBox="0 0 18 22" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="1.5" width="13" height="19" rx="6.5"/><path d="M9 5v4" stroke-width="2" stroke-linecap="round"/></svg>
+  <span><b>Click anywhere</b> to add a ball</span>
+</div></footer>
+<script>
+const canvas=document.getElementById('scene'),ctx=canvas.getContext('2d');
+const count=document.getElementById('count'),toggle=document.getElementById('toggle');
+const TAU=Math.PI*2,R=300,A=R*Math.cos(Math.PI/6),omega=.32;
+const colors=[
+  ['#ff91b1','#ff477e','#ae1953'],['#99faf5','#30d9d1','#087d98'],
+  ['#ffe995','#ffbd36','#de701a'],['#c1a5ff','#9760ff','#5223bb'],
+  ['#a6d8ff','#4598ff','#2352c9'],['#bdffb2','#61e990','#119264'],
+  ['#ffbf94','#ff7947','#c43d2e'],['#f6aaff','#e95aea','#9f2eb6']
+];
+let w,h,cx,cy,scale,dpr,angle=0,balls=[],sparks=[],paused=false,serial=0;
+let last=performance.now(),acc=0,trailClock=0;
+const bg=document.createElement('canvas');
+function resize(){
+  w=innerWidth;h=innerHeight;dpr=Math.min(devicePixelRatio||1,2.5);
+  canvas.width=bg.width=Math.round(w*dpr);canvas.height=bg.height=Math.round(h*dpr);
+  cx=w/2;cy=h/2+Math.min(9,h*.012);
+  const margins=h<430?92:Math.min(185,h*.25);
+  scale=Math.max(.04,Math.min((w-34)/680,(h-margins)/660));
+  const b=bg.getContext('2d');b.scale(dpr,dpr);
+  const glow=b.createRadialGradient(cx,cy,0,cx,cy,Math.max(420*scale,Math.min(w,h)*.72));
+  glow.addColorStop(0,'#191e3b');glow.addColorStop(.55,'#0e1328');glow.addColorStop(1,'#080b16');
+  b.fillStyle=glow;b.fillRect(0,0,w,h);
+  b.fillStyle='rgba(151,166,231,.105)';
+  for(let x=cx%26;x<w;x+=26)for(let y=cy%26;y<h;y+=26){
+    b.beginPath();b.arc(x,y,.75,0,TAU);b.fill();
+  }
+}
+function add(x,y,vx,vy,r){
+  balls.push({x,y,vx,vy,r,m:r*r,c:colors[serial++%colors.length],trail:[],spin:0});
+  count.textContent=balls.length;
+}
+function reset(){
+  balls=[];sparks=[];serial=0;angle=-.17;acc=0;trailClock=0;
+  [[-152,-93,139,-82,22],[70,-164,105,23,20],[149,-37,-88,-137,24],
+   [-41,-51,-129,63,25],[25,93,154,-142,21],[-144,103,87,-104,19],
+   [115,149,-173,-76,23],[-46,188,-78,-196,18]].forEach(v=>add(...v));
+}
+function normals(){
+  return Array.from({length:6},(_,i)=>{
+    const a=angle+(i+.5)*TAU/6;return [Math.cos(a),Math.sin(a)];
+  });
+}
+function burst(x,y,c,n=5){
+  for(let i=0;i<n;i++){
+    const a=Math.random()*TAU,v=25+Math.random()*76;
+    sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:.22,c});
+  }
+}
+function wall(b,ns){
+  for(const [nx,ny] of ns){
+    const depth=b.x*nx+b.y*ny+b.r-A;
+    if(depth<=0)continue;
+    b.x-=nx*depth;b.y-=ny*depth;
+    const px=b.x+nx*b.r,py=b.y+ny*b.r;
+    const rx=b.vx+omega*py,ry=b.vy-omega*px;
+    const vn=rx*nx+ry*ny;
+    if(vn<=0)continue;
+    const impulse=(1+.965)*vn;
+    const vt=-rx*ny+ry*nx+b.spin*b.r;
+    const friction=Math.max(-.13*impulse,Math.min(.13*impulse,vt*.075));
+    b.vx+=-impulse*nx+friction*ny;
+    b.vy+=-impulse*ny-friction*nx;
+    b.spin-=2*friction/b.r;
+    if(vn>175&&sparks.length<100)burst(px,py,b.c[0],4);
+  }
+}
+function collide(a,b){
+  let dx=b.x-a.x,dy=b.y-a.y,rr=a.r+b.r;
+  const d2=dx*dx+dy*dy;if(d2>=rr*rr)return;
+  const d=Math.sqrt(d2),nx=d?dx/d:1,ny=d?dy/d:0;
+  const f=b.m/(a.m+b.m),p=rr-d;
+  a.x-=nx*p*f;a.y-=ny*p*f;b.x+=nx*p*(1-f);b.y+=ny*p*(1-f);
+  const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(v>=0)return;
+  const j=-1.975*v;
+  a.vx-=j*f*nx;a.vy-=j*f*ny;b.vx+=j*(1-f)*nx;b.vy+=j*(1-f)*ny;
+}
+function step(dt){
+  angle=(angle+omega*dt)%TAU;
+  const ns=normals();
+  for(const b of balls){
+    b.vy+=440*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.spin*=.999;
+  }
+  for(let k=0;k<3;k++){
+    for(let i=0;i<balls.length;i++){
+      for(let j=i+1;j<balls.length;j++)collide(balls[i],balls[j]);
+      wall(balls[i],ns);
+    }
+  }
+  trailClock+=dt;
+  if(trailClock>=1/75){
+    trailClock=0;
+    for(const b of balls){b.trail.unshift([b.x,b.y]);if(b.trail.length>15)b.trail.pop()}
+  }
+  for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt}
+  sparks=sparks.filter(s=>s.t>0);
+}
+function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,TAU)}
+function hex(r){
+  ctx.beginPath();
+  for(let i=0;i<6;i++){
+    const a=angle+i*TAU/6;ctx.lineTo(r*Math.cos(a),r*Math.sin(a));
+  }
+  ctx.closePath();
+}
+function arena(){
+  ctx.save();ctx.lineJoin='round';
+  ctx.strokeStyle='#8e98e228';ctx.lineWidth=1/scale;
+  circle(0,0,322);ctx.stroke();
+  for(let i=0;i<90;i++){
+    const a=i*TAU/90,r=i%5?326:324,end=i%5?329:334;
+    ctx.strokeStyle=i%5?'#8490ce30':'#99a4e754';
+    ctx.beginPath();ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+    ctx.lineTo(Math.cos(a)*end,Math.sin(a)*end);ctx.stroke();
+  }
+  hex(R);
+  const fill=ctx.createLinearGradient(-200,-260,165,290);
+  fill.addColorStop(0,'#24294b8a');fill.addColorStop(1,'#1319349c');
+  ctx.fillStyle=fill;ctx.fill();
+  ctx.shadowColor='#8065ff';ctx.shadowBlur=24*scale*dpr;
+  ctx.strokeStyle='#8f77ff80';ctx.lineWidth=6;ctx.stroke();
+  ctx.shadowBlur=0;
+  const line=ctx.createLinearGradient(-260,-230,250,250);
+  line.addColorStop(0,'#d3caff');line.addColorStop(.33,'#9c89ff');
+  line.addColorStop(.72,'#7b8dfa');line.addColorStop(1,'#a7baff');
+  ctx.strokeStyle=line;ctx.lineWidth=3.1;ctx.stroke();
+  hex(R-8);ctx.strokeStyle='#b2baff30';ctx.lineWidth=1;ctx.stroke();
+  for(let i=0;i<6;i++){
+    const a=angle+i*TAU/6,x=R*Math.cos(a),y=R*Math.sin(a);
+    circle(x,y,5.4);ctx.fillStyle='#242449';ctx.fill();
+    ctx.strokeStyle='#bcb4ff';ctx.lineWidth=1.7;ctx.stroke();
+    circle(x,y,2.3);ctx.fillStyle='#eeeaff';ctx.fill();
+  }
+  ctx.restore();
+}
+function drawBall(b){
+  const {x,y,r,c}=b;
+  ctx.save();ctx.translate(x,y);
+  const halo=ctx.createRadialGradient(0,0,r*.65,0,0,r*1.85);
+  halo.addColorStop(0,c[1]+'45');halo.addColorStop(1,c[1]+'00');
+  circle(0,0,r*1.85);ctx.fillStyle=halo;ctx.fill();
+  const g=ctx.createRadialGradient(-r*.32,-r*.4,r*.03,-r*.1,-r*.12,r*1.15);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.12,c[0]);g.addColorStop(.53,c[1]);
+  g.addColorStop(.88,c[2]);g.addColorStop(1,c[1]);
+  circle(0,0,r);ctx.fillStyle=g;ctx.fill();
+  ctx.strokeStyle=c[0]+'aa';ctx.lineWidth=.95;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(-r*.32,-r*.43,r*.23,r*.115,-.55,0,TAU);
+  ctx.fillStyle='#ffffff80';ctx.fill();
+  ctx.beginPath();ctx.arc(0,0,r*.82,.35,1.45);
+  ctx.strokeStyle=c[0]+'66';ctx.lineWidth=r*.055;ctx.stroke();ctx.restore();
+}
+function render(){
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(bg,0,0);
+  ctx.setTransform(dpr*scale,0,0,dpr*scale,cx*dpr,cy*dpr);
+  arena();
+  ctx.save();hex(R-2);ctx.clip();ctx.lineCap='round';
+  for(const b of balls){
+    for(let i=b.trail.length-1;i>0;i--){
+      const t=1-i/b.trail.length,p=b.trail[i],q=b.trail[i-1];
+      ctx.globalAlpha=.026*t;ctx.strokeStyle=b.c[1];ctx.lineWidth=b.r*(.4+1.45*t);
+      ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();
+    }
+  }
+  ctx.globalAlpha=1;balls.forEach(drawBall);ctx.restore();
+  for(const s of sparks){
+    ctx.globalAlpha=s.t/.22;ctx.fillStyle=s.c;circle(s.x,s.y,1.8*s.t/.22);ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  let x=(e.clientX-cx)/scale,y=(e.clientY-cy)/scale;
+  const ns=normals(),r=15+Math.random()*8;
+  const limit=Math.max(...ns.map(([a,b])=>x*a+y*b));
+  if(limit>A-r-5){const f=(A-r-5)/limit;x*=f;y*=f}
+  for(let i=0;i<80;i++){
+    if(balls.every(b=>Math.hypot(b.x-x,b.y-y)>b.r+r))break;
+    const a=Math.random()*TAU,d=Math.sqrt(Math.random())*(A-r);
+    x=Math.cos(a)*d;y=Math.sin(a)*d;
+  }
+  if(balls.length>=75)balls.shift();
+  add(x,y,(Math.random()-.5)*320,-100-Math.random()*150,r);
+  burst(x,y,balls[balls.length-1].c[0],10);render();
+});
+function pause(){
+  paused=!paused;toggle.classList.toggle('paused',paused);
+  toggle.setAttribute('aria-label',paused?'Resume simulation':'Pause simulation');
+  toggle.title=paused?'Resume (Space)':'Pause (Space)';
+}
+toggle.onclick=pause;
+document.getElementById('reset').onclick=()=>{reset();if(paused)pause();render()};
+window.addEventListener('keydown',e=>{
+  if(e.repeat||e.target.tagName==='BUTTON')return;
+  if(e.code==='Space'){e.preventDefault();pause()}
+  if(e.key.toLowerCase()==='r')document.getElementById('reset').click();
+});
+window.addEventListener('resize',()=>{resize();render()});
+function frame(now){
+  const elapsed=Math.min((now-last)/1000,.04);last=now;
+  if(!paused){
+    acc+=elapsed;
+    while(acc>=1/180){step(1/180);acc-=1/180}
+    render();
+  }
+  requestAnimationFrame(frame);
+}
+resize();reset();render();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

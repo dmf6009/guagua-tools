@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Climate Control</title>
+<style>
+@property --accent{syntax:'<color>';inherits:true;initial-value:#ff7a45}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",system-ui,sans-serif;
+  color:#eef0f4;background:#0d0f13;display:grid;place-items:center;
+  -webkit-font-smoothing:antialiased;
+}
+.bg{position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(60vmax 50vmax at 50% 20%,color-mix(in srgb,var(--accent) 22%,transparent),transparent 70%);
+  transition:--accent .6s ease}
+.card{
+  --accent:#ff7a45;position:relative;width:min(420px,94vw);max-height:96vh;
+  padding:clamp(14px,3vh,26px) clamp(16px,4vw,26px);border-radius:28px;
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));
+  border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 80px -20px rgba(0,0,0,.6);
+  backdrop-filter:blur(20px);display:grid;gap:clamp(8px,2vh,18px);
+  transition:--accent .6s ease;
+}
+.top{display:flex;justify-content:space-between;align-items:flex-end}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a90a0;font-weight:600}
+h1{font-size:clamp(18px,3vh,22px);font-weight:650;letter-spacing:-.01em;margin-top:2px}
+.status{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#c8ccd6;
+  padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.06)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent)}
+.card.active .dot{animation:pulse 1.8s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 60%,transparent)}100%{box-shadow:0 0 0 8px transparent}}
+.dialwrap{display:grid;justify-items:center;gap:4px}
+.dial{position:relative;width:min(100%,38vh,270px);aspect-ratio:1;touch-action:none;cursor:grab;outline:none;border-radius:50%;transition:opacity .4s}
+.dial:active{cursor:grabbing}
+.dial:focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 50%,transparent)}
+.card[data-mode=off] .dial{opacity:.45}
+svg{width:100%;height:100%;display:block;overflow:visible}
+.tick{stroke:rgba(255,255,255,.14);stroke-width:1.2;stroke-linecap:round}
+.tick.major{stroke:rgba(255,255,255,.3)}
+.track{fill:none;stroke:rgba(255,255,255,.07);stroke-width:12;stroke-linecap:round}
+.prog{fill:none;stroke:var(--accent);stroke-width:12;stroke-linecap:round;
+  filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 55%,transparent));transition:stroke-dasharray .25s ease}
+.knob{fill:#fff;stroke:var(--accent);stroke-width:3;transition:cx .25s ease,cy .25s ease}
+.dragging .prog{transition:none}.dragging .knob{transition:none}
+.curmark{fill:#0d0f13;stroke:#fff;stroke-width:2;transition:cx 1s ease,cy 1s ease}
+.readout{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;pointer-events:none}
+.label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#8a90a0;font-weight:600}
+.temp{display:flex;align-items:flex-start;font-variant-numeric:tabular-nums;line-height:1;margin:4px 0 6px}
+#tval{font-size:clamp(44px,9vh,68px);font-weight:250;letter-spacing:-.04em}
+.frac{font-size:clamp(18px,3vh,24px);font-weight:400;margin-top:.35em;color:#c8ccd6}
+.unit{font-size:13px;margin-top:.5em;margin-left:2px;color:#8a90a0}
+.temp.bump{animation:bump .3s ease}
+@keyframes bump{0%{transform:translateY(3px);opacity:.6}100%{transform:none;opacity:1}}
+.now{font-size:12px;color:#8a90a0}.now b{color:#eef0f4;font-weight:600;font-variant-numeric:tabular-nums}
+.steppers{display:flex;align-items:center;justify-content:space-between;width:min(100%,270px)}
+.step{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
+  color:#eef0f4;font-size:20px;line-height:1;cursor:pointer;transition:background .2s,transform .12s,border-color .2s}
+.step:hover{background:rgba(255,255,255,.09);border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.step:active{transform:scale(.92)}
+#eta{font-size:12px;color:#a6abb8;text-align:center;transition:opacity .3s}
+.controls{display:grid;gap:clamp(8px,1.6vh,14px)}
+.glabel{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#8a90a0;font-weight:600;margin-bottom:6px}
+.seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:4px;border-radius:14px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.05)}
+.seg button{position:relative;z-index:1;border:0;background:none;color:#8a90a0;font:inherit;font-size:13px;font-weight:600;
+  padding:clamp(6px,1.2vh,9px) 0;border-radius:10px;cursor:pointer;transition:color .25s}
+.seg button:hover{color:#d6d9e0}.seg button.on{color:#fff}
+.pill{position:absolute;top:4px;bottom:4px;left:0;border-radius:10px;background:rgba(255,255,255,.1);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),0 4px 14px -6px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.3,.9,.3,1),width .35s}
+#mode .pill{background:color-mix(in srgb,var(--accent) 30%,rgba(255,255,255,.06))}
+.toggles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;
+  background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);cursor:pointer;transition:background .2s}
+.tg:hover{background:rgba(255,255,255,.06)}
+.tg b{display:block;font-size:13px;font-weight:600}.tg small{font-size:11px;color:#8a90a0}
+.tg input{position:absolute;opacity:0;pointer-events:none}
+.tg i{flex:none;position:relative;width:34px;height:20px;border-radius:99px;background:rgba(255,255,255,.14);transition:background .25s}
+.tg i::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 3px rgba(0,0,0,.4);transition:transform .25s cubic-bezier(.3,.9,.3,1)}
+.tg input:checked+i{background:var(--accent)}
+.tg input:checked+i::after{transform:translateX(14px)}
+.tg input:focus-visible+i{outline:2px solid rgba(255,255,255,.5);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);padding-top:clamp(8px,1.6vh,14px);border-top:1px solid rgba(255,255,255,.07)}
+.stats div{text-align:center}.stats div+div{border-left:1px solid rgba(255,255,255,.07)}
+.stats span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#7c8292;font-weight:600}
+.stats b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+@media (min-aspect-ratio:5/4) and (max-height:620px){
+  .card{width:min(760px,94vw);grid-template-columns:1fr 1fr;column-gap:28px;align-items:center}
+  .top{grid-column:1/-1}
+  .dial{width:min(100%,62vh,270px)}
+}
+@media (max-height:480px) and (max-aspect-ratio:5/4){.stats{display:none}}
+</style>
+</head>
+<body>
+<div class="bg" id="bg"></div>
+<main class="card active" id="card" data-mode="heat">
+  <header class="top">
+    <div><p class="eyebrow">Living Room</p><h1>Climate</h1></div>
+    <div class="status"><span class="dot"></span><span id="status">Heating</span></div>
+  </header>
+  <section class="dialwrap">
+    <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Target temperature" aria-valuemin="10" aria-valuemax="30" aria-valuenow="22">
+      <svg viewBox="0 0 240 240">
+        <g id="ticks"></g>
+        <circle class="track" cx="120" cy="120" r="100" transform="rotate(135 120 120)"/>
+        <circle class="prog" id="prog" cx="120" cy="120" r="100" transform="rotate(135 120 120)"/>
+        <circle class="curmark" id="curmark" r="4"/>
+        <circle class="knob" id="knob" r="10"/>
+      </svg>
+      <div class="readout">
+        <span class="label">Target</span>
+        <div class="temp" id="temp"><span id="tval">22</span><span class="frac" id="tfrac">.0</span><span class="unit">°C</span></div>
+        <span class="now">Indoor <b id="cur">20.8°</b></span>
+      </div>
+    </div>
+    <div class="steppers">
+      <button class="step" id="minus" aria-label="Decrease temperature">−</button>
+      <span id="eta">Reaching target in ~10 min</span>
+      <button class="step" id="plus" aria-label="Increase temperature">+</button>
+    </div>
+  </section>
+  <section class="controls">
+    <div><span class="glabel">Mode</span>
+      <div class="seg" id="mode"><span class="pill"></span>
+        <button data-v="heat" class="on">Heat</button><button data-v="cool">Cool</button><button data-v="auto">Auto</button><button data-v="off">Off</button>
+      </div>
+    </div>
+    <div><span class="glabel">Fan</span>
+      <div class="seg" id="fan"><span class="pill"></span>
+        <button data-v="auto" class="on">Auto</button><button data-v="low">Low</button><button data-v="med">Med</button><button data-v="high">High</button>
+      </div>
+    </div>
+    <div class="toggles">
+      <label class="tg"><span><b>Eco</b><small id="ecoNote">Off</small></span><input type="checkbox" id="eco"><i></i></label>
+      <label class="tg"><span><b>Schedule</b><small id="schedNote">06:30 · 21°</small></span><input type="checkbox" id="sched" checked><i></i></label>
+    </div>
+    <footer class="stats">
+      <div><span>Humidity</span><b id="hum">46%</b></div>
+      <div><span>Outdoor</span><b>4°</b></div>
+      <div><span>Today</span><b id="kwh">3.20</b><small style="font-size:10px;color:#7c8292"> kWh</small></div>
+    </footer>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const MIN=10,MAX=30,R=100,C=2*Math.PI*R,ARC=C*.75;
+const COLORS={heat:'#ff7a45',cool:'#3ea2ff',auto:'#9b87ff',off:'#7c8292'};
+const S={t:22,cur:20.8,mode:'heat',fan:'auto',eco:false,kwh:3.2,hum:46};
+const card=$('card'),dial=$('dial');
+const pt=(f,r=R)=>{const a=(135+270*f)*Math.PI/180;return[120+r*Math.cos(a),120+r*Math.sin(a)]};
+const ticks=$('ticks');
+for(let i=0;i<=40;i++){const f=i/40,maj=i%5===0,[x1,y1]=pt(f,maj?80:83),[x2,y2]=pt(f,88);
+  const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  l.setAttribute('class','tick'+(maj?' major':''));ticks.appendChild(l)}
+const frac=v=>(Math.min(MAX,Math.max(MIN,v))-MIN)/(MAX-MIN);
+function phase(){
+  if(S.mode==='off')return'off';
+  const heat=S.mode!=='cool'&&S.cur<S.t-.2,cool=S.mode!=='heat'&&S.cur>S.t+.2;
+  return heat?'heating':cool?'cooling':'holding';
+}
+function render(){
+  const f=frac(S.t);
+  $('prog').style.strokeDasharray=`${ARC*f} ${C}`;
+  const[kx,ky]=pt(f);$('knob').setAttribute('cx',kx);$('knob').setAttribute('cy',ky);
+  const[cx,cy]=pt(frac(S.cur));$('curmark').setAttribute('cx',cx);$('curmark').setAttribute('cy',cy);
+  $('tval').textContent=Math.floor(S.t);$('tfrac').textContent=S.t%1?'.5':'.0';
+  $('cur').textContent=S.cur.toFixed(1)+'°';
+  dial.setAttribute('aria-valuenow',S.t);
+  const p=phase(),mins=Math.max(1,Math.ceil(Math.abs(S.t-S.cur)*(S.eco?14:9)));
+  $('status').textContent={off:'Off',heating:'Heating',cooling:'Cooling',holding:'Holding'}[p];
+  $('eta').textContent=p==='off'?'System idle':p==='holding'?`Holding at ${S.t.toFixed(1)}°`:`Reaching ${S.t.toFixed(1)}° in ~${mins} min`;
+  card.classList.toggle('active',p==='heating'||p==='cooling');
+  $('kwh').textContent=S.kwh.toFixed(2);$('hum').textContent=Math.round(S.hum)+'%';
+}
+function setT(v){
+  v=Math.round(Math.min(MAX,Math.max(MIN,v))*2)/2;
+  if(v!==S.t){S.t=v;const t=$('temp');t.classList.remove('bump');void t.offsetWidth;t.classList.add('bump')}
+  render();
+}
+function fromPointer(e){
+  const r=dial.getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
+  let a=(Math.atan2(dy,dx)*180/Math.PI-135+720)%360;
+  if(a>270)a=a>315?0:270;
+  setT(MIN+(a/270)*(MAX-MIN));
+}
+dial.addEventListener('pointerdown',e=>{dial.setPointerCapture(e.pointerId);card.classList.add('dragging');fromPointer(e)});
+dial.addEventListener('pointermove',e=>{if(dial.hasPointerCapture(e.pointerId))fromPointer(e)});
+dial.addEventListener('pointerup',()=>card.classList.remove('dragging'));
+dial.addEventListener('wheel',e=>{e.preventDefault();setT(S.t+(e.deltaY<0?.5:-.5))},{passive:false});
+dial.addEventListener('keydown',e=>{
+  const d={ArrowUp:.5,ArrowRight:.5,ArrowDown:-.5,ArrowLeft:-.5,PageUp:2,PageDown:-2}[e.key];
+  if(d){e.preventDefault();setT(S.t+d)}
+  if(e.key==='Home')setT(MIN);if(e.key==='End')setT(MAX);
+});
+$('plus').onclick=()=>setT(S.t+.5);$('minus').onclick=()=>setT(S.t-.5);
+function movePill(seg){
+  const on=seg.querySelector('button.on'),p=seg.querySelector('.pill');
+  p.style.width=on.offsetWidth+'px';p.style.transform=`translateX(${on.offsetLeft}px)`;
+}
+function bindSeg(id,cb){
+  const seg=$(id);
+  seg.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    seg.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+    movePill(seg);cb(b.dataset.v);
+  });
+  movePill(seg);
+}
+bindSeg('mode',v=>{S.mode=v;card.dataset.mode=v;card.style.setProperty('--accent',COLORS[v]);$('bg').style.setProperty('--accent',COLORS[v]);render()});
+bindSeg('fan',v=>{S.fan=v});
+$('eco').onchange=e=>{S.eco=e.target.checked;$('ecoNote').textContent=S.eco?'Saving ~12%':'Off';render()};
+$('sched').onchange=e=>{$('schedNote').textContent=e.target.checked?'06:30 · 21°':'Paused'};
+addEventListener('resize',()=>{movePill($('mode'));movePill($('fan'))});
+setInterval(()=>{
+  const p=phase(),fanBoost={auto:1,low:.8,med:1.1,high:1.35}[S.fan],rate=(S.eco?.06:.1)*fanBoost;
+  if(p==='heating')S.cur=Math.min(S.t,S.cur+rate);
+  else if(p==='cooling')S.cur=Math.max(S.t,S.cur-rate);
+  else if(p==='off')S.cur+=(17-S.cur)*.01;
+  S.cur=Math.round(S.cur*100)/100;
+  if(p==='heating'||p==='cooling'){S.kwh+=(S.eco?.007:.01)*fanBoost;S.hum+=(p==='cooling'?-.05:-.02)}
+  else S.hum+=(46-S.hum)*.02;
+  render();
+},1200);
+render();
+</script>
+</body>
+</html>
