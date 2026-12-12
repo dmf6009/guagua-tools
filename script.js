@@ -241,6 +241,38 @@
       .join("");
   }
 
+  function renderMatrix(suite) {
+    if (!isHome) return;
+    const heading = document.querySelector("#matrix-heading");
+    const table = document.querySelector(".bench-table");
+    if (!table) return;
+    if (heading) {
+      heading.textContent = `${suite.shortTitle} (${suite.models.length}-Model Scoreboard)`;
+    }
+    const thRubric = suite.rubric
+      .map((r) => `<th>${escapeHtml(r.label)}</th>`)
+      .join("");
+    const thead = table.querySelector("thead");
+    const tbody = table.querySelector("tbody");
+    if (thead) {
+      thead.innerHTML = `<tr><th>Model</th><th>Provider</th><th>Approach</th>${thRubric}<th>Avg</th><th>Engineering Observation</th></tr>`;
+    }
+    if (tbody) {
+      tbody.innerHTML = suite.models
+        .map((m) => {
+          const vals = suite.rubric.map((r) => m.scores?.[r.key] ?? 0);
+          const avg = vals.length
+            ? vals.reduce((a, b) => a + b, 0) / vals.length
+            : 0;
+          const tds = vals
+            .map((v) => `<td class="num">${v.toFixed(1)}</td>`)
+            .join("");
+          return `<tr><td><strong>${escapeHtml(m.name)}</strong></td><td>${escapeHtml(m.provider)}</td><td>${escapeHtml(m.tech)}</td>${tds}<td class="avg-cell">${avg.toFixed(2)}</td><td>${escapeHtml(m.note)}</td></tr>`;
+        })
+        .join("");
+    }
+  }
+
   function renderGrid(suite) {
     if (!gridEl) return;
     let visibleModels = [...suite.models];
@@ -391,6 +423,7 @@
     renderProviderFilters(suite);
     renderDuelPickers(suite);
     renderGrid(suite);
+    renderMatrix(suite);
     renderRubric(suite);
   }
 

@@ -1,15 +1,31 @@
 # Guagua Bench
 
-> Side-by-side visual AI model benchmarks running live in isolated browser sandboxes.
+> Independent visual AI model benchmarks comparing frontier LLMs side by side on identical single-file HTML/SVG/Canvas prompts.
 
-Guagua Bench (https://guagua-alvin.top/) compares frontier LLMs on identical single-file HTML/SVG/Canvas visual prompts—including synchronized playback, blind mode, 1v1 duel comparison, and full HTML source inspection.
+Canonical URL: https://guagua-alvin.top/
+Last updated: 2026-12-12
 
 ## Benchmark Suites
 
-- [Pelican Riding a Bicycle (2D Animation)](https://guagua-alvin.top/pelican-bicycle): 2D SVG/Canvas vector animation testing anatomy, pedal kinematics, spoked wheel rotation, and coastal parallax.
-- [Bouncing Balls in a Spinning Hexagon (2D Physics)](https://guagua-alvin.top/spinning-hexagon): Rotating polygon collision math, gravity, tangential wall impulse, and multi-ball containment.
-- [One-Shot Playable Arcade Games](https://guagua-alvin.top/one-shot-arcade): Complete interactive HTML5 micro-games with attract-mode AI and click-to-play controls.
-- [Interactive UI Craft](https://guagua-alvin.top/ui-dashboard): Single-file zero-framework interactive micro-UI widgets evaluating typography, spacing, and live state transitions.
+### 01. [Pelican Riding a Bicycle (2D Animation)](https://guagua-alvin.top/pelican-bicycle)
+- Category: 2D Animation · Vector & Canvas
+- Compared models (9): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek-V4-Pro (DeepSeek), Qwen4-Max (Alibaba), Grok 4.7 (xAI), Kimi K3.1 Pro (Moonshot AI), GLM-5.4 (Z.ai), MiniMax M4 (MiniMax)
+- Exact shared prompt: Create a single self-contained HTML file with a 2D animation of a pelican riding a bicycle along a breezy coastal road. The pelican must be clearly recognizable (long beak with throat pouch, wings gripping the handlebars, webbed feet pedaling). Animate rotating spoked wheels, crank & pedal linkage, synchronized leg movement, subtle body bobbing, and a parallax background. No external libraries or image URLs.
+
+### 02. [Bouncing Balls in a Spinning Hexagon (2D Physics)](https://guagua-alvin.top/spinning-hexagon)
+- Category: 2D Physics · Collision Math
+- Compared models (4): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek-V4-Pro (DeepSeek)
+- Exact shared prompt: Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.
+
+### 03. [One-Shot Playable Arcade Game (Interactive Gameplay)](https://guagua-alvin.top/one-shot-arcade)
+- Category: Interactive · Playable Games
+- Compared models (4): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek-V4-Pro (DeepSeek)
+- Exact shared prompt: Build a complete, playable retro arcade mini-game in a single HTML file with HTML5 Canvas. Include crisp controls (mouse/touch or keyboard), score tracking, particle effects, game-over/restart flow, and an automatic attract-mode demo until the player clicks inside the canvas. Zero external assets.
+
+### 04. [Interactive UI Reconstruction (Frontend Design & Craft)](https://guagua-alvin.top/ui-dashboard)
+- Category: Frontend Craft · Micro-UI
+- Compared models (4): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek-V4-Pro (DeepSeek)
+- Exact shared prompt: Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.
 
 ## Reference & Policies
 
@@ -19,3 +35,4 @@ Guagua Bench (https://guagua-alvin.top/) compares frontier LLMs on identical sin
 - [Privacy Policy](https://guagua-alvin.top/privacy)
 - [Terms of Use](https://guagua-alvin.top/terms)
 - [Cookie Policy](https://guagua-alvin.top/cookies)
+- [XML Sitemap](https://guagua-alvin.top/sitemap.xml)

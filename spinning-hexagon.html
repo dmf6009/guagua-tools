@@ -3,20 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Spinning Hexagon 2D Physics Benchmark | Guagua Bench</title>
-  <meta name="description" content="Compare how frontier AI models implement gravity, rotating polygon edge collisions, friction, and elastic ball bouncing inside a spinning hexagon.">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>Spinning Hexagon 2D Physics LLM Benchmark | Guagua Bench</title>
+  <meta name="description" content="Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.">
+  <meta name="author" content="Alvin Li">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="theme-color" content="#f7f5ed">
   <link rel="canonical" href="https://guagua-alvin.top/spinning-hexagon">
+  <link rel="alternate" hreflang="en" href="https://guagua-alvin.top/spinning-hexagon">
+  <link rel="alternate" hreflang="x-default" href="https://guagua-alvin.top/spinning-hexagon">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/data/benchmarks.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+  <meta property="og:site_name" content="Guagua Bench">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Spinning Hexagon 2D Physics LLM Benchmark | Guagua Bench">
+  <meta property="og:description" content="Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.">
+  <meta property="og:url" content="https://guagua-alvin.top/spinning-hexagon">
+  <meta property="og:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Guagua Bench — Visual AI Model Benchmarks Side by Side">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Spinning Hexagon 2D Physics LLM Benchmark | Guagua Bench">
+  <meta name="twitter:description" content="Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.">
+  <meta name="twitter:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <meta name="twitter:image:alt" content="Guagua Bench — Visual AI Model Benchmarks Side by Side">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guagua Bench","item":"https://guagua-alvin.top/"},{"@type":"ListItem","position":2,"name":"Bouncing Balls in a Spinning Hexagon (2D Physics)","item":"https://guagua-alvin.top/spinning-hexagon"}]},{"@type":"Dataset","name":"Bouncing Balls in a Spinning Hexagon (2D Physics)","description":"Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.","url":"https://guagua-alvin.top/spinning-hexagon","dateModified":"2026-12-12","inLanguage":"en","creator":{"@type":"Person","name":"Alvin Li","url":"https://github.com/dmf6009"},"keywords":["AI model benchmark","LLM visual evaluation","Spinning Hexagon Physics","Claude Opus 5.5","GPT-6.3 Astra","Gemini 4 Neon","DeepSeek-V4-Pro"]},{"@type":"ItemList","name":"Spinning Hexagon Physics — Compared Frontier Models","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"Claude Opus 5.5 (Anthropic) — Sub-step Canvas","description":"4x physics sub-stepping with luminous impact flashes along whichever hexagon edge was struck and smooth ribbon trails."},{"@type":"ListItem","position":2,"name":"GPT-6.3 Astra (OpenAI) — Rigid-Body Canvas","description":"High-contrast dark studio aesthetic with wall tangential velocity transfer, live kinetic energy readout, and click-to-drop spheres."},{"@type":"ListItem","position":3,"name":"Gemini 4 Neon (Google) — Neon Trail Canvas","description":"Pastel-neon spheres leaving fading comet arcs and expanding circular ripple rings whenever a ball ricochets off an edge."},{"@type":"ListItem","position":4,"name":"DeepSeek-V4-Pro (DeepSeek) — Vector Debug Canvas","description":"Analytical physics view drawing live velocity vectors, center-of-mass crosshair, and normal arrows on wall contact."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is the bouncing ball in a spinning hexagon a classic LLM benchmark?","acceptedAnswer":{"@type":"Answer","text":"Because it tests real 2D math rather than memorized boilerplate. A model must compute rotating polygon edge normals, calculate wall surface velocity from angular speed, resolve elastic restitution, and prevent tunneling through moving boundaries."}},{"@type":"Question","name":"Can I interact with the physics simulations directly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click anywhere inside any sandboxed hexagon canvas to spawn additional balls and test whether multi-ball collisions and wall containment remain stable."}},{"@type":"Question","name":"What failure modes commonly appear in weaker models?","acceptedAnswer":{"@type":"Answer","text":"Common failures include balls clipping outside the rotating hexagon corners, walls failing to impart tangential spin/friction, energy explosion that shoots balls off-screen, or jittering balls stuck inside edges."}}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#arena">Skip to comparison grid</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/" aria-label="Guagua Bench home"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
       <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a href="/pelican-bicycle">Pelican 2D</a>
@@ -32,9 +59,9 @@
   <main data-arena data-suite="spinning-hexagon">
     <section class="suite-hero">
       <p class="breadcrumbs"><a href="/">Home</a> / Benchmark 02 · Spinning Hexagon Physics</p>
-      <p class="section-kicker" id="arena-kicker">BENCHMARK 02 · 2D PHYSICS</p>
+      <p class="section-kicker" id="arena-kicker">BENCHMARK 02 · 2D Physics · Collision Math</p>
       <h1 id="arena-title">Bouncing Balls in a <em>Spinning Hexagon</em></h1>
-      <p class="suite-hero-desc" id="arena-subtitle">Side-by-side 2D physics simulation comparing wall containment, angular momentum transfer, and collision stability across frontier LLMs.</p>
+      <p class="suite-hero-desc" id="arena-subtitle">The canonical spatial reasoning &amp; physics simulation benchmark. Models must implement gravity, rotating polygon edge normals, elastic restitution, and ball-to-ball collisions without balls tunneling through the spinning walls.</p>
     </section>
 
     <section class="arena-section" id="arena" aria-label="Live benchmark arena">
@@ -43,7 +70,7 @@
           <span class="prompt-label"><span class="prompt-dot"></span> Exact Shared Prompt</span>
           <button class="btn btn-sm" id="copy-prompt-btn" type="button">Copy Prompt</button>
         </div>
-        <p class="prompt-body" id="prompt-body"></p>
+        <p class="prompt-body" id="prompt-body">Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.</p>
       </div>
 
       <div class="arena-toolbar">
@@ -72,17 +99,98 @@
       </div>
 
       <div class="model-grid" id="model-grid" aria-live="polite"></div>
+      <noscript><p class="model-note">Enable JavaScript to run the live interactive sandboxes, or review the complete pre-rendered comparison table below.</p></noscript>
+    </section>
+
+    <section class="seo-section" aria-labelledby="matrix-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Structured Comparison Matrix</p>
+          <h2 id="matrix-heading">Spinning Hexagon 2D Physics Comparison Table</h2>
+        </div>
+        <p>Side-by-side comparison of containment accuracy, angular wall impulse, visual feedback, and interactive click-to-spawn stability.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Provider</th>
+              <th>Approach</th>
+              <th>Containment</th><th>Physics</th><th>Visuals</th><th>Interactive</th>
+              <th>Avg</th>
+              <th>Engineering Observation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Claude Opus 5.5</strong></td><td>Anthropic</td><td>Sub-step Canvas</td><td class="num">9.7</td><td class="num">9.5</td><td class="num">9.4</td><td class="num">9.6</td><td class="avg-cell">9.55</td><td>4x physics sub-stepping with luminous impact flashes along whichever hexagon edge was struck and smooth ribbon trails.</td></tr>
+            <tr><td><strong>GPT-6.3 Astra</strong></td><td>OpenAI</td><td>Rigid-Body Canvas</td><td class="num">9.6</td><td class="num">9.7</td><td class="num">9.2</td><td class="num">9.5</td><td class="avg-cell">9.50</td><td>High-contrast dark studio aesthetic with wall tangential velocity transfer, live kinetic energy readout, and click-to-drop spheres.</td></tr>
+            <tr><td><strong>Gemini 4 Neon</strong></td><td>Google</td><td>Neon Trail Canvas</td><td class="num">9.5</td><td class="num">9.3</td><td class="num">9.6</td><td class="num">9.5</td><td class="avg-cell">9.47</td><td>Pastel-neon spheres leaving fading comet arcs and expanding circular ripple rings whenever a ball ricochets off an edge.</td></tr>
+            <tr><td><strong>DeepSeek-V4-Pro</strong></td><td>DeepSeek</td><td>Vector Debug Canvas</td><td class="num">9.8</td><td class="num">9.8</td><td class="num">9.1</td><td class="num">9.6</td><td class="avg-cell">9.57</td><td>Analytical physics view drawing live velocity vectors, center-of-mass crosshair, and normal arrows on wall contact.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="rubric-section" aria-labelledby="rubric-heading">
       <div class="rubric-box">
         <div>
           <p class="section-kicker">Scoring Rubric</p>
-          <h2 id="rubric-heading">Why spinning polygons break naive physics.</h2>
-          <p>Static bounding boxes are trivial, but rotating polygon walls require transforming into edge-normal coordinates, accounting for wall tangential velocity at the contact point, and sub-stepping so fast balls never escape.</p>
+          <h2 id="rubric-heading">Why spinning polygons break naive LLM physics.</h2>
+          <p>Static bounding boxes are trivial, but rotating polygon walls require transforming into edge-normal coordinates, transferring tangential wall velocity at the contact point, and sub-stepping so fast balls never tunnel out.</p>
           <a class="btn btn-primary" href="/one-shot-arcade">Next Suite: One-Shot Arcade →</a>
         </div>
-        <ol class="rubric-list" id="rubric-list"></ol>
+        <ol class="rubric-list" id="rubric-list">
+          <li><span>01 · Containment</span><h3>Zero Wall Tunneling</h3><p>Sub-stepped collision detection keeps every ball strictly inside the rotating hexagon.</p></li>
+          <li><span>02 · Physics</span><h3>Angular Wall Impulse</h3><p>Moving walls transfer realistic tangential momentum and bounce restitution.</p></li>
+          <li><span>03 · Visuals</span><h3>Clarity &amp; Feedback</h3><p>Crisp trails, wall impact flashes, and smooth 60fps canvas rendering.</p></li>
+          <li><span>04 · Interactive</span><h3>Controls &amp; Stability</h3><p>Supports click-to-spawn and remains numerically stable over long runs.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-labelledby="faq-heading">
+      <div class="faq-grid">
+        <div>
+          <p class="section-kicker">Suite FAQ</p>
+          <h2 id="faq-heading">Questions about Spinning Hexagon Physics</h2>
+          <p>How this benchmark tests frontier coding models and how to interpret the live sandbox results.</p>
+        </div>
+        <div class="faq-list">
+          <details><summary>Why is the bouncing ball in a spinning hexagon a classic LLM benchmark?</summary><p>Because it tests real 2D math rather than memorized boilerplate. A model must compute rotating polygon edge normals, calculate wall surface velocity from angular speed, resolve elastic restitution, and prevent tunneling through moving boundaries.</p></details>
+          <details><summary>Can I interact with the physics simulations directly?</summary><p>Yes. Click anywhere inside any sandboxed hexagon canvas to spawn additional balls and test whether multi-ball collisions and wall containment remain stable.</p></details>
+          <details><summary>What failure modes commonly appear in weaker models?</summary><p>Common failures include balls clipping outside the rotating hexagon corners, walls failing to impart tangential spin/friction, energy explosion that shoots balls off-screen, or jittering balls stuck inside edges.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-labelledby="related-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Continue Comparing</p>
+          <h2 id="related-heading">Explore other visual benchmarks.</h2>
+        </div>
+        <p>Every suite uses the same isolated sandbox architecture, blind voting mode, and full HTML source inspection. Read the <a href="/methodology" style="text-decoration:underline;color:var(--green)">evaluation methodology</a>.</p>
+      </div>
+      <div class="related-grid">
+        <a class="related-card" href="/pelican-bicycle">
+          <span>01 · 9 Models</span>
+          <h3>Pelican on a Bicycle</h3>
+          <p>Inspired by Simon Willison&#x27;s classic LLM visual test — upgraded to a full 2D animation prompt across 9 current frontier flagship models. Every…</p>
+          <b>Open benchmark →</b>
+        </a>
+        <a class="related-card" href="/one-shot-arcade">
+          <span>03 · 4 Models</span>
+          <h3>One-Shot Arcade Game</h3>
+          <p>Tests whether a model can ship a complete, responsive game loop in a single turn — input handling, collision rules, scoring, particles, and an…</p>
+          <b>Open benchmark →</b>
+        </a>
+        <a class="related-card" href="/ui-dashboard">
+          <span>04 · 4 Models</span>
+          <h3>Interactive UI Craft</h3>
+          <p>Evaluates typography, spatial hierarchy, color taste, and tactile micro-interactions from a single frontend prompt. Every card is a live,…</p>
+          <b>Open benchmark →</b>
+        </a>
       </div>
     </section>
   </main>
@@ -90,16 +198,25 @@
   <div class="modal-backdrop" id="inspect-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-panel">
       <div class="modal-head">
-        <div><h3 id="modal-title">Inspect Output</h3><div class="modal-head-meta" id="modal-meta"></div></div>
+        <div>
+          <h3 id="modal-title">Inspect Output</h3>
+          <div class="modal-head-meta" id="modal-meta"></div>
+        </div>
         <button class="btn btn-sm" id="modal-close-btn" type="button">Close ✕</button>
       </div>
       <div class="modal-body">
         <div class="modal-stage-col">
           <iframe id="modal-frame" title="Enlarged sandbox preview" sandbox="allow-scripts"></iframe>
-          <div class="modal-stage-bar"><span id="modal-file-label">sandbox.html</span><button class="btn btn-sm" id="modal-restart-btn" type="button">↻ Restart Sandbox</button></div>
+          <div class="modal-stage-bar">
+            <span id="modal-file-label">sandbox.html</span>
+            <button class="btn btn-sm" id="modal-restart-btn" type="button">↻ Restart Sandbox</button>
+          </div>
         </div>
         <div class="modal-code-col">
-          <div class="modal-code-tabs"><span class="prompt-label">Standalone HTML Source</span><button class="btn btn-sm" id="modal-copy-btn" type="button">Copy Code</button></div>
+          <div class="modal-code-tabs">
+            <span class="prompt-label">Standalone HTML Source</span>
+            <button class="btn btn-sm" id="modal-copy-btn" type="button">Copy Code</button>
+          </div>
           <pre class="modal-code-pre"><code id="modal-code"></code></pre>
           <div class="modal-notes" id="modal-notes"></div>
         </div>
@@ -114,10 +231,20 @@
         <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
       </div>
       <div class="footer-links" aria-label="Benchmarks">
-        <a href="/pelican-bicycle">Pelican 2D</a><a href="/spinning-hexagon">Hexagon Physics</a><a href="/one-shot-arcade">Arcade Games</a><a href="/ui-dashboard">UI Craft</a><a href="/methodology">Methodology</a><a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/sitemap.xml">Sitemap</a>
       </div>
       <div class="footer-links" aria-label="Site policies">
-        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
       </div>
       <div class="footer-meta">
         <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>

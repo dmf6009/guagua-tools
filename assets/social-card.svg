@@ -1,14 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <rect width="1200" height="630" fill="#f7f5ed"/>
-  <circle cx="1015" cy="84" r="270" fill="none" stroke="#d9d7cd" stroke-width="1.5"/>
-  <circle cx="1015" cy="84" r="215" fill="none" stroke="#d9d7cd" stroke-width="1.5"/>
-  <circle cx="1015" cy="84" r="160" fill="none" stroke="#d9d7cd" stroke-width="1.5"/>
-  <rect x="80" y="76" width="64" height="64" rx="32" fill="#d5ff66" stroke="#151712" stroke-width="3"/>
-  <text x="112" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" font-weight="800" fill="#151712">G</text>
-  <text x="164" y="117" font-family="system-ui,sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#151712">GUAGUA <tspan fill="#2a5842">BENCH</tspan></text>
-  <text x="80" y="276" font-family="system-ui,sans-serif" font-size="88" font-weight="800" letter-spacing="-4" fill="#151712">One prompt.</text>
-  <text x="80" y="372" font-family="Georgia,serif" font-style="italic" font-size="86" fill="#2a5842">Every model side by side.</text>
-  <text x="82" y="478" font-family="ui-monospace,monospace" font-size="21" letter-spacing="2" fill="#5d6259">PELICAN ON A BICYCLE · 2D PHYSICS · ARCADE GAMES · UI CRAFT</text>
-  <rect x="80" y="520" width="268" height="44" rx="22" fill="#151712"/>
-  <text x="214" y="548" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" font-weight="700" fill="#d5ff66">guagua-alvin.top</text>
+  <circle cx="1025" cy="90" r="275" fill="none" stroke="#d6d3c7" stroke-width="1.5"/>
+  <circle cx="1025" cy="90" r="220" fill="none" stroke="#d6d3c7" stroke-width="1.5"/>
+  <circle cx="1025" cy="90" r="165" fill="none" stroke="#d6d3c7" stroke-width="1.5"/>
+  <rect x="78" y="68" width="64" height="64" rx="32" fill="#d5ff66" stroke="#151712" stroke-width="3"/>
+  <text x="110" y="110" text-anchor="middle" font-family="Helvetica,Arial,sans-serif" font-size="28" font-weight="800" fill="#151712">G</text>
+  <text x="162" y="109" font-family="Helvetica,Arial,sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#151712">GUAGUA <tspan fill="#2a5842">BENCH</tspan></text>
+  <text x="78" y="258" font-family="Helvetica,Arial,sans-serif" font-size="86" font-weight="800" letter-spacing="-3" fill="#151712">One prompt.</text>
+  <text x="78" y="352" font-family="Georgia,serif" font-style="italic" font-size="82" fill="#2a5842">Every model side by side.</text>
+  <text x="80" y="438" font-family="Menlo,monospace" font-size="20" letter-spacing="1.5" fill="#151712">CLAUDE OPUS 5.5 · GPT-6.3 ASTRA · GEMINI 4 NEON · DEEPSEEK-V4-PRO · QWEN4-MAX</text>
+  <text x="80" y="478" font-family="Menlo,monospace" font-size="18" letter-spacing="1.5" fill="#5b6057">PELICAN ON A BICYCLE 2D · SPINNING HEXAGON · ARCADE GAMES · UI CRAFT</text>
+  <rect x="78" y="520" width="286" height="46" rx="23" fill="#151712"/>
+  <text x="221" y="549" text-anchor="middle" font-family="Menlo,monospace" font-size="17" font-weight="700" fill="#d5ff66">guagua-alvin.top</text>
 </svg>

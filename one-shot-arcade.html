@@ -3,20 +3,47 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>One-Shot Playable Arcade Game Benchmark | Guagua Bench</title>
-  <meta name="description" content="Play and compare single-file HTML5 Canvas arcade mini-games generated from one prompt across frontier AI models.">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <title>One-Shot Playable Arcade Game LLM Benchmark | Guagua Bench</title>
+  <meta name="description" content="Play and compare single-file HTML5 arcade games generated in one shot by Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro.">
+  <meta name="author" content="Alvin Li">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="theme-color" content="#f7f5ed">
   <link rel="canonical" href="https://guagua-alvin.top/one-shot-arcade">
+  <link rel="alternate" hreflang="en" href="https://guagua-alvin.top/one-shot-arcade">
+  <link rel="alternate" hreflang="x-default" href="https://guagua-alvin.top/one-shot-arcade">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="preload" href="/data/benchmarks.json" as="fetch" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+  <meta property="og:site_name" content="Guagua Bench">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="One-Shot Playable Arcade Game LLM Benchmark | Guagua Bench">
+  <meta property="og:description" content="Play and compare single-file HTML5 arcade games generated in one shot by Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro.">
+  <meta property="og:url" content="https://guagua-alvin.top/one-shot-arcade">
+  <meta property="og:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Guagua Bench — Visual AI Model Benchmarks Side by Side">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="One-Shot Playable Arcade Game LLM Benchmark | Guagua Bench">
+  <meta name="twitter:description" content="Play and compare single-file HTML5 arcade games generated in one shot by Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro.">
+  <meta name="twitter:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <meta name="twitter:image:alt" content="Guagua Bench — Visual AI Model Benchmarks Side by Side">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guagua Bench","item":"https://guagua-alvin.top/"},{"@type":"ListItem","position":2,"name":"One-Shot Playable Arcade Game (Interactive Gameplay)","item":"https://guagua-alvin.top/one-shot-arcade"}]},{"@type":"Dataset","name":"One-Shot Playable Arcade Game (Interactive Gameplay)","description":"Play and compare single-file HTML5 arcade games generated in one shot by Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro.","url":"https://guagua-alvin.top/one-shot-arcade","dateModified":"2026-12-12","inLanguage":"en","creator":{"@type":"Person","name":"Alvin Li","url":"https://github.com/dmf6009"},"keywords":["AI model benchmark","LLM visual evaluation","One-Shot Arcade Game","Claude Opus 5.5","GPT-6.3 Astra","Gemini 4 Neon","DeepSeek-V4-Pro"]},{"@type":"ItemList","name":"One-Shot Arcade Game — Compared Frontier Models","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"Claude Opus 5.5 (Anthropic) — Coast Runner","description":"Pelican Coast Runner: click or press Space to leap over beach crabs and tide barrels, with auto-jump attract mode when idle."},{"@type":"ListItem","position":2,"name":"GPT-6.3 Astra (OpenAI) — Neon Breakout","description":"Crisp Neon Brick Breaker with mouse-tracked paddle, multi-row glowing bricks, shattering spark particles, and combo counter."},{"@type":"ListItem","position":3,"name":"Gemini 4 Neon (Google) — Orbital Dodge","description":"Radial survival arcade where you steer a glowing orb along a ring to collect golden stars while dodging incoming meteor pulses."},{"@type":"ListItem","position":4,"name":"DeepSeek-V4-Pro (DeepSeek) — Lunar Lander","description":"Vector-line Lunar Lander with thruster flame physics, fuel & vertical velocity telemetry, and an autopilot landing loop."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I play the games inside the comparison grid?","acceptedAnswer":{"@type":"Answer","text":"Click directly inside any sandboxed canvas to take over from the built-in attract-mode AI. You can also click Inspect to play in a larger modal view or study the complete game loop code."}},{"@type":"Question","name":"Why test LLMs on one-shot playable games?","acceptedAnswer":{"@type":"Answer","text":"A working game requires tight coordination across rendering, delta-time physics, collision rules, input handling, and state resets—all inside a single self-contained file with zero external assets."}},{"@type":"Question","name":"Are the game sandboxes safe to run in my browser?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each game runs in a restricted iframe with sandbox=\"allow-scripts\" and a strict Content Security Policy blocking network exfiltration and parent-page access."}}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#arena">Skip to comparison grid</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="/" aria-label="Guagua Bench home"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
       <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a href="/pelican-bicycle">Pelican 2D</a>
@@ -32,9 +59,9 @@
   <main data-arena data-suite="one-shot-arcade">
     <section class="suite-hero">
       <p class="breadcrumbs"><a href="/">Home</a> / Benchmark 03 · One-Shot Arcade Game</p>
-      <p class="section-kicker" id="arena-kicker">BENCHMARK 03 · INTERACTIVE GAMEPLAY</p>
+      <p class="section-kicker" id="arena-kicker">BENCHMARK 03 · Interactive · Playable Games</p>
       <h1 id="arena-title">One-Shot Playable <em>Arcade Games</em></h1>
-      <p class="suite-hero-desc" id="arena-subtitle">Click inside any sandbox to take over from the built-in attract mode and test real game feel, hitboxes, and restart flow.</p>
+      <p class="suite-hero-desc" id="arena-subtitle">Tests whether a model can ship a complete, responsive game loop in a single turn — input handling, collision rules, scoring, particles, and an auto-play attract mode so every card feels alive immediately. Click any canvas to take over!</p>
     </section>
 
     <section class="arena-section" id="arena" aria-label="Live benchmark arena">
@@ -43,7 +70,7 @@
           <span class="prompt-label"><span class="prompt-dot"></span> Exact Shared Prompt</span>
           <button class="btn btn-sm" id="copy-prompt-btn" type="button">Copy Prompt</button>
         </div>
-        <p class="prompt-body" id="prompt-body"></p>
+        <p class="prompt-body" id="prompt-body">Build a complete, playable retro arcade mini-game in a single HTML file with HTML5 Canvas. Include crisp controls (mouse/touch or keyboard), score tracking, particle effects, game-over/restart flow, and an automatic attract-mode demo until the player clicks inside the canvas. Zero external assets.</p>
       </div>
 
       <div class="arena-toolbar">
@@ -61,7 +88,7 @@
       </div>
 
       <div class="blind-banner" id="blind-banner" hidden>
-        <span><strong>Blind Mode Active:</strong> Model identities are hidden and shuffled. Play each card and pick your favorite before revealing.</span>
+        <span><strong>Blind Mode Active:</strong> Model identities are hidden and shuffled. Pick your favorite without bias, then reveal.</span>
         <button class="btn btn-sm btn-primary" id="reveal-blind-btn" type="button">Reveal Models</button>
       </div>
 
@@ -72,17 +99,98 @@
       </div>
 
       <div class="model-grid" id="model-grid" aria-live="polite"></div>
+      <noscript><p class="model-note">Enable JavaScript to run the live interactive sandboxes, or review the complete pre-rendered comparison table below.</p></noscript>
+    </section>
+
+    <section class="seo-section" aria-labelledby="matrix-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Structured Comparison Matrix</p>
+          <h2 id="matrix-heading">One-Shot Arcade Game Comparison Table</h2>
+        </div>
+        <p>Every game runs an automatic attract-mode preview on load and hands control to you as soon as you click inside the canvas.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Model</th>
+              <th>Provider</th>
+              <th>Approach</th>
+              <th>Playability</th><th>Game Loop</th><th>Juice</th><th>Attract</th>
+              <th>Avg</th>
+              <th>Engineering Observation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Claude Opus 5.5</strong></td><td>Anthropic</td><td>Coast Runner</td><td class="num">9.5</td><td class="num">9.4</td><td class="num">9.5</td><td class="num">9.6</td><td class="avg-cell">9.50</td><td>Pelican Coast Runner: click or press Space to leap over beach crabs and tide barrels, with auto-jump attract mode when idle.</td></tr>
+            <tr><td><strong>GPT-6.3 Astra</strong></td><td>OpenAI</td><td>Neon Breakout</td><td class="num">9.6</td><td class="num">9.5</td><td class="num">9.3</td><td class="num">9.7</td><td class="avg-cell">9.53</td><td>Crisp Neon Brick Breaker with mouse-tracked paddle, multi-row glowing bricks, shattering spark particles, and combo counter.</td></tr>
+            <tr><td><strong>Gemini 4 Neon</strong></td><td>Google</td><td>Orbital Dodge</td><td class="num">9.3</td><td class="num">9.4</td><td class="num">9.6</td><td class="num">9.5</td><td class="avg-cell">9.45</td><td>Radial survival arcade where you steer a glowing orb along a ring to collect golden stars while dodging incoming meteor pulses.</td></tr>
+            <tr><td><strong>DeepSeek-V4-Pro</strong></td><td>DeepSeek</td><td>Lunar Lander</td><td class="num">9.4</td><td class="num">9.6</td><td class="num">9.2</td><td class="num">9.5</td><td class="avg-cell">9.43</td><td>Vector-line Lunar Lander with thruster flame physics, fuel &amp; vertical velocity telemetry, and an autopilot landing loop.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </section>
 
     <section class="rubric-section" aria-labelledby="rubric-heading">
       <div class="rubric-box">
         <div>
           <p class="section-kicker">Scoring Rubric</p>
-          <h2 id="rubric-heading">Shipping a real game loop in one turn.</h2>
-          <p>Playable games combine state machines, responsive input, collision tuning, visual feedback, and clean reset logic—exposing subtle bugs that never show up in static code snippets.</p>
+          <h2 id="rubric-heading">Shipping a complete playable game loop in one turn.</h2>
+          <p>Playable micro-games combine state machines, responsive pointer or keyboard controls, fair hitboxes, particle juice, and clean restart logic—exposing gameplay bugs that static code benchmarks miss.</p>
           <a class="btn btn-primary" href="/ui-dashboard">Next Suite: Interactive UI Craft →</a>
         </div>
-        <ol class="rubric-list" id="rubric-list"></ol>
+        <ol class="rubric-list" id="rubric-list">
+          <li><span>01 · Playability</span><h3>Responsive Controls</h3><p>Smooth mouse, touch, or keyboard responsiveness with fair hitboxes.</p></li>
+          <li><span>02 · Game Loop</span><h3>Rules &amp; Progression</h3><p>Clear scoring, escalating challenge, and clean win/restart transitions.</p></li>
+          <li><span>03 · Juice</span><h3>Visual Polish &amp; FX</h3><p>Particle bursts, readable HUD typography, and cohesive arcade art direction.</p></li>
+          <li><span>04 · Attract</span><h3>Self-Contained Loop</h3><p>Runs an automated preview cleanly and switches seamlessly into live player control.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-labelledby="faq-heading">
+      <div class="faq-grid">
+        <div>
+          <p class="section-kicker">Suite FAQ</p>
+          <h2 id="faq-heading">Questions about One-Shot Arcade Game</h2>
+          <p>How this benchmark tests frontier coding models and how to interpret the live sandbox results.</p>
+        </div>
+        <div class="faq-list">
+          <details><summary>How do I play the games inside the comparison grid?</summary><p>Click directly inside any sandboxed canvas to take over from the built-in attract-mode AI. You can also click Inspect to play in a larger modal view or study the complete game loop code.</p></details>
+          <details><summary>Why test LLMs on one-shot playable games?</summary><p>A working game requires tight coordination across rendering, delta-time physics, collision rules, input handling, and state resets—all inside a single self-contained file with zero external assets.</p></details>
+          <details><summary>Are the game sandboxes safe to run in my browser?</summary><p>Yes. Each game runs in a restricted iframe with sandbox=&quot;allow-scripts&quot; and a strict Content Security Policy blocking network exfiltration and parent-page access.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-labelledby="related-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Continue Comparing</p>
+          <h2 id="related-heading">Explore other visual benchmarks.</h2>
+        </div>
+        <p>Every suite uses the same isolated sandbox architecture, blind voting mode, and full HTML source inspection. Read the <a href="/methodology" style="text-decoration:underline;color:var(--green)">evaluation methodology</a>.</p>
+      </div>
+      <div class="related-grid">
+        <a class="related-card" href="/pelican-bicycle">
+          <span>01 · 9 Models</span>
+          <h3>Pelican on a Bicycle</h3>
+          <p>Inspired by Simon Willison&#x27;s classic LLM visual test — upgraded to a full 2D animation prompt across 9 current frontier flagship models. Every…</p>
+          <b>Open benchmark →</b>
+        </a>
+        <a class="related-card" href="/spinning-hexagon">
+          <span>02 · 4 Models</span>
+          <h3>Spinning Hexagon Physics</h3>
+          <p>The canonical spatial reasoning &amp; physics simulation benchmark. Models must implement gravity, rotating polygon edge normals, elastic…</p>
+          <b>Open benchmark →</b>
+        </a>
+        <a class="related-card" href="/ui-dashboard">
+          <span>04 · 4 Models</span>
+          <h3>Interactive UI Craft</h3>
+          <p>Evaluates typography, spatial hierarchy, color taste, and tactile micro-interactions from a single frontend prompt. Every card is a live,…</p>
+          <b>Open benchmark →</b>
+        </a>
       </div>
     </section>
   </main>
@@ -90,16 +198,25 @@
   <div class="modal-backdrop" id="inspect-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-panel">
       <div class="modal-head">
-        <div><h3 id="modal-title">Inspect Output</h3><div class="modal-head-meta" id="modal-meta"></div></div>
+        <div>
+          <h3 id="modal-title">Inspect Output</h3>
+          <div class="modal-head-meta" id="modal-meta"></div>
+        </div>
         <button class="btn btn-sm" id="modal-close-btn" type="button">Close ✕</button>
       </div>
       <div class="modal-body">
         <div class="modal-stage-col">
           <iframe id="modal-frame" title="Enlarged sandbox preview" sandbox="allow-scripts"></iframe>
-          <div class="modal-stage-bar"><span id="modal-file-label">sandbox.html</span><button class="btn btn-sm" id="modal-restart-btn" type="button">↻ Restart Sandbox</button></div>
+          <div class="modal-stage-bar">
+            <span id="modal-file-label">sandbox.html</span>
+            <button class="btn btn-sm" id="modal-restart-btn" type="button">↻ Restart Sandbox</button>
+          </div>
         </div>
         <div class="modal-code-col">
-          <div class="modal-code-tabs"><span class="prompt-label">Standalone HTML Source</span><button class="btn btn-sm" id="modal-copy-btn" type="button">Copy Code</button></div>
+          <div class="modal-code-tabs">
+            <span class="prompt-label">Standalone HTML Source</span>
+            <button class="btn btn-sm" id="modal-copy-btn" type="button">Copy Code</button>
+          </div>
           <pre class="modal-code-pre"><code id="modal-code"></code></pre>
           <div class="modal-notes" id="modal-notes"></div>
         </div>
@@ -114,10 +231,20 @@
         <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
       </div>
       <div class="footer-links" aria-label="Benchmarks">
-        <a href="/pelican-bicycle">Pelican 2D</a><a href="/spinning-hexagon">Hexagon Physics</a><a href="/one-shot-arcade">Arcade Games</a><a href="/ui-dashboard">UI Craft</a><a href="/methodology">Methodology</a><a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/sitemap.xml">Sitemap</a>
       </div>
       <div class="footer-links" aria-label="Site policies">
-        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
       </div>
       <div class="footer-meta">
         <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>

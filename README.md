@@ -38,8 +38,14 @@ The site is pure static HTML, CSS, and vanilla JavaScript. Every model output li
 }
 ```
 
-4. Optional: To support the parent toolbar's **Pause All / Resume All** buttons inside a custom capture, listen for `window.addEventListener("message", e => ...)` with `e.data.type === "guagua:pause"` and `"guagua:play"`. (**Replay All** and per-card **Restart** work automatically on any raw HTML file!)
-5. Commit and push to `main` — Cloudflare Pages deploys automatically.
+4. Run the zero-dependency SEO sync script to refresh pre-rendered comparison tables, JSON-LD structured data, `sitemap.xml`, and `llms.txt`:
+
+```bash
+python3 scripts/sync-seo.py
+```
+
+5. Optional: To support the parent toolbar's **Pause All / Resume All** buttons inside a custom capture, listen for `window.addEventListener("message", e => ...)` with `e.data.type === "guagua:pause"` and `"guagua:play"`. (**Replay All** and per-card **Restart** work automatically on any raw HTML file!)
+6. Commit and push to `main` — Cloudflare Pages deploys automatically.
 
 ## Games Subdomain
 

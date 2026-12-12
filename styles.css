@@ -1338,6 +1338,211 @@ main {
   font-size: 11px;
 }
 
+/* SEO Comparison Table, Editorial Analysis, FAQ & Cross-Links */
+.seo-section {
+  max-width: var(--max);
+  margin: 0 auto 72px;
+  padding: 0 28px;
+}
+
+.seo-head {
+  border-top: 1px solid var(--ink);
+  padding-top: 24px;
+  margin-bottom: 22px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: end;
+}
+
+.seo-head h2 {
+  font-size: clamp(26px, 3.6vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+
+.seo-head > p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 720px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.bench-table th,
+.bench-table td {
+  text-align: left;
+  padding: 13px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.bench-table th {
+  background: var(--ink);
+  color: #fff;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.bench-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.bench-table tbody tr:hover {
+  background: #faf8ef;
+}
+
+.bench-table td strong {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.bench-table .num {
+  font-family: var(--mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.bench-table .avg-cell {
+  font-family: var(--mono);
+  font-weight: 800;
+  color: var(--green);
+  white-space: nowrap;
+}
+
+.faq-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr);
+  gap: 56px;
+  border-top: 1px solid var(--ink);
+  padding-top: 28px;
+}
+
+.faq-grid h2 {
+  font-size: clamp(26px, 3.6vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+  margin: 0 0 12px;
+}
+
+.faq-grid > div > p {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.7;
+  margin: 0;
+}
+
+.faq-list {
+  border-top: 1px solid var(--line);
+}
+
+.faq-list details {
+  border-bottom: 1px solid var(--line);
+  padding: 16px 0;
+}
+
+.faq-list summary {
+  cursor: pointer;
+  font-weight: 750;
+  font-size: 15.5px;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-list summary::after {
+  content: "+";
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.faq-list details[open] summary::after {
+  content: "−";
+}
+
+.faq-list details p {
+  margin: 12px 0 4px;
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.72;
+}
+
+.related-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+
+.related-card {
+  padding: 22px;
+  background: var(--panel);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background 0.15s;
+}
+
+.related-card:hover {
+  background: #fdfbf2;
+}
+
+.related-card span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--green);
+}
+
+.related-card h3 {
+  margin: 4px 0 2px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+.related-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.related-card b {
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 12.5px;
+  color: var(--green);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
   .model-grid {
@@ -1345,6 +1550,14 @@ main {
   }
   .suite-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .related-grid {
+    grid-template-columns: 1fr;
+  }
+  .seo-head,
+  .faq-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
   }
   .rubric-box {
     grid-template-columns: 1fr;
@@ -1428,6 +1641,7 @@ main {
   .arena-section,
   .suites-overview,
   .rubric-section,
+  .seo-section,
   .suite-hero,
   .policy-page {
     padding-left: 18px;
