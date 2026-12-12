@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon Breaker — Arcade Cabinet 01</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden}
+  body{display:grid;place-items:center;background:#070813;color:#eeeaff;font-family:monospace}
+  main{width:min(94vw, calc(95dvh * 1.4), 1040px)}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:10/7;touch-action:none;cursor:crosshair;outline:none}
+  canvas:focus-visible{outline:2px solid #78fff0;outline-offset:3px}
+</style>
+</head>
+<body>
+<main>
+<canvas id="game" width="1000" height="700" tabindex="0" aria-label="Neon Breaker. Click to start. Move with the pointer or arrow keys. Press space to launch or restart.">
+Your browser needs Canvas to play Neon Breaker.
+</canvas>
+</main>
+<script>
+'use strict';
+const canvas = document.querySelector('#game'), ctx = canvas.getContext('2d');
+const W=1000,H=700,L=40,R=960,T=149,B=609;
+const mint='#71ffdd', pink='#ff67ad', muted='#8b81aa', white='#f4efff';
+const colors=['#ff64a5','#ff897e','#ffc476','#f8e884','#7cf4c4','#68c8ff'];
+let mode='demo', score=0, best=0, lives=3, wave=1, clock=0, last=0, shake=0;
+let bricks=[], particles=[], trail=[], attached=false, serve=0, clear=0, pointer=null;
+const pad={x:500,y:576,w:126,h:12}, ball={x:500,y:550,vx:0,vy:0,r:7};
+const keys=new Set();
+try {best=Number(localStorage.getItem('neon-breaker-best'))||0} catch {}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const digits=(v,n=5)=>String(v).padStart(n,'0');
+function resize(){
+  const rect=canvas.getBoundingClientRect(), d=Math.min(devicePixelRatio||1,2);
+  canvas.width=Math.max(1,Math.round(rect.width*d));
+  canvas.height=Math.max(1,Math.round(rect.height*d));
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
+}
+new ResizeObserver(resize).observe(canvas);
+function box(x,y,w,h,color,r=0,stroke=false){
+  ctx.beginPath();ctx.roundRect(x,y,w,h,r);
+  if(stroke){ctx.strokeStyle=color;ctx.stroke()}else{ctx.fillStyle=color;ctx.fill()}
+}
+function text(s,x,y,size,color=white,align='left',weight=500,spacing=0){
+  ctx.font=`${weight} ${size}px monospace`;ctx.fillStyle=color;
+  ctx.textAlign=align;ctx.textBaseline='middle';ctx.letterSpacing=spacing+'px';
+  ctx.fillText(s,x,y);ctx.letterSpacing='0px';
+}
+function board(){
+  bricks=[];
+  for(let row=0;row<6;row++)for(let col=0;col<12;col++){
+    bricks.push({x:65+col*73,y:180+row*26,w:67,h:19,c:colors[(row+wave-1)%6],row,on:true});
+  }
+}
+function launch(){
+  if(!attached)return;
+  attached=false;
+  const speed=Math.min(650,420+wave*25);
+  ball.vx=(Math.random()<.5?-1:1)*speed*.46;
+  ball.vy=-Math.sqrt(speed*speed-ball.vx*ball.vx);
+}
+function dock(delay){
+  attached=true;serve=delay;ball.x=pad.x;ball.y=pad.y-10;trail=[];
+}
+function reset(next){
+  mode=next;score=0;lives=3;wave=1;pad.x=500;particles=[];shake=0;clear=0;
+  board();dock(next==='demo'?.2:.7);
+  if(next==='demo'){ball.x=776;ball.y=468;attached=false;ball.vx=-190;ball.vy=-390}
+}
+function burst(x,y,c,count=15){
+  for(let i=0;i<count;i++){
+    const a=Math.random()*Math.PI*2, s=35+Math.random()*220, life=.22+Math.random()*.46;
+    particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,c,life,max:life,size:2+Math.random()*4});
+  }
+}
+function award(n){
+  score+=n;
+  if(mode==='play'&&score>best){
+    best=score;
+    try{localStorage.setItem('neon-breaker-best',best)}catch{}
+  }
+}
+function predicted(){
+  if(attached)return 500+Math.sin(clock*2)*170;
+  if(ball.vy<0)return ball.x+Math.sin(clock*3)*86;
+  const left=L+ball.r, span=R-L-ball.r*2;
+  let p=(ball.x+ball.vx*Math.max(0,(pad.y-ball.y)/ball.vy)-left)%(span*2);
+  if(p<0)p+=span*2;
+  return left+(p>span?span*2-p:p)+Math.sin(clock*2.7)*29;
+}
+function update(dt){
+  shake=Math.max(0,shake-dt*28);
+  for(const p of particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=180*dt;p.life-=dt}
+  particles=particles.filter(p=>p.life>0);
+  for(const t of trail)t.life-=dt;
+  trail=trail.filter(t=>t.life>0);
+  if(mode==='over')return;
+  if(mode==='demo')pad.x+=clamp(predicted()-pad.x,-620*dt,620*dt);
+  else{
+    const axis=Number(keys.has('ArrowRight')||keys.has('KeyD'))-Number(keys.has('ArrowLeft')||keys.has('KeyA'));
+    if(axis){pointer=null;pad.x+=axis*810*dt}
+    else if(pointer!==null)pad.x=pointer;
+  }
+  pad.x=clamp(pad.x,L+pad.w/2+4,R-pad.w/2-4);
+  if(clear>0){
+    clear-=dt;
+    if(clear<=0){wave++;board();dock(.85)}
+    return;
+  }
+  if(attached){
+    ball.x=pad.x;ball.y=pad.y-ball.r-3;
+    if((serve-=dt)<=0)launch();
+    return;
+  }
+  trail.push({x:ball.x,y:ball.y,life:.115});
+  const steps=Math.ceil(Math.hypot(ball.vx,ball.vy)*dt/4)||1;
+  for(let i=0;i<steps;i++){
+    const oldY=ball.y;
+    ball.x+=ball.vx*dt/steps;ball.y+=ball.vy*dt/steps;
+    if(ball.x<L+ball.r){ball.x=L+ball.r;ball.vx=Math.abs(ball.vx)}
+    if(ball.x>R-ball.r){ball.x=R-ball.r;ball.vx=-Math.abs(ball.vx)}
+    if(ball.y<T+ball.r){ball.y=T+ball.r;ball.vy=Math.abs(ball.vy)}
+    if(ball.vy>0&&oldY+ball.r<=pad.y&&ball.y+ball.r>=pad.y&&Math.abs(ball.x-pad.x)<pad.w/2+ball.r){
+      const angle=clamp((ball.x-pad.x)/(pad.w/2),-1,1)*1.12;
+      const speed=Math.min(830,Math.hypot(ball.vx,ball.vy)+14);
+      ball.y=pad.y-ball.r;ball.vx=Math.sin(angle)*speed;ball.vy=-Math.cos(angle)*speed;
+      burst(ball.x,pad.y,mint,8);
+    }
+    for(const b of bricks){
+      if(!b.on||ball.x+ball.r<b.x||ball.x-ball.r>b.x+b.w||ball.y+ball.r<b.y||ball.y-ball.r>b.y+b.h)continue;
+      b.on=false;
+      if(oldY+ball.r<=b.y||oldY-ball.r>=b.y+b.h)ball.vy*=-1;else ball.vx*=-1;
+      award((6-b.row)*10*wave);burst(b.x+b.w/2,b.y+b.h/2,b.c);shake=2.5;
+      if(bricks.every(b=>!b.on)){award(500*wave);clear=1.15;trail=[];return}
+      break;
+    }
+    if(ball.y>B+ball.r){
+      burst(ball.x,B-5,pink,24);shake=6;
+      if(mode==='demo'){dock(.55)}
+      else if(--lives===0){mode='over';trail=[]}
+      else dock(.95);
+      return;
+    }
+  }
+}
+function draw(){
+  box(0,0,W,H,'#100e20',25);
+  box(1,1,W-2,H-2,'#33274d',24,true);
+  text('◆',39,38,19,mint);
+  text('CHROMA SYSTEMS',66,38,13,mint,'left',700,2);
+  text('ARCADE CABINET  /  01',960,38,12,muted,'right',600,2);
+  text('NEON BREAKER',38,92,43,white,'left',900,-1);
+  for(const [x,label,val,c] of [[605,'SCORE',digits(score),mint],[754,'BEST',digits(best),white],[902,'BALLS',digits(lives,2),pink]]){
+    box(x-62,65,120,61,'#171329',9);
+    box(x-62,65,120,61,'#35284d',9,true);
+    text(label,x-2,81,10,muted,'center',700,2);
+    text(val,x-2,105,22,c,'center',800,1);
+  }
+  ctx.save();
+  ctx.beginPath();ctx.roundRect(L,T,R-L,B-T,14);ctx.clip();
+  const g=ctx.createLinearGradient(0,T,0,B);g.addColorStop(0,'#101329');g.addColorStop(.6,'#141126');g.addColorStop(1,'#201332');
+  ctx.fillStyle=g;ctx.fillRect(L,T,R-L,B-T);
+  ctx.strokeStyle='#26213e';ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let x=65;x<R;x+=29){ctx.moveTo(x,T);ctx.lineTo(x,B)}
+  for(let y=164;y<B;y+=29){ctx.moveTo(L,y);ctx.lineTo(R,y)}
+  ctx.stroke();
+  ctx.translate(Math.sin(clock*91)*shake,Math.cos(clock*83)*shake*.6);
+  for(const b of bricks)if(b.on){
+    ctx.shadowColor=b.c;ctx.shadowBlur=9;
+    box(b.x,b.y,b.w,b.h,b.c,4);ctx.shadowBlur=0;
+    box(b.x+4,b.y+3,b.w-8,2,'#ffffff75',1);
+    box(b.x+4,b.y+b.h-4,b.w-8,2,'#130f2840',1);
+  }
+  for(const p of particles){
+    ctx.globalAlpha=p.life/p.max;box(p.x,p.y,p.size,p.size,p.c,1);
+  }
+  for(const t of trail){
+    ctx.globalAlpha=t.life/.115*.34;box(t.x-3,t.y-3,6,6,mint,2);
+  }
+  ctx.globalAlpha=1;
+  ctx.shadowColor=mint;ctx.shadowBlur=17;
+  box(pad.x-pad.w/2,pad.y,pad.w,pad.h,mint,5);
+  ctx.shadowBlur=0;
+  box(pad.x-pad.w/2+7,pad.y+3,pad.w-14,2,'#effffb',1);
+  if(mode!=='over'&&clear<=0){
+    ctx.shadowColor=mint;ctx.shadowBlur=20;
+    box(ball.x-ball.r,ball.y-ball.r,14,14,'#f0fff9',7);ctx.shadowBlur=0;
+  }
+  ctx.restore();
+  box(L,T,R-L,B-T,'#473764',14,true);
+  if(mode!=='play'){
+    const demo=mode==='demo', y=demo?359:343;
+    ctx.shadowColor='#070613';ctx.shadowBlur=32;
+    box(293,y,414,168,'#120f23f5',14);ctx.shadowBlur=0;
+    box(293,y,414,168,'#594170',14,true);
+    text(demo?'●  ATTRACT MODE':'●  RUN COMPLETE',500,y+25,11,demo?pink:mint,'center',700,2);
+    text(demo?'BREAK THE GRID':'GAME OVER',500,y+61,30,white,'center',900,1);
+    text(demo?'Clear every brick. Keep the ball alive.':`FINAL SCORE  ${digits(score)}`,500,y+93,13,'#b7a9ce','center');
+    box(385,y+114,230,36,mint,5);
+    text(demo?'CLICK / TAP TO PLAY':'CLICK / TAP TO RETRY',500,y+133,12,'#102322','center',900,1);
+  }else if(clear>0){
+    box(342,401,316,65,'#120f23',10);
+    text('GRID CLEARED  +'+500*wave,500,433,19,mint,'center',800);
+  }
+  text('◆',41,642,12,mint);
+  text('SECTOR '+digits(wave,2),63,642,12,mint,'left',700,2);
+  text('←  →  /  MOUSE  /  TOUCH',500,642,12,'#b7a9ce','center',700,1);
+  text('BREAKOUT  /  V.01',959,642,11,muted,'right',600,1);
+  box(40,665,920,1,'#33274d');
+  for(let i=0;i<9;i++)box(40+i*9,675,5,3,i<3?mint:'#3b2e52',1);
+  text('CHROMA ARCADE SERIES',960,677,9,muted,'right',600,2);
+}
+function locate(e){
+  const r=canvas.getBoundingClientRect();
+  pointer=(e.clientX-r.left)*W/r.width;
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(e.button!==0)return;
+  canvas.focus({preventScroll:true});locate(e);
+  if(mode!=='play')reset('play');else launch();
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)locate(e)});
+window.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','KeyA','KeyD','Space','Enter'].includes(e.code))return;
+  e.preventDefault();keys.add(e.code);
+  if(!e.repeat&&(e.code==='Space'||e.code==='Enter')){
+    if(mode!=='play'){pointer=null;reset('play')}else launch();
+  }
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>keys.clear());
+function frame(now){
+  const dt=last?Math.min(.033,(now-last)/1000):0;last=now;clock+=dt;
+  update(dt);draw();requestAnimationFrame(frame);
+}
+resize();reset('demo');requestAnimationFrame(frame);
+</script>
+</body>
+</html>

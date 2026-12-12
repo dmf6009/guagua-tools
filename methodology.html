@@ -52,12 +52,8 @@
     <h2>1. Identical Frozen Prompts</h2>
     <p>Every model inside a suite receives the exact same single-turn prompt displayed at the top of the comparison page. Prompts explicitly prohibit external CDN libraries or remote image URLs so that every output is 100% self-contained and reproducible offline.</p>
 
-    <h2>2. Template Demos vs. Verified 1-Shot Captures</h2>
-    <p>Transparency matters. Every card carries an explicit provenance badge:</p>
-    <ul>
-      <li><strong>Template Demo:</strong> Hand-crafted baseline showcase used to demonstrate the comparison harness, visual styles, and interactive controls while raw model captures are being collected.</li>
-      <li><strong>1-Shot Capture:</strong> Unedited single-file HTML/SVG/Canvas output returned directly from a model's API or web interface on the first run—no follow-up debugging turns and no hand fixes.</li>
-    </ul>
+    <h2>2. Unedited 1-Shot Captures</h2>
+    <p>Every sandbox currently published on Guagua Bench carries the <strong>1-Shot Capture</strong> badge: an unedited single-file HTML/SVG/Canvas document returned directly from the model on its first run, with zero follow-up debugging turns and zero manual fixes. Objective telemetry (exact line count, real API generation latency, and rendering engine) is shown alongside each capture rather than synthetic numeric scores.</p>
 
     <h2>3. Sandboxed Isolation</h2>
     <p>Each model output is stored as an independent file under <code>/benchmarks/&lt;suite&gt;/&lt;model&gt;.html</code> and rendered inside a restricted <code>&lt;iframe sandbox="allow-scripts"&gt;</code> with a strict Content Security Policy (<code>connect-src 'none'</code>). Model outputs cannot make network requests, read parent page storage, or interfere with sibling sandboxes.</p>

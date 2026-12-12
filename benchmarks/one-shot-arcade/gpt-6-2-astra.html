@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apple Drop — Orchard Arcade</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#251326;color:#ffe7a7;font-family:"Courier New",monospace;display:grid;place-items:center}
+main{width:min(94vw,1100px,145vh);display:grid;gap:clamp(7px,1.4vh,16px)}
+header,footer,.status,.brand,.stats{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:2px solid #704153;padding-bottom:10px}
+.brand{gap:12px}
+.badge{font:bold 23px monospace;color:#32182e;background:#ffc267;padding:2px 7px;box-shadow:3px 3px #99504d}
+h1{font-size:clamp(14px,2.3vw,26px);letter-spacing:-1.5px;margin:0}
+small,footer,.status{font-weight:bold;font-size:clamp(8px,1vw,12px);letter-spacing:1.4px}
+header small{color:#c59799}
+.cab{padding:clamp(6px,1vw,12px);background:#583047;border:2px solid #a36a66;box-shadow:inset 0 0 0 3px #3e2036,0 6px #140e1b}
+.status{padding:0 3px 10px;min-height:30px;color:#f8ce9b}
+.stats{gap:clamp(10px,3vw,38px)}
+b{color:#fff1bc;font-size:1.2em}
+#mode{color:#ffb664}
+canvas{display:block;width:100%;aspect-ratio:2/1;background:#ffbc6a;image-rendering:pixelated;outline:none;touch-action:none;cursor:crosshair;border:3px solid #2b172b}
+footer{color:#bd9199;gap:6px}
+footer strong{color:#f5c098}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span class="badge">OA</span><h1>ORCHARD ARCADE</h1></div><small>FIELD SERIES &nbsp;/&nbsp; NO. 01</small></header>
+<section class="cab">
+<div class="status"><span id="mode">● ATTRACT MODE</span><div class="stats"><span>SCORE <b id="score">00000</b></span><span>BEST <b id="best">00000</b></span><span>LIFE <b id="life">♥♥♥</b></span></div></div>
+<canvas id="game" width="640" height="320" tabindex="0" aria-label="Apple Drop. Click to play. Move the basket with the pointer or arrow keys. Catch apples, avoid rotten fruit."></canvas>
+</section>
+<footer><span><strong>↔</strong> ARROWS / DRAG TO MOVE</span><span>FRESH FRUIT · HIGH SCORES</span></footer>
+</main>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d');
+const bg=document.createElement('canvas');bg.width=640;bg.height=320;
+const p=bg.getContext('2d');
+let seed=813;
+function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+function box(x,y,w,h,col,ctx=g){ctx.fillStyle=col;ctx.fillRect(Math.round(x),Math.round(y),w,h)}
+function poly(pts,col,ctx=p){ctx.fillStyle=col;ctx.beginPath();pts.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+function disk(x,y,r,col,ctx=p){
+ for(let j=-r;j<r;j+=2){let w=Math.floor(Math.sqrt(r*r-j*j)/2)*2;box(x-w,y+j,2*w,2,col,ctx)}
+}
+function landscape(){
+ const grad=p.createLinearGradient(0,0,0,240);
+ grad.addColorStop(0,'#ee7969');grad.addColorStop(.62,'#ffbd78');grad.addColorStop(1,'#ffe59a');p.fillStyle=grad;p.fillRect(0,0,640,320);
+ disk(485,79,46,'#ffe4a3');
+ for(let i=0;i<44;i++){let x=rand()*640,y=rand()*130;box(x,y,8+rand()*34,2,'#ffd598',p)}
+ for(let k=0;k<3;k++){
+ let pts=[[0,240]];for(let x=0;x<=648;x+=6)pts.push([x,Math.round((148+k*18+Math.sin(x/(47+k*8)+k*2)*14+Math.cos(x/24)*4)/3)*3]);pts.push([648,240]);poly(pts,['#d78c82','#bd7980','#965f77'][k]);
+ }
+ // Layered orchard rows and the little gambrel-roof barn.
+ for(let i=0;i<96;i++){let x=i*7,y=194+rand()*7;disk(x,y,5+Math.floor(rand()*4),'#79546b')}
+ box(0,200,640,58,'#e1a362',p);
+ for(let i=-8;i<14;i++)poly([[307+i*13,201],[312+i*13,201],[360+i*80,259],[323+i*80,259]],'#c88b58');
+ box(468,172,56,32,'#ab5658',p);
+ for(let x=470;x<524;x+=6)box(x,172,2,31,'#c77163',p);
+ poly([[461,175],[469,154],[481,145],[507,145],[520,154],[529,175]],'#603d53');
+ poly([[467,171],[474,155],[483,149],[504,149],[515,155],[522,171]],'#ad6665');
+ box(486,181,18,23,'#663e4d',p);box(493,156,7,8,'#60394d',p);
+ for(let i=0;i<22;i++){let x=i*32-4;box(x,225,33,4,'#87554b',p);box(x,235,33,3,'#87554b',p);box(x,219,5,26,'#714854',p);box(x,218,3,23,'#b2795a',p)}
+ box(0,247,640,73,'#af7455',p);box(0,248,640,6,'#dab165',p);
+ for(let i=0;i<850;i++){let x=rand()*640,y=254+rand()*68;box(x,y,2+rand()*8,2,rand()<.5?'#c68b5e':'#995f50',p)}
+ for(let side of [0,1]){
+ p.save();if(side){p.translate(640,0);p.scale(-1,1)}
+ poly([[0,24],[24,39],[22,100],[43,79],[50,80],[23,119],[19,206],[32,248],[0,252]],'#573548');
+ poly([[8,81],[15,85],[11,185],[17,240],[8,239]],'#90554c');
+ for(let i=0;i<55;i++){let x=rand()*108-16,y=rand()*62-15;if(x+y*.85>112)continue;
+ disk(x,y,12+Math.floor(rand()*10),'#49434b');disk(x-2,y-5,12,'#626044');disk(x-5,y-9,8,'#888047')}
+ for(let i=0;i<16;i++){let x=rand()*86,y=rand()*45;if(x+y>102)continue;disk(x,y,4,'#913e47');box(x-2,y-2,2,2,'#ffb36d',p)}
+ p.restore()}
+}
+landscape();
+let state='demo',basket=320,target=320,items=[],bits=[],points=0,lives=3,high=0,t=0,timer=0,flash=0;
+try{high=+(localStorage.appleDropBest||0)}catch{}
+const keys=new Set(),fmt=n=>String(n).padStart(5,'0');
+function hud(){
+ document.querySelector('#mode').textContent={demo:'● ATTRACT MODE',play:'● IN THE ORCHARD',over:'■ ROUND OVER'}[state];
+ document.querySelector('#score').textContent=fmt(points);document.querySelector('#best').textContent=fmt(high);
+ document.querySelector('#life').textContent='♥'.repeat(lives)+'♡'.repeat(3-lives)
+}
+function start(){state='play';items=[];bits=[];points=0;lives=3;timer=.2;basket=target=320;hud()}
+function aim(e){target=Math.max(24,Math.min(616,(e.clientX-c.getBoundingClientRect().left)*640/c.clientWidth))}
+c.onpointerdown=e=>{c.focus();c.setPointerCapture(e.pointerId);if(state!=='play')start();aim(e)};
+c.onpointermove=e=>{if(state==='play')aim(e)};
+onkeydown=e=>{if(['ArrowLeft','ArrowRight',' ','Enter','a','d'].includes(e.key)){e.preventDefault();keys.add(e.key);if(state==='over'&&(e.key===' '||e.key==='Enter'))start()}};
+onkeyup=e=>keys.delete(e.key);onblur=()=>keys.clear();
+function fruit(o){
+ let x=Math.round(o.x),y=Math.round(o.y),bad=o.bad;
+ box(x-1,y-12,3,6,'#543644');box(x+2,y-12,6,3,bad?'#857352':'#59663e');
+ let shape=['  ### ###  ',' ######### ','###########','###########',' ######### ','  #######  ','   ## ##   '];
+ shape.forEach((row,j)=>[...row].forEach((v,i)=>{if(v==='#')box(x-11+i*2,y-7+j*2,2,2,bad?(j>4?'#412b46':'#65516a'):(j>4?'#b03d44':'#e45442'))}));
+ if(bad){box(x-6,y-2,3,3,'#ddbc91');box(x+3,y-2,3,3,'#ddbc91')}else box(x-6,y-4,4,3,'#ffbe82')
+}
+function label(s,x,y,size,col){g.font=`bold ${size}px monospace`;g.textAlign='center';g.fillStyle=col;g.fillText(s,x,y)}
+function update(dt){
+ t+=dt;flash=Math.max(0,flash-dt);
+ if(state!=='over'){
+ timer-=dt;if(timer<=0){items.push({x:18+rand()*604,y:-13,v:55+rand()*24+Math.min(points*.09,82),bad:rand()<.19});timer=state==='demo'?.85:Math.max(.44,1.1-points*.001)}
+ if(state==='demo'){let f=items.find(v=>!v.bad);target=f?f.x:320+Math.sin(t)*100}
+ else if(keys.has('ArrowLeft')||keys.has('a'))target=basket-400*dt;
+ else if(keys.has('ArrowRight')||keys.has('d'))target=basket+400*dt;
+ target=Math.max(24,Math.min(616,target));basket+=Math.sign(target-basket)*Math.min(Math.abs(target-basket),dt*490);
+ for(let o of items){o.y+=o.v*dt;let caught=o.y>=270&&o.y<284&&Math.abs(o.x-basket)<27;
+ if(!caught&&o.y<304)continue;o.dead=true;
+ if(caught||!o.bad){let good=caught&&!o.bad;
+ for(let i=0;i<14;i++)bits.push({x:o.x,y:o.y,vx:(rand()-.5)*95,vy:-20-rand()*60,a:.55,col:good?'#ffe496':'#b74a50'});
+ if(state==='play'){if(good)points+=10;else{flash=.15;if(--lives<=0){state='over';high=Math.max(high,points);try{localStorage.appleDropBest=high}catch{}}}hud();if(state==='over')break}
+ }}
+ items=items.filter(v=>!v.dead)
+ }
+ bits.forEach(v=>{v.a-=dt;v.x+=v.vx*dt;v.y+=v.vy*dt;v.vy+=160*dt});bits=bits.filter(v=>v.a>0)
+}
+function render(){
+ g.drawImage(bg,0,0);items.forEach(fruit);
+ let x=Math.round(basket);
+ box(x-23,298,48,4,'#8e584c');box(x-21,278,42,16,'#613c42');box(x-18,293,36,4,'#613c42');
+ box(x-18,279,36,14,'#d89452');for(let i=-15;i<18;i+=7)box(x+i,280,2,13,'#a56548');
+ box(x-24,273,48,7,'#643d42');box(x-22,274,44,3,'#ffd084');box(x-19,287,38,3,'#7b4a43');
+ bits.forEach(v=>box(v.x,v.y,3,3,v.col));
+ if(state!=='play'){
+ let over=state==='over';
+ box(163,49,320,164,'#834e53');box(159,44,322,165,'#42253b');box(162,47,316,159,'#efa66b');box(165,50,310,153,'#43283c');
+ for(let a of [169,467])for(let b of [54,195])box(a,b,4,4,'#b57566');
+ label('—  FIELD SERIES  /  01  —',320,69,10,'#e6a889');
+ let title=over?'GAME OVER':'APPLE DROP';
+ label(title,322,117,47,'#a8564d');label(title,320,113,47,'#ffe5a2');
+ label(over?`HARVEST SCORE : ${fmt(points)}`:'Catch the apples. Dodge the rot.',320,137,12,'#f5c8a6');
+ box(222,151,196,30,'#281b2c');box(221,149,196,29,'#ffc071');
+ label(over?'▶  CLICK TO RESTART':'▶  CLICK TO PLAY',319,168,15,'#45273b');
+ label(over?'END OF HARVEST':'AUTOPLAY DEMONSTRATION',320,195,8,'#cf9894')
+ }
+ if(flash>0){g.fillStyle='rgba(255,106,96,.26)';g.fillRect(0,0,640,320)}
+}
+items=[{x:117,y:107,v:61,bad:false},{x:531,y:143,v:64,bad:false},{x:66,y:207,v:55,bad:true}];
+hud();let last=performance.now();
+function loop(now){update(Math.min(.04,(now-last)/1000));last=now;render();requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aether — Acoustic Focus Engine</title>
+  <style>
+    :root {
+      --bg-outer: #0b0d11;
+      --card-bg: #13161c;
+      --card-border: rgba(255, 255, 255, 0.08);
+      --surface: #1b1f27;
+      --surface-hover: #232833;
+      --text-primary: #f3f5f8;
+      --text-secondary: #8c95a6;
+      --text-muted: #565f70;
+      --accent: #e2a856;
+      --accent-glow: rgba(226, 168, 86, 0.22);
+      --accent-2: #56b4e2;
+      --success: #4cd98c;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 9px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    }
+
+    [data-preset="deep"] {
+      --accent: #e2a856;
+      --accent-glow: rgba(226, 168, 86, 0.22);
+    }
+    [data-preset="lucid"] {
+      --accent: #56c8e2;
+      --accent-glow: rgba(86, 200, 226, 0.22);
+    }
+    [data-preset="zen"] {
+      --accent: #7be29b;
+      --accent-glow: rgba(123, 226, 155, 0.22);
+    }
+    [data-preset="nebula"] {
+      --accent: #c586f7;
+      --accent-glow: rgba(197, 134, 247, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 0%, #1c222e 0%, var(--bg-outer) 72%);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    /* Ambient background halo */
+    .ambient-halo {
+      position: fixed;
+      width: 480px;
+      height: 480px;
+      border-radius: 50%;
+      background: var(--accent-glow);
+      filter: blur(100px);
+      pointer-events: none;
+      transition: background 0.7s ease, transform 0.7s ease;
+      z-index: 0;
+    }
+
+    /* Main Hardware-inspired Widget */
+    .widget {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 780px;
+      height: min(100%, 560px);
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius-lg);
+      box-shadow:
+        0 30px 70px -15px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      padding: 22px 24px;
+      gap: 18px;
+      overflow: hidden;
+    }
+
+    /* Header Bar */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 12px var(--accent);
+      transition: all 0.35s ease;
+    }
+
+    .widget[data-playing="false"] .status-dot {
+      background: var(--text-muted);
+      box-shadow: none;
+    }
+
+    .brand-title {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.04);
+      padding: 3px 8px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    /* Preset Pills */
+    .presets {
+      display: flex;
+      background: var(--surface);
+      padding: 3px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      gap: 2px;
+    }
+
+    .preset-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .preset-btn:hover {
+      color: var(--text-primary);
+    }
+
+    .preset-btn.active {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--accent);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Main Body Grid */
+    .body-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      min-height: 0;
+    }
+
+    /* Left Column: Visualizer & Frequency Readout */
+    .scope-panel {
+      background: #0d0f14;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: var(--radius-md);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      overflow: hidden;
+      box-shadow: inset 0 4px 24px rgba(0, 0, 0, 0.6);
+    }
+
+    .scope-grid-overlay {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+
+    canvas#scope {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .scope-top, .scope-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .scope-bottom {
+      align-items: flex-end;
+    }
+
+    .metric-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+    }
+
+    .metric-val {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .metric-val span {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 400;
+      margin-left: 2px;
+    }
+
+    .badge-wave {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 4px 9px;
+      border-radius: 6px;
+    }
+
+    /* Interactive XY Pad Hint */
+    .scope-interactive {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      cursor: crosshair;
+    }
+
+    /* Right Column: Acoustic Channels & Timer */
+    .controls-panel {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 0;
+    }
+
+    .mixer-card {
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex: 1;
+      gap: 10px;
+    }
+
+    .mixer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+
+    .slider-name {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .slider-readout {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    /* Custom Range Input */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #11141a;
+      border-radius: 99px;
+      outline: none;
+      position: relative;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--text-primary);
+      border: 3px solid var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      transition: transform 0.15s ease, border-color 0.3s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+
+    /* Footer Transport & Timer Bar */
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      gap: 16px;
+    }
+
+    .transport-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent);
+      color: #0b0d11;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 18px var(--accent-glow);
+      transition: all 0.2s ease;
+    }
+
+    .play-btn:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.07);
+    }
+
+    .play-btn:active {
+      transform: translateY(0);
+    }
+
+    .play-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+    }
+
+    .session-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .session-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .session-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .timer-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: #12151b;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      min-width: 82px;
+      text-align: center;
+    }
+
+    .step-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    @media (max-width: 640px) {
+      .widget {
+        height: 100%;
+        padding: 16px;
+        gap: 12px;
+      }
+      .body-grid {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1.05fr 1fr;
+        gap: 12px;
+      }
+      .brand-sub {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body data-preset="deep">
+
+  <div class="ambient-halo" id="halo"></div>
+
+  <main class="widget" id="widget" data-playing="true">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <span class="status-dot"></span>
+        <span class="brand-title">Aether // Synth</span>
+        <span class="brand-sub" id="audioStatus">OSC ACTIVE</span>
+      </div>
+      <nav class="presets" aria-label="Soundscape Presets">
+        <button class="preset-btn active" data-key="deep">Theta 6Hz</button>
+        <button class="preset-btn" data-key="lucid">Alpha 11Hz</button>
+        <button class="preset-btn" data-key="zen">Delta 3Hz</button>
+        <button class="preset-btn" data-key="nebula">Gamma 38Hz</button>
+      </nav>
+    </header>
+
+    <!-- Center Split Area -->
+    <section class="body-grid">
+      <!-- Live Oscilloscope -->
+      <div class="scope-panel">
+        <div class="scope-grid-overlay"></div>
+        <canvas id="scope"></canvas>
+        <div class="scope-interactive" id="xyPad" title="Drag across field to modulate harmonic phase"></div>
+
+        <div class="scope-top">
+          <div class="metric-group">
+            <span class="metric-label">Carrier Frequency</span>
+            <div class="metric-val" id="carrierVal">216.0<span>Hz</span></div>
+          </div>
+          <span class="badge-wave" id="phaseBadge">PHASE 0.42π</span>
+        </div>
+
+        <div class="scope-bottom">
+          <div class="metric-group">
+            <span class="metric-label">Binaural Offset</span>
+            <div class="metric-val" id="beatVal">+6.0<span>Hz</span></div>
+          </div>
+          <div class="metric-group" style="text-align: right;">
+            <span class="metric-label">Field Coherence</span>
+            <div class="metric-val" id="coherenceVal">94<span>%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Acoustic Channel Sliders -->
+      <div class="controls-panel">
+        <div class="mixer-card">
+          <div class="mixer-header">
+            <span>Harmonic Layers</span>
+            <span id="dbReadout">-4.2 dB</span>
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-meta">
+              <span class="slider-name">Fundamental Sine</span>
+              <span class="slider-readout" id="valSine">78%</span>
+            </div>
+            <input type="range" id="slSine" min="0" max="100" value="78" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-meta">
+              <span class="slider-name">Warm Tape Saturation</span>
+              <span class="slider-readout" id="valWarmth">42%</span>
+            </div>
+            <input type="range" id="slWarmth" min="0" max="100" value="42" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-meta">
+              <span class="slider-name">Sub-Bass Drone</span>
+              <span class="slider-readout" id="valDrone">64%</span>
+            </div>
+            <input type="range" id="slDrone" min="0" max="100" value="64" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-meta">
+              <span class="slider-name">Spatial Shimmer</span>
+              <span class="slider-readout" id="valShimmer">30%</span>
+            </div>
+            <input type="range" id="slShimmer" min="0" max="100" value="30" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Transport & Focus Timer -->
+    <footer class="footer">
+      <div class="transport-left">
+        <button class="play-btn" id="playBtn" aria-label="Toggle Engine">
+          <svg id="playIcon" viewBox="0 0 24 24">
+            <rect x="6" y="5" width="4" height="14" rx="1.5"></rect>
+            <rect x="14" y="5" width="4" height="14" rx="1.5"></rect>
+          </svg>
+        </button>
+        <div class="session-info">
+          <span class="session-title" id="sessionTitle">Deep Immersion Block</span>
+          <span class="session-sub">Drag oscilloscope to sculpt phase</span>
+        </div>
+      </div>
+
+      <div class="timer-controls">
+        <button class="step-btn" id="minusTime">-5m</button>
+        <div class="timer-display" id="timerDisplay">25:00</div>
+        <button class="step-btn" id="plusTime">+5m</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const presets = {
+      deep:   { title: "Deep Immersion Block", carrier: 216.0, beat: 6.0,  sine: 78, warmth: 42, drone: 64, shimmer: 30, color: "#e2a856" },
+      lucid:  { title: "Lucid Flow State",     carrier: 342.0, beat: 11.0, sine: 65, warmth: 28, drone: 45, shimmer: 68, color: "#56c8e2" },
+      zen:    { title: "Restorative Delta",    carrier: 144.0, beat: 3.0,  sine: 88, warmth: 70, drone: 82, shimmer: 15, color: "#7be29b" },
+      nebula: { title: "High-Cognition Gamma", carrier: 432.0, beat: 38.0, sine: 54, warmth: 50, drone: 38, shimmer: 86, color: "#c586f7" }
+    };
+
+    const state = {
+      playing: true,
+      preset: "deep",
+      carrier: 216.0,
+      beat: 6.0,
+      sine: 78,
+      warmth: 42,
+      drone: 64,
+      shimmer: 30,
+      phaseMod: 0.42,
+      secondsLeft: 25 * 60
+    };
+
+    // Elements
+    const widget = document.getElementById("widget");
+    const canvas = document.getElementById("scope");
+    const ctx = canvas.getContext("2d");
+    const playBtn = document.getElementById("playBtn");
+    const playIcon = document.getElementById("playIcon");
+    const audioStatus = document.getElementById("audioStatus");
+    const timerDisplay = document.getElementById("timerDisplay");
+
+    const slSine = document.getElementById("slSine");
+    const slWarmth = document.getElementById("slWarmth");
+    const slDrone = document.getElementById("slDrone");
+    const slShimmer = document.getElementById("slShimmer");
+
+    function updateUI() {
+      document.getElementById("carrierVal").innerHTML = `${state.carrier.toFixed(1)}<span>Hz</span>`;
+      document.getElementById("beatVal").innerHTML = `+${state.beat.toFixed(1)}<span>Hz</span>`;
+      document.getElementById("valSine").textContent = `${state.sine}%`;
+      document.getElementById("valWarmth").textContent = `${state.warmth}%`;
+      document.getElementById("valDrone").textContent = `${state.drone}%`;
+      document.getElementById("valShimmer").textContent = `${state.shimmer}%`;
+
+      const avg = (state.sine + state.warmth + state.drone + state.shimmer) / 4;
+      const db = (-18 + (avg / 100) * 16).toFixed(1);
+      document.getElementById("dbReadout").textContent = `${db} dB`;
+
+      const coherence = Math.min(99, Math.max(62, Math.round(100 - Math.abs(50 - state.warmth) * 0.4)));
+      document.getElementById("coherenceVal").innerHTML = `${coherence}<span>%</span>`;
+    }
+
+    // Sliders listener
+    [
+      [slSine, "sine"],
+      [slWarmth, "warmth"],
+      [slDrone, "drone"],
+      [slShimmer, "shimmer"]
+    ].forEach(([el, key]) => {
+      el.addEventListener("input", (e) => {
+        state[key] = Number(e.target.value);
+        updateUI();
+      });
+    });
+
+    // Preset switching
+    document.querySelectorAll(".preset-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        const key = btn.dataset.key;
+        const p = presets[key];
+        state.preset = key;
+        state.carrier = p.carrier;
+        state.beat = p.beat;
+        state.sine = p.sine;
+        state.warmth = p.warmth;
+        state.drone = p.drone;
+        state.shimmer = p.shimmer;
+
+        slSine.value = p.sine;
+        slWarmth.value = p.warmth;
+        slDrone.value = p.drone;
+        slShimmer.value = p.shimmer;
+        document.getElementById("sessionTitle").textContent = p.title;
+        document.body.setAttribute("data-preset", key);
+        updateUI();
+      });
+    });
+
+    // Interactive XY Oscilloscope Scrubbing
+    const xyPad = document.getElementById("xyPad");
+    let dragging = false;
+
+    function handlePointer(e) {
+      if (!dragging && e.type !== "pointerdown") return;
+      const rect = xyPad.getBoundingClientRect();
+      const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      state.phaseMod = (x * 1.8 + 0.1).toFixed(2);
+      state.carrier = Math.round((110 + (1 - y) * 360) * 10) / 10;
+      document.getElementById("phaseBadge").textContent = `PHASE ${state.phaseMod}π`;
+      updateUI();
+    }
+
+    xyPad.addEventListener("pointerdown", (e) => { dragging = true; handlePointer(e); });
+    window.addEventListener("pointermove", handlePointer);
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    // Play / Pause toggle
+    playBtn.addEventListener("click", () => {
+      state.playing = !state.playing;
+      widget.setAttribute("data-playing", state.playing);
+      audioStatus.textContent = state.playing ? "OSC ACTIVE" : "STANDBY";
+      playIcon.innerHTML = state.playing
+        ? '<rect x="6" y="5" width="4" height="14" rx="1.5"></rect><rect x="14" y="5" width="4" height="14" rx="1.5"></rect>'
+        : '<path d="M7 5.5v13l11-6.5-11-6.5z"></path>';
+    });
+
+    // Timer Logic
+    function renderTimer() {
+      const m = String(Math.floor(state.secondsLeft / 60)).padStart(2, "0");
+      const s = String(state.secondsLeft % 60).padStart(2, "0");
+      timerDisplay.textContent = `${m}:${s}`;
+    }
+
+    document.getElementById("minusTime").addEventListener("click", () => {
+      state.secondsLeft = Math.max(300, state.secondsLeft - 300);
+      renderTimer();
+    });
+
+    document.getElementById("plusTime").addEventListener("click", () => {
+      state.secondsLeft = Math.min(5400, state.secondsLeft + 300);
+      renderTimer();
+    });
+
+    setInterval(() => {
+      if (state.playing && state.secondsLeft > 0) {
+        state.secondsLeft--;
+        renderTimer();
+      }
+    }, 1000);
+
+    // Canvas Resize & Dual-Wave Animation
+    function resizeCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = canvas.clientWidth * dpr;
+      canvas.height = canvas.clientHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    let phase = 0;
+    function drawScope() {
+      const w = canvas.clientWidth;
+      const h = canvas.clientHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const color = presets[state.preset].color;
+      const amp = state.playing ? (state.sine / 100) * (h * 0.27) : 4;
+      const freq = 0.012 + (state.carrier / 25000);
+      const harmonic = state.warmth / 100;
+      const shimmer = state.shimmer / 100;
+
+      if (state.playing) {
+        phase += 0.035 + (state.beat * 0.0015);
+      }
+
+      // Secondary ghost wave (Binaural offset wave)
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 3) {
+        const y = h / 2 +
+          Math.sin(x * freq + phase * 1.2 + Number(state.phaseMod)) * (amp * 0.75) +
+          Math.cos(x * freq * 2.4 - phase) * (amp * 0.35 * shimmer);
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color + "44";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Primary carrier wave
+      ctx.beginPath();
+      for (let x = 0; x <= w; x += 2) {
+        const fundamental = Math.sin(x * freq + phase);
+        const overtone = Math.sin(x * freq * 3 + phase * 1.5) * (harmonic * 0.4);
+        const y = h / 2 + (fundamental + overtone) * amp;
+        x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 14;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      requestAnimationFrame(drawScope);
+    }
+
+    updateUI();
+    renderTimer();
+    drawScope();
+  </script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Retro Canvas Arcade</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#03040a;color:#d9fbff;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  body{display:flex;align-items:center;justify-content:center;padding:clamp(6px,2vw,18px)}
+  .shell{width:min(100%,960px);height:100%;max-height:760px;display:flex;flex-direction:column;gap:8px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(12px,2.5vw,18px);color:#7df9ff;text-shadow:0 0 10px #00eaff}
+  header small{color:#ff7ad9;font-size:.7em}
+  canvas{flex:1;min-height:0;width:100%;display:block;border:2px solid #1cf7ff;border-radius:14px;background:#050711;box-shadow:0 0 22px rgba(0,238,255,.45),inset 0 0 35px rgba(255,0,190,.12);touch-action:none;cursor:crosshair}
+  footer{font-size:clamp(10px,2vw,13px);text-align:center;color:#9bdde7;opacity:.9}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header><span>Neon Dodge</span><small>click / tap canvas to play</small></header>
+  <canvas id="game" aria-label="Retro arcade game"></canvas>
+  <footer>Move: mouse / touch or arrow keys / WASD · Restart: click or Enter</footer>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
+  let W = 900, H = 560, dpr = 1, last = 0, mode = "attract", score = 0, best = +(localStorage.ndBest || 0);
+  let player, bullets = [], gems = [], particles = [], stars = [], spawnT = 0, gemT = 0, shake = 0, demoT = 0;
+  const keys = Object.create(null), pointer = {x:0,y:0,active:false};
+
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    dpr = Math.min(devicePixelRatio || 1, 2);
+    W = Math.max(320, r.width); H = Math.max(240, r.height);
+    canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    makeStars();
+    if(!player) reset(true);
+    player.x = clamp(player.x, 24, W-24); player.y = clamp(player.y, 24, H-24);
+  }
+
+  function rand(a,b){ return a + Math.random()*(b-a); }
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function dist(a,b,c,d){ return Math.hypot(a-c,b-d); }
+
+  function makeStars(){
+    stars = Array.from({length: Math.floor(W*H/6500)}, () => ({
+      x:Math.random()*W, y:Math.random()*H, z:rand(.25,1), s:rand(.6,1.8)
+    }));
+  }
+
+  function reset(demo=false){
+    score = 0; bullets = []; gems = []; particles = []; spawnT = .25; gemT = .8; shake = 0;
+    player = {x:W*.5,y:H*.72,r:13,vx:0,vy:0,inv:demo?999:1.2,trail:0};
+    pointer.x = player.x; pointer.y = player.y; pointer.active = false;
+    for(let i=0;i<5;i++) addGem();
+  }
+
+  function startGame(){
+    mode = "play"; reset(false); burst(player.x, player.y, "#7df9ff", 32, 210);
+  }
+
+  function gameOver(){
+    mode = "over"; shake = 14; burst(player.x, player.y, "#ff3d81", 90, 360);
+    best = Math.max(best, Math.floor(score)); localStorage.ndBest = best;
+  }
+
+  function addBullet(){
+    const side = Math.floor(Math.random()*4);
+    let x,y;
+    if(side===0){x=rand(0,W);y=-25}else if(side===1){x=W+25;y=rand(0,H)}
+    else if(side===2){x=rand(0,W);y=H+25}else{x=-25;y=rand(0,H)}
+    const aimX = mode==="attract" ? player.x + rand(-130,130) : player.x;
+    const aimY = mode==="attract" ? player.y + rand(-130,130) : player.y;
+    const a = Math.atan2(aimY-y, aimX-x), sp = rand(120,210) + Math.min(score*.9,170);
+    bullets.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,r:rand(7,12),hue:rand(315,360),spin:rand(-5,5),rot:0});
+  }
+
+  function addGem(){
+    gems.push({x:rand(35,W-35),y:rand(45,H-35),r:9,pulse:rand(0,6.28)});
+  }
+
+  function burst(x,y,color,n=20,pow=160){
+    for(let i=0;i<n;i++){
+      const a = rand(0,Math.PI*2), sp = rand(pow*.18,pow);
+      particles.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:rand(.35,.9),max:.9,r:rand(1.5,4),color});
+    }
+  }
+
+  function update(dt){
+    demoT += dt;
+    for(const s of stars){ s.y += (22+s.z*70)*dt; if(s.y>H){s.y=0;s.x=Math.random()*W;} }
+    if(mode !== "over"){
+      score += dt * (mode==="play" ? 8 : 0);
+      spawnT -= dt; gemT -= dt;
+      const rate = Math.max(.18, .72 - score/900);
+      if(spawnT <= 0){ addBullet(); spawnT = rate * rand(.65,1.25); }
+      if(gemT <= 0 && gems.length < 7){ addGem(); gemT = rand(1.2,2.4); }
+      movePlayer(dt);
+      updateObjects(dt);
+    } else {
+      updateObjects(dt, true);
+    }
+    for(const p of particles){ p.life -= dt; p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .985; p.vy *= .985; }
+    particles = particles.filter(p => p.life > 0);
+    shake = Math.max(0, shake - 32*dt);
+  }
+
+  function movePlayer(dt){
+    let tx = player.x, ty = player.y, speed = 330;
+    if(mode === "attract"){
+      let target = gems[0] || {x:W/2,y:H/2}, danger = null, near = 999;
+      for(const b of bullets){ const d = dist(player.x,player.y,b.x,b.y); if(d<near){near=d;danger=b;} }
+      if(danger && near < 105){
+        const a = Math.atan2(player.y-danger.y, player.x-danger.x);
+        tx = player.x + Math.cos(a)*180; ty = player.y + Math.sin(a)*180; speed = 390;
+      } else { tx = target.x; ty = target.y; speed = 245; }
+    } else {
+      const kx = (keys.ArrowRight||keys.KeyD?1:0) - (keys.ArrowLeft||keys.KeyA?1:0);
+      const ky = (keys.ArrowDown||keys.KeyS?1:0) - (keys.ArrowUp||keys.KeyW?1:0);
+      if(kx || ky){
+        const l = Math.hypot(kx,ky); tx += kx/l*speed*dt; ty += ky/l*speed*dt; pointer.active = false;
+      } else if(pointer.active){ tx = pointer.x; ty = pointer.y; }
+    }
+    const dx = tx-player.x, dy = ty-player.y, l = Math.hypot(dx,dy);
+    if(l > 1){
+      const step = Math.min(l, speed*dt);
+      player.vx = dx/l*step/dt; player.vy = dy/l*step/dt;
+      player.x += dx/l*step; player.y += dy/l*step;
+    }
+    player.x = clamp(player.x, player.r+5, W-player.r-5);
+    player.y = clamp(player.y, player.r+5, H-player.r-5);
+    player.inv = Math.max(0, player.inv-dt);
+    player.trail -= dt;
+    if(player.trail <= 0){ particles.push({x:player.x,y:player.y,vx:rand(-20,20),vy:rand(20,60),life:.35,max:.35,r:rand(2,5),color:"#00eaff"}); player.trail=.025; }
+  }
+
+  function updateObjects(dt, dead=false){
+    for(const b of bullets){ b.x += b.vx*dt; b.y += b.vy*dt; b.rot += b.spin*dt; }
+    bullets = bullets.filter(b => b.x>-80 && b.x<W+80 && b.y>-80 && b.y<H+80);
+    for(const g of gems) g.pulse += dt*5;
+    if(!dead){
+      for(let i=gems.length-1;i>=0;i--){
+        const g = gems[i];
+        if(dist(player.x,player.y,g.x,g.y) < player.r+g.r+3){
+          score += mode==="play" ? 75 : 0; burst(g.x,g.y,"#ffe66d",28,190); gems.splice(i,1); addGem();
+        }
+      }
+      if(player.inv <= 0){
+        for(const b of bullets){
+          if(dist(player.x,player.y,b.x,b.y) < player.r+b.r-2){
+            if(mode === "play") gameOver();
+            else { burst(player.x,player.y,"#7df9ff",30,200); player.x=W*.5; player.y=H*.72; bullets=[]; }
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  function draw(){
+    ctx.save();
+    ctx.clearRect(0,0,W,H);
+    if(shake) ctx.translate(rand(-shake,shake), rand(-shake,shake));
+    const grd = ctx.createRadialGradient(W*.5,H*.55,20,W*.5,H*.5,Math.max(W,H)*.75);
+    grd.addColorStop(0,"#101637"); grd.addColorStop(.55,"#060817"); grd.addColorStop(1,"#02030a");
+    ctx.fillStyle = grd; ctx.fillRect(-30,-30,W+60,H+60);
+    drawGrid(); drawStars(); drawGems(); drawBullets(); drawParticles(); drawPlayer(); drawHUD();
+    if(mode !== "play") drawOverlay();
+    ctx.restore();
+  }
+
+  function drawGrid(){
+    ctx.save(); ctx.globalAlpha=.22; ctx.strokeStyle="#19f7ff"; ctx.lineWidth=1;
+    const gap=42, off=(performance.now()/35)%gap;
+    for(let x=-gap;x<W+gap;x+=gap){ctx.beginPath();ctx.moveTo(x+off,0);ctx.lineTo(x-80+off,H);ctx.stroke();}
+    for(let y=0;y<H;y+=gap){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    ctx.restore();
+  }
+
+  function drawStars(){
+    ctx.save();
+    for(const s of stars){ ctx.globalAlpha=s.z; ctx.fillStyle=s.z>.7?"#dffcff":"#6ba7ff"; ctx.fillRect(s.x,s.y,s.s,s.s); }
+    ctx.restore();
+  }
+
+  function drawPlayer(){
+    if(mode==="over") return;
+    ctx.save(); ctx.translate(player.x,player.y);
+    const blink = player.inv>0 && Math.floor(performance.now()/90)%2;
+    ctx.globalAlpha = blink ? .45 : 1;
+    ctx.shadowBlur=22; ctx.shadowColor="#00eaff"; ctx.fillStyle="#7df9ff";
+    ctx.beginPath(); ctx.moveTo(0,-18); ctx.lineTo(15,14); ctx.lineTo(0,8); ctx.lineTo(-15,14); ctx.closePath(); ctx.fill();
+    ctx.shadowBlur=0; ctx.fillStyle="#fff"; ctx.fillRect(-3,-7,6,10);
+    ctx.strokeStyle="#ff7ad9"; ctx.lineWidth=2; ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawBullets(){
+    for(const b of bullets){
+      ctx.save(); ctx.translate(b.x,b.y); ctx.rotate(b.rot);
+      ctx.shadowBlur=18; ctx.shadowColor="#ff2f92"; ctx.fillStyle=`hsl(${b.hue} 100% 60%)`;
+      ctx.beginPath();
+      for(let i=0;i<6;i++){const a=i*Math.PI/3; ctx.lineTo(Math.cos(a)*b.r,Math.sin(a)*b.r);}
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#ffd1e8"; ctx.fillRect(-2,-2,4,4); ctx.restore();
+    }
+  }
+
+  function drawGems(){
+    for(const g of gems){
+      const r = g.r + Math.sin(g.pulse)*2;
+      ctx.save(); ctx.translate(g.x,g.y); ctx.rotate(g.pulse*.35);
+      ctx.shadowBlur=18; ctx.shadowColor="#ffe66d"; ctx.fillStyle="#ffe66d";
+      ctx.beginPath(); ctx.moveTo(0,-r); ctx.lineTo(r,0); ctx.lineTo(0,r); ctx.lineTo(-r,0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle="#fff7bd"; ctx.fillRect(-2,-2,4,4); ctx.restore();
+    }
+  }
+
+  function drawParticles(){
+    ctx.save();
+    for(const p of particles){
+      ctx.globalAlpha = Math.max(0,p.life/p.max);
+      ctx.fillStyle = p.color; ctx.shadowBlur=10; ctx.shadowColor=p.color;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawHUD(){
+    ctx.save(); ctx.font="700 18px ui-monospace,monospace"; ctx.textBaseline="top";
+    ctx.fillStyle="#d9fbff"; ctx.shadowBlur=10; ctx.shadowColor="#00eaff";
+    ctx.fillText("SCORE " + String(Math.floor(score)).padStart(5,"0"), 18, 16);
+    ctx.textAlign="right"; ctx.fillStyle="#ff9be5"; ctx.fillText("BEST " + String(best).padStart(5,"0"), W-18, 16);
+    ctx.restore();
+  }
+
+  function drawOverlay(){
+    ctx.save();
+    ctx.fillStyle="rgba(0,0,0,.42)"; ctx.fillRect(0,0,W,H);
+    ctx.textAlign="center"; ctx.shadowBlur=18;
+    if(mode==="attract"){
+      ctx.shadowColor="#00eaff"; ctx.fillStyle="#7df9ff"; ctx.font=`900 ${Math.min(54,W*.09)}px ui-monospace,monospace`;
+      ctx.fillText("NEON DODGE", W/2, H*.36);
+      ctx.font=`700 ${Math.min(22,W*.04)}px ui-monospace,monospace`; ctx.fillStyle="#ffe66d";
+      ctx.fillText("ATTRACT MODE DEMO", W/2, H*.48);
+      ctx.fillStyle="#ffffff"; ctx.fillText("CLICK / TAP INSIDE CANVAS TO START", W/2, H*.58);
+    } else {
+      ctx.shadowColor="#ff2f92"; ctx.fillStyle="#ff7ad9"; ctx.font=`900 ${Math.min(56,W*.09)}px ui-monospace,monospace`;
+      ctx.fillText("GAME OVER", W/2, H*.36);
+      ctx.font=`700 ${Math.min(23,W*.042)}px ui-monospace,monospace`; ctx.fillStyle="#fff";
+      ctx.fillText("SCORE " + Math.floor(score) + "   BEST " + best, W/2, H*.49);
+      ctx.fillStyle="#7df9ff"; ctx.fillText("CLICK / TAP OR ENTER TO RESTART", W/2, H*.59);
+    }
+    ctx.restore();
+  }
+
+  function loop(t){
+    const dt = Math.min(.033, (t-last)/1000 || .016); last = t;
+    update(dt); draw(); requestAnimationFrame(loop);
+  }
+
+  function pos(e){
+    const r = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; pointer.active = true;
+  }
+
+  canvas.addEventListener("pointerdown", e => {
+    pos(e);
+    if(mode !== "play") startGame();
+    canvas.setPointerCapture?.(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => { if(mode==="play") pos(e); });
+  window.addEventListener("keydown", e => {
+    keys[e.code] = true;
+    if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space"].includes(e.code)) e.preventDefault();
+    if((e.code==="Enter" || e.code==="Space") && mode!=="play") startGame();
+  });
+  window.addEventListener("keyup", e => keys[e.code] = false);
+  window.addEventListener("resize", resize);
+
+  resize(); reset(true); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

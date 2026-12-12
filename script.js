@@ -247,27 +247,18 @@
     const table = document.querySelector(".bench-table");
     if (!table) return;
     if (heading) {
-      heading.textContent = `${suite.shortTitle} (${suite.models.length}-Model Scoreboard)`;
+      heading.textContent = `${suite.shortTitle} (${suite.models.length} Real 1-Shot Captures)`;
     }
-    const thRubric = suite.rubric
-      .map((r) => `<th>${escapeHtml(r.label)}</th>`)
-      .join("");
     const thead = table.querySelector("thead");
     const tbody = table.querySelector("tbody");
     if (thead) {
-      thead.innerHTML = `<tr><th>Model</th><th>Provider</th><th>Approach</th>${thRubric}<th>Avg</th><th>Engineering Observation</th></tr>`;
+      thead.innerHTML = `<tr><th>Model</th><th>Provider</th><th>Engine</th><th>Generated Artifact</th><th>Lines</th><th>Latency</th><th>Capture</th></tr>`;
     }
     if (tbody) {
       tbody.innerHTML = suite.models
         .map((m) => {
-          const vals = suite.rubric.map((r) => m.scores?.[r.key] ?? 0);
-          const avg = vals.length
-            ? vals.reduce((a, b) => a + b, 0) / vals.length
-            : 0;
-          const tds = vals
-            .map((v) => `<td class="num">${v.toFixed(1)}</td>`)
-            .join("");
-          return `<tr><td><strong>${escapeHtml(m.name)}</strong></td><td>${escapeHtml(m.provider)}</td><td>${escapeHtml(m.tech)}</td>${tds}<td class="avg-cell">${avg.toFixed(2)}</td><td>${escapeHtml(m.note)}</td></tr>`;
+          const lat = m.latencySec != null ? `${m.latencySec.toFixed(1)}s` : "Direct";
+          return `<tr><td><strong>${escapeHtml(m.name)}</strong></td><td>${escapeHtml(m.provider)}</td><td>${escapeHtml(m.tech)}</td><td>${escapeHtml(m.artifactTitle || m.note)}</td><td class="num">${m.codeLines}</td><td class="num">${lat}</td><td class="avg-cell">1-Shot</td></tr>`;
         })
         .join("");
     }
@@ -315,13 +306,18 @@
             ? `<span class="badge badge-verified">1-Shot Capture</span>`
             : `<span class="badge badge-demo">Template Demo</span>`;
 
-        const scoreChips = suite.rubric
-          .map((r) => {
-            const val = model.scores?.[r.key];
-            return `<div class="score-chip"><span>${escapeHtml(r.label)}</span><strong>${
-              val !== undefined ? val.toFixed(1) : "—"
-            }</strong></div>`;
-          })
+        const latencyLabel =
+          model.latencySec != null ? `${model.latencySec.toFixed(1)}s` : "Direct";
+        const telemetryChips = [
+          { label: "Lines", value: String(model.codeLines) },
+          { label: "Latency", value: latencyLabel },
+          { label: "Engine", value: model.tech.replace("HTML5 ", "") },
+          { label: "Mode", value: model.status === "captured" ? "1-Shot" : "Demo" },
+        ]
+          .map(
+            (chip) =>
+              `<div class="score-chip"><span>${escapeHtml(chip.label)}</span><strong>${escapeHtml(chip.value)}</strong></div>`
+          )
           .join("");
 
         return `<article class="model-card${isVoted ? " voted" : ""}" data-model-id="${escapeHtml(model.id)}">
@@ -344,7 +340,7 @@
           </div>
           <div class="model-card-body">
             <p class="model-note">${escapeHtml(model.note)}</p>
-            <div class="score-row" aria-label="Rubric scores">${scoreChips}</div>
+            <div class="score-row" aria-label="Capture telemetry">${telemetryChips}</div>
             <div class="model-card-actions">
               <div class="card-btn-group">
                 <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
@@ -353,7 +349,7 @@
                   isVoted ? "★ Picked" : "☆ Pick Best"
                 }</button>
               </div>
-              <span class="model-metrics">~${model.codeLines} lines</span>
+              <span class="model-metrics">${escapeHtml(model.capturedAt || "2026-12-12")}</span>
             </div>
           </div>
         </article>`;

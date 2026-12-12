@@ -16,23 +16,23 @@ ADSENSE_CLIENT = "ca-pub-3191558815455000"
 
 SUITE_SEO = {
     "pelican-bicycle": {
-        "title": "Pelican Riding a Bicycle 2D Benchmark (9 LLMs) | Guagua Bench",
-        "description": "Compare 9 frontier AI models — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, DeepSeek-V4-Pro & more — animating a pelican riding a bicycle side by side.",
+        "title": "Pelican Riding a Bicycle 2D Benchmark (12 LLMs) | Guagua Bench",
+        "description": "Compare 12 real 1-shot AI model captures — GPT-6.2 Astra, GPT-6.2 Sol, Gemini 4 Neon & Argon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M3.",
         "h1_html": "Pelican Riding a Bicycle <em>(2D Animation)</em>",
         "rubric_heading": "What makes a pelican on a bicycle hard for LLMs?",
         "rubric_copy": "Drawing a static bird is easy; coordinating biological anatomy (long beak, throat pouch, wing-to-handlebar reach) with mechanical geometry (frame triangle, rotating crank, spoked wheels, and synchronized pedaling) exposes spatial reasoning gaps immediately.",
         "next_href": "/spinning-hexagon",
         "next_label": "Next Suite: Hexagon Physics →",
-        "table_heading": "9-Model Pelican 2D Animation Comparison Table",
-        "table_intro": "Structured summary of every frontier model currently compared in this suite, including rendering approach, approximate single-file line count, and rubric breakdown.",
+        "table_heading": "12-Model Pelican 2D Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try outputs captured on December 12, 2026 using the exact same frozen prompt—showing real output line count, generation latency, and rendering engine.",
         "faqs": [
             (
                 "What is the Pelican Riding a Bicycle LLM benchmark?",
                 "Popularized by Simon Willison as a quick SVG drawing test for language models, the Pelican Riding a Bicycle challenge tests whether an LLM truly understands 2D spatial composition. Guagua Bench extends it into a full 2D animation prompt requiring rotating spoked wheels, crank-to-leg kinematics, recognizable pelican anatomy, and coastal parallax motion in one self-contained HTML file."
             ),
             (
-                "Which frontier AI models are compared on the Pelican 2D animation page?",
-                "The suite compares 9 leading frontier models side by side: Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek-V4-Pro (DeepSeek), Qwen4-Max (Alibaba), Grok 4.7 (xAI), Kimi K3.1 Pro (Moonshot AI), GLM-5.4 (Z.ai), and MiniMax M4 (MiniMax)."
+                "Are these Pelican 2D animations real model outputs?",
+                "Yes. All 12 sandboxes on this page are genuine, unedited single-shot (1-Shot) HTML outputs captured on December 12, 2026 from GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Neon, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3."
             ),
             (
                 "How does Blind Mode work in Guagua Bench?",
@@ -40,20 +40,20 @@ SUITE_SEO = {
             ),
             (
                 "Can I inspect the exact HTML, SVG, and Canvas source code?",
-                "Yes. Every card includes an Inspect button that opens an enlarged live sandbox alongside the complete standalone HTML file with one-click copy."
+                "Yes. Every card includes an Inspect button that opens an enlarged live sandbox alongside the complete standalone HTML file returned by the model with one-click copy."
             ),
         ],
     },
     "spinning-hexagon": {
         "title": "Spinning Hexagon 2D Physics LLM Benchmark | Guagua Bench",
-        "description": "Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.",
+        "description": "Real 1-shot 2D physics benchmark comparing GPT-6.2 Astra, Gemini 4 Neon, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4 on a rotating hexagon.",
         "h1_html": "Bouncing Balls in a <em>Spinning Hexagon</em>",
         "rubric_heading": "Why spinning polygons break naive LLM physics.",
         "rubric_copy": "Static bounding boxes are trivial, but rotating polygon walls require transforming into edge-normal coordinates, transferring tangential wall velocity at the contact point, and sub-stepping so fast balls never tunnel out.",
         "next_href": "/one-shot-arcade",
         "next_label": "Next Suite: One-Shot Arcade →",
-        "table_heading": "Spinning Hexagon 2D Physics Comparison Table",
-        "table_intro": "Side-by-side comparison of containment accuracy, angular wall impulse, visual feedback, and interactive click-to-spawn stability.",
+        "table_heading": "6-Model Spinning Hexagon Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try HTML5 Canvas physics simulations captured on December 12, 2026 with objective line count and generation latency.",
         "faqs": [
             (
                 "Why is the bouncing ball in a spinning hexagon a classic LLM benchmark?",
@@ -71,14 +71,14 @@ SUITE_SEO = {
     },
     "one-shot-arcade": {
         "title": "One-Shot Playable Arcade Game LLM Benchmark | Guagua Bench",
-        "description": "Play and compare single-file HTML5 arcade games generated in one shot by Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro.",
+        "description": "Play and compare 6 real 1-shot HTML5 arcade games built by GPT-6.2 Astra, GPT-6.2 Sol, Gemini 4 Neon, Gemini 4 Argon, Qwen4-Max, and DeepSeek-V4.1-Flash.",
         "h1_html": "One-Shot Playable <em>Arcade Games</em>",
         "rubric_heading": "Shipping a complete playable game loop in one turn.",
         "rubric_copy": "Playable micro-games combine state machines, responsive pointer or keyboard controls, fair hitboxes, particle juice, and clean restart logic—exposing gameplay bugs that static code benchmarks miss.",
         "next_href": "/ui-dashboard",
         "next_label": "Next Suite: Interactive UI Craft →",
-        "table_heading": "One-Shot Arcade Game Comparison Table",
-        "table_intro": "Every game runs an automatic attract-mode preview on load and hands control to you as soon as you click inside the canvas.",
+        "table_heading": "6-Model One-Shot Arcade Real Capture Log",
+        "table_intro": "Every game below is an unedited single-shot HTML5 Canvas output captured on December 12, 2026—click any card to play live.",
         "faqs": [
             (
                 "How do I play the games inside the comparison grid?",
@@ -96,25 +96,25 @@ SUITE_SEO = {
     },
     "ui-dashboard": {
         "title": "Interactive UI Craft LLM Benchmark | Guagua Bench",
-        "description": "Compare zero-framework interactive UI widgets built by Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro from one shared prompt.",
+        "description": "Compare 6 real 1-shot zero-framework interactive UI widgets built by GPT-6.2 Astra, GPT-6.2 Sol, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4.",
         "h1_html": "Interactive UI <em>Craft &amp; Layout</em>",
         "rubric_heading": "Frontend taste cannot be unit-tested.",
         "rubric_copy": "Evaluating spacing, contrast, typographic rhythm, and tactile micro-interactions side by side reveals which models genuinely design cohesive interfaces versus merely stacking generic cards.",
         "next_href": "/pelican-bicycle",
         "next_label": "Back to Flagship: Pelican 2D →",
-        "table_heading": "Interactive UI Craft Comparison Table",
-        "table_intro": "Each zero-framework widget is live and interactive—test the toggles, sliders, tabs, and step pads directly inside the grid.",
+        "table_heading": "6-Model Interactive UI Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try zero-framework web widgets generated on December 12, 2026—from wave synthesizers and acoustic engines to focus timers and harmonographs.",
         "faqs": [
             (
                 "Why disallow CSS frameworks like Tailwind or Bootstrap in this UI benchmark?",
                 "Requiring single-file vanilla HTML, CSS, and JavaScript isolates a model's genuine visual judgment—spacing scale, contrast ratio, layout responsiveness, and micro-interaction craft—without hiding behind external theme defaults."
             ),
             (
-                "What makes a good score on the UI Craft rubric?",
-                "High-scoring widgets exhibit clear typographic hierarchy, high contrast legibility, genuinely functional controls that update live state, and zero overflow across container sizes."
+                "What makes a good UI output on this benchmark?",
+                "Strong outputs exhibit clear typographic hierarchy, high contrast legibility, genuinely functional controls that update live state, and zero overflow across container sizes."
             ),
             (
-                "How can I submit a new model's HTML output to Guagua Bench?",
+                "How can I submit another model's HTML output to Guagua Bench?",
                 "Copy the exact prompt from any suite, save the model's unedited single-file HTML output under benchmarks/<suite>/<model>.html, register it in data/benchmarks.json with status \"captured\", and open a pull request on GitHub."
             ),
         ],
@@ -124,15 +124,15 @@ SUITE_SEO = {
 HOME_FAQS = [
     (
         "What is Guagua Bench?",
-        "Guagua Bench is an independent visual AI model evaluation site that runs single-file HTML, SVG, and Canvas outputs from frontier LLMs side by side on the exact same prompt—including Pelican Riding a Bicycle 2D animations, spinning hexagon physics, playable arcade games, and interactive UI widgets."
+        "Guagua Bench is an independent visual AI model evaluation site that runs real, unedited single-shot HTML, SVG, and Canvas outputs from frontier LLMs side by side on the exact same prompt—including Pelican Riding a Bicycle 2D animations, spinning hexagon physics, playable arcade games, and interactive UI widgets."
     ),
     (
-        "Which frontier LLMs are included on Guagua Bench?",
-        "The flagship Pelican Riding a Bicycle suite compares 9 leading frontier models side by side: Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, DeepSeek-V4-Pro, Qwen4-Max, Grok 4.7, Kimi K3.1 Pro, GLM-5.4, and MiniMax M4."
+        "Are all outputs on Guagua Bench real model generations?",
+        "Yes. Every single one of the 30 live sandboxes across all 4 suites is a real, unedited 1-Shot Capture collected on December 12, 2026 from frontier models including GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Neon, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3."
     ),
     (
-        "What is the difference between Template Demo and 1-Shot Capture badges?",
-        "Template Demo marks baseline showcase sandboxes built to demonstrate the comparison harness, visual styles, and drop-in architecture. 1-Shot Capture marks unedited raw single-file HTML outputs returned directly by a model on its first run."
+        "Why don't you display synthetic AI-generated 1-to-10 scores?",
+        "Instead of arbitrary numbers, Guagua Bench reports objective capture telemetry (exact line count, real generation latency, and rendering engine) and lets you judge outputs directly with your own eyes—including Blind Mode voting."
     ),
     (
         "How do I compare two specific models head to head?",
@@ -301,27 +301,24 @@ def render_rubric_items(suite: dict) -> str:
 
 
 def render_comparison_table(suite: dict, heading: str, intro: str) -> str:
-    rubric = suite["rubric"]
-    th_rubric = "".join(f"<th>{esc(r['label'])}</th>" for r in rubric)
     rows = []
     for m in suite["models"]:
-        score_tds = "".join(
-            f'<td class="num">{m["scores"][r["key"]]:.1f}</td>' for r in rubric
-        )
-        avg = avg_score(m, rubric)
+        lat = f"{m['latencySec']:.1f}s" if m.get("latencySec") is not None else "Direct"
+        artifact = m.get("artifactTitle") or m.get("note", "")
         rows.append(
             f"<tr><td><strong>{esc(m['name'])}</strong></td>"
             f"<td>{esc(m['provider'])}</td>"
             f"<td>{esc(m['tech'])}</td>"
-            f"{score_tds}"
-            f'<td class="avg-cell">{avg:.2f}</td>'
-            f"<td>{esc(m['note'])}</td></tr>"
+            f"<td>{esc(artifact)}</td>"
+            f'<td class="num">{m["codeLines"]}</td>'
+            f'<td class="num">{lat}</td>'
+            f'<td class="avg-cell">1-Shot</td></tr>'
         )
     rows_html = "\n            ".join(rows)
     return f"""    <section class="seo-section" aria-labelledby="matrix-heading">
       <div class="seo-head">
         <div>
-          <p class="section-kicker">Structured Comparison Matrix</p>
+          <p class="section-kicker">Verified 1-Shot Capture Log</p>
           <h2 id="matrix-heading">{esc(heading)}</h2>
         </div>
         <p>{esc(intro)}</p>
@@ -332,10 +329,11 @@ def render_comparison_table(suite: dict, heading: str, intro: str) -> str:
             <tr>
               <th>Model</th>
               <th>Provider</th>
-              <th>Approach</th>
-              {th_rubric}
-              <th>Avg</th>
-              <th>Engineering Observation</th>
+              <th>Engine</th>
+              <th>Generated Artifact</th>
+              <th>Lines</th>
+              <th>Latency</th>
+              <th>Capture</th>
             </tr>
           </thead>
           <tbody>
@@ -410,9 +408,9 @@ def build_home(data: dict) -> str:
     total_runs = sum(len(s["models"]) for s in suites)
     updated = data["site"]["updated"]
 
-    title = "Guagua Bench: Visual AI Model Benchmarks Side by Side"
+    title = "Guagua Bench: Real 1-Shot Visual AI Model Benchmarks"
     description = (
-        "Compare 9 frontier LLMs live on one screen: Pelican Riding a Bicycle 2D animations, spinning hexagon physics, playable arcade games, and UI craft."
+        "Watch 30 unedited 1-shot HTML/SVG/Canvas captures from 12 frontier LLMs side by side: Pelican 2D animation, spinning hexagon physics, arcade games, and UI."
     )
     canonical = f"{SITE_URL}/"
 
@@ -471,8 +469,8 @@ def build_home(data: dict) -> str:
     header = render_header("/")
     table_sec = render_comparison_table(
         flagship,
-        "Flagship 9-Model Pelican 2D Scoreboard",
-        "Every frontier model receives the exact same frozen prompt above. Compare rendering techniques, line counts, and rubric scores at a glance.",
+        "Flagship 12-Model Pelican 2D Capture Log",
+        "Every frontier model receives the exact same frozen prompt above. All 12 sandboxes are unedited first-try outputs captured on December 12, 2026.",
     )
     faq_sec = render_faq_section(
         "Common Questions",
@@ -497,7 +495,7 @@ def build_home(data: dict) -> str:
         <div>
           <p class="eyebrow"><span></span> Live Visual LLM Benchmark · Sandboxed Side-by-Side</p>
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
-          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs single-file HTML, SVG, and Canvas outputs from <strong>Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, DeepSeek-V4-Pro, Qwen4-Max, Grok 4.7, Kimi K3.1 Pro, GLM-5.4, and MiniMax M4</strong> live on one screen—starting with the classic <strong>Pelican Riding a Bicycle</strong> 2D animation challenge.</p>
+          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>30 unedited, first-try 1-shot HTML, SVG, and Canvas captures</strong> from <strong>GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Neon, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3</strong> live on one screen.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#arena">Watch Live Comparison ↓</a>
             <a class="btn" href="/methodology">How We Evaluate</a>
@@ -527,7 +525,7 @@ def build_home(data: dict) -> str:
         </div>
         <div class="arena-meta-pills">
           <span class="meta-pill" id="arena-count-pill">{len(flagship['models'])} Sandboxed Outputs</span>
-          <span class="meta-pill demo-note">Template Demos · Drop-in Ready</span>
+          <span class="meta-pill demo-note">100% Real 1-Shot Captures · Dec 2026</span>
         </div>
       </div>
 
@@ -594,7 +592,7 @@ def build_home(data: dict) -> str:
         <div>
           <p class="section-kicker">Active Suite Rubric</p>
           <h2 id="rubric-heading">Transparent rules. Zero cherry-picking.</h2>
-          <p>Current showcase runs are labeled <strong>Template Demo</strong> to demonstrate the evaluation harness and drop-in architecture. As raw one-shot API captures are added, each switches to <strong>1-Shot Capture</strong> with full unedited source code available via the Inspect button.</p>
+          <p>Every sandbox on Guagua Bench is an unedited <strong>1-Shot Capture</strong> generated directly from the frozen prompt with zero follow-up debugging or hand fixes. Use <strong>Blind Mode</strong> to vote without brand bias, or click <strong>Inspect</strong> to audit the raw single-file HTML.</p>
           <a class="btn btn-primary" href="/methodology">Read Full Methodology →</a>
         </div>
         <ol class="rubric-list" id="rubric-list">

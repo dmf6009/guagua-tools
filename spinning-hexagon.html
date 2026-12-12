@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Spinning Hexagon 2D Physics LLM Benchmark | Guagua Bench</title>
-  <meta name="description" content="Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.">
+  <meta name="description" content="Real 1-shot 2D physics benchmark comparing GPT-6.2 Astra, Gemini 4 Neon, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4 on a rotating hexagon.">
   <meta name="author" content="Alvin Li">
   <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
   <meta name="msvalidate.01" content="FB56B88BBE7B50A0F8B6343F81F1CA59">
@@ -24,7 +24,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Spinning Hexagon 2D Physics LLM Benchmark | Guagua Bench">
-  <meta property="og:description" content="Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.">
+  <meta property="og:description" content="Real 1-shot 2D physics benchmark comparing GPT-6.2 Astra, Gemini 4 Neon, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4 on a rotating hexagon.">
   <meta property="og:url" content="https://guagua-alvin.top/spinning-hexagon">
   <meta property="og:image" content="https://guagua-alvin.top/assets/og-card.png">
   <meta property="og:image:type" content="image/png">
@@ -33,10 +33,10 @@
   <meta property="og:image:alt" content="Guagua Bench — Visual AI Model Benchmarks Side by Side">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Spinning Hexagon 2D Physics LLM Benchmark | Guagua Bench">
-  <meta name="twitter:description" content="Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.">
+  <meta name="twitter:description" content="Real 1-shot 2D physics benchmark comparing GPT-6.2 Astra, Gemini 4 Neon, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4 on a rotating hexagon.">
   <meta name="twitter:image" content="https://guagua-alvin.top/assets/og-card.png">
   <meta name="twitter:image:alt" content="Guagua Bench — Visual AI Model Benchmarks Side by Side">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guagua Bench","item":"https://guagua-alvin.top/"},{"@type":"ListItem","position":2,"name":"Bouncing Balls in a Spinning Hexagon (2D Physics)","item":"https://guagua-alvin.top/spinning-hexagon"}]},{"@type":"Dataset","name":"Bouncing Balls in a Spinning Hexagon (2D Physics)","description":"Side-by-side 2D physics benchmark comparing Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, and DeepSeek-V4-Pro on bouncing balls in a rotating hexagon.","url":"https://guagua-alvin.top/spinning-hexagon","dateModified":"2026-12-12","inLanguage":"en","creator":{"@type":"Person","name":"Alvin Li","url":"https://github.com/dmf6009"},"keywords":["AI model benchmark","LLM visual evaluation","Spinning Hexagon Physics","Claude Opus 5.5","GPT-6.3 Astra","Gemini 4 Neon","DeepSeek-V4-Pro"]},{"@type":"ItemList","name":"Spinning Hexagon Physics — Compared Frontier Models","numberOfItems":4,"itemListElement":[{"@type":"ListItem","position":1,"name":"Claude Opus 5.5 (Anthropic) — Sub-step Canvas","description":"4x physics sub-stepping with luminous impact flashes along whichever hexagon edge was struck and smooth ribbon trails."},{"@type":"ListItem","position":2,"name":"GPT-6.3 Astra (OpenAI) — Rigid-Body Canvas","description":"High-contrast dark studio aesthetic with wall tangential velocity transfer, live kinetic energy readout, and click-to-drop spheres."},{"@type":"ListItem","position":3,"name":"Gemini 4 Neon (Google) — Neon Trail Canvas","description":"Pastel-neon spheres leaving fading comet arcs and expanding circular ripple rings whenever a ball ricochets off an edge."},{"@type":"ListItem","position":4,"name":"DeepSeek-V4-Pro (DeepSeek) — Vector Debug Canvas","description":"Analytical physics view drawing live velocity vectors, center-of-mass crosshair, and normal arrows on wall contact."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is the bouncing ball in a spinning hexagon a classic LLM benchmark?","acceptedAnswer":{"@type":"Answer","text":"Because it tests real 2D math rather than memorized boilerplate. A model must compute rotating polygon edge normals, calculate wall surface velocity from angular speed, resolve elastic restitution, and prevent tunneling through moving boundaries."}},{"@type":"Question","name":"Can I interact with the physics simulations directly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click anywhere inside any sandboxed hexagon canvas to spawn additional balls and test whether multi-ball collisions and wall containment remain stable."}},{"@type":"Question","name":"What failure modes commonly appear in weaker models?","acceptedAnswer":{"@type":"Answer","text":"Common failures include balls clipping outside the rotating hexagon corners, walls failing to impart tangential spin/friction, energy explosion that shoots balls off-screen, or jittering balls stuck inside edges."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guagua Bench","item":"https://guagua-alvin.top/"},{"@type":"ListItem","position":2,"name":"Bouncing Balls in a Spinning Hexagon (2D Physics)","item":"https://guagua-alvin.top/spinning-hexagon"}]},{"@type":"Dataset","name":"Bouncing Balls in a Spinning Hexagon (2D Physics)","description":"Real 1-shot 2D physics benchmark comparing GPT-6.2 Astra, Gemini 4 Neon, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, and GLM-5.4 on a rotating hexagon.","url":"https://guagua-alvin.top/spinning-hexagon","dateModified":"2026-12-12","inLanguage":"en","creator":{"@type":"Person","name":"Alvin Li","url":"https://github.com/dmf6009"},"keywords":["AI model benchmark","LLM visual evaluation","Spinning Hexagon Physics","GPT-6.2 Astra","Gemini 4 Neon","Gemini 4 Argon","Qwen4-Max","DeepSeek-V4.1-Flash","GLM-5.4"]},{"@type":"ItemList","name":"Spinning Hexagon Physics — Compared Frontier Models","numberOfItems":6,"itemListElement":[{"@type":"ListItem","position":1,"name":"GPT-6.2 Astra (OpenAI) — HTML5 Canvas","description":"Unedited 1-shot physics engine titled \"Hexfield — Kinetic Studies\" in 161 lines."},{"@type":"ListItem","position":2,"name":"Gemini 4 Neon (Google) — HTML5 Canvas","description":"Direct 1-shot sub-stepped physics canvas with comet trails and expanding edge-impact ripples."},{"@type":"ListItem","position":3,"name":"Gemini 4 Argon (Google) — HTML5 Canvas","description":"397-line unedited 1-shot Canvas physics simulation from Gemini 4 Argon."},{"@type":"ListItem","position":4,"name":"Qwen4-Max (Alibaba) — HTML5 Canvas","description":"Fastest Hexagon run (35.8s): 352-line unedited HTML5 Canvas rigid-body simulation."},{"@type":"ListItem","position":5,"name":"DeepSeek-V4.1-Flash (DeepSeek) — HTML5 Canvas","description":"415-line unedited 1-shot Canvas simulation with multi-ball collisions and click-to-spawn."},{"@type":"ListItem","position":6,"name":"GLM-5.4 (Z.ai) — HTML5 Canvas","description":"222-line unedited 1-shot capture titled \"Rotating Hexagon Ball Pit\"."}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Why is the bouncing ball in a spinning hexagon a classic LLM benchmark?","acceptedAnswer":{"@type":"Answer","text":"Because it tests real 2D math rather than memorized boilerplate. A model must compute rotating polygon edge normals, calculate wall surface velocity from angular speed, resolve elastic restitution, and prevent tunneling through moving boundaries."}},{"@type":"Question","name":"Can I interact with the physics simulations directly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click anywhere inside any sandboxed hexagon canvas to spawn additional balls and test whether multi-ball collisions and wall containment remain stable."}},{"@type":"Question","name":"What failure modes commonly appear in weaker models?","acceptedAnswer":{"@type":"Answer","text":"Common failures include balls clipping outside the rotating hexagon corners, walls failing to impart tangential spin/friction, energy explosion that shoots balls off-screen, or jittering balls stuck inside edges."}}]}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#arena">Skip to comparison grid</a>
@@ -63,7 +63,7 @@
       <p class="breadcrumbs"><a href="/">Home</a> / Benchmark 02 · Spinning Hexagon Physics</p>
       <p class="section-kicker" id="arena-kicker">BENCHMARK 02 · 2D Physics · Collision Math</p>
       <h1 id="arena-title">Bouncing Balls in a <em>Spinning Hexagon</em></h1>
-      <p class="suite-hero-desc" id="arena-subtitle">The canonical spatial reasoning &amp; physics simulation benchmark. Models must implement gravity, rotating polygon edge normals, elastic restitution, and ball-to-ball collisions without balls tunneling through the spinning walls.</p>
+      <p class="suite-hero-desc" id="arena-subtitle">The canonical spatial reasoning &amp; 2D physics simulation benchmark. All 6 cards below are unedited single-shot captures testing gravity, rotating polygon edge normals, elastic restitution, and wall containment.</p>
     </section>
 
     <section class="arena-section" id="arena" aria-label="Live benchmark arena">
@@ -107,10 +107,10 @@
     <section class="seo-section" aria-labelledby="matrix-heading">
       <div class="seo-head">
         <div>
-          <p class="section-kicker">Structured Comparison Matrix</p>
-          <h2 id="matrix-heading">Spinning Hexagon 2D Physics Comparison Table</h2>
+          <p class="section-kicker">Verified 1-Shot Capture Log</p>
+          <h2 id="matrix-heading">6-Model Spinning Hexagon Real 1-Shot Capture Log</h2>
         </div>
-        <p>Side-by-side comparison of containment accuracy, angular wall impulse, visual feedback, and interactive click-to-spawn stability.</p>
+        <p>Unedited first-try HTML5 Canvas physics simulations captured on December 12, 2026 with objective line count and generation latency.</p>
       </div>
       <div class="table-scroll">
         <table class="bench-table">
@@ -118,17 +118,20 @@
             <tr>
               <th>Model</th>
               <th>Provider</th>
-              <th>Approach</th>
-              <th>Containment</th><th>Physics</th><th>Visuals</th><th>Interactive</th>
-              <th>Avg</th>
-              <th>Engineering Observation</th>
+              <th>Engine</th>
+              <th>Generated Artifact</th>
+              <th>Lines</th>
+              <th>Latency</th>
+              <th>Capture</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>Claude Opus 5.5</strong></td><td>Anthropic</td><td>Sub-step Canvas</td><td class="num">9.7</td><td class="num">9.5</td><td class="num">9.4</td><td class="num">9.6</td><td class="avg-cell">9.55</td><td>4x physics sub-stepping with luminous impact flashes along whichever hexagon edge was struck and smooth ribbon trails.</td></tr>
-            <tr><td><strong>GPT-6.3 Astra</strong></td><td>OpenAI</td><td>Rigid-Body Canvas</td><td class="num">9.6</td><td class="num">9.7</td><td class="num">9.2</td><td class="num">9.5</td><td class="avg-cell">9.50</td><td>High-contrast dark studio aesthetic with wall tangential velocity transfer, live kinetic energy readout, and click-to-drop spheres.</td></tr>
-            <tr><td><strong>Gemini 4 Neon</strong></td><td>Google</td><td>Neon Trail Canvas</td><td class="num">9.5</td><td class="num">9.3</td><td class="num">9.6</td><td class="num">9.5</td><td class="avg-cell">9.47</td><td>Pastel-neon spheres leaving fading comet arcs and expanding circular ripple rings whenever a ball ricochets off an edge.</td></tr>
-            <tr><td><strong>DeepSeek-V4-Pro</strong></td><td>DeepSeek</td><td>Vector Debug Canvas</td><td class="num">9.8</td><td class="num">9.8</td><td class="num">9.1</td><td class="num">9.6</td><td class="avg-cell">9.57</td><td>Analytical physics view drawing live velocity vectors, center-of-mass crosshair, and normal arrows on wall contact.</td></tr>
+            <tr><td><strong>GPT-6.2 Astra</strong></td><td>OpenAI</td><td>HTML5 Canvas</td><td>Hexfield — Kinetic Studies</td><td class="num">161</td><td class="num">68.3s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><strong>Gemini 4 Neon</strong></td><td>Google</td><td>HTML5 Canvas</td><td>Ripple &amp; Comet Arcs</td><td class="num">103</td><td class="num">Direct</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><strong>Gemini 4 Argon</strong></td><td>Google</td><td>HTML5 Canvas</td><td>Rotating Hexagon Physics</td><td class="num">397</td><td class="num">70.0s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><strong>Qwen4-Max</strong></td><td>Alibaba</td><td>HTML5 Canvas</td><td>Bouncing Balls in a Rotating Hexagon</td><td class="num">352</td><td class="num">35.8s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><strong>DeepSeek-V4.1-Flash</strong></td><td>DeepSeek</td><td>HTML5 Canvas</td><td>Bouncing Balls in a Rotating Hexagon</td><td class="num">415</td><td class="num">74.7s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><strong>GLM-5.4</strong></td><td>Z.ai</td><td>HTML5 Canvas</td><td>Rotating Hexagon Ball Pit</td><td class="num">222</td><td class="num">136.8s</td><td class="avg-cell">1-Shot</td></tr>
           </tbody>
         </table>
       </div>
@@ -176,21 +179,21 @@
       </div>
       <div class="related-grid">
         <a class="related-card" href="/pelican-bicycle">
-          <span>01 · 9 Models</span>
+          <span>01 · 12 Models</span>
           <h3>Pelican on a Bicycle</h3>
-          <p>Inspired by Simon Willison&#x27;s classic LLM visual test — upgraded to a full 2D animation prompt across 9 current frontier flagship models. Every…</p>
+          <p>Inspired by Simon Willison&#x27;s classic LLM visual test — upgraded to a full 2D animation prompt across 12 frontier models. Every card below is an…</p>
           <b>Open benchmark →</b>
         </a>
         <a class="related-card" href="/one-shot-arcade">
-          <span>03 · 4 Models</span>
+          <span>03 · 6 Models</span>
           <h3>One-Shot Arcade Game</h3>
-          <p>Tests whether a model can ship a complete, responsive game loop in a single turn — input handling, collision rules, scoring, particles, and an…</p>
+          <p>Tests whether a model can ship a complete, responsive game loop in one generation — input handling, collision rules, scoring, particles, and…</p>
           <b>Open benchmark →</b>
         </a>
         <a class="related-card" href="/ui-dashboard">
-          <span>04 · 4 Models</span>
+          <span>04 · 6 Models</span>
           <h3>Interactive UI Craft</h3>
-          <p>Evaluates typography, spatial hierarchy, color taste, and tactile micro-interactions from a single frontend prompt. Every card is a live,…</p>
+          <p>Evaluates typography, spatial hierarchy, color taste, and tactile micro-interactions from one open-ended frontend prompt. Every widget below is…</p>
           <b>Open benchmark →</b>
         </a>
       </div>

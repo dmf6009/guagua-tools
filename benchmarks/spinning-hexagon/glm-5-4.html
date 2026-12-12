@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotating Hexagon Ball Pit</title>
+<style>
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#06080f; }
+  #sim { display:block; width:100%; height:100%; cursor:crosshair; }
+  #hud {
+    position:fixed; left:16px; bottom:14px; color:#8fa3bd;
+    font:12px/1.6 "Segoe UI", system-ui, sans-serif;
+    letter-spacing:.05em; text-transform:uppercase;
+    user-select:none; pointer-events:none;
+  }
+  #hud b { color:#eaf1fa; font-weight:600; }
+</style>
+</head>
+<body>
+<canvas id="sim"></canvas>
+<div id="hud">balls <b id="count">0</b> &nbsp;·&nbsp; &omega; <b>0.70</b> rad/s &nbsp;·&nbsp; click / tap to spawn</div>
+<script>
+"use strict";
+(() => {
+const cv  = document.getElementById("sim");
+const ctx = cv.getContext("2d");
+const countEl = document.getElementById("count");
+
+let W = 0, H = 0, cx = 0, cy = 0, R = 0, apothem = 0, bgGrad = null;
+
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width  = Math.max(1, Math.round(W * dpr));
+  cv.height = Math.max(1, Math.round(H * dpr));
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx = W / 2; cy = H / 2;
+  R = Math.min(W, H) * 0.44;                 // circumradius
+  apothem = R * Math.cos(Math.PI / 6);       // inscribed-circle radius
+  bgGrad = ctx.createRadialGradient(cx, cy, R * 0.1, cx, cy, Math.max(W, H) * 0.75);
+  bgGrad.addColorStop(0, "#0d1322");
+  bgGrad.addColorStop(1, "#05070d");
+  for (const b of balls) {                   // keep balls valid on shrink
+    if (b.r > apothem * 0.35) { b.r = apothem * 0.35; b.m = b.r * b.r; }
+  }
+}
+
+// ---- constants ----
+const SIDES = 6, STEP = 1 / 120, OMEGA = 0.7;      // fixed timestep, hexagon angular speed
+const WALL_E = 0.78, WALL_FRIC = 0.18;             // wall restitution, tangential friction
+const BALL_E = 0.90, AIR = 0.12;                   // ball restitution, air drag /s
+const MAX_BALLS = 80, TRAIL_LEN = 12;
+const PALETTE = [4, 32, 52, 145, 172, 198, 262, 318];
+const rand = (a, b) => a + Math.random() * (b - a);
+
+let angle = 0;
+const balls = [];
+
+class Ball {
+  constructor(x, y, vx, vy, r, hue) {
+    this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+    this.r = r; this.m = r * r; this.hue = hue;
+    this.trail = [];
+  }
+}
+
+function spawn(x, y) {
+  if (balls.length >= MAX_BALLS) balls.shift();
+  const r = Math.max(5, R * rand(0.032, 0.062));
+  let dx = x - cx, dy = y - cy;
+  const d = Math.hypot(dx, dy), maxD = Math.max(0, apothem - r - 2);
+  if (d > maxD) { dx *= maxD / d; dy *= maxD / d; x = cx + dx; y = cy + dy; }
+  const sp = R * rand(0.2, 0.7), a = rand(0, Math.PI * 2);
+  const hue = PALETTE[balls.length % PALETTE.length] + rand(-12, 12);
+  balls.push(new Ball(x, y, Math.cos(a) * sp, Math.sin(a) * sp - R * 0.15, r, hue));
+  countEl.textContent = balls.length;
+}
+
+// ---- physics ----
+function collideWalls(b, vx, vy) {
+  for (let i = 0; i < SIDES; i++) {
+    const j = (i + 1) % SIDES;
+    const ex = vx[j] - vx[i], ey = vy[j] - vy[i];
+    const inv = 1 / Math.hypot(ex, ey);
+    let nx = -ey * inv, ny = ex * inv;                    // edge normal (either side)
+    if (nx * (cx - vx[i]) + ny * (cy - vy[i]) < 0) { nx = -nx; ny = -ny; } // force inward
+    const sd = (b.x - vx[i]) * nx + (b.y - vy[i]) * ny;   // signed distance to edge line
+    if (sd < b.r) {
+      b.x += nx * (b.r - sd);                             // positional correction
+      b.y += ny * (b.r - sd);
+      const px = b.x - nx * b.r, py = b.y - ny * b.r;     // contact point
+      const wvx = -OMEGA * (py - cy);                     // wall velocity from rotation
+      const wvy =  OMEGA * (px - cx);
+      let rvx = b.vx - wvx, rvy = b.vy - wvy;             // velocity relative to wall
+      const vn = rvx * nx + rvy * ny;
+      if (vn < 0) {                                       // impacting the wall
+        const tx = rvx - vn * nx, ty = rvy - vn * ny;     // tangential component
+        rvx = tx * (1 - WALL_FRIC) - vn * WALL_E * nx;    // friction + restitution
+        rvy = ty * (1 - WALL_FRIC) - vn * WALL_E * ny;
+        b.vx = rvx + wvx; b.vy = rvy + wvy;               // back to world frame
+      }
+    }
+  }
+}
+
+function collideBalls(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const minD = a.r + b.r, d2 = dx * dx + dy * dy;
+  if (d2 >= minD * minD) return;
+  if (d2 === 0) { b.x += 0.01; return; }
+  const d = Math.sqrt(d2), nx = dx / d, ny = dy / d;
+  const im = 1 / (a.m + b.m), over = minD - d;            // mass-weighted separation
+  a.x -= nx * over * b.m * im; a.y -= ny * over * b.m * im;
+  b.x += nx * over * a.m * im; b.y += ny * over * a.m * im;
+  const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+  const vn = rvx * nx + rvy * ny;
+  if (vn >= 0) return;
+  const j = -(1 + BALL_E) * vn / (1 / a.m + 1 / b.m);     // impulse along normal
+  a.vx -= j * nx / a.m; a.vy -= j * ny / a.m;
+  b.vx += j * nx / b.m; b.vy += j * ny / b.m;
+}
+
+function step(dt) {
+  angle += OMEGA * dt;
+  const g = R * 1.15, drag = 1 - AIR * dt;
+  const vx = [], vy = [];
+  for (let i = 0; i < SIDES; i++) {
+    const a = angle + i * Math.PI / 3;
+    vx.push(cx + R * Math.cos(a)); vy.push(cy + R * Math.sin(a));
+  }
+  for (const b of balls) {
+    b.vy += g * dt;
+    b.vx *= drag; b.vy *= drag;
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    collideWalls(b, vx, vy);
+  }
+  for (let i = 0; i < balls.length; i++)
+    for (let j = i + 1; j < balls.length; j++) collideBalls(balls[i], balls[j]);
+}
+
+// ---- rendering ----
+function render() {
+  ctx.fillStyle = bgGrad; ctx.fillRect(0, 0, W, H);
+  const vx = [], vy = [];
+  for (let i = 0; i < SIDES; i++) {
+    const a = angle + i * Math.PI / 3;
+    vx.push(cx + R * Math.cos(a)); vy.push(cy + R * Math.sin(a));
+  }
+  // interior tint
+  ctx.beginPath(); ctx.moveTo(vx[0], vy[0]);
+  for (let i = 1; i < SIDES; i++) ctx.lineTo(vx[i], vy[i]);
+  ctx.closePath();
+  const inner = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+  inner.addColorStop(0, "rgba(70,110,180,0.10)");
+  inner.addColorStop(1, "rgba(70,110,180,0.02)");
+  ctx.fillStyle = inner; ctx.fill();
+  // spokes + vertices make the rotation visible
+  ctx.strokeStyle = "rgba(140,170,220,0.10)"; ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i < SIDES; i++) { ctx.moveTo(cx, cy); ctx.lineTo(vx[i], vy[i]); }
+  ctx.stroke();
+  ctx.fillStyle = "rgba(165,200,255,0.8)";
+  for (let i = 0; i < SIDES; i++) { ctx.beginPath(); ctx.arc(vx[i], vy[i], 3, 0, 7); ctx.fill(); }
+  // subtle motion trails
+  ctx.lineCap = "round";
+  for (const b of balls) {
+    const t = b.trail, n = t.length;
+    for (let i = 1; i < n; i++) {
+      const f = i / n;
+      ctx.strokeStyle = "hsla(" + b.hue + ",85%,65%," + (f * f * 0.35).toFixed(3) + ")";
+      ctx.lineWidth = Math.max(1, b.r * 1.4 * f);
+      ctx.beginPath(); ctx.moveTo(t[i - 1].x, t[i - 1].y); ctx.lineTo(t[i].x, t[i].y); ctx.stroke();
+    }
+  }
+  // balls with shaded gradients
+  for (const b of balls) {
+    const g = ctx.createRadialGradient(b.x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.15, b.x, b.y, b.r);
+    g.addColorStop(0,    "hsl(" + b.hue + ",95%,75%)");
+    g.addColorStop(0.55, "hsl(" + b.hue + ",90%,58%)");
+    g.addColorStop(1,    "hsl(" + b.hue + ",85%,38%)");
+    ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7);
+    ctx.fillStyle = g; ctx.fill();
+  }
+  // glowing walls on top
+  ctx.save();
+  ctx.shadowColor = "rgba(90,150,255,0.55)"; ctx.shadowBlur = 14;
+  ctx.strokeStyle = "rgba(150,190,255,0.85)"; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+  ctx.beginPath(); ctx.moveTo(vx[0], vy[0]);
+  for (let i = 1; i < SIDES; i++) ctx.lineTo(vx[i], vy[i]);
+  ctx.closePath(); ctx.stroke();
+  ctx.restore();
+}
+
+// ---- main loop ----
+let last = performance.now(), acc = 0;
+function frame(now) {
+  let dt = (now - last) / 1000; last = now;
+  if (dt > 0.05) dt = 0.05;
+  acc += dt;
+  while (acc >= STEP) { step(STEP); acc -= STEP; }
+  for (const b of balls) {
+    b.trail.push({ x: b.x, y: b.y });
+    if (b.trail.length > TRAIL_LEN) b.trail.shift();
+  }
+  render();
+  requestAnimationFrame(frame);
+}
+
+cv.addEventListener("pointerdown", e => {
+  const r = cv.getBoundingClientRect();
+  spawn(e.clientX - r.left, e.clientY - r.top);
+});
+window.addEventListener("resize", resize);
+
+resize();
+for (let i = 0; i < 14; i++)
+  spawn(cx + rand(-1, 1) * apothem * 0.7, cy + rand(-1, 1) * apothem * 0.7);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

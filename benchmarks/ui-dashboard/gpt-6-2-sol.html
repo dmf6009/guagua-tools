@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stillroom — Focus timer</title>
+<style>
+:root{color-scheme:dark;--bg:#151816;--panel:#1d211d;--line:#343b32;--ink:#f3f1e5;--muted:#a5ad9f;--lime:#dafa96}
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{font-family:Arial,sans-serif;color:var(--ink);background:var(--bg)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--lime);outline-offset:4px}
+.shell{height:100%;display:grid;grid-template-rows:auto 1fr auto;max-width:1440px;margin:auto;padding:0 clamp(20px,5vw,76px)}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:15px}
+header{height:75px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;letter-spacing:-.8px}
+.brand svg{color:var(--lime)}
+.micro{font:10px/1.4 monospace;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+header .micro{display:flex;align-items:center;gap:9px}
+.dot{width:6px;height:6px;background:var(--lime);border-radius:50%;display:inline-block;box-shadow:0 0 12px #dafa9660}
+main{min-height:0;display:grid;place-items:center;padding:18px 0}
+.widget{width:min(100%,1010px);height:min(100%,570px);display:grid;grid-template-columns: .86fr 1.14fr;border:1px solid var(--line);border-radius:22px;overflow:hidden;background:var(--panel)}
+.intro{display:flex;flex-direction:column;justify-content:space-between;min-width:0;padding:clamp(22px,3.6vw,50px);border-right:1px solid var(--line)}
+.eyebrow{display:flex;align-items:center;gap:10px;color:var(--lime)}
+.eyebrow:before{content:"";width:20px;height:1px;background:currentColor}
+h1{font:400 clamp(43px,5.6vw,79px)/.94 Georgia,serif;letter-spacing:-.065em;margin:22px 0 19px}
+h1 em{font-weight:400;color:var(--lime)}
+.description{font-size:14px;line-height:1.65;color:var(--muted);max-width:245px;margin:0}
+.session{border-top:1px solid var(--line);padding-top:17px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.steps{display:flex;gap:6px}
+.steps span{width:17px;height:5px;border-radius:8px;background:#424a3c;transition:background .3s}
+.steps .current{background:var(--lime)}
+.steps .done{background:#819750}
+.timer{position:relative;isolation:isolate;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(8px,2.5vh,23px);padding:14px;background:radial-gradient(ellipse at 50% 50%,#303b27 0%,#222a20 48%,#1c221c 90%)}
+.timer:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#dafa9630 .7px,transparent .7px);background-size:15px 15px;mask-image:radial-gradient(ellipse,#000,transparent 76%)}
+.tabs{display:flex;max-width:100%;padding:4px;border:1px solid #45503f;border-radius:50px;background:#1b221ad9;gap:3px}
+.tabs button{border:0;background:transparent;border-radius:30px;padding:8px 13px;font-size:11px;white-space:nowrap;color:#b6bfaf;transition:background .2s,color .2s}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-pressed=true]{background:#3d4934;color:var(--lime)}
+.dial{position:relative;width:min(29vw,300px,38vh);aspect-ratio:1;display:grid;place-items:center;flex:none}
+.dial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.readout{text-align:center;z-index:1}
+.time{font-size:clamp(35px,6vw,73px);font-weight:400;letter-spacing:-.085em;font-variant-numeric:tabular-nums;line-height:1;padding-right:.08em}
+.state{color:var(--lime);margin-top:10px}
+.progress{transition:stroke-dashoffset .4s linear}
+.controls{display:flex;align-items:center;gap:9px}
+.start,.reset{height:43px;border-radius:50px;display:flex;align-items:center;justify-content:center;gap:9px;transition:background .2s,transform .2s}
+.start{background:var(--lime);color:#1c2415;border:1px solid var(--lime);min-width:126px;font-size:13px;font-weight:700;padding:0 15px}
+.start:hover{background:#e7ffb8;transform:translateY(-1px)}
+.reset{width:43px;background:#252e22;border:1px solid #4a5543;color:#d3ddca}
+.reset:hover{background:#3b4935}
+footer{height:52px;border-top:1px solid var(--line)}
+kbd{border:1px solid #4b5347;border-radius:4px;padding:2px 5px;color:#dce1d3;font:inherit}
+@media(max-width:640px){
+ header{height:49px}footer{height:37px}main{padding:10px 0}
+ .widget{max-width:440px;height:min(100%,680px);grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+ .intro{border-right:0;border-bottom:1px solid var(--line);padding:15px 19px;gap:12px}
+ h1{font-size:clamp(35px,8vw,55px);margin:7px 0 4px}h1 br{display:none}
+ .description{max-width:none;font-size:12px}
+ .session{padding-top:8px}.dial{width:min(53vw,28vh,220px)}
+}
+@media(max-height:540px){
+ header{height:40px}footer{height:30px}main{padding:6px 0}
+ .intro{padding:12px 16px}.timer{gap:5px;padding:6px}
+ .dial{width:min(27vw,33vh,190px)}.time{font-size:clamp(24px,8vh,46px)}
+ .start,.reset{height:32px}.reset{width:32px}.tabs button{padding:5px 9px}
+}
+@media(max-width:640px) and (max-height:540px){
+ .description,.intro .eyebrow{display:none}h1{margin:0;font-size:28px}.intro{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 26 26" fill="none" aria-hidden="true">
+        <circle cx="13" cy="13" r="11.2" stroke="currentColor"/>
+        <path d="M13 5v16M5 13h16M7.35 7.35l11.3 11.3m0-11.3L7.35 18.65" stroke="currentColor" stroke-linecap="round"/>
+      </svg>
+      Stillroom
+    </div>
+    <div class="micro"><span class="dot"></span> Focus timer</div>
+  </header>
+  <main>
+    <section class="widget" aria-labelledby="title">
+      <div class="intro">
+        <div>
+          <div class="eyebrow micro">The focus ritual</div>
+          <h1 id="title">Make time<br> to <em>focus.</em></h1>
+          <p class="description">Choose one thing to work on. Give it your full attention until the timer ends.</p>
+        </div>
+        <div class="session">
+          <span class="micro" id="sessionLabel">Session 01 / 04</span>
+          <div class="steps" aria-hidden="true"><span class="current"></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+      <div class="timer">
+        <div class="tabs" role="group" aria-label="Timer mode">
+          <button type="button" data-mode="0" aria-pressed="true">Focus</button>
+          <button type="button" data-mode="1" aria-pressed="false">Short break</button>
+          <button type="button" data-mode="2" aria-pressed="false">Long break</button>
+        </div>
+        <div class="dial">
+          <svg viewBox="0 0 300 300" aria-hidden="true">
+            <circle cx="150" cy="150" r="144" fill="none" stroke="#647058" stroke-width="5" pathLength="120" stroke-dasharray=".28 1.72"/>
+            <circle cx="150" cy="150" r="129" fill="#1e261c" fill-opacity=".86" stroke="#45533b" stroke-width="2"/>
+            <circle cx="150" cy="150" r="113" fill="none" stroke="#394733" stroke-width="1"/>
+            <circle class="progress" cx="150" cy="150" r="129" fill="none" stroke="#dafa96" stroke-width="2.5" pathLength="100" stroke-dasharray="100" transform="rotate(-90 150 150)"/>
+          </svg>
+          <div class="readout">
+            <div class="time" id="time" role="timer">25:00</div>
+            <div class="state micro" id="state" role="status">Ready to focus</div>
+          </div>
+        </div>
+        <div class="controls">
+          <button type="button" class="start" id="start">
+            <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path id="playIcon" d="M3 1.5 10 6l-7 4.5Z" fill="currentColor"/></svg>
+            <span id="startLabel">Start focus</span>
+          </button>
+          <button type="button" class="reset" id="reset" aria-label="Reset timer" title="Reset timer">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 8a6.5 6.5 0 1 1 .7 6M4 3.5V8h4.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span class="micro">One task at a time</span>
+    <span class="micro"><kbd>Space</kbd> Start / pause</span>
+  </footer>
+</div>
+<script>
+const lengths = [25, 5, 15].map(minutes => minutes * 60000);
+const modes = [...document.querySelectorAll('[data-mode]')];
+const steps = [...document.querySelectorAll('.steps span')];
+const byId = id => document.getElementById(id);
+const ring = document.querySelector('.progress');
+let mode = 0, remaining = lengths[0], deadline = 0, running = false, completed = 0, counted = false;
+function render() {
+  const seconds = Math.ceil(remaining / 1000);
+  byId('time').textContent = `${String(Math.floor(seconds / 60)).padStart(2,'0')}:${String(seconds % 60).padStart(2,'0')}`;
+  ring.style.strokeDashoffset = 100 * (1 - remaining / lengths[mode]);
+  const state = remaining === 0 ? 'Session complete' : running ? (mode ? 'Taking a break' : 'Focus in progress') :
+    remaining < lengths[mode] ? 'Paused' : mode ? 'Ready for a break' : 'Ready to focus';
+  if (byId('state').textContent !== state) byId('state').textContent = state;
+  byId('startLabel').textContent = running ? 'Pause' : remaining === 0 ? 'Start again' :
+    remaining < lengths[mode] ? 'Resume' : mode ? 'Start break' : 'Start focus';
+  byId('playIcon').setAttribute('d', running ? 'M2 2h3v8H2zm5 0h3v8H7z' : 'M3 1.5 10 6l-7 4.5Z');
+  byId('sessionLabel').textContent = `Session 0${Math.min(completed + 1, 4)} / 04`;
+  steps.forEach((step, i) => step.className = i < completed ? 'done' : i === completed ? 'current' : '');
+}
+function tick() {
+  if (!running) return;
+  remaining = Math.max(0, deadline - Date.now());
+  if (!remaining) {
+    running = false;
+    if (mode === 0 && !counted) { completed++; counted = true; }
+  }
+  render();
+}
+function reset() {
+  running = false;
+  remaining = lengths[mode];
+  counted = false;
+  render();
+}
+function toggle() {
+  if (running) {
+    tick();
+    running = false;
+  } else {
+    if (!remaining) reset();
+    if (!mode && completed === 4) completed = 0;
+    deadline = Date.now() + remaining;
+    running = true;
+  }
+  render();
+}
+modes.forEach((button, index) => button.addEventListener('click', () => {
+  if (mode === index) return;
+  mode = index;
+  modes.forEach((item, i) => item.setAttribute('aria-pressed', String(i === mode)));
+  reset();
+}));
+byId('start').addEventListener('click', toggle);
+byId('reset').addEventListener('click', reset);
+document.addEventListener('keydown', event => {
+  if (event.code !== 'Space' || event.target.closest('button, input, textarea, [contenteditable]')) return;
+  event.preventDefault();
+  if (!event.repeat) toggle();
+});
+setInterval(tick, 200);
+render();
+</script>
+</body>
+</html>

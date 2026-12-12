@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace — Harmonograph Studio</title>
+<style>
+:root{
+  --paper:#F6F1E7; --paper2:#EFE9DC; --ink:#1E1B16; --muted:#8B8272;
+  --line:#DCD4C2; --accent:#A63C1B;
+  --mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,monospace;
+  --serif:Georgia,"Iowan Old Style","Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--serif);overflow:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:54px minmax(0,1fr);grid-template-areas:"top rail" "stage rail"}
+
+/* ---------- top bar ---------- */
+.top{grid-area:top;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:12px;height:12px;border:1.5px solid var(--ink);border-radius:50%;position:relative;flex:none}
+.mark::after{content:"";position:absolute;inset:3px;background:var(--accent);border-radius:50%}
+h1{font-size:19px;font-weight:600;letter-spacing:.01em}
+.sub{font-family:var(--mono);font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.status{display:flex;align-items:center;gap:10px;font-family:var(--mono)}
+#stLabel{font-size:11px;letter-spacing:.14em;text-transform:uppercase;transition:color .3s}
+.status[data-state="paused"] #stLabel,.status[data-state="settled"] #stLabel{color:var(--accent)}
+.bar{width:72px;height:2px;background:var(--line);position:relative;overflow:hidden}
+#stFill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--accent);transition:width .2s linear}
+#stPct{font-size:11px;color:var(--muted);min-width:36px;text-align:right}
+
+/* ---------- stage ---------- */
+.stage{grid-area:stage;position:relative;cursor:pointer;overflow:hidden;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pen{position:absolute;left:0;top:0;width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(166,60,27,.16);pointer-events:none;transition:opacity .5s;will-change:transform}
+.pen.hidden{opacity:0}
+.hint{position:absolute;left:20px;bottom:13px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);pointer-events:none}
+.chip{position:absolute;left:50%;top:50%;transform:translate(-50%,-46%);background:var(--paper);border:1px solid var(--ink);padding:8px 15px;font-family:var(--mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.stage.paused .chip{opacity:1;transform:translate(-50%,-50%)}
+
+/* ---------- rail ---------- */
+.rail{grid-area:rail;border-left:1px solid var(--line);background:var(--paper2);padding:20px 22px 26px;overflow-y:auto}
+.rail::-webkit-scrollbar{width:8px}
+.rail::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.sec{margin-bottom:20px}
+.sec h2{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);padding-bottom:7px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.preset{display:flex;width:100%;justify-content:space-between;align-items:baseline;gap:8px;padding:7px 9px;background:none;border:0;border-left:2px solid transparent;cursor:pointer;text-align:left;transition:background .18s,border-color .18s}
+.preset:hover{background:rgba(30,27,22,.05)}
+.preset[aria-pressed="true"]{border-left-color:var(--accent);background:rgba(30,27,22,.06)}
+.preset .name{font-family:var(--serif);font-size:14.5px;color:var(--ink)}
+.preset .meta{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+.ctl{margin-bottom:12px}
+.ctl .lr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
+.ctl label{font-family:var(--mono);font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--muted)}
+.ctl output{font-family:var(--mono);font-size:11.5px;color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:18px;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:var(--line)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink);margin-top:-5.5px;transition:border-color .15s,transform .15s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:active::-webkit-slider-thumb{border-color:var(--accent);transform:scale(1.15)}
+input[type=range]::-moz-range-track{height:2px;background:var(--line)}
+input[type=range]::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:var(--paper);border:1.5px solid var(--ink)}
+.btns{display:flex;gap:8px}
+.btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 8px;font-family:var(--mono);font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;background:transparent;border:1px solid var(--ink);color:var(--ink);cursor:pointer;transition:background .18s,color .18s,border-color .18s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn svg{width:10px;height:10px;fill:currentColor;flex:none}
+.mrow{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.mlabel{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.switch{width:38px;height:21px;border:1px solid var(--ink);border-radius:11px;background:transparent;position:relative;cursor:pointer;transition:border-color .2s;flex:none}
+.switch i{position:absolute;top:3px;left:3px;width:13px;height:13px;border-radius:50%;background:var(--ink);transition:transform .2s,background .2s}
+.switch[aria-pressed="true"]{border-color:var(--accent)}
+.switch[aria-pressed="true"] i{transform:translateX(17px);background:var(--accent)}
+.keys{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--muted);text-transform:uppercase;line-height:2.1}
+kbd{border:1px solid var(--line);border-radius:3px;padding:1px 5px;font:inherit;background:var(--paper)}
+
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:52px minmax(0,1fr) auto;grid-template-areas:"top" "stage" "rail"}
+  .top{padding:0 16px}
+  .rail{border-left:0;border-top:1px solid var(--line);max-height:44vh;display:grid;grid-template-columns:1fr 1fr;column-gap:18px;padding:14px 18px 18px}
+  .s-params{grid-column:2;grid-row:1}
+  .s-presets{grid-column:1;grid-row:1}
+  .s-transport,.s-keys{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="mark"></span>
+      <h1>Trace</h1>
+      <span class="sub">Harmonograph Studio</span>
+    </div>
+    <div class="status" id="status" data-state="tracing" role="status">
+      <span id="stLabel">tracing</span>
+      <span class="bar"><i id="stFill"></i></span>
+      <span id="stPct">0%</span>
+    </div>
+  </header>
+
+  <main class="stage" id="stage" aria-label="Harmonograph drawing surface">
+    <canvas id="grid"></canvas>
+    <canvas id="plot"></canvas>
+    <div class="pen" id="pen"></div>
+    <div class="chip">Paused — click to resume</div>
+    <div class="hint" id="hint">click canvas to pause</div>
+  </main>
+
+  <aside class="rail">
+    <section class="sec s-presets">
+      <h2>Presets</h2>
+      <button class="preset" aria-pressed="false"><span class="name">Unison</span><span class="meta">1 : 1</span></button>
+      <button class="preset" aria-pressed="true"><span class="name">Orbit</span><span class="meta">2 : 3</span></button>
+      <button class="preset" aria-pressed="false"><span class="name">Weave</span><span class="meta">5 : 4</span></button>
+      <button class="preset" aria-pressed="false"><span class="name">Bloom</span><span class="meta">3 : 2</span></button>
+      <button class="preset" aria-pressed="false"><span class="name">Drift</span><span class="meta">5 : 4.9</span></button>
+    </section>
+
+    <section class="sec s-params">
+      <h2>Parameters</h2>
+      <div class="ctl"><div class="lr"><label for="fx">Frequency X</label><output id="ofx"></output></div>
+        <input type="range" id="fx" min="1" max="8" step="0.05" value="2"></div>
+      <div class="ctl"><div class="lr"><label for="fy">Frequency Y</label><output id="ofy"></output></div>
+        <input type="range" id="fy" min="1" max="8" step="0.05" value="3"></div>
+      <div class="ctl"><div class="lr"><label for="phase">Phase φ</label><output id="ophase"></output></div>
+        <input type="range" id="phase" min="0" max="3.14" step="0.01" value="1.57"></div>
+      <div class="ctl"><div class="lr"><label for="decay">Decay</label><output id="odecay"></output></div>
+        <input type="range" id="decay" min="0.001" max="0.02" step="0.0005" value="0.0038"></div>
+      <div class="ctl"><div class="lr"><label for="speed">Trace speed</label><output id="ospeed"></output></div>
+        <input type="range" id="speed" min="0.25" max="4" step="0.05" value="1"></div>
+    </section>
+
+    <section class="sec s-transport">
+      <h2>Transport</h2>
+      <div class="btns">
+        <button id="btnPause" class="btn primary">
+          <svg id="icPause" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="3" height="8"/><rect x="6" y="1" width="3" height="8"/></svg>
+          <svg id="icPlay" viewBox="0 0 10 10" aria-hidden="true" hidden><path d="M2 1l7 4-7 4z"/></svg>
+          <span id="pauseTxt">Pause</span>
+        </button>
+        <button id="btnRedraw" class="btn">Redraw</button>
+        <button id="btnRandom" class="btn">Random</button>
+      </div>
+      <div class="mrow">
+        <span class="mlabel">Auto-drift when settled</span>
+        <button id="autoBtn" class="switch" aria-pressed="true" aria-label="Toggle auto drift"><i></i></button>
+      </div>
+    </section>
+
+    <section class="sec s-keys">
+      <h2>Shortcuts</h2>
+      <p class="keys"><kbd>Space</kbd> pause / resume &nbsp;·&nbsp; <kbd>R</kbd> redraw &nbsp;·&nbsp; <kbd>N</kbd> random</p>
+    </section>
+  </aside>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const stage = $('stage'), plot = $('plot'), gridC = $('grid'), pen = $('pen');
+  const ctx = plot.getContext('2d'), gg = gridC.getContext('2d');
+  const statusBox = $('status'), stLabel = $('stLabel'), stFill = $('stFill'), stPct = $('stPct'), hint = $('hint');
+
+  const P = { fx: 2, fy: 3, phase: 1.57, decay: 0.0038, speed: 1 };
+  const PRESETS = [
+    { fx: 1, fy: 1,    phase: 1.05, decay: 0.006  },
+    { fx: 2, fy: 3,    phase: 1.57, decay: 0.0038 },
+    { fx: 5, fy: 4,    phase: 0.62, decay: 0.0026 },
+    { fx: 3, fy: 2,    phase: 0.35, decay: 0.0045 },
+    { fx: 5, fy: 4.9,  phase: 1.20, decay: 0.002  },
+  ];
+
+  let W, H, cx, cy, amp, dpr = 1;
+  let t = 0, last = null, state = 'tracing', auto = true;
+  let clearN = 0, settleTimer = 0, pendingR = false, lastNow = performance.now();
+
+  const tEnd = () => Math.log(60) / P.decay;
+  const pt = s => {
+    const a = amp * Math.exp(-P.decay * s);
+    return [cx + a * Math.sin(P.fx * s + P.phase), cy + a * Math.sin(P.fy * s + P.phase * 0.35)];
+  };
+  const inkStroke = c => { c.strokeStyle = 'rgba(30,26,20,.85)'; c.lineWidth = 1.1; c.lineJoin = c.lineCap = 'round'; c.stroke(); };
+  const placePen = p => { pen.style.transform = `translate(${p[0] - 4.5}px,${p[1] - 4.5}px)`; };
+
+  /* ---------- paper & rendering ---------- */
+  function drawGrid() {
+    gg.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gg.clearRect(0, 0, W, H);
+    const s = 26;
+    gg.strokeStyle = 'rgba(30,26,20,.05)'; gg.lineWidth = 1; gg.beginPath();
+    for (let x = s; x < W; x += s) { gg.moveTo(x + .5, 0); gg.lineTo(x + .5, H); }
+    for (let y = s; y < H; y += s) { gg.moveTo(0, y + .5); gg.lineTo(W, y + .5); }
+    gg.stroke();
+    gg.strokeStyle = 'rgba(30,26,20,.13)'; gg.beginPath();
+    gg.moveTo(cx + .5, 0); gg.lineTo(cx + .5, H); gg.moveTo(0, cy + .5); gg.lineTo(W, cy + .5);
+    gg.stroke();
+    gg.strokeStyle = 'rgba(30,26,20,.2)';
+    gg.strokeRect(14.5, 14.5, W - 29, H - 29);
+  }
+
+  function renderFull() {
+    if (state === 'clearing') return;
+    ctx.clearRect(0, 0, W, H);
+    const up = Math.min(t, tEnd());
+    if (up <= 0) { placePen(pt(0)); return; }
+    const seg = 7000, dt = up / seg;
+    ctx.beginPath();
+    let p = pt(0); ctx.moveTo(p[0], p[1]);
+    for (let i = 1; i <= seg; i++) { p = pt(i * dt); ctx.lineTo(p[0], p[1]); }
+    inkStroke(ctx);
+    last = p; placePen(p);
+  }
+
+  function fit() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const r = stage.getBoundingClientRect();
+    W = r.width; H = r.height; cx = W / 2; cy = H / 2;
+    amp = Math.max(30, Math.min(W, H) / 2 - 46);
+    for (const c of [plot, gridC]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGrid(); renderFull();
+  }
+
+  /* ---------- status & transport ---------- */
+  function setStatus() {
+    const pct = Math.min(100, Math.round(t / tEnd() * 100));
+    stFill.style.width = pct + '%';
+    stPct.textContent = String(pct).padStart(2, '0') + '%';
+    stLabel.textContent = state === 'clearing' ? 'tracing' : state;
+    statusBox.dataset.state = state;
+    stage.classList.toggle('paused', state === 'paused');
+    hint.textContent = state === 'paused' ? 'click canvas to resume'
+                     : state === 'settled' ? 'click canvas to replay'
+                     : 'click canvas to pause';
+  }
+
+  function syncPauseBtn() {
+    const tracing = state === 'tracing' || state === 'clearing';
+    $('icPause').hidden = !tracing;
+    $('icPlay').hidden = tracing;
+    $('pauseTxt').textContent = tracing ? 'Pause' : state === 'paused' ? 'Resume' : 'Replay';
+  }
+
+  function retrace() {
+    clearTimeout(settleTimer);
+    state = 'clearing'; clearN = 13;
+    pen.classList.remove('hidden');
+    syncPauseBtn(); setStatus();
+  }
+
+  function pauseAction() {
+    if (state === 'tracing') state = 'paused';
+    else if (state === 'paused') state = 'tracing';
+    else if (state === 'settled') { retrace(); return; }
+    else return;
+    syncPauseBtn(); setStatus();
+  }
+
+  /* ---------- presets & random ---------- */
+  const presetBtns = [...document.querySelectorAll('.preset')];
+  const setActive = i => presetBtns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === i)));
+  const clearActive = () => setActive(-1);
+
+  presetBtns.forEach((b, i) => b.addEventListener('click', () => {
+    Object.assign(P, PRESETS[i]);
+    syncSliders(); setActive(i); retrace();
+  }));
+
+  function randomize() {
+    clearTimeout(settleTimer);
+    const base = [2, 3, 4, 5, 6][Math.floor(Math.random() * 5)];
+    const r = Math.random();
+    let fy = r < .3 ? base * 2 : r < .55 ? base * 1.5 : r < .8 ? base + 1 : base - .5;
+    if (Math.random() < .45) fy += Math.random() * .08 - .04;
+    P.fx = base;
+    P.fy = Math.min(8, Math.max(1, +fy.toFixed(2)));
+    P.phase = +(Math.random() * 3.1).toFixed(2);
+    P.decay = +(0.0018 + Math.random() * 0.0045).toFixed(4);
+    syncSliders(); clearActive(); retrace();
+  }
+
+  /* ---------- sliders ---------- */
+  const sliders = { fx: $('fx'), fy: $('fy'), phase: $('phase'), decay: $('decay'), speed: $('speed') };
+  const outs = { fx: $('ofx'), fy: $('ofy'), phase: $('ophase'), decay: $('odecay'), speed: $('ospeed') };
+  const fmt = (k, v) => k === 'speed' ? v.toFixed(2) + '×' : k === 'decay' ? v.toFixed(4) : v.toFixed(2);
+
+  function syncSliders() {
+    for (const k in sliders) { sliders[k].value = P[k]; outs[k].textContent = fmt(k, P[k]); }
+  }
+  function queueRender() {
+    if (pendingR) return;
+    pendingR = true;
+    requestAnimationFrame(() => { pendingR = false; renderFull(); setStatus(); });
+  }
+  for (const k in sliders) sliders[k].addEventListener('input', e => {
+    P[k] = +e.target.value;
+    outs[k].textContent = fmt(k, P[k]);
+    if (k !== 'speed') { clearActive(); queueRender(); }
+  });
+
+  /* ---------- controls & keys ---------- */
+  $('btnPause').addEventListener('click', pauseAction);
+  $('btnRedraw').addEventListener('click', retrace);
+  $('btnRandom').addEventListener('click', randomize);
+  stage.addEventListener('click', pauseAction);
+  $('autoBtn').addEventListener('click', e => {
+    auto = !auto;
+    e.currentTarget.setAttribute('aria-pressed', String(auto));
+    if (!auto) clearTimeout(settleTimer);
+  });
+  addEventListener('keydown', e => {
+    if (e.target.tagName === 'INPUT') return;
+    if (e.key === ' ') { if (e.target.tagName !== 'BUTTON') { e.preventDefault(); pauseAction(); } }
+    else if (e.key === 'r' || e.key === 'R') retrace();
+    else if (e.key === 'n' || e.key === 'N') randomize();
+  });
+
+  /* ---------- main loop ---------- */
+  function tick(now) {
+    const dts = Math.min(50, now - lastNow) / 1000;
+    lastNow = now;
+    if (state === 'tracing') {
+      const target = Math.min(t + tEnd() / 14 * P.speed * dts, tEnd());
+      const step = 0.015;
+      ctx.beginPath();
+      let p = last || pt(t); ctx.moveTo(p[0], p[1]);
+      while (t < target) { t = Math.min(t + step, target); p = pt(t); ctx.lineTo(p[0], p[1]); }
+      inkStroke(ctx); last = p; placePen(p);
+      if (t >= tEnd()) {
+        state = 'settled'; pen.classList.add('hidden'); syncPauseBtn();
+        if (auto) settleTimer = setTimeout(randomize, 1400);
+      }
+      setStatus();
+    } else if (state === 'clearing') {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.fillStyle = 'rgba(0,0,0,.22)';
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
+      if (--clearN <= 0) {
+        ctx.clearRect(0, 0, W, H);
+        t = 0; last = null; state = 'tracing';
+        pen.classList.remove('hidden'); syncPauseBtn();
+      }
+      setStatus();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  let rz;
+  addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(fit, 120); });
+
+  syncSliders(); fit(); setStatus(); syncPauseBtn();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

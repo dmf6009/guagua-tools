@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pelican on a Coastal Cruise</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #7ec0ee;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+
+    // Viewport logical coordinates
+    const VW = 960;
+    const VH = 540;
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Wind streaks
+    const windStreaks = Array.from({ length: 14 }, () => ({
+      x: Math.random() * VW,
+      y: 40 + Math.random() * 320,
+      len: 40 + Math.random() * 80,
+      spd: 7 + Math.random() * 5,
+      alpha: 0.2 + Math.random() * 0.35
+    }));
+
+    // Gulls in background
+    const gulls = Array.from({ length: 4 }, (_, i) => ({
+      x: 100 + i * 220,
+      y: 50 + Math.random() * 70,
+      scale: 0.5 + Math.random() * 0.4,
+      flapSpd: 2 + Math.random() * 1.5,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    let time = 0;
+
+    // IK solver for 2-bone limb
+    function solveIK(x1, y1, x2, y2, l1, l2, bendRight = true) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      const d = Math.min(dist, l1 + l2 - 0.001);
+      const angleToTarget = Math.atan2(dy, dx);
+      const cosAngle = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
+      const clampedCos = Math.max(-1, Math.min(1, cosAngle));
+      const internalAngle = Math.acos(clampedCos);
+      const kneeAngle = angleToTarget + (bendRight ? internalAngle : -internalAngle);
+      return {
+        kx: x1 + Math.cos(kneeAngle) * l1,
+        ky: y1 + Math.sin(kneeAngle) * l1
+      };
+    }
+
+    function drawSpokedWheel(cx, cy, r, rot) {
+      ctx.save();
+      ctx.translate(cx, cy);
+
+      // Outer tire
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.lineWidth = 9;
+      ctx.strokeStyle = '#222629';
+      ctx.stroke();
+
+      // Rim
+      ctx.beginPath();
+      ctx.arc(0, 0, r - 4, 0, Math.PI * 2);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#e0dfdb';
+      ctx.stroke();
+
+      // Spokes
+      ctx.save();
+      ctx.rotate(rot);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(235, 235, 235, 0.75)';
+      const spokes = 16;
+      for (let i = 0; i < spokes; i++) {
+        const a = (i * Math.PI * 2) / spokes;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * (r - 4), Math.sin(a) * (r - 4));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // Hub & axle bolt
+      ctx.beginPath();
+      ctx.arc(0, 0, 7, 0, Math.PI * 2);
+      ctx.fillStyle = '#b0b5b8';
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#444';
+      ctx.fill();
+
+      ctx.restore();
+    }
+
+    function render(t) {
+      time = t * 0.001;
+
+      ctx.save();
+      // Match canvas aspect ratio & scale to fit logical dimensions VW x VH
+      const scale = Math.max(canvas.width / (VW * dpr), canvas.height / (VH * dpr));
+      ctx.scale(dpr * scale, dpr * scale);
+
+      // Center viewport
+      const offsetX = (width / scale - VW) / 2;
+      const offsetY = (height / scale - VH) / 2;
+      ctx.translate(offsetX, offsetY);
+
+      // ================= 1. SKY GRADIENT =================
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, 300);
+      skyGrad.addColorStop(0, '#5ea8d9');
+      skyGrad.addColorStop(0.5, '#99cde9');
+      skyGrad.addColorStop(1, '#ffeed4');
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(-offsetX, -offsetY, VW + offsetX * 2, 340 + offsetY);
+
+      // Sun
+      ctx.beginPath();
+      ctx.arc(780, 90, 48, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255, 246, 210, 0.9)';
+      ctx.shadowColor = 'rgba(255, 220, 140, 0.7)';
+      ctx.shadowBlur = 30;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Distant clouds
+      const cloudSpeed = time * 8;
+      for (let c = 0; c < 5; c++) {
+        const cx = ((c * 240 - cloudSpeed) % (VW + 300)) - 100;
+        const cy = 60 + (c % 3) * 35;
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 32, 0, Math.PI * 2);
+        ctx.arc(cx + 30, cy - 8, 25, 0, Math.PI * 2);
+        ctx.arc(cx + 60, cy, 28, 0, Math.PI * 2);
+        ctx.arc(cx + 30, cy + 12, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Coastal distant bluffs / islands
+      ctx.fillStyle = '#4c7b8d';
+      ctx.beginPath();
+      ctx.moveTo(-offsetX, 260);
+      for (let x = -offsetX; x <= VW + offsetX; x += 60) {
+        const h = Math.sin(x * 0.005 + 1.2) * 35 + Math.cos(x * 0.015) * 15;
+        ctx.lineTo(x, 230 - h);
+      }
+      ctx.lineTo(VW + offsetX, 270);
+      ctx.lineTo(-offsetX, 270);
+      ctx.fill();
+
+      // ================= 2. OCEAN & BREEZY WAVES =================
+      const oceanGrad = ctx.createLinearGradient(0, 255, 0, 360);
+      oceanGrad.addColorStop(0, '#2d7c9d');
+      oceanGrad.addColorStop(0.5, '#2192a5');
+      oceanGrad.addColorStop(1, '#1b6e86');
+      ctx.fillStyle = oceanGrad;
+      ctx.fillRect(-offsetX, 255, VW + offsetX * 2, 105);
+
+      // Animated wave crests
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.lineWidth = 1.8;
+      const waveSpd = time * 55;
+      for (let row = 0; row < 4; row++) {
+        const wy = 270 + row * 22;
+        ctx.beginPath();
+        for (let wx = -offsetX; wx <= VW + offsetX; wx += 25) {
+          const waveH = Math.sin((wx + waveSpd * (1 + row * 0.3) + row * 70) * 0.04) * (2 + row * 1.2);
+          if (wx === -offsetX) ctx.moveTo(wx, wy + waveH);
+          else ctx.lineTo(wx, wy + waveH);
+        }
+        ctx.stroke();
+      }
+
+      // Distant Gulls
+      ctx.strokeStyle = '#324755';
+      ctx.lineWidth = 1.8;
+      gulls.forEach(g => {
+        const gx = ((g.x - time * 35) % (VW + 100)) - 50;
+        const gy = g.y + Math.sin(time * 2 + g.phase) * 12;
+        const wingLift = Math.sin(time * g.flapSpd + g.phase) * 6 * g.scale;
+        ctx.beginPath();
+        ctx.moveTo(gx - 12 * g.scale, gy - wingLift);
+        ctx.quadraticCurveTo(gx - 6 * g.scale, gy + 3 * g.scale, gx, gy);
+        ctx.quadraticCurveTo(gx + 6 * g.scale, gy + 3 * g.scale, gx + 12 * g.scale, gy - wingLift);
+        ctx.stroke();
+      });
+
+      // ================= 3. DUNES & COASTAL STRIP =================
+      const duneGrad = ctx.createLinearGradient(0, 340, 0, 420);
+      duneGrad.addColorStop(0, '#e8c98e');
+      duneGrad.addColorStop(1, '#c99a57');
+      ctx.fillStyle = duneGrad;
+      ctx.beginPath();
+      ctx.moveTo(-offsetX, 340);
+      for (let x = -offsetX; x <= VW + offsetX; x += 40) {
+        const dy = Math.sin(x * 0.01 + time * 1.2) * 6 + Math.cos(x * 0.02) * 5;
+        ctx.lineTo(x, 345 + dy);
+      }
+      ctx.lineTo(VW + offsetX, 410);
+      ctx.lineTo(-offsetX, 410);
+      ctx.fill();
+
+      // Sea oats / grass tufts along dune
+      const grassSpd = time * 140;
+      ctx.strokeStyle = '#6c883e';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 28; i++) {
+        const gx = ((i * 45 - grassSpd) % (VW + 120)) - 50;
+        const gy = 352 + (i % 4) * 8;
+        const sway = Math.sin(time * 6 + i) * 8 - 4;
+        ctx.beginPath();
+        ctx.moveTo(gx, gy);
+        ctx.quadraticCurveTo(gx + sway * 0.5, gy - 12, gx + sway - 6, gy - 24);
+        ctx.moveTo(gx + 3, gy + 2);
+        ctx.quadraticCurveTo(gx + 3 + sway * 0.4, gy - 8, gx + sway, gy - 18);
+        ctx.stroke();
+      }
+
+      // ================= 4. ROAD & GUARD POSTS =================
+      // Road surface
+      const roadGrad = ctx.createLinearGradient(0, 400, 0, 540);
+      roadGrad.addColorStop(0, '#3a3e42');
+      roadGrad.addColorStop(0.2, '#484d52');
+      roadGrad.addColorStop(1, '#25272a');
+      ctx.fillStyle = roadGrad;
+      ctx.fillRect(-offsetX, 395, VW + offsetX * 2, 160 + offsetY);
+
+      // Shoulder dirt strip
+      ctx.fillStyle = '#bda06f';
+      ctx.fillRect(-offsetX, 395, VW + offsetX * 2, 8);
+
+      // Animated wooden posts & rope barrier
+      const postSpd = time * 240;
+      const postSpacing = 90;
+      ctx.strokeStyle = '#d2b48c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let p = -1; p < 14; p++) {
+        const px = ((p * postSpacing - postSpd) % (VW + postSpacing * 2)) - postSpacing;
+        const py = 398;
+        if (p === -1) ctx.moveTo(px, py - 18);
+        else ctx.quadraticCurveTo(px - postSpacing * 0.5, py - 12, px, py - 18);
+      }
+      ctx.stroke();
+
+      for (let p = -1; p < 14; p++) {
+        const px = ((p * postSpacing - postSpd) % (VW + postSpacing * 2)) - postSpacing;
+        const py = 398;
+        ctx.fillStyle = '#7a5a3a';
+        ctx.fillRect(px - 3.5, py - 26, 7, 28);
+        ctx.fillStyle = '#553d25';
+        ctx.fillRect(px - 3.5, py - 26, 2.5, 28);
+        // Post top
+        ctx.beginPath();
+        ctx.arc(px, py - 26, 3.5, Math.PI, 0);
+        ctx.fill();
+      }
+
+      // Fast-moving dashed road marking
+      ctx.strokeStyle = '#f8d247';
+      ctx.lineWidth = 4.5;
+      const dashOffset = (time * 580) % 70;
+      ctx.setLineDash([38, 32]);
+      ctx.lineDashOffset = dashOffset;
+      ctx.beginPath();
+      ctx.moveTo(-offsetX, 495);
+      ctx.lineTo(VW + offsetX, 495);
+      ctx.stroke();
+      ctx.setLineDash([]); // Reset dash
+
+      // Road edge solid fog line
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(-offsetX, 412);
+      ctx.lineTo(VW + offsetX, 412);
+      ctx.stroke();
+
+      // ================= 5. BICYCLE & PELICAN =================
+      // Bike Coordinates
+      const bikeSpeed = 10;
+      const wheelRot = time * bikeSpeed;
+      const crankAngle = time * 5.2;
+
+      const rwX = 350, rwY = 445; // Rear wheel
+      const fwX = 570, fwY = 445; // Front wheel
+      const wheelR = 56;
+      const bbX = 450, bbY = 445;  // Bottom bracket (crank)
+      const seatX = 412, seatY = 345;
+      const headX = 535, headY = 310;
+      const handleX = 520, handleY = 288;
+
+      // Body bobbing synchronized with crank rhythm
+      const bobY = Math.sin(crankAngle * 2) * 3.5;
+      const bobPitch = Math.cos(crankAngle * 2) * 0.025;
+
+      // Crank & Pedals calculation
+      const crankR = 21;
+      const pedalNearX = bbX + Math.cos(crankAngle) * crankR;
+      const pedalNearY = bbY + Math.sin(crankAngle) * crankR;
+      const pedalFarX = bbX + Math.cos(crankAngle + Math.PI) * crankR;
+      const pedalFarY = bbY + Math.sin(crankAngle + Math.PI) * crankR;
+
+      // Pelican body reference
+      const pelicanX = 432;
+      const pelicanY = 328 + bobY;
+      const hipX = pelicanX - 8;
+      const hipY = pelicanY - 4;
+
+      const thighLen = 42;
+      const shinLen = 46;
+
+      // 5A. FAR LEG & PEDAL (Drawn behind bicycle frame)
+      const ikFar = solveIK(hipX - 6, hipY, pedalFarX, pedalFarY, thighLen, shinLen, true);
+      // Far Thigh
+      ctx.lineWidth = 10;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#dd8e32';
+      ctx.beginPath();
+      ctx.moveTo(hipX - 6, hipY);
+      ctx.lineTo(ikFar.kx, ikFar.ky);
+      ctx.stroke();
+      // Far Shin
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.moveTo(ikFar.kx, ikFar.ky);
+      ctx.lineTo(pedalFarX, pedalFarY);
+      ctx.stroke();
+      // Far Webbed Foot
+      ctx.fillStyle = '#cf7a1f';
+      ctx.beginPath();
+      ctx.moveTo(pedalFarX - 10, pedalFarY - 3);
+      ctx.lineTo(pedalFarX + 14, pedalFarY - 2);
+      ctx.lineTo(pedalFarX + 16, pedalFarY + 5);
+      ctx.lineTo(pedalFarX - 8, pedalFarY + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Far Crank Arm & Pedal block
+      ctx.strokeStyle = '#8a9296';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(bbX, bbY);
+      ctx.lineTo(pedalFarX, pedalFarY);
+      ctx.stroke();
+      ctx.fillStyle = '#222';
+      ctx.fillRect(pedalFarX - 8, pedalFarY - 3.5, 16, 7);
+
+      // 5B. BICYCLE FRAME
+      // Shadows on ground
+      ctx.fillStyle = 'rgba(20, 25, 30, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(350, 501, 52, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(570, 501, 52, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(455, 502, 75, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wheels
+      drawSpokedWheel(rwX, rwY, wheelR, wheelRot);
+      drawSpokedWheel(fwX, fwY, wheelR, wheelRot);
+
+      // Vintage Teal Cruiser Frame
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = '#1d8a8a';
+
+      // Chain stay & Seat stay
+      ctx.beginPath();
+      ctx.moveTo(rwX, rwY);
+      ctx.lineTo(bbX, bbY);
+      ctx.moveTo(rwX, rwY);
+      ctx.lineTo(seatX, seatY);
+      ctx.stroke();
+
+      // Seat tube
+      ctx.beginPath();
+      ctx.moveTo(seatX, seatY);
+      ctx.lineTo(bbX, bbY);
+      ctx.stroke();
+
+      // Down tube & Top tube (classic swooping cruiser curve)
+      ctx.beginPath();
+      ctx.moveTo(bbX, bbY);
+      ctx.lineTo(headX, headY);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(seatX, seatY + 12);
+      ctx.quadraticCurveTo(465, 355, headX, headY + 10);
+      ctx.stroke();
+
+      // Front Fork
+      ctx.beginPath();
+      ctx.moveTo(headX, headY);
+      ctx.lineTo(fwX, fwY);
+      ctx.stroke();
+
+      // Chrome accents & Fenders
+      ctx.strokeStyle = '#4cb7b7';
+      ctx.lineWidth = 3.5;
+      // Rear fender
+      ctx.beginPath();
+      ctx.arc(rwX, rwY, wheelR + 4, -Math.PI * 0.95, -Math.PI * 0.05);
+      ctx.stroke();
+      // Front fender
+      ctx.beginPath();
+      ctx.arc(fwX, fwY, wheelR + 4, -Math.PI * 0.88, -Math.PI * 0.2);
+      ctx.stroke();
+
+      // Handlebars & Stem
+      ctx.strokeStyle = '#d5dbdb';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(headX, headY);
+      ctx.lineTo(headX - 6, headY - 26);
+      ctx.lineTo(handleX, handleY);
+      ctx.stroke();
+      // Rubber Grips
+      ctx.strokeStyle = '#7c4822';
+      ctx.lineWidth = 6.5;
+      ctx.beginPath();
+      ctx.moveTo(handleX - 4, handleY - 2);
+      ctx.lineTo(handleX + 6, handleY + 2);
+      ctx.stroke();
+      // Little ding bell
+      ctx.fillStyle = '#ffcf33';
+      ctx.beginPath();
+      ctx.arc(headX - 4, headY - 27, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Comfy Sprung Saddle
+      ctx.fillStyle = '#5a3118';
+      ctx.beginPath();
+      ctx.moveTo(seatX - 22, seatY - 5);
+      ctx.quadraticCurveTo(seatX - 10, seatY - 14, seatX + 16, seatY - 7);
+      ctx.quadraticCurveTo(seatX + 22, seatY - 2, seatX + 10, seatY + 2);
+      ctx.quadraticCurveTo(seatX - 12, seatY + 4, seatX - 22, seatY - 5);
+      ctx.fill();
+      // Seat Springs
+      ctx.strokeStyle = '#aaa';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(seatX - 16, seatY + 2);
+      ctx.lineTo(seatX - 16, seatY + 9);
+      ctx.moveTo(seatX - 8, seatY + 2);
+      ctx.lineTo(seatX - 8, seatY + 9);
+      ctx.stroke();
+
+      // Chainring / Sprocket
+      ctx.beginPath();
+      ctx.arc(bbX, bbY, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#cfd4d8';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#606466';
+      ctx.stroke();
+
+      // Bicycle Chain
+      ctx.strokeStyle = '#44494c';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(bbX, bbY - 14);
+      ctx.lineTo(rwX, rwY - 7);
+      ctx.moveTo(bbX, bbY + 14);
+      ctx.lineTo(rwX, rwY + 7);
+      ctx.stroke();
+
+      // 5C. PELICAN (Full recognizable character)
+      ctx.save();
+      ctx.translate(pelicanX, pelicanY);
+      ctx.rotate(bobPitch);
+
+      // Tail feathers (pointing back over saddle)
+      ctx.fillStyle = '#50565b';
+      ctx.beginPath();
+      ctx.moveTo(-50, -12);
+      ctx.lineTo(-84, -22);
+      ctx.lineTo(-76, -10);
+      ctx.lineTo(-88, -5);
+      ctx.lineTo(-72, 2);
+      ctx.lineTo(-44, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Plump White Body
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.ellipse(-12, -18, 44, 28, -0.22, 0, Math.PI * 2);
+      ctx.fill();
+      // Subtle body shading
+      ctx.fillStyle = 'rgba(200, 212, 222, 0.35)';
+      ctx.beginPath();
+      ctx.ellipse(-10, -8, 38, 18, -0.15, 0, Math.PI);
+      ctx.fill();
+
+      // Curved Pelican S-Neck
+      ctx.lineWidth = 21;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(12, -24);
+      ctx.bezierCurveTo(34, -42, 22, -85, 48, -102);
+      ctx.stroke();
+
+      // Pelican Head
+      const headCenter = { x: 50, y: -105 };
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.arc(headCenter.x, headCenter.y, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Breezy Feather Crest (fluttering on back of head)
+      const crestFlutter = Math.sin(time * 18) * 3;
+      ctx.fillStyle = '#ecf0f1';
+      ctx.beginPath();
+      ctx.moveTo(headCenter.x - 14, headCenter.y - 8);
+      ctx.quadraticCurveTo(headCenter.x - 28 + crestFlutter, headCenter.y - 18, headCenter.x - 34 + crestFlutter, headCenter.y - 12);
+      ctx.quadraticCurveTo(headCenter.x - 24, headCenter.y - 3, headCenter.x - 14, headCenter.y + 2);
+      ctx.fill();
+
+      // Expressive Eye
+      ctx.fillStyle = '#3a8ee6'; // Coastal blue iris
+      ctx.beginPath();
+      ctx.arc(headCenter.x + 6, headCenter.y - 5, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#111';
+      ctx.beginPath();
+      ctx.arc(headCenter.x + 7, headCenter.y - 5, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff'; // Catchlight
+      ctx.beginPath();
+      ctx.arc(headCenter.x + 8, headCenter.y - 6.5, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Cheerful Eye Brow / Feather Brow
+      ctx.strokeStyle = '#c5d3dc';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(headCenter.x + 5, headCenter.y - 7, 5, -Math.PI * 0.8, -0.1);
+      ctx.stroke();
+
+      // ================= PELICAN BEAK & THROAT POUCH =================
+      const billBaseX = headCenter.x + 12;
+      const billBaseY = headCenter.y;
+      const billTipX = headCenter.x + 104;
+      const billTipY = headCenter.y + 12;
+
+      // Elastic throat pouch (dynamic wind quiver)
+      const pouchQuiver = Math.sin(time * 16) * 2.5;
+      const pouchDrop = 34 + Math.sin(crankAngle) * 2 + pouchQuiver;
+
+      const pouchGrad = ctx.createLinearGradient(billBaseX, billBaseY, billBaseX + 40, billBaseY + pouchDrop);
+      pouchGrad.addColorStop(0, '#f9be5c');
+      pouchGrad.addColorStop(0.7, '#f4944b');
+      pouchGrad.addColorStop(1, '#ea7140');
+
+      ctx.fillStyle = pouchGrad;
+      ctx.beginPath();
+      ctx.moveTo(billBaseX - 2, billBaseY + 6);
+      // Pouch drooping down
+      ctx.bezierCurveTo(billBaseX + 18, billBaseY + pouchDrop + 4, billBaseX + 62, billBaseY + pouchDrop - 6, billTipX - 2, billTipY + 4);
+      // Pouch upper contour along lower jaw
+      ctx.lineTo(billTipX, billTipY);
+      ctx.lineTo(billBaseX + 2, billBaseY + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Pouch texture / subtle stretch veins
+      ctx.strokeStyle = 'rgba(215, 85, 45, 0.35)';
+      ctx.lineWidth = 1.2;
+      for (let s = 1; s <= 3; s++) {
+        ctx.beginPath();
+        ctx.moveTo(billBaseX + s * 14, billBaseY + 6);
+        ctx.quadraticCurveTo(billBaseX + s * 16, billBaseY + pouchDrop * 0.75, billTipX - 26 + s * 6, billTipY + 3);
+        ctx.stroke();
+      }
+
+      // Upper Bill (Solid yellowish-orange horn)
+      const billGrad = ctx.createLinearGradient(billBaseX, billBaseY - 6, billTipX, billTipY);
+      billGrad.addColorStop(0, '#fec047');
+      billGrad.addColorStop(0.8, '#f79728');
+      billGrad.addColorStop(1, '#df5f1d');
+
+      ctx.fillStyle = billGrad;
+      ctx.beginPath();
+      ctx.moveTo(billBaseX - 4, billBaseY - 6);
+      ctx.lineTo(billTipX, billTipY - 3);
+      // Hooked bill tip (typical of pelicans)
+      ctx.quadraticCurveTo(billTipX + 6, billTipY, billTipX + 5, billTipY + 6);
+      ctx.lineTo(billTipX - 2, billTipY + 4);
+      ctx.lineTo(billBaseX - 2, billBaseY + 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Ridge along upper bill
+      ctx.strokeStyle = '#e27520';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(billBaseX, billBaseY - 1);
+      ctx.lineTo(billTipX - 4, billTipY - 1);
+      ctx.stroke();
+
+      // Nostril slit
+      ctx.fillStyle = '#a64210';
+      ctx.beginPath();
+      ctx.ellipse(billBaseX + 16, billBaseY - 2, 3, 1, 0.1, 0, Math.PI * 2);
+      ctx.fill();
+
+      // ================= WING GRIPPING HANDLEBAR =================
+      // Relative handlebar target in local space
+      const localHbx = handleX - pelicanX;
+      const localHby = handleY - pelicanY;
+
+      // Wing shoulder to wrist to feathers grasping the grips
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.moveTo(-32, -26);
+      ctx.quadraticCurveTo(0, -56, 38, -32); // Wing elbow/bend
+      ctx.lineTo(localHbx, localHby - 2);     // Wing tip at grip
+      ctx.lineTo(localHbx - 8, localHby + 10);
+      ctx.quadraticCurveTo(10, -6, -26, -6);
+      ctx.closePath();
+      ctx.fill();
+
+      // Wing feathers / flight feather tips
+      ctx.fillStyle = '#343a40'; // Black/dark grey wingtips characteristic of white pelicans
+      ctx.beginPath();
+      ctx.moveTo(localHbx, localHby - 2);
+      ctx.lineTo(localHbx + 12, localHby + 2); // Feathers wrapping bar
+      ctx.lineTo(localHbx + 8, localHby + 10);
+      ctx.lineTo(localHbx - 6, localHby + 10);
+      ctx.lineTo(localHbx - 2, localHby + 3);
+      ctx.closePath();
+      ctx.fill();
+
+      // Feather layered edges on wing
+      ctx.strokeStyle = '#d0dbe2';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-10, -28);
+      ctx.quadraticCurveTo(12, -22, localHbx - 12, localHby + 4);
+      ctx.moveTo(-18, -18);
+      ctx.quadraticCurveTo(4, -12, localHbx - 18, localHby + 6);
+      ctx.stroke();
+
+      ctx.restore(); // Restore body space
+
+      // 5D. NEAR CRANK ARM & PEDAL
+      ctx.strokeStyle = '#adb5bd';
+      ctx.lineWidth = 4.5;
+      ctx.beginPath();
+      ctx.moveTo(bbX, bbY);
+      ctx.lineTo(pedalNearX, pedalNearY);
+      ctx.stroke();
+
+      // Near pedal block
+      ctx.fillStyle = '#222';
+      ctx.fillRect(pedalNearX - 9, pedalNearY - 4, 18, 8);
+      ctx.fillStyle = '#ff9900'; // Amber pedal reflector
+      ctx.fillRect(pedalNearX - 6, pedalNearY - 2, 12, 4);
+
+      // 5E. NEAR LEG & WEBBED FOOT (Foreground pedaling)
+      const ikNear = solveIK(hipX + 8, hipY + 2, pedalNearX, pedalNearY, thighLen, shinLen, true);
+      // Near Thigh
+      ctx.lineWidth = 11;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#f59e0b';
+      ctx.beginPath();
+      ctx.moveTo(hipX + 8, hipY + 2);
+      ctx.lineTo(ikNear.kx, ikNear.ky);
+      ctx.stroke();
+
+      // Near Shin
+      ctx.lineWidth = 8;
+      ctx.beginPath();
+      ctx.moveTo(ikNear.kx, ikNear.ky);
+      ctx.lineTo(pedalNearX, pedalNearY);
+      ctx.stroke();
+
+      // Knee joint cap
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.arc(ikNear.kx, ikNear.ky, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Webbed Foot planted on pedal
+      ctx.save();
+      ctx.translate(pedalNearX, pedalNearY);
+      // Foot tilts slightly with stroke angle
+      const footAngle = Math.sin(crankAngle) * 0.25;
+      ctx.rotate(footAngle);
+
+      ctx.fillStyle = '#ea580c';
+      ctx.beginPath();
+      // Heel
+      ctx.moveTo(-12, -3);
+      // Three distinct webbed toes
+      ctx.lineTo(16, -6);
+      ctx.quadraticCurveTo(10, 0, 18, 2);
+      ctx.quadraticCurveTo(10, 5, 15, 8);
+      ctx.lineTo(-10, 5);
+      ctx.closePath();
+      ctx.fill();
+
+      // Webbing rib lines
+      ctx.strokeStyle = '#c2410c';
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-6, 0);
+      ctx.lineTo(13, -4);
+      ctx.moveTo(-6, 1);
+      ctx.lineTo(15, 2);
+      ctx.moveTo(-6, 2);
+      ctx.lineTo(12, 7);
+      ctx.stroke();
+      ctx.restore();
+
+      // ================= 6. BREEZE PARTICLES & FOREGROUND FLORA =================
+      // Blowing wind streaks
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineCap = 'round';
+      windStreaks.forEach(w => {
+        w.x -= w.spd;
+        if (w.x < -100) {
+          w.x = VW + 80;
+          w.y = 50 + Math.random() * 340;
+        }
+        ctx.globalAlpha = w.alpha;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(w.x, w.y);
+        ctx.lineTo(w.x - w.len, w.y + Math.sin(w.x * 0.02) * 4);
+        ctx.stroke();
+      });
+      ctx.globalAlpha = 1.0;
+
+      // Roadside foreground wildflowers & coastal scrub (passing quickly)
+      const fgSpd = time * 540;
+      for (let i = 0; i < 9; i++) {
+        const fx = ((i * 125 - fgSpd) % (VW + 160)) - 60;
+        const fy = 525 + (i % 3) * 6;
+        // Stem
+        ctx.strokeStyle = '#4d7c0f';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy + 20);
+        ctx.quadraticCurveTo(fx - 12, fy + 5, fx - 16, fy - 12);
+        ctx.stroke();
+        // Coastal poppy / blossom
+        ctx.fillStyle = i % 2 === 0 ? '#fb923c' : '#facc15';
+        ctx.beginPath();
+        ctx.arc(fx - 17, fy - 14, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.restore();
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>

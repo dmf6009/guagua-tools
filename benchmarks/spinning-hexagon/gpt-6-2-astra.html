@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hexfield — Kinetic Studies</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#08080c;color:#f5f2fb;font:11px ui-monospace,SFMono-Regular,Consolas,monospace}
+main{height:100%;padding:clamp(16px,3vw,46px);display:flex;flex-direction:column;gap:16px}
+header,footer,.bar,.readout{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #302b39;padding-bottom:15px;font-size:10px;letter-spacing:.16em}
+.brand{display:flex;align-items:center;gap:11px;font-weight:bold}
+.mark{width:22px;height:22px;background:repeating-linear-gradient(125deg,#bb91ff 0 3px,transparent 3px 5px);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.muted,footer{color:#928b9e}
+article{position:relative;flex:1;min-height:0;overflow:hidden;border:1px solid #39333f;border-radius:12px;background:radial-gradient(ellipse at 53% 50%,#191121,#0e0d14 68%)}
+canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.title,.status,.hint,.coords{position:absolute;pointer-events:none}
+.title{top:clamp(18px,3vw,40px);left:clamp(18px,3vw,40px)}
+.kicker,.status,.hint,.coords,footer{font-size:10px;letter-spacing:.12em}
+.kicker{color:#caa3ff}
+h1{font:500 clamp(36px,5vw,76px)/1 system-ui,sans-serif;letter-spacing:-.075em;margin:8px 0}
+.status{right:22px;top:22px;border:1px solid #43394b;border-radius:20px;padding:7px 10px;background:#17131d}
+.status:before{content:"";display:inline-block;width:6px;height:6px;background:#b4ff91;border-radius:50%;margin-right:7px;box-shadow:0 0 8px #a9ff8366}
+.hint,.coords{bottom:21px;color:#bcb5c8}
+.hint{left:22px}.coords{right:22px;color:#8f849e}
+.hint b{display:inline-grid;place-items:center;border:1px solid #564962;border-radius:4px;width:21px;height:21px;margin-right:8px;color:#d2aaff}
+.bar{gap:12px}
+.readout{gap:clamp(14px,3vw,46px)}
+.metric small{display:block;color:#9a91a6;font-size:9px;letter-spacing:.16em;margin-bottom:5px}
+.metric strong{font-weight:500;font-size:15px;font-variant-numeric:tabular-nums}
+.actions{display:flex;gap:8px}
+button{background:#18151e;border:1px solid #3d3547;border-radius:6px;color:#e4dfea;font:inherit;padding:10px 14px;cursor:pointer}
+button:hover{background:#302637;border-color:#ab85cb}
+button span{color:#c69bef;margin-right:6px}
+footer{border-top:1px solid #302b39;padding-top:12px;font-size:9px}
+@media(max-width:550px){main{gap:10px}.coords,.secondary{display:none}button{padding:9px}.status{right:14px;top:16px}.title{top:16px}.hint{bottom:14px;left:14px}}
+@media(max-height:450px){main{padding:8px;gap:6px}footer{display:none}header{padding-bottom:5px}h1{font-size:30px}.title{top:12px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><i class="mark"></i>KINETIC STUDIES</div><div class="muted">SIMULATOR &nbsp;/&nbsp; 001</div></header>
+<article>
+<canvas aria-label="Rotating hexagon particle simulation. Click to add a ball."></canvas>
+<div class="title"><div class="kicker">FIG. 01 &nbsp;/&nbsp; DYNAMICS</div><h1>Hexfield</h1></div>
+<div class="status" id="status">LIVE</div>
+<div class="hint"><b>+</b> CLICK TO SPAWN</div><div class="coords">2D &nbsp;/&nbsp; INERTIAL FRAME</div>
+</article>
+<div class="bar">
+<div class="readout">
+<div class="metric"><small>PARTICLES</small><strong id="count">08</strong></div>
+<div class="metric"><small>ROTATION</small><strong>0.38 rad/s</strong></div>
+<div class="metric secondary"><small>GRAVITY</small><strong>9.81 m/s²</strong></div>
+</div>
+<div class="actions"><button id="pause"><span>Ⅱ</span>Pause</button><button id="reset"><span>↺</span>Reset</button></div>
+</div>
+<footer><span>EXPERIMENT SERIES &nbsp;/&nbsp; RIGID BODIES</span><span>ENGINE ONLINE &nbsp;✳</span></footer>
+</main>
+<script>
+const canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d');
+const count=document.querySelector('#count'),pause=document.querySelector('#pause');
+const colors=['#ff6798','#ffc452','#60e5d2','#ac86ff','#62baff','#ff8158','#dbfb69','#f4a1ff'];
+let balls=[],angle=.1,omega=.38,paused=false,W,H,R,X,Y,dpr,last=0,acc=0;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+function resize(){
+ W=canvas.clientWidth;H=canvas.clientHeight;dpr=Math.min(devicePixelRatio||1,2);
+ canvas.width=W*dpr;canvas.height=H*dpr;
+ const narrow=W<600&&H>360;
+ X=W*.5;Y=H*(narrow?.55:.52);
+ R=Math.min(W*.422,H*(narrow?.355:.404));
+}
+new ResizeObserver(resize).observe(canvas);
+function spawn(x,y,i=balls.length){
+ const r=.046+Math.random()*.019;
+ balls.push({x,y,r,vx:(Math.random()-.5)*1.3,vy:-.4-Math.random()*.7,c:colors[i%8],trail:[]});
+ count.textContent=String(balls.length).padStart(2,'0');
+}
+function reset(){
+ balls=[];angle=.1;
+ [[-.55,-.16],[-.22,-.52],[.23,-.35],[.52,-.05],[-.32,.12],[.04,.03],[.21,.33],[-.04,.49]].forEach(([x,y])=>spawn(x,y));
+}
+function toggle(){
+ paused=!paused;pause.innerHTML=paused?'<span>▷</span>Resume':'<span>Ⅱ</span>Pause';
+ document.querySelector('#status').textContent=paused?'PAUSED':'LIVE';
+}
+pause.onclick=toggle;
+document.querySelector('#reset').onclick=()=>{reset();if(paused)toggle()};
+canvas.onpointerdown=e=>{
+ const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left-X)/R,y=(e.clientY-b.top-Y)/R;
+ const k=Math.min(1,.78/(Math.hypot(x,y)||1));
+ spawn(x*k,y*k);
+};
+function step(dt){
+ angle+=omega*dt;
+ for(const b of balls){b.vy+=2.45*dt;b.x+=b.vx*dt;b.y+=b.vy*dt}
+ for(let i=0;i<balls.length;i++)for(let j=i+1;j<balls.length;j++){
+  const a=balls[i],b=balls[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),over=a.r+b.r-d;
+  if(over<=0)continue;
+  const nx=d?dx/d:1,ny=d?dy/d:0,f=b.r*b.r/(a.r*a.r+b.r*b.r);
+  a.x-=nx*over*f;a.y-=ny*over*f;b.x+=nx*over*(1-f);b.y+=ny*over*(1-f);
+  const v=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+  if(v<0){const k=-1.91*v;a.vx-=k*f*nx;a.vy-=k*f*ny;b.vx+=k*(1-f)*nx;b.vy+=k*(1-f)*ny}
+ }
+ for(let i=0;i<6;i++){
+  const t=angle+(i+.5)*Math.PI/3,nx=Math.cos(t),ny=Math.sin(t);
+  for(const b of balls){
+   const p=b.x*nx+b.y*ny+b.r-Math.sqrt(3)/2;
+   if(p<=0)continue;
+   b.x-=p*nx;b.y-=p*ny;
+   const wx=-omega*(b.y+b.r*ny),wy=omega*(b.x+b.r*nx);
+   const vx=b.vx-wx,vy=b.vy-wy,v=vx*nx+vy*ny;
+   if(v>0){const u=-vx*ny+vy*nx,f=clamp(-u,-.105*v,.105*v);
+    b.vx-=1.94*v*nx+f*ny;b.vy+=-1.94*v*ny+f*nx}
+  }
+ }
+}
+function hex(r){
+ ctx.beginPath();
+ for(let i=0;i<6;i++){const a=angle+i*Math.PI/3,x=r*Math.cos(a),y=r*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+ ctx.closePath();
+}
+function draw(){
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#aba0c21b';
+ for(let x=X%23;x<W;x+=23)for(let y=Y%23;y<H;y+=23)ctx.fillRect(x,y,1,1);
+ ctx.save();ctx.translate(X,Y);
+ for(let i=0;i<120;i++){
+  const t=i*Math.PI/60,r=R*1.105,l=i%10===0?7:i%5===0?4:2;
+  ctx.strokeStyle=i%10===0?'#84718e':'#45394f';ctx.beginPath();
+  ctx.moveTo(Math.cos(t)*r,Math.sin(t)*r);ctx.lineTo(Math.cos(t)*(r+l),Math.sin(t)*(r+l));ctx.stroke();
+ }
+ ctx.strokeStyle='#403348';ctx.beginPath();ctx.arc(0,0,R*1.083,0,2*Math.PI);ctx.stroke();
+ hex(R);ctx.fillStyle='#25193066';ctx.fill();
+ ctx.shadowColor='#c284ff';ctx.shadowBlur=13;ctx.strokeStyle='#bb84f8';ctx.lineWidth=2.4;ctx.stroke();
+ ctx.shadowBlur=0;hex(R-5);ctx.strokeStyle='#a36ccd64';ctx.lineWidth=1;ctx.stroke();
+ for(let i=0;i<6;i++){let t=angle+i*Math.PI/3;ctx.beginPath();ctx.arc(R*Math.cos(t),R*Math.sin(t),2.6,0,7);ctx.fillStyle='#f2dfff';ctx.fill()}
+ for(const b of balls){
+  const x=b.x*R,y=b.y*R,r=b.r*R;
+  b.trail.forEach(([tx,ty],i)=>{ctx.globalAlpha=.045*i/8;ctx.fillStyle=b.c;ctx.beginPath();ctx.arc(tx*R,ty*R,r*(.45+.05*i),0,7);ctx.fill()});
+  ctx.globalAlpha=1;
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.44,0,x,y,r*1.15);
+  g.addColorStop(0,'#fff7fb');g.addColorStop(.24,b.c);g.addColorStop(.66,b.c);g.addColorStop(1,'#34223e');
+  ctx.fillStyle=g;ctx.shadowColor=b.c;ctx.shadowBlur=8;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();ctx.shadowBlur=0;
+ }
+ ctx.restore();
+}
+let trailTime=0;
+function frame(t){
+ const dt=Math.min(.04,(t-last)/1000);last=t;
+ if(!paused){
+  acc+=dt;while(acc>=1/180){step(1/180);acc-=1/180}
+  trailTime+=dt;if(trailTime>.024){trailTime=0;for(const b of balls){b.trail.push([b.x,b.y]);if(b.trail.length>8)b.trail.shift()}}
+ }
+ draw();requestAnimationFrame(frame);
+}
+resize();reset();requestAnimationFrame(frame);
+</script>
+</body>
+</html>

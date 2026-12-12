@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelican Coast — A Breezy Ride</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+  body { background: #bfe4e2; }
+  svg { display: block; width: 100%; height: 100%; }
+  .ink { stroke: #284f55; stroke-linecap: round; stroke-linejoin: round; }
+  .breeze { fill: none; stroke: #fff9e7; stroke-width: 2; stroke-linecap: round; opacity: .65; }
+  .label { font-family: Georgia, serif; fill: #28565d; }
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1000 650" preserveAspectRatio="xMidYMid slice" role="img" aria-label="An animated white pelican pedals a teal bicycle beside a breezy blue ocean. Its webbed feet turn the pedals and its wings hold the handlebars.">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#b5dedf"/><stop offset="1" stop-color="#e5eee0"/>
+    </linearGradient>
+    <linearGradient id="sea" x2="0" y2="1">
+      <stop stop-color="#58aeb9"/><stop offset="1" stop-color="#9bd5cc"/>
+    </linearGradient>
+    <linearGradient id="pouch" x2=".3" y2="1">
+      <stop stop-color="#f8bd64"/><stop offset="1" stop-color="#e59156"/>
+    </linearGradient>
+    <pattern id="roadMarks" width="210" height="10" patternUnits="userSpaceOnUse">
+      <path d="M25 5H130" stroke="#f7eaca" stroke-width="5" stroke-linecap="round"/>
+    </pattern>
+    <g id="cloud" fill="#f6f5e6" opacity=".8">
+      <path d="M0 20C0 11 13 6 26 10C29-10 62-9 67 9C82 1 97 10 96 20Z"/>
+    </g>
+    <g id="grass" fill="none" stroke="#648879" stroke-width="3" stroke-linecap="round">
+      <path d="M0 0Q-4-21-19-31M0 0Q2-28 12-37M0 0Q12-20 24-23M0 0Q-14-11-24-12"/>
+    </g>
+    <g id="post">
+      <path d="M0 0V-43" stroke="#ecdebd" stroke-width="10"/>
+      <path d="M-5-29H5" stroke="#528b8b" stroke-width="8"/>
+    </g>
+    <g id="gull" fill="none" stroke="#5e9096" stroke-width="2.5" stroke-linecap="round">
+      <path d="M-16 0Q-7-8 0 0Q7-8 16 0"/>
+    </g>
+  </defs>
+
+  <!-- Quiet, layered coastline -->
+  <path fill="url(#sky)" d="M0 0H1000V650H0Z"/>
+  <circle cx="792" cy="115" r="55" fill="#fff2c5"/>
+  <circle cx="792" cy="115" r="68" fill="none" stroke="#fff2c5" opacity=".3" stroke-width="2"/>
+  <g id="clouds">
+    <use href="#cloud" x="60" y="120"/>
+    <use href="#cloud" x="348" y="80" transform="translate(0 0) scale(1.2)"/>
+    <use href="#cloud" x="880" y="180"/>
+    <use href="#cloud" x="1170" y="115"/>
+  </g>
+  <g class="label">
+    <text x="57" y="62" font-size="13" letter-spacing="5">THE COASTAL COMMUTE</text>
+    <text x="55" y="99" font-size="30" font-style="italic">A little wind. A lot of wing.</text>
+  </g>
+  <g id="birds">
+    <use href="#gull" x="728" y="195"/>
+    <use href="#gull" x="763" y="178" transform="rotate(-8 763 178)"/>
+    <use href="#gull" x="870" y="230" transform="scale(.8) translate(210 50)"/>
+  </g>
+  <path d="M0 296Q95 251 178 278Q250 247 315 291L382 312H0Z" fill="#82b4b4"/>
+  <path d="M0 312H1000V424H0Z" fill="url(#sea)"/>
+  <path d="M0 313H1000" stroke="#ecf2db" stroke-width="3"/>
+  <g id="waves" fill="none" stroke="#ddf0dd" stroke-width="2" opacity=".65">
+    <path d="M-100 340h90m48 18h99m67-25h64m72 24h150m64-22h130m64 28h95m55-21h175"/>
+    <path d="M-70 385h120m50 11h85m110-18h90m140 15h107m51-12h90m72 15h140m75-18h120"/>
+    <path d="M730 322h103m-125 8h146m-158 8h180" opacity=".6"/>
+  </g>
+  <path d="M0 418Q200 385 418 410T1000 401V479H0Z" fill="#f0dbad"/>
+  <path d="M0 414Q200 383 418 406T1000 397" fill="none" stroke="#fff2d1" stroke-width="9"/>
+  <path d="M0 447Q210 435 405 448T1000 435V482H0Z" fill="#a0b699"/>
+  <g id="fence">
+    <path d="M-200 427H1400" stroke="#d7cead" stroke-width="5"/>
+    <use href="#post" x="-100" y="461"/><use href="#post" x="140" y="461"/>
+    <use href="#post" x="380" y="461"/><use href="#post" x="620" y="461"/>
+    <use href="#post" x="860" y="461"/><use href="#post" x="1100" y="461"/>
+    <use href="#post" x="1340" y="461"/>
+  </g>
+  <path d="M0 463H1000V650H0Z" fill="#7c9996"/>
+  <path d="M0 468H1000" stroke="#ecdfbb" stroke-width="6"/>
+  <path d="M0 572H1000" stroke="#617f7d" stroke-width="1" opacity=".5"/>
+  <rect id="lane" x="-220" y="587" width="1440" height="10" fill="url(#roadMarks)"/>
+  <path d="M0 627H1000V650H0Z" fill="#d6cba9"/>
+  <path d="M0 628H1000" stroke="#eee3c1" stroke-width="5"/>
+  <g id="grasses">
+    <use href="#grass" x="85" y="650"/><use href="#grass" x="345" y="665"/>
+    <use href="#grass" x="785" y="650"/><use href="#grass" x="1135" y="650"/>
+  </g>
+
+  <!-- Bicycle: wheel centers remain fixed while the spokes spin -->
+  <ellipse id="shadow" cx="517" cy="556" rx="172" ry="13" fill="#365e61" opacity=".19"/>
+  <g class="ink">
+    <g id="rearWheel"></g>
+    <g id="frontWheel"></g>
+
+    <!-- Far leg and pedal are behind the frame -->
+    <path id="farLeg" fill="none" stroke="#cc954d" stroke-width="11"/>
+    <path id="farFoot" fill="#d69c4d" stroke="#765f42" stroke-width="2"/>
+    <path d="M510 480L466 374L400 480Z M466 374L614 374L510 480 M614 374L650 480"
+      fill="none" stroke="#244e56" stroke-width="12"/>
+    <path d="M510 480L466 374L400 480Z M466 374L614 374L510 480 M614 374L650 480"
+      fill="none" stroke="#53b6ad" stroke-width="7"/>
+    <path d="M466 374L458 351M614 374L601 330L632 321"
+      fill="none" stroke="#dce6d4" stroke-width="7"/>
+    <path d="M623 320L643 320" stroke="#294f54" stroke-width="9"/>
+    <path d="M439 350Q458 342 481 349L480 355H441Z" fill="#425c5a" stroke-width="3"/>
+    <path d="M400 480L510 480" stroke="#365759" stroke-width="3"/>
+    <path d="M402 469L510 462Q530 469 523 488L402 487Z" fill="none" stroke="#ccd8c2" stroke-width="3"/>
+    <circle cx="510" cy="480" r="20" fill="#d7dfcb" stroke-width="3"/>
+    <circle cx="510" cy="480" r="13" fill="#709a93" stroke-width="2"/>
+    <path id="crank" stroke="#f1e8d2" stroke-width="6"/>
+    <g id="pedals" stroke="#294f54" stroke-width="6"></g>
+    <circle cx="400" cy="480" r="6" fill="#e4dfc8" stroke-width="2"/>
+    <circle cx="650" cy="480" r="6" fill="#e4dfc8" stroke-width="2"/>
+  </g>
+
+  <!-- Pelican silhouette: swept tail, full breast, long folded neck and pouch -->
+  <g id="pelican" class="ink" stroke-width="3">
+    <path d="M464 314Q424 322 381 293L408 328L384 322Q414 353 457 342Z" fill="#e0e8da"/>
+    <path d="M443 345Q414 329 425 294Q433 265 475 271Q510 275 530 290
+      Q544 262 541 235Q532 214 546 195Q557 176 580 180
+      Q603 183 605 202Q607 221 585 231Q575 242 578 279
+      Q584 323 552 343Q509 370 443 345Z" fill="#fff8e5"/>
+    <path d="M564 233Q552 264 559 286Q565 320 538 338Q508 356 469 350"
+      fill="none" stroke="#d6dfd0" stroke-width="10"/>
+    <path d="M596 204L715 218Q700 247 652 253Q610 249 590 225Z"
+      fill="url(#pouch)" stroke="#896c42" stroke-width="2.5"/>
+    <path d="M596 200Q653 202 722 219Q665 222 594 216Z"
+      fill="#f5cb73" stroke="#896c42" stroke-width="2.5"/>
+    <path d="M610 221Q644 239 687 231" fill="none" stroke="#f8d28a" stroke-width="2"/>
+    <path d="M722 219L713 226" fill="none" stroke="#896c42" stroke-width="2"/>
+    <circle cx="579" cy="200" r="9" fill="#edcf7c" stroke="none"/>
+    <circle cx="580" cy="199" r="4.5" fill="#253e43" stroke="none"/>
+    <circle cx="581" cy="197.5" r="1.4" fill="white" stroke="none"/>
+    <path d="M546 190Q553 179 565 178" fill="none" stroke="#fff8e5" stroke-width="5"/>
+    <!-- Wing curves forward to wrap around the handlebar -->
+    <path d="M449 290Q475 275 507 301Q532 325 575 324L624 314
+      Q641 313 642 322Q638 332 624 330L581 340
+      Q530 355 480 330Q451 316 449 290Z" fill="#e7eada"/>
+    <path d="M460 296Q487 314 514 324M459 307Q483 325 508 333M525 331Q564 342 597 329"
+      fill="none" stroke="#b3c7bc" stroke-width="2.5"/>
+    <path d="M622 316L626 325M629 316L633 325" stroke-width="2" fill="none"/>
+  </g>
+  <g class="ink">
+    <path id="nearLeg" fill="none" stroke="#edb45f" stroke-width="12"/>
+    <path id="nearFoot" fill="#f1bb60" stroke="#886d42" stroke-width="2.5"/>
+  </g>
+  <g class="breeze" id="wind">
+    <path d="M309 218H375Q394 218 388 207Q383 200 376 205"/>
+    <path d="M276 237H349M306 251H326"/>
+    <path d="M752 294H821Q840 294 835 281M780 310H857"/>
+  </g>
+  <g fill="#f3eed9" font-family="sans-serif" font-size="11" letter-spacing="3">
+    <text x="55" y="613">SALT AIR / TWO WHEELS / NO HURRY</text>
+  </g>
+</svg>
+<script>
+(() => {
+  const ns = 'http://www.w3.org/2000/svg';
+  const el = id => document.getElementById(id);
+  function node(tag, attrs, parent) {
+    const n = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([k,v]) => n.setAttribute(k,v));
+    parent.appendChild(n);
+    return n;
+  }
+  const wheels = [];
+  [400,650].forEach((x,i) => {
+    const g = el(i ? 'frontWheel' : 'rearWheel');
+    node('circle',{cx:x,cy:480,r:71,fill:'#c1d9ca','fill-opacity':'.12',stroke:'#2e5055','stroke-width':9},g);
+    node('circle',{cx:x,cy:480,r:65,fill:'none',stroke:'#e3e2c9','stroke-width':3},g);
+    const spokes = node('g',{stroke:'#dbe4d2','stroke-width':1.6},g);
+    for(let j=0;j<16;j++){
+      const a=j*Math.PI/8;
+      node('line',{x1:x,y1:480,x2:x+64*Math.cos(a),y2:480+64*Math.sin(a)},spokes);
+    }
+    wheels.push({g:spokes,x});
+  });
+  const pedalA=node('path',{},el('pedals'));
+  const pedalB=node('path',{},el('pedals'));
+  function leg(id,foot,hip,knee,p) {
+    el(id).setAttribute('d',`M${hip[0]} ${hip[1]} Q${knee[0]-7} ${knee[1]-8} ${knee[0]} ${knee[1]} L${p[0]} ${p[1]-6}`);
+    el(foot).setAttribute('d',`M${p[0]-5} ${p[1]-11} Q${p[0]+2} ${p[1]-14} ${p[0]+7} ${p[1]-5} L${p[0]+22} ${p[1]+3} L${p[0]+9} ${p[1]+5} L${p[0]+2} ${p[1]+2} L${p[0]-9} ${p[1]+4} Z`);
+  }
+  function tick(ms) {
+    const t=ms/1000, a=t*3.2, bob=Math.sin(a*2)*2.4;
+    const p=[510+28*Math.cos(a),480+28*Math.sin(a)];
+    const q=[510-28*Math.cos(a),480-28*Math.sin(a)];
+    wheels.forEach(w=>w.g.setAttribute('transform',`rotate(${t*172} ${w.x} 480)`));
+    el('crank').setAttribute('d',`M${q}L${p}`);
+    pedalA.setAttribute('d',`M${p[0]-12} ${p[1]+5}h26`);
+    pedalB.setAttribute('d',`M${q[0]-12} ${q[1]+5}h26`);
+    leg('farLeg','farFoot',[487,345+bob],[474+Math.cos(a+Math.PI)*12,402+Math.sin(a+Math.PI)*10],q);
+    leg('nearLeg','nearFoot',[505,345+bob],[536+Math.cos(a)*13,406+Math.sin(a)*12],p);
+    el('pelican').setAttribute('transform',`translate(0 ${bob})`);
+    el('lane').setAttribute('transform',`translate(${-t*130%210} 0)`);
+    el('fence').setAttribute('transform',`translate(${-t*62%240} 0)`);
+    el('grasses').setAttribute('transform',`translate(${-t*160%1050} 0)`);
+    el('clouds').setAttribute('transform',`translate(${-t*7%1100} 0)`);
+    el('waves').setAttribute('transform',`translate(${-t*13%100} 0)`);
+    el('birds').setAttribute('transform',`translate(${Math.sin(t*.4)*16} ${Math.sin(t)*4})`);
+    el('wind').setAttribute('transform',`translate(${-t*24%35} 0)`);
+    el('wind').style.opacity=.55+.25*Math.sin(t*2);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
