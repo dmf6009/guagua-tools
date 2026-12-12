@@ -20,21 +20,21 @@ The site is pure static HTML, CSS, and vanilla JavaScript. Every model output li
 ## How to Add a Real Model Output (30 Seconds)
 
 1. Run the exact prompt shown in `data/benchmarks.json` against your target LLM.
-2. Save the model's single-file HTML output directly into `benchmarks/<suite-id>/<model-id>.html` (for example, `benchmarks/pelican-bicycle/claude-opus-4-1.html`).
+2. Save the model's single-file HTML output directly into `benchmarks/<suite-id>/<model-id>.html` (for example, `benchmarks/pelican-bicycle/claude-opus-5-5.html`).
 3. Add or update the entry in `data/benchmarks.json` and set `"status": "captured"` so the card displays the **1-Shot Capture** badge:
 
 ```json
 {
-  "id": "claude-opus-4-1",
-  "name": "Claude Opus 4.1",
+  "id": "claude-opus-5-5",
+  "name": "Claude Opus 5.5",
   "provider": "Anthropic",
   "release": "2026",
   "tech": "SVG + JS",
   "status": "captured",
-  "file": "/benchmarks/pelican-bicycle/claude-opus-4-1.html",
+  "file": "/benchmarks/pelican-bicycle/claude-opus-5-5.html",
   "codeLines": 195,
   "note": "First-try capture at default temperature.",
-  "scores": { "anatomy": 9.5, "kinematics": 9.3, "craft": 9.4, "adherence": 9.6 }
+  "scores": { "anatomy": 9.5, "kinematics": 9.3, "craft": 9.6, "adherence": 9.7 }
 }
 ```
 

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelican Riding a Bicycle — Moonlit Harbor SVG</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1626}svg{width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0b132b"/>
+      <stop offset="65%" stop-color="#1c2541"/>
+      <stop offset="100%" stop-color="#2e4057"/>
+    </linearGradient>
+    <radialGradient id="lampGlow">
+      <stop offset="0%" stop-color="#ffe8a3" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffe8a3" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="640" height="400" fill="url(#night)"/>
+  <circle cx="520" cy="82" r="34" fill="#f7f1d5"/>
+  <circle cx="534" cy="74" r="28" fill="#0d162e"/>
+  <g fill="#e2ecf8" opacity="0.75">
+    <circle cx="88" cy="54" r="1.6"/><circle cx="174" cy="82" r="1.4"/><circle cx="268" cy="44" r="2"/>
+    <circle cx="348" cy="70" r="1.4"/><circle cx="426" cy="52" r="1.8"/><circle cx="592" cy="116" r="1.5"/>
+  </g>
+  <rect y="226" width="640" height="70" fill="#13293d"/>
+  <g id="shimmer" fill="#f7f1d5" opacity="0.28"></g>
+  <rect y="294" width="640" height="106" fill="#1e242b"/>
+  <rect y="292" width="640" height="4" fill="#6b7d8c"/>
+  <g id="dashes" fill="#8fa3b3" opacity="0.65"></g>
+
+  <g id="rider">
+    <ellipse cx="322" cy="348" rx="112" ry="10" fill="#070a0f" opacity="0.55"/>
+    <!-- Headlight cone -->
+    <polygon points="396,214 590,264 590,336 396,232" fill="#ffe8a3" opacity="0.16"/>
+
+    <g id="wr" transform="translate(232,296)">
+      <circle r="47" fill="none" stroke="#0b0f14" stroke-width="8"/>
+      <circle r="40" fill="none" stroke="#9ec5e6" stroke-width="2"/>
+      <g stroke="#6c8aa6" stroke-width="1.4">
+        <line x1="-40" y1="0" x2="40" y2="0"/><line x1="0" y1="-40" x2="0" y2="40"/>
+        <line x1="-28" y1="-28" x2="28" y2="28"/><line x1="-28" y1="28" x2="28" y2="-28"/>
+      </g>
+      <circle r="6" fill="#ffe8a3"/>
+    </g>
+    <g id="wf" transform="translate(414,296)">
+      <circle r="47" fill="none" stroke="#0b0f14" stroke-width="8"/>
+      <circle r="40" fill="none" stroke="#9ec5e6" stroke-width="2"/>
+      <g stroke="#6c8aa6" stroke-width="1.4">
+        <line x1="-40" y1="0" x2="40" y2="0"/><line x1="0" y1="-40" x2="0" y2="40"/>
+        <line x1="-28" y1="-28" x2="28" y2="28"/><line x1="-28" y1="28" x2="28" y2="-28"/>
+      </g>
+      <circle r="6" fill="#ffe8a3"/>
+    </g>
+
+    <path d="M232 296 L316 296 L380 222 L286 222 Z M316 296 L282 206 M414 296 L374 196 L398 192" fill="none" stroke="#5bc0be" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="394" cy="222" r="24" fill="url(#lampGlow)"/>
+    <circle cx="394" cy="222" r="5" fill="#fff5cc"/>
+    <ellipse cx="282" cy="204" rx="18" ry="6" fill="#0b0f14"/>
+    <circle cx="316" cy="296" r="14" fill="#0b0f14" stroke="#5bc0be" stroke-width="2.5"/>
+
+    <g id="pel">
+      <path d="M244 176 L216 164 L228 188 L244 194 Z" fill="#cbd8e6"/>
+      <ellipse cx="292" cy="175" rx="51" ry="33" transform="rotate(-10 292 175)" fill="#f3f7fb" stroke="#162133" stroke-width="2"/>
+      <path d="M326 155 C348 136 344 98 362 84 C376 74 394 82 390 100 C386 118 364 134 354 164 Z" fill="#f3f7fb" stroke="#162133" stroke-width="2"/>
+      <path d="M388 88 L476 102 L386 104 Z" fill="#f4a261" stroke="#162133" stroke-width="2"/>
+      <path d="M386 102 L470 106 Q452 146 404 136 Q386 128 382 108 Z" fill="#f6c26b" stroke="#162133" stroke-width="2"/>
+      <circle cx="373" cy="93" r="4.8" fill="#0b132b"/><circle cx="374.5" cy="91.5" r="1.6" fill="#fff"/>
+      <path d="M286 166 C322 160 362 174 396 192 C364 205 318 198 280 188 Z" fill="#dbe6f0" stroke="#162133" stroke-width="2"/>
+    </g>
+
+    <polyline id="leg1" fill="none" stroke="#f4a261" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="leg2" fill="none" stroke="#c8793d" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const shG = document.getElementById("shimmer"), sh = [];
+  for (let i = 0; i < 10; i++) {
+    const r = document.createElementNS(NS, "rect");
+    r.setAttribute("y", 236 + (i % 4) * 14); r.setAttribute("width", 26 + (i % 3) * 14); r.setAttribute("height", 2.5); r.setAttribute("rx", 1.2);
+    shG.appendChild(r); sh.push(r);
+  }
+  const dG = document.getElementById("dashes"), ds = [];
+  for (let i = 0; i < 9; i++) {
+    const r = document.createElementNS(NS, "rect");
+    r.setAttribute("y", 345); r.setAttribute("width", 40); r.setAttribute("height", 4.5); r.setAttribute("rx", 2);
+    dG.appendChild(r); ds.push(r);
+  }
+  const wr = document.getElementById("wr"), wf = document.getElementById("wf"), pel = document.getElementById("pel");
+  const l1 = document.getElementById("leg1"), l2 = document.getElementById("leg2");
+  let paused = false, t = 0, last = performance.now();
+  addEventListener("message", e => {
+    if (e.data?.type === "guagua:pause") paused = true;
+    if (e.data?.type === "guagua:play") { paused = false; last = performance.now(); }
+  });
+  function ik(hx, hy, px, py) {
+    const dx = px - hx, dy = py - hy, d = Math.min(110, Math.max(12, Math.hypot(dx, dy)));
+    const a = d / 2, h = Math.sqrt(Math.max(0, 56 * 56 - a * a));
+    return [hx + (a * dx + h * dy) / d, hy + (a * dy - h * dx) / d];
+  }
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused) t += dt;
+    const ang = t * 4.7, deg = ang * 180 / Math.PI, bob = Math.sin(ang * 2) * 3;
+    wr.setAttribute("transform", `translate(232,296) rotate(${deg})`);
+    wf.setAttribute("transform", `translate(414,296) rotate(${deg})`);
+    pel.setAttribute("transform", `translate(0,${bob})`);
+    const p1x = 316 + Math.cos(ang) * 20, p1y = 296 + Math.sin(ang) * 20;
+    const p2x = 316 + Math.cos(ang + Math.PI) * 20, p2y = 296 + Math.sin(ang + Math.PI) * 20;
+    const [k1x, k1y] = ik(288, 197 + bob, p1x, p1y);
+    const [k2x, k2y] = ik(282, 197 + bob, p2x, p2y);
+    l1.setAttribute("points", `288,${197 + bob} ${k1x},${k1y} ${p1x},${p1y}`);
+    l2.setAttribute("points", `282,${197 + bob} ${k2x},${k2y} ${p2x},${p2y}`);
+    ds.forEach((d, i) => d.setAttribute("x", ((i * 80 - t * 225) % 720 + 720) % 720 - 45));
+    sh.forEach((s, i) => s.setAttribute("x", ((i * 70 - t * 38) % 700 + 700) % 700 - 40));
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
