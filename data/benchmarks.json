@@ -1,0 +1,308 @@
+{
+  "site": {
+    "name": "Guagua Bench",
+    "updated": "2026-12-12"
+  },
+  "providers": {
+    "Anthropic": { "color": "#c96442" },
+    "OpenAI": { "color": "#10a37f" },
+    "Google": { "color": "#2f6fed" },
+    "DeepSeek": { "color": "#4f46e5" },
+    "Alibaba": { "color": "#d97706" },
+    "xAI": { "color": "#151712" }
+  },
+  "suites": [
+    {
+      "id": "pelican-bicycle",
+      "number": "01",
+      "category": "2D Animation · Vector & Canvas",
+      "shortTitle": "Pelican on a Bicycle",
+      "title": "Pelican Riding a Bicycle (2D Animation)",
+      "permalink": "/pelican-bicycle",
+      "featured": true,
+      "subtitle": "Inspired by Simon Willison's classic LLM visual test — upgraded to a full 2D animation prompt. Every model receives the exact same prompt and must draw a recognizable pelican pedaling a working bicycle with synchronized crank, legs, spinning wheels, and coastal motion.",
+      "prompt": "Create a single self-contained HTML file with a 2D animation of a pelican riding a bicycle along a breezy coastal road. The pelican must be clearly recognizable (long beak with throat pouch, wings gripping the handlebars, webbed feet pedaling). Animate rotating spoked wheels, crank & pedal linkage, synchronized leg movement, subtle body bobbing, and a parallax background. No external libraries or image URLs.",
+      "rubric": [
+        { "key": "anatomy", "label": "Anatomy", "title": "Pelican Recognizability", "desc": "Distinct long beak, gular pouch, feathered posture, and wings plausibly reaching the handlebars." },
+        { "key": "kinematics", "label": "Motion", "title": "Pedal & Wheel Sync", "desc": "Legs track the rotating crank smoothly while spoked wheels rotate in the forward travel direction." },
+        { "key": "craft", "label": "Craft", "title": "Composition & Atmosphere", "desc": "Balanced framing, lighting or color harmony, and parallax background that sells forward speed." },
+        { "key": "adherence", "label": "Prompt", "title": "Zero-Dependency Execution", "desc": "Single-file HTML/SVG/Canvas running smoothly at 60fps without broken layouts or external assets." }
+      ],
+      "models": [
+        {
+          "id": "claude-opus-4",
+          "name": "Claude Opus 4",
+          "provider": "Anthropic",
+          "release": "2026",
+          "tech": "SVG + JS IK",
+          "status": "demo",
+          "file": "/benchmarks/pelican-bicycle/claude-opus-4.html",
+          "codeLines": 182,
+          "note": "Editorial coastal SVG with real two-bone inverse-kinematics legs attached to the spinning crank, sunlit layered clouds, and a bobbing gular pouch.",
+          "scores": { "anatomy": 9.4, "kinematics": 9.2, "craft": 9.5, "adherence": 9.6 }
+        },
+        {
+          "id": "gpt-5",
+          "name": "GPT-5",
+          "provider": "OpenAI",
+          "release": "2026",
+          "tech": "HTML5 Canvas",
+          "status": "demo",
+          "file": "/benchmarks/pelican-bicycle/gpt-5.html",
+          "codeLines": 214,
+          "note": "60fps procedural Canvas scene with parallax boardwalk pilings, distant lighthouse beam, spinning spoke motion blur, and crisp cycling cadence.",
+          "scores": { "anatomy": 9.1, "kinematics": 9.5, "craft": 9.0, "adherence": 9.5 }
+        },
+        {
+          "id": "gemini-2-5-pro",
+          "name": "Gemini 2.5 Pro",
+          "provider": "Google",
+          "release": "2026",
+          "tech": "Mid-Century SVG",
+          "status": "demo",
+          "file": "/benchmarks/pelican-bicycle/gemini-2-5-pro.html",
+          "codeLines": 176,
+          "note": "Bold geometric mid-century poster palette, fluttering neck scarf, clean diamond bike frame, and streaming road dashes under warm sunshine.",
+          "scores": { "anatomy": 9.0, "kinematics": 8.9, "craft": 9.4, "adherence": 9.4 }
+        },
+        {
+          "id": "deepseek-r1",
+          "name": "DeepSeek R1",
+          "provider": "DeepSeek",
+          "release": "2026",
+          "tech": "Blueprint Canvas",
+          "status": "demo",
+          "file": "/benchmarks/pelican-bicycle/deepseek-r1.html",
+          "codeLines": 195,
+          "note": "Engineering blueprint aesthetic highlighting accurate chainring geometry, gear ratio linkage, crank angles, and a clean technical pelican silhouette.",
+          "scores": { "anatomy": 8.5, "kinematics": 9.6, "craft": 8.8, "adherence": 9.3 }
+        },
+        {
+          "id": "qwen-3",
+          "name": "Qwen 3 Max",
+          "provider": "Alibaba",
+          "release": "2026",
+          "tech": "Cartoon SVG",
+          "status": "demo",
+          "file": "/benchmarks/pelican-bicycle/qwen-3.html",
+          "codeLines": 168,
+          "note": "Playful chunky-outline flat illustration with an oversized cheerful beak carrying a fish, bouncy frame cadence, and drifting sea gulls.",
+          "scores": { "anatomy": 9.2, "kinematics": 8.7, "craft": 9.1, "adherence": 9.2 }
+        },
+        {
+          "id": "grok-3",
+          "name": "Grok 3",
+          "provider": "xAI",
+          "release": "2026",
+          "tech": "Synth-Coast Canvas",
+          "status": "demo",
+          "file": "/benchmarks/pelican-bicycle/grok-3.html",
+          "codeLines": 190,
+          "note": "Twilight sunset pier with glowing rim-lit wheels, aggressive aero-tucked pelican posture, wind streaks, and subtle sparks off the rear tire.",
+          "scores": { "anatomy": 8.6, "kinematics": 8.8, "craft": 9.2, "adherence": 9.1 }
+        }
+      ]
+    },
+    {
+      "id": "spinning-hexagon",
+      "number": "02",
+      "category": "2D Physics · Collision Math",
+      "shortTitle": "Spinning Hexagon Physics",
+      "title": "Bouncing Balls in a Spinning Hexagon (2D Physics)",
+      "permalink": "/spinning-hexagon",
+      "featured": false,
+      "subtitle": "The canonical spatial reasoning & physics simulation benchmark. Models must implement gravity, rotating polygon edge normals, elastic restitution, and ball-to-ball collisions without balls tunneling through the spinning walls.",
+      "prompt": "Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.",
+      "rubric": [
+        { "key": "anatomy", "label": "Containment", "title": "Zero Wall Tunneling", "desc": "Sub-stepped collision detection keeps every ball strictly inside the rotating hexagon." },
+        { "key": "kinematics", "label": "Physics", "title": "Angular Wall Impulse", "desc": "Moving walls transfer realistic tangential momentum and bounce restitution." },
+        { "key": "craft", "label": "Visuals", "title": "Clarity & Feedback", "desc": "Crisp trails, wall impact flashes, and smooth 60fps canvas rendering." },
+        { "key": "adherence", "label": "Interactive", "title": "Controls & Stability", "desc": "Supports click-to-spawn and remains numerically stable over long runs." }
+      ],
+      "models": [
+        {
+          "id": "claude-opus-4",
+          "name": "Claude Opus 4",
+          "provider": "Anthropic",
+          "release": "2026",
+          "tech": "Sub-step Canvas",
+          "status": "demo",
+          "file": "/benchmarks/spinning-hexagon/claude-opus-4.html",
+          "codeLines": 164,
+          "note": "4x physics sub-stepping with luminous impact flashes along whichever hexagon edge was struck and smooth ribbon trails.",
+          "scores": { "anatomy": 9.6, "kinematics": 9.4, "craft": 9.3, "adherence": 9.5 }
+        },
+        {
+          "id": "gpt-5",
+          "name": "GPT-5",
+          "provider": "OpenAI",
+          "release": "2026",
+          "tech": "Rigid-Body Canvas",
+          "status": "demo",
+          "file": "/benchmarks/spinning-hexagon/gpt-5.html",
+          "codeLines": 172,
+          "note": "High-contrast dark studio aesthetic with wall tangential velocity transfer, live kinetic energy readout, and click-to-drop spheres.",
+          "scores": { "anatomy": 9.5, "kinematics": 9.6, "craft": 9.0, "adherence": 9.4 }
+        },
+        {
+          "id": "gemini-2-5-pro",
+          "name": "Gemini 2.5 Pro",
+          "provider": "Google",
+          "release": "2026",
+          "tech": "Neon Trail Canvas",
+          "status": "demo",
+          "file": "/benchmarks/spinning-hexagon/gemini-2-5-pro.html",
+          "codeLines": 158,
+          "note": "Pastel-neon spheres leaving fading comet arcs and expanding circular ripple rings whenever a ball ricochets off an edge.",
+          "scores": { "anatomy": 9.3, "kinematics": 9.1, "craft": 9.5, "adherence": 9.3 }
+        },
+        {
+          "id": "deepseek-r1",
+          "name": "DeepSeek R1",
+          "provider": "DeepSeek",
+          "release": "2026",
+          "tech": "Vector Debug Canvas",
+          "status": "demo",
+          "file": "/benchmarks/spinning-hexagon/deepseek-r1.html",
+          "codeLines": 178,
+          "note": "Analytical physics view drawing live velocity vectors, center-of-mass crosshair, and normal arrows on wall contact.",
+          "scores": { "anatomy": 9.7, "kinematics": 9.7, "craft": 8.9, "adherence": 9.4 }
+        }
+      ]
+    },
+    {
+      "id": "one-shot-arcade",
+      "number": "03",
+      "category": "Interactive · Playable Games",
+      "shortTitle": "One-Shot Arcade Game",
+      "title": "One-Shot Playable Arcade Game (Interactive Gameplay)",
+      "permalink": "/one-shot-arcade",
+      "featured": false,
+      "subtitle": "Tests whether a model can ship a complete, responsive game loop in a single turn — input handling, collision rules, scoring, particles, and an auto-play attract mode so every card feels alive immediately. Click any canvas to take over!",
+      "prompt": "Build a complete, playable retro arcade mini-game in a single HTML file with HTML5 Canvas. Include crisp controls (mouse/touch or keyboard), score tracking, particle effects, game-over/restart flow, and an automatic attract-mode demo until the player clicks inside the canvas. Zero external assets.",
+      "rubric": [
+        { "key": "anatomy", "label": "Playability", "title": "Responsive Controls", "desc": "Smooth mouse, touch, or keyboard responsiveness with fair hitboxes." },
+        { "key": "kinematics", "label": "Game Loop", "title": "Rules & Progression", "desc": "Clear scoring, escalating challenge, and clean win/restart transitions." },
+        { "key": "craft", "label": "Juice", "title": "Visual Polish & FX", "desc": "Particle bursts, readable HUD typography, and cohesive arcade art direction." },
+        { "key": "adherence", "label": "Attract", "title": "Self-Contained Loop", "desc": "Runs an automated preview cleanly and switches seamlessly into live player control." }
+      ],
+      "models": [
+        {
+          "id": "claude-opus-4",
+          "name": "Claude Opus 4",
+          "provider": "Anthropic",
+          "release": "2026",
+          "tech": "Coast Runner",
+          "status": "demo",
+          "file": "/benchmarks/one-shot-arcade/claude-opus-4.html",
+          "codeLines": 190,
+          "note": "Pelican Coast Runner: click or press Space to leap over beach crabs and tide barrels, with auto-jump attract mode when idle.",
+          "scores": { "anatomy": 9.4, "kinematics": 9.2, "craft": 9.4, "adherence": 9.5 }
+        },
+        {
+          "id": "gpt-5",
+          "name": "GPT-5",
+          "provider": "OpenAI",
+          "release": "2026",
+          "tech": "Neon Breakout",
+          "status": "demo",
+          "file": "/benchmarks/one-shot-arcade/gpt-5.html",
+          "codeLines": 184,
+          "note": "Crisp Neon Brick Breaker with mouse-tracked paddle, multi-row glowing bricks, shattering spark particles, and combo counter.",
+          "scores": { "anatomy": 9.5, "kinematics": 9.4, "craft": 9.1, "adherence": 9.6 }
+        },
+        {
+          "id": "gemini-2-5-pro",
+          "name": "Gemini 2.5 Pro",
+          "provider": "Google",
+          "release": "2026",
+          "tech": "Orbital Dodge",
+          "status": "demo",
+          "file": "/benchmarks/one-shot-arcade/gemini-2-5-pro.html",
+          "codeLines": 176,
+          "note": "Radial survival arcade where you steer a glowing orb along a ring to collect golden stars while dodging incoming meteor pulses.",
+          "scores": { "anatomy": 9.1, "kinematics": 9.2, "craft": 9.5, "adherence": 9.3 }
+        },
+        {
+          "id": "deepseek-r1",
+          "name": "DeepSeek R1",
+          "provider": "DeepSeek",
+          "release": "2026",
+          "tech": "Lunar Lander",
+          "status": "demo",
+          "file": "/benchmarks/one-shot-arcade/deepseek-r1.html",
+          "codeLines": 196,
+          "note": "Vector-line Lunar Lander with thruster flame physics, fuel & vertical velocity telemetry, and an autopilot landing loop.",
+          "scores": { "anatomy": 9.2, "kinematics": 9.5, "craft": 9.0, "adherence": 9.4 }
+        }
+      ]
+    },
+    {
+      "id": "ui-dashboard",
+      "number": "04",
+      "category": "Frontend Craft · Micro-UI",
+      "shortTitle": "Interactive UI Craft",
+      "title": "Interactive UI Reconstruction (Frontend Design & Craft)",
+      "permalink": "/ui-dashboard",
+      "featured": false,
+      "subtitle": "Evaluates typography, spatial hierarchy, color taste, and tactile micro-interactions from a single frontend prompt. Every card is a live, clickable mini-application running in isolation.",
+      "prompt": "Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.",
+      "rubric": [
+        { "key": "anatomy", "label": "Hierarchy", "title": "Typography & Spacing", "desc": "Balanced alignment, crisp contrast, and intentional information density." },
+        { "key": "kinematics", "label": "States", "title": "Working Interactivity", "desc": "Every visible toggle, slider, or tab genuinely updates the live interface state." },
+        { "key": "craft", "label": "Aesthetic", "title": "Taste & Cohesion", "desc": "Distinct visual personality without generic template clutter or broken overflows." },
+        { "key": "adherence", "label": "Clean CSS", "title": "Zero-Framework Polish", "desc": "Self-contained semantic HTML/CSS/JS that adapts smoothly to container size." }
+      ],
+      "models": [
+        {
+          "id": "claude-opus-4",
+          "name": "Claude Opus 4",
+          "provider": "Anthropic",
+          "release": "2026",
+          "tech": "Weather Deck",
+          "status": "demo",
+          "file": "/benchmarks/ui-dashboard/claude-opus-4.html",
+          "codeLines": 160,
+          "note": "Warm editorial weather & air-quality card with animated Sun / Rain / Night atmosphere switcher and interactive hourly scrubber.",
+          "scores": { "anatomy": 9.6, "kinematics": 9.3, "craft": 9.7, "adherence": 9.5 }
+        },
+        {
+          "id": "gpt-5",
+          "name": "GPT-5",
+          "provider": "OpenAI",
+          "release": "2026",
+          "tech": "Step Sequencer",
+          "status": "demo",
+          "file": "/benchmarks/ui-dashboard/gpt-5.html",
+          "codeLines": 170,
+          "note": "Tactile Teenage-Engineering-style 8-step drum grid with live moving playhead, clickable beat pads, and interactive BPM control.",
+          "scores": { "anatomy": 9.4, "kinematics": 9.6, "craft": 9.4, "adherence": 9.5 }
+        },
+        {
+          "id": "gemini-2-5-pro",
+          "name": "Gemini 2.5 Pro",
+          "provider": "Google",
+          "release": "2026",
+          "tech": "GPU Telemetry",
+          "status": "demo",
+          "file": "/benchmarks/ui-dashboard/gemini-2-5-pro.html",
+          "codeLines": 168,
+          "note": "Live cluster telemetry card with switchable GPU nodes, animated SVG throughput sparklines, and crisp utilization gauges.",
+          "scores": { "anatomy": 9.3, "kinematics": 9.2, "craft": 9.3, "adherence": 9.4 }
+        },
+        {
+          "id": "deepseek-r1",
+          "name": "DeepSeek R1",
+          "provider": "DeepSeek",
+          "release": "2026",
+          "tech": "Swiss Focus Timer",
+          "status": "demo",
+          "file": "/benchmarks/ui-dashboard/deepseek-r1.html",
+          "codeLines": 152,
+          "note": "Minimalist Swiss-grid Pomodoro timer with animated circular progress dial, Focus/Break tabs, and interactive Start/Reset controls.",
+          "scores": { "anatomy": 9.5, "kinematics": 9.4, "craft": 9.2, "adherence": 9.5 }
+        }
+      ]
+    }
+  ]
+}

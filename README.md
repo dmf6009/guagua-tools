@@ -1,59 +1,46 @@
-# Guagua Tools
+# Guagua Bench
 
-Tool directory for the `guagua-alvin.top` apex domain.
+Side-by-side visual AI model benchmarks for `guagua-alvin.top`.
 
-- Production: <https://guagua-alvin.top>
-- Cloudflare Pages project: `guagua-tools`
-- Production branch: `main`
-- Build command: `exit 0`
-- Build output directory: `.`
+- **Production:** <https://guagua-alvin.top>
+- **Cloudflare Pages project:** `guagua-tools` (production branch `main`, build output `.`)
+- **Games subdomain:** <https://games.guagua-alvin.top> (served from `/games/` via `ops/worker-proxy.js`)
 
-The site is plain static HTML, CSS, and JavaScript. Tool search and category filters run entirely in the browser.
+The site is pure static HTML, CSS, and vanilla JavaScript. Every model output lives as an isolated single-file HTML document rendered inside a restricted `<iframe sandbox="allow-scripts">`.
 
-## Practical MCP guides
+## Benchmark Suites
 
-- [Migrate an MCP server to protocol 2026-07-28](https://guagua-alvin.top/guides/migrate-mcp-2026)
-- [Convert Claude Desktop MCP JSON to Codex TOML](https://guagua-alvin.top/guides/claude-mcp-to-codex)
-- [Debug an MCP OAuth 401](https://guagua-alvin.top/guides/debug-mcp-oauth-401)
-- [Fix an MCP App that opens as a blank panel](https://guagua-alvin.top/guides/fix-mcp-app-blank-ui)
-- [Debug an MCP Task stuck in `working`](https://guagua-alvin.top/guides/debug-mcp-task-polling)
-- [Prepare `server.json` for the MCP Registry](https://guagua-alvin.top/guides/publish-mcp-registry-server)
+| Suite | Route | Directory |
+|---|---|---|
+| Pelican Riding a Bicycle (2D Animation) | `/pelican-bicycle` | `benchmarks/pelican-bicycle/` |
+| Bouncing Balls in a Spinning Hexagon (2D Physics) | `/spinning-hexagon` | `benchmarks/spinning-hexagon/` |
+| One-Shot Playable Arcade Games | `/one-shot-arcade` | `benchmarks/one-shot-arcade/` |
+| Interactive UI Craft | `/ui-dashboard` | `benchmarks/ui-dashboard/` |
 
-## Guides
+## How to Add a Real Model Output (30 Seconds)
 
-Guide pages are generated. Edit the Markdown in `content/guides/` (JSON front matter between `---` lines), then run:
+1. Run the exact prompt shown in `data/benchmarks.json` against your target LLM.
+2. Save the model's single-file HTML output directly into `benchmarks/<suite-id>/<model-id>.html` (for example, `benchmarks/pelican-bicycle/claude-opus-4-1.html`).
+3. Add or update the entry in `data/benchmarks.json` and set `"status": "captured"` so the card displays the **1-Shot Capture** badge:
 
-```bash
-pip install markdown
-python3 scripts/build-guides.py   # writes guides/*.html, guides/index.html and sitemap.xml
-python3 scripts/sync-chrome.py    # only after changing the shared header/footer
+```json
+{
+  "id": "claude-opus-4-1",
+  "name": "Claude Opus 4.1",
+  "provider": "Anthropic",
+  "release": "2026",
+  "tech": "SVG + JS",
+  "status": "captured",
+  "file": "/benchmarks/pelican-bicycle/claude-opus-4-1.html",
+  "codeLines": 195,
+  "note": "First-try capture at default temperature.",
+  "scores": { "anatomy": 9.5, "kinematics": 9.3, "craft": 9.4, "adherence": 9.6 }
+}
 ```
 
-Commit the generated HTML: the Pages build command is `exit 0`, so nothing is built on deploy.
+4. Optional: To support the parent toolbar's **Pause All / Resume All** buttons inside a custom capture, listen for `window.addEventListener("message", e => ...)` with `e.data.type === "guagua:pause"` and `"guagua:play"`. (**Replay All** and per-card **Restart** work automatically on any raw HTML file!)
+5. Commit and push to `main` — Cloudflare Pages deploys automatically.
 
-## Games
+## Games Subdomain
 
-Served at https://games.guagua-alvin.top/ from the `/games/` directory; `ops/worker-proxy.js` maps the host onto it, so every link inside `/games/` is relative.
-
-| Page | Script |
-|---|---|
-| `sudoku`, `daily-sudoku`, `easy-sudoku`, `medium-sudoku`, `hard-sudoku`, `expert-sudoku` | `games/assets/sudoku-core.js` + `sudoku.js` (mode set by `window.GG_SUDOKU`) |
-| `printable-sudoku` | `games/assets/sudoku-core.js` + `printable.js` |
-| `2048` | `games/assets/2048.js` |
-| `pyramid` | `games/assets/cards.js` + `pyramid.js` |
-| `minesweeper` | `games/assets/minesweeper.js` |
-| `solitaire` (Klondike) | `games/assets/solitaire.js` |
-| `freecell` | `games/assets/cards.js` + `freecell.js` (Windows-compatible numbered deals) |
-| `spider` | `games/assets/cards.js` + `spider.js` |
-
-`games/assets/common.js` handles the post-game panel and result sharing on every page.
-
-Page text lives in `content/games/*.md`; titles, FAQs and markup live in `scripts/build-games.py`. Rebuild with:
-
-```bash
-python3 scripts/build-games.py    # writes games/*.html, games/sitemap.xml, games/robots.txt, games/manifest.webmanifest
-```
-
-The daily Sudoku is generated from the date with a seeded random generator, so changing the generator in `sudoku.js` changes every past and future daily puzzle. Puzzle #1 is 1 January 2026; the page links to the last 30 days through `daily-sudoku?d=YYYY-MM-DD`.
-
-The worker also redirects `guagua-alvin.top/games/*` to the subdomain; that part takes effect the next time the worker is deployed (`cd ops && npx wrangler deploy`).
+The `/games/` directory and `scripts/build-games.py` are preserved intact for `https://games.guagua-alvin.top/`. Deploy worker updates with `cd ops && npx wrangler deploy`.

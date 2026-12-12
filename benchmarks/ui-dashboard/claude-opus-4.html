@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editorial Weather Deck — Interactive UI</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;font-family:Inter,system-ui,sans-serif;overflow:hidden}
+  body{display:grid;place-items:center;padding:16px;transition:background .35s,color .35s;background:#f4efe4;color:#171915}
+  body[data-mode="rain"]{background:#1d2830;color:#eef3f6}
+  body[data-mode="night"]{background:#12131f;color:#ececf6}
+  .card{width:100%;max-width:440px;border:1px solid currentColor;padding:18px 20px;background:rgba(255,255,255,.06)}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .loc{font:600 11px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+  .modes{display:flex;gap:4px}
+  .modes button{border:1px solid currentColor;background:transparent;color:inherit;padding:4px 8px;font:600 11px ui-monospace,monospace;cursor:pointer;opacity:.65}
+  .modes button.active{background:currentColor;opacity:1}
+  .modes button.active span{color:#f4efe4}
+  body[data-mode="rain"] .modes button.active span{color:#1d2830}
+  body[data-mode="night"] .modes button.active span{color:#12131f}
+  .hero{display:flex;align-items:center;justify-content:space-between;margin:14px 0 12px}
+  .temp{font-size:52px;font-weight:800;letter-spacing:-.06em;line-height:1}
+  .cond{font:italic 18px Georgia,serif;opacity:.85}
+  .bars{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px}
+  .hour{border:1px solid rgba(128,128,128,.35);padding:7px 4px;text-align:center;cursor:pointer;font-size:11px}
+  .hour.sel{border-color:currentColor;font-weight:700;background:rgba(128,128,128,.16)}
+  .hour small{display:block;font:10px ui-monospace,monospace;opacity:.7;margin-bottom:3px}
+</style>
+</head>
+<body data-mode="sun">
+  <div class="card">
+    <div class="top">
+      <span class="loc">MONTEREY COAST · AQI 24</span>
+      <div class="modes">
+        <button class="active" data-m="sun"><span>Sun</span></button>
+        <button data-m="rain"><span>Rain</span></button>
+        <button data-m="night"><span>Night</span></button>
+      </div>
+    </div>
+    <div class="hero">
+      <div>
+        <div class="temp" id="temp">21°</div>
+        <div class="cond" id="cond">Crisp coastal breeze</div>
+      </div>
+      <svg width="64" height="64" viewBox="0 0 64 64" id="icon"></svg>
+    </div>
+    <div class="bars" id="hours"></div>
+  </div>
+<script>
+(() => {
+  const presets = {
+    sun: { temps: [18, 20, 21, 23, 22, 19], cond: "Crisp coastal breeze", svg: '<circle cx="32" cy="32" r="14" fill="#f59e0b"/><g stroke="#f59e0b" stroke-width="3" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/></g>' },
+    rain: { temps: [14, 15, 14, 13, 13, 12], cond: "Light Pacific drizzle", svg: '<path d="M18 36h28a9 9 0 0 0 0-18 13 13 0 0 0-25-3A9 9 0 0 0 18 36z" fill="#93c5fd"/><g stroke="#60a5fa" stroke-width="2.5" stroke-linecap="round"><line x1="22" y1="42" x2="19" y2="50"/><line x1="32" y1="42" x2="29" y2="50"/><line x1="42" y1="42" x2="39" y2="50"/></g>' },
+    night: { temps: [12, 11, 10, 10, 9, 10], cond: "Clear starry pier", svg: '<path d="M38 14a16 16 0 1 0 14 23 13 13 0 1 1-14-23z" fill="#d5ff66"/><circle cx="48" cy="18" r="2" fill="#d5ff66"/>' }
+  };
+  const labels = ["09h", "12h", "15h", "18h", "21h", "00h"];
+  let mode = "sun", sel = 2;
+  const tempEl = document.getElementById("temp"), condEl = document.getElementById("cond");
+  const iconEl = document.getElementById("icon"), hoursEl = document.getElementById("hours");
+  function render() {
+    const p = presets[mode];
+    document.body.dataset.mode = mode;
+    tempEl.textContent = p.temps[sel] + "°";
+    condEl.textContent = p.cond;
+    iconEl.innerHTML = p.svg;
+    hoursEl.innerHTML = p.temps.map((t, i) => `<div class="hour${i === sel ? " sel" : ""}" data-i="${i}"><small>${labels[i]}</small>${t}°</div>`).join("");
+    hoursEl.querySelectorAll(".hour").forEach(h => h.onclick = () => { sel = +h.dataset.i; render(); });
+  }
+  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => {
+    mode = b.dataset.m;
+    document.querySelectorAll("[data-m]").forEach(x => x.classList.toggle("active", x === b));
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,44 +1,559 @@
 (() => {
   "use strict";
-  const search = document.querySelector("#tool-search");
-  const cards = [...document.querySelectorAll(".tool-card")];
-  const filters = [...document.querySelectorAll(".filter")];
-  const empty = document.querySelector("#empty-state");
-  if (!search || !cards.length) return;
-  let category = "all";
-  const normalize = value => value.toLowerCase().trim();
-  function update() {
-    const query = normalize(search.value);
-    let visible = 0;
-    cards.forEach(card => {
-      const categories = (card.dataset.categories || "").split(/\s+/);
-      const matchesCategory = category === "all" || categories.includes(category);
-      const matchesQuery = !query || normalize(card.dataset.search || "").includes(query) || normalize(card.textContent || "").includes(query);
-      card.hidden = !(matchesCategory && matchesQuery);
-      if (!card.hidden) visible += 1;
+
+  // Mobile navigation toggle (shared across all pages)
+  const navToggle = document.querySelector("[data-nav-toggle]");
+  const siteNav = document.querySelector("#site-nav");
+  if (navToggle && siteNav) {
+    navToggle.addEventListener("click", () => {
+      const open = siteNav.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", String(open));
     });
-    empty.hidden = visible !== 0;
+    siteNav.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => {
+        siteNav.classList.remove("open");
+        navToggle.setAttribute("aria-expanded", "false");
+      });
+    });
   }
-  filters.forEach(button => button.addEventListener("click", () => {
-    category = button.dataset.filter || "all";
-    filters.forEach(item => {
-      const active = item === button;
-      item.classList.toggle("active", active);
-      item.setAttribute("aria-pressed", String(active));
-    });
-    update();
-  }));
-  search.addEventListener("input", update);
-  document.addEventListener("keydown", event => {
-    if (event.key === "/" && document.activeElement !== search) {
-      event.preventDefault();
-      search.focus();
+
+  const arenaRoot = document.querySelector("[data-arena]");
+  if (!arenaRoot) return;
+
+  const fixedSuiteId = arenaRoot.dataset.suite || "";
+  const isHome = arenaRoot.dataset.mode === "home";
+
+  const state = {
+    data: null,
+    activeSuiteId: fixedSuiteId || "pelican-bicycle",
+    provider: "all",
+    layout: "3", // "3", "2", "duel"
+    duelLeft: "",
+    duelRight: "",
+    paused: false,
+    blind: false,
+    blindOrder: [],
+    votes: loadVotes(),
+    sourceCache: new Map(),
+    modalModel: null,
+  };
+
+  function loadVotes() {
+    try {
+      return JSON.parse(localStorage.getItem("guagua-bench-votes") || "{}");
+    } catch {
+      return {};
     }
-    if (event.key === "Escape" && document.activeElement === search) {
-      search.value = "";
-      search.blur();
-      update();
+  }
+
+  function saveVotes() {
+    try {
+      localStorage.setItem("guagua-bench-votes", JSON.stringify(state.votes));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getActiveSuite() {
+    if (!state.data) return null;
+    return (
+      state.data.suites.find((s) => s.id === state.activeSuiteId) ||
+      state.data.suites[0]
+    );
+  }
+
+  function shuffleIds(models) {
+    const ids = models.map((m) => m.id);
+    for (let i = ids.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [ids[i], ids[j]] = [ids[j], ids[i]];
+    }
+    return ids;
+  }
+
+  function postToFrames(type) {
+    arenaRoot.querySelectorAll("iframe.stage-frame").forEach((frame) => {
+      try {
+        frame.contentWindow?.postMessage({ type }, "*");
+      } catch {
+        // sandboxed frame may not be ready yet
+      }
+    });
+  }
+
+  function reloadFrame(frame) {
+    const base = frame.dataset.src;
+    if (!base) return;
+    frame.src = `${base}?t=${Date.now()}`;
+  }
+
+  // DOM references
+  const tabsWrap = document.querySelector("#suite-tabs");
+  const permalinkEl = document.querySelector("#suite-permalink");
+  const titleEl = document.querySelector("#arena-title");
+  const kickerEl = document.querySelector("#arena-kicker");
+  const subtitleEl = document.querySelector("#arena-subtitle");
+  const countPillEl = document.querySelector("#arena-count-pill");
+  const promptBodyEl = document.querySelector("#prompt-body");
+  const copyPromptBtn = document.querySelector("#copy-prompt-btn");
+  const providerFiltersEl = document.querySelector("#provider-filters");
+  const blindBannerEl = document.querySelector("#blind-banner");
+  const duelBarEl = document.querySelector("#duel-bar");
+  const duelLeftSelect = document.querySelector("#duel-left");
+  const duelRightSelect = document.querySelector("#duel-right");
+  const gridEl = document.querySelector("#model-grid");
+  const rubricListEl = document.querySelector("#rubric-list");
+  const pauseBtn = document.querySelector("#pause-all-btn");
+  const replayBtn = document.querySelector("#replay-all-btn");
+  const blindBtn = document.querySelector("#blind-mode-btn");
+  const revealBtn = document.querySelector("#reveal-blind-btn");
+  const layoutBtns = [...document.querySelectorAll("[data-layout]")];
+
+  // Modal references
+  const modalBackdrop = document.querySelector("#inspect-modal");
+  const modalTitle = document.querySelector("#modal-title");
+  const modalMeta = document.querySelector("#modal-meta");
+  const modalFrame = document.querySelector("#modal-frame");
+  const modalCode = document.querySelector("#modal-code");
+  const modalNotes = document.querySelector("#modal-notes");
+  const modalFileLabel = document.querySelector("#modal-file-label");
+  const modalCloseBtn = document.querySelector("#modal-close-btn");
+  const modalRestartBtn = document.querySelector("#modal-restart-btn");
+  const modalCopyBtn = document.querySelector("#modal-copy-btn");
+
+  function renderTabs() {
+    if (!tabsWrap || !state.data) return;
+    tabsWrap.innerHTML = state.data.suites
+      .map((suite) => {
+        const active = suite.id === state.activeSuiteId;
+        return `<button class="suite-tab${active ? " active" : ""}" type="button" role="tab" aria-selected="${active}" data-suite-tab="${suite.id}">
+          <code>${suite.number}</code>
+          <span>${escapeHtml(suite.shortTitle)}</span>
+        </button>`;
+      })
+      .join("");
+
+    tabsWrap.querySelectorAll("[data-suite-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextId = btn.dataset.suiteTab;
+        if (!nextId || nextId === state.activeSuiteId) return;
+        state.activeSuiteId = nextId;
+        state.provider = "all";
+        state.paused = false;
+        state.blind = false;
+        const suite = getActiveSuite();
+        state.duelLeft = suite.models[0]?.id || "";
+        state.duelRight = suite.models[1]?.id || suite.models[0]?.id || "";
+        if (isHome && history.replaceState) {
+          const url = new URL(window.location.href);
+          if (nextId === "pelican-bicycle") {
+            url.searchParams.delete("suite");
+          } else {
+            url.searchParams.set("suite", nextId);
+          }
+          history.replaceState(null, "", url.toString());
+        }
+        renderSuite();
+      });
+    });
+  }
+
+  function renderProviderFilters(suite) {
+    if (!providerFiltersEl) return;
+    if (state.blind || state.layout === "duel") {
+      providerFiltersEl.innerHTML = `<span class="meta-pill">${
+        state.blind
+          ? "Provider filters hidden in Blind Mode"
+          : "Pick any two models below for 1v1 Duel"
+      }</span>`;
+      return;
+    }
+
+    const counts = new Map();
+    suite.models.forEach((m) => {
+      counts.set(m.provider, (counts.get(m.provider) || 0) + 1);
+    });
+
+    const pills = [
+      `<button class="filter-pill${state.provider === "all" ? " active" : ""}" type="button" data-provider="all">All <span>${String(suite.models.length).padStart(2, "0")}</span></button>`,
+    ];
+    counts.forEach((count, provider) => {
+      pills.push(
+        `<button class="filter-pill${state.provider === provider ? " active" : ""}" type="button" data-provider="${escapeHtml(provider)}">${escapeHtml(provider)} <span>${String(count).padStart(2, "0")}</span></button>`
+      );
+    });
+
+    providerFiltersEl.innerHTML = pills.join("");
+    providerFiltersEl.querySelectorAll("[data-provider]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.provider = btn.dataset.provider || "all";
+        renderProviderFilters(suite);
+        renderGrid(suite);
+      });
+    });
+  }
+
+  function renderDuelPickers(suite) {
+    if (!duelBarEl || !duelLeftSelect || !duelRightSelect) return;
+    const isDuel = state.layout === "duel";
+    duelBarEl.hidden = !isDuel;
+    if (!isDuel) return;
+
+    if (!suite.models.some((m) => m.id === state.duelLeft)) {
+      state.duelLeft = suite.models[0]?.id || "";
+    }
+    if (!suite.models.some((m) => m.id === state.duelRight)) {
+      state.duelRight = suite.models[1]?.id || suite.models[0]?.id || "";
+    }
+
+    const makeOptions = (selectedId) =>
+      suite.models
+        .map((m, idx) => {
+          const label = state.blind
+            ? `Model ${String.fromCharCode(65 + idx)}`
+            : `${m.name} (${m.provider})`;
+          return `<option value="${escapeHtml(m.id)}"${m.id === selectedId ? " selected" : ""}>${escapeHtml(label)}</option>`;
+        })
+        .join("");
+
+    duelLeftSelect.innerHTML = makeOptions(state.duelLeft);
+    duelRightSelect.innerHTML = makeOptions(state.duelRight);
+  }
+
+  function renderRubric(suite) {
+    if (!rubricListEl) return;
+    rubricListEl.innerHTML = suite.rubric
+      .map(
+        (item, index) => `<li>
+          <span>0${index + 1} · ${escapeHtml(item.label)}</span>
+          <h3>${escapeHtml(item.title)}</h3>
+          <p>${escapeHtml(item.desc)}</p>
+        </li>`
+      )
+      .join("");
+  }
+
+  function renderGrid(suite) {
+    if (!gridEl) return;
+    let visibleModels = [...suite.models];
+
+    if (state.blind) {
+      if (state.blindOrder.length !== suite.models.length) {
+        state.blindOrder = shuffleIds(suite.models);
+      }
+      visibleModels.sort(
+        (a, b) => state.blindOrder.indexOf(a.id) - state.blindOrder.indexOf(b.id)
+      );
+    }
+
+    if (state.layout === "duel") {
+      const left = suite.models.find((m) => m.id === state.duelLeft);
+      const right = suite.models.find((m) => m.id === state.duelRight);
+      visibleModels = [left, right].filter(Boolean);
+      gridEl.className = "model-grid cols-2";
+    } else {
+      if (!state.blind && state.provider !== "all") {
+        visibleModels = visibleModels.filter((m) => m.provider === state.provider);
+      }
+      gridEl.className =
+        state.layout === "2" ? "model-grid cols-2" : "model-grid";
+    }
+
+    const suiteVote = state.votes[suite.id] || "";
+
+    gridEl.innerHTML = visibleModels
+      .map((model, idx) => {
+        const letter = String.fromCharCode(65 + idx);
+        const providerColor =
+          state.data.providers[model.provider]?.color || "#2a5842";
+        const displayName = state.blind ? `Anonymous Model ${letter}` : model.name;
+        const displayProvider = state.blind ? "Blind Evaluation" : model.provider;
+        const dotColor = state.blind ? "#5b6057" : providerColor;
+        const isVoted = suiteVote === model.id;
+        const statusBadge =
+          model.status === "captured"
+            ? `<span class="badge badge-verified">1-Shot Capture</span>`
+            : `<span class="badge badge-demo">Template Demo</span>`;
+
+        const scoreChips = suite.rubric
+          .map((r) => {
+            const val = model.scores?.[r.key];
+            return `<div class="score-chip"><span>${escapeHtml(r.label)}</span><strong>${
+              val !== undefined ? val.toFixed(1) : "—"
+            }</strong></div>`;
+          })
+          .join("");
+
+        return `<article class="model-card${isVoted ? " voted" : ""}" data-model-id="${escapeHtml(model.id)}">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:${dotColor}"></span>
+                <span>${escapeHtml(displayProvider)}</span>
+              </div>
+              <h3 class="model-name">${escapeHtml(displayName)}</h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">${escapeHtml(model.tech)}</span>
+              ${statusBadge}
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="${escapeHtml(displayName)} — ${escapeHtml(suite.shortTitle)}" src="${escapeHtml(model.file)}" data-src="${escapeHtml(model.file)}" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill"${state.paused ? "" : " hidden"}>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">${escapeHtml(model.note)}</p>
+            <div class="score-row" aria-label="Rubric scores">${scoreChips}</div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn${isVoted ? " voted-btn" : ""}" type="button" data-action="vote">${
+                  isVoted ? "★ Picked" : "☆ Pick Best"
+                }</button>
+              </div>
+              <span class="model-metrics">~${model.codeLines} lines</span>
+            </div>
+          </div>
+        </article>`;
+      })
+      .join("");
+
+    // Wire per-card actions
+    gridEl.querySelectorAll(".model-card").forEach((card) => {
+      const modelId = card.dataset.modelId;
+      const model = suite.models.find((m) => m.id === modelId);
+      const frame = card.querySelector("iframe.stage-frame");
+
+      card.querySelector('[data-action="restart"]')?.addEventListener("click", () => {
+        if (frame) reloadFrame(frame);
+        const pill = card.querySelector(".stage-paused-pill");
+        if (pill) pill.hidden = true;
+      });
+
+      card.querySelector('[data-action="inspect"]')?.addEventListener("click", () => {
+        if (model) openInspectModal(suite, model);
+      });
+
+      card.querySelector('[data-action="vote"]')?.addEventListener("click", () => {
+        if (!model) return;
+        state.votes[suite.id] = state.votes[suite.id] === model.id ? "" : model.id;
+        saveVotes();
+        renderGrid(suite);
+      });
+    });
+
+    if (state.paused) {
+      setTimeout(() => postToFrames("guagua:pause"), 250);
+    }
+  }
+
+  function syncToolbarState() {
+    if (pauseBtn) {
+      pauseBtn.textContent = state.paused ? "▶ Resume All" : "⏸ Pause All";
+      pauseBtn.classList.toggle("active", state.paused);
+    }
+    if (blindBtn) {
+      blindBtn.textContent = state.blind ? "👁 Reveal Models" : "🙈 Blind Mode";
+      blindBtn.classList.toggle("active", state.blind);
+    }
+    if (blindBannerEl) {
+      blindBannerEl.hidden = !state.blind;
+    }
+    layoutBtns.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.layout === state.layout);
+    });
+  }
+
+  function renderSuite() {
+    const suite = getActiveSuite();
+    if (!suite) return;
+    renderTabs();
+    if (kickerEl) kickerEl.textContent = `BENCHMARK ${suite.number} · ${suite.category}`;
+    if (titleEl) titleEl.textContent = suite.title;
+    if (subtitleEl) subtitleEl.textContent = suite.subtitle;
+    if (countPillEl) countPillEl.textContent = `${suite.models.length} Sandboxed Outputs`;
+    if (promptBodyEl) promptBodyEl.textContent = suite.prompt;
+    if (permalinkEl) {
+      permalinkEl.href = suite.permalink;
+      permalinkEl.textContent = `Open permalink ${suite.permalink} ↗`;
+    }
+    syncToolbarState();
+    renderProviderFilters(suite);
+    renderDuelPickers(suite);
+    renderGrid(suite);
+    renderRubric(suite);
+  }
+
+  async function openInspectModal(suite, model) {
+    if (!modalBackdrop) return;
+    state.modalModel = model;
+    const isBlind = state.blind;
+    modalTitle.textContent = isBlind
+      ? "Blind Mode Sandbox Inspection"
+      : `${model.name} — ${suite.shortTitle}`;
+    modalMeta.textContent = isBlind
+      ? `${model.tech} · ~${model.codeLines} lines`
+      : `${model.provider} · ${model.tech} · ~${model.codeLines} lines`;
+    modalFileLabel.textContent = isBlind ? "sandbox.html" : model.file;
+    modalNotes.textContent = model.note;
+    modalFrame.dataset.src = model.file;
+    modalFrame.src = model.file;
+    modalCode.textContent = "Loading standalone HTML source…";
+    modalBackdrop.hidden = false;
+    document.body.style.overflow = "hidden";
+
+    try {
+      let text = state.sourceCache.get(model.file);
+      if (!text) {
+        const res = await fetch(model.file);
+        text = await res.text();
+        state.sourceCache.set(model.file, text);
+      }
+      modalCode.textContent = text;
+    } catch {
+      modalCode.textContent = "Unable to load source file.";
+    }
+  }
+
+  function closeInspectModal() {
+    if (!modalBackdrop) return;
+    modalBackdrop.hidden = true;
+    modalFrame.src = "about:blank";
+    document.body.style.overflow = "";
+    state.modalModel = null;
+  }
+
+  // Global controls
+  copyPromptBtn?.addEventListener("click", async () => {
+    const suite = getActiveSuite();
+    if (!suite) return;
+    try {
+      await navigator.clipboard.writeText(suite.prompt);
+      const prev = copyPromptBtn.textContent;
+      copyPromptBtn.textContent = "✓ Prompt Copied";
+      setTimeout(() => {
+        copyPromptBtn.textContent = prev;
+      }, 1800);
+    } catch {
+      copyPromptBtn.textContent = "Copy failed";
     }
   });
-  filters[0]?.setAttribute("aria-pressed", "true");
+
+  pauseBtn?.addEventListener("click", () => {
+    state.paused = !state.paused;
+    postToFrames(state.paused ? "guagua:pause" : "guagua:play");
+    arenaRoot.querySelectorAll(".stage-paused-pill").forEach((pill) => {
+      pill.hidden = !state.paused;
+    });
+    syncToolbarState();
+  });
+
+  replayBtn?.addEventListener("click", () => {
+    state.paused = false;
+    syncToolbarState();
+    arenaRoot.querySelectorAll("iframe.stage-frame").forEach((frame) => {
+      reloadFrame(frame);
+    });
+    arenaRoot.querySelectorAll(".stage-paused-pill").forEach((pill) => {
+      pill.hidden = true;
+    });
+  });
+
+  function toggleBlind() {
+    const suite = getActiveSuite();
+    if (!suite) return;
+    state.blind = !state.blind;
+    if (state.blind) {
+      state.blindOrder = shuffleIds(suite.models);
+    }
+    syncToolbarState();
+    renderProviderFilters(suite);
+    renderDuelPickers(suite);
+    renderGrid(suite);
+  }
+
+  blindBtn?.addEventListener("click", toggleBlind);
+  revealBtn?.addEventListener("click", toggleBlind);
+
+  layoutBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const suite = getActiveSuite();
+      if (!suite) return;
+      state.layout = btn.dataset.layout || "3";
+      syncToolbarState();
+      renderProviderFilters(suite);
+      renderDuelPickers(suite);
+      renderGrid(suite);
+    });
+  });
+
+  duelLeftSelect?.addEventListener("change", () => {
+    state.duelLeft = duelLeftSelect.value;
+    renderGrid(getActiveSuite());
+  });
+
+  duelRightSelect?.addEventListener("change", () => {
+    state.duelRight = duelRightSelect.value;
+    renderGrid(getActiveSuite());
+  });
+
+  // Modal events
+  modalCloseBtn?.addEventListener("click", closeInspectModal);
+  modalBackdrop?.addEventListener("click", (e) => {
+    if (e.target === modalBackdrop) closeInspectModal();
+  });
+  modalRestartBtn?.addEventListener("click", () => {
+    reloadFrame(modalFrame);
+  });
+  modalCopyBtn?.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(modalCode.textContent || "");
+      const prev = modalCopyBtn.textContent;
+      modalCopyBtn.textContent = "✓ Copied";
+      setTimeout(() => {
+        modalCopyBtn.textContent = prev;
+      }, 1600);
+    } catch {
+      // ignore
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modalBackdrop && !modalBackdrop.hidden) {
+      closeInspectModal();
+    }
+  });
+
+  // Bootstrap
+  fetch("/data/benchmarks.json")
+    .then((r) => r.json())
+    .then((data) => {
+      state.data = data;
+      if (!fixedSuiteId) {
+        const param = new URLSearchParams(window.location.search).get("suite");
+        if (param && data.suites.some((s) => s.id === param)) {
+          state.activeSuiteId = param;
+        }
+      }
+      const suite = getActiveSuite();
+      state.duelLeft = suite.models[0]?.id || "";
+      state.duelRight = suite.models[1]?.id || suite.models[0]?.id || "";
+      renderSuite();
+    })
+    .catch(() => {
+      if (gridEl) {
+        gridEl.innerHTML =
+          '<p class="model-note">Failed to load benchmark manifest. Please reload the page.</p>';
+      }
+    });
 })();

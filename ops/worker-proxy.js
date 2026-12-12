@@ -1,6 +1,6 @@
 const UPSTREAM = "https://guagua-tools.pages.dev";
 const GAMES_HOST = "games.guagua-alvin.top";
-const BUILD_REVISION = "20260810-adsense-content-quality-v2";
+const BUILD_REVISION = "20261212-guagua-bench-v1";
 
 export default {
   async fetch(request) {
@@ -27,15 +27,23 @@ export default {
       redirect: "manual"
     }));
     const responseHeaders = new Headers(response.headers);
-    responseHeaders.set("x-guagua-tools-origin", "cloudflare-pages");
+    responseHeaders.set("x-guagua-bench-origin", "cloudflare-pages");
     const location = responseHeaders.get("location");
     if (location) {
       let target = location.startsWith(UPSTREAM) ? location.slice(UPSTREAM.length) : location;
       if (target.startsWith("/")) {
-        if (isGames && target.startsWith("/games")) target = target.slice("/games".length) || "/";
-        responseHeaders.set("location", incoming.origin + target);
+        const redirectUrl = new URL(target, incoming.origin);
+        redirectUrl.searchParams.delete("__build");
+        if (isGames && redirectUrl.pathname.startsWith("/games")) {
+          redirectUrl.pathname = redirectUrl.pathname.slice("/games".length) || "/";
+        }
+        responseHeaders.set("location", redirectUrl.toString());
       }
     }
-    return new Response(response.body, {status: response.status, statusText: response.statusText, headers: responseHeaders});
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers: responseHeaders
+    });
   }
 };

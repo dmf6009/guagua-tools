@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lunar Lander — One-Shot Arcade</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0a0e12}canvas{width:100%;height:100%;display:block;cursor:pointer}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const c = document.getElementById("c"), ctx = c.getContext("2d");
+  let W = 640, H = 400, paused = false, playing = false, thrusting = false, status = "AUTO LANDING", last = performance.now();
+  let ship = { x: 180, y: 70, vx: 38, vy: 0, fuel: 100 };
+  const stars = Array.from({ length: 42 }, (_, i) => [(i * 97) % 640, (i * 53) % 260]);
+  function reset() { ship = { x: 150 + Math.random() * 140, y: 65, vx: 36, vy: 0, fuel: 100 }; status = playing ? "MANUAL · HOLD CLICK TO THRUST" : "AUTO PILOT · HOLD CLICK TO TAKE OVER"; }
+  function resize() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = c.clientWidth || 640; H = c.clientHeight || 400;
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); reset(); addEventListener("resize", resize);
+  c.addEventListener("pointerdown", () => { playing = true; thrusting = true; status = "MANUAL THRUST"; });
+  addEventListener("pointerup", () => { thrusting = false; });
+  addEventListener("message", e => {
+    if (e.data?.type === "guagua:pause") paused = true;
+    if (e.data?.type === "guagua:play") { paused = false; last = performance.now(); }
+  });
+  let resetDelay = 0;
+  function loop(now) {
+    const dt = Math.min(0.035, (now - last) / 1000); last = now;
+    if (!paused) {
+      if (resetDelay > 0) {
+        resetDelay -= dt;
+        if (resetDelay <= 0) reset();
+      } else {
+        const padX = 360, padY = 332;
+        let burn = playing ? thrusting : (ship.vy > 36 || (ship.y > 250 && ship.vy > 18));
+        if (!playing) ship.vx += (padX - ship.x) * 0.45 * dt - ship.vx * 0.65 * dt;
+        ship.vy += 88 * dt;
+        if (burn && ship.fuel > 0) { ship.vy -= 178 * dt; ship.fuel = Math.max(0, ship.fuel - 22 * dt); }
+        ship.x += ship.vx * dt; ship.y += ship.vy * dt;
+        if (ship.x < 30 || ship.x > 610) ship.vx *= -0.7;
+        if (ship.y >= padY - 14) {
+          ship.y = padY - 14;
+          const ok = Math.abs(ship.x - padX) < 55 && ship.vy < 48;
+          status = ok ? "TOUCHDOWN ✓" : "HARD LANDING — RETRYING";
+          resetDelay = 1.4;
+        }
+      }
+    }
+    ctx.fillStyle = "#0a0e12"; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    const s = Math.min(W / 640, H / 400);
+    ctx.translate((W - 640 * s) / 2, (H - 400 * s) / 2); ctx.scale(s, s);
+    ctx.fillStyle = "rgba(255,255,255,0.45)";
+    stars.forEach(([x, y]) => ctx.fillRect(x, y, 2, 2));
+    // Lunar terrain + landing pad
+    ctx.strokeStyle = "#8aa29e"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, 355); ctx.lineTo(110, 315); ctx.lineTo(220, 348); ctx.lineTo(300, 332);
+    ctx.lineTo(420, 332); ctx.lineTo(520, 305); ctx.lineTo(640, 344); ctx.stroke();
+    ctx.strokeStyle = "#d5ff66"; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(312, 332); ctx.lineTo(408, 332); ctx.stroke();
+    // Lander
+    ctx.save(); ctx.translate(ship.x, ship.y);
+    ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 2;
+    ctx.strokeRect(-10, -12, 20, 14);
+    ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(-16, 14); ctx.moveTo(10, 2); ctx.lineTo(16, 14); ctx.stroke();
+    if (((playing && thrusting) || (!playing && ship.vy > 22)) && ship.fuel > 0 && resetDelay <= 0) {
+      ctx.strokeStyle = "#ff9f1c"; ctx.beginPath(); ctx.moveTo(-5, 4); ctx.lineTo(0, 22 + Math.random() * 8); ctx.lineTo(5, 4); ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = "#d5ff66"; ctx.font = "11px ui-monospace,monospace";
+    ctx.fillText(`VY ${ship.vy.toFixed(1)} m/s   FUEL ${ship.fuel.toFixed(0)}%   ${status}`, 18, 26);
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

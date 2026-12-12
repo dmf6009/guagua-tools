@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelican Riding a Bicycle — Playful Cartoon SVG</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#8fd8e8}svg{width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="400" fill="#89d6eb"/>
+  <circle cx="535" cy="76" r="38" fill="#ffe066" stroke="#1d2428" stroke-width="3"/>
+  <g id="gulls" stroke="#1d2428" stroke-width="2.5" fill="none" stroke-linecap="round">
+    <path d="M120 78 q10 -10 20 0 q10 -10 20 0"/>
+    <path d="M230 56 q8 -8 16 0 q8 -8 16 0"/>
+  </g>
+  <rect y="232" width="640" height="58" fill="#2aa3b8"/>
+  <rect y="286" width="640" height="114" fill="#f2d599"/>
+  <rect y="302" width="640" height="72" fill="#465359" stroke="#1d2428" stroke-width="3"/>
+  <g id="stripes" fill="#fff"></g>
+
+  <g id="scene">
+    <ellipse cx="322" cy="350" rx="112" ry="11" fill="#1d2428" opacity="0.28"/>
+    <g id="w1" transform="translate(230,296)">
+      <circle r="46" fill="#fff8e8" fill-opacity="0.18" stroke="#1d2428" stroke-width="9"/>
+      <circle r="37" fill="none" stroke="#ff7a59" stroke-width="3"/>
+      <g stroke="#1d2428" stroke-width="2">
+        <line x1="-36" y1="0" x2="36" y2="0"/><line x1="0" y1="-36" x2="0" y2="36"/>
+        <line x1="-26" y1="-26" x2="26" y2="26"/><line x1="-26" y1="26" x2="26" y2="-26"/>
+      </g>
+      <circle r="7" fill="#ffe066" stroke="#1d2428" stroke-width="2.5"/>
+    </g>
+    <g id="w2" transform="translate(414,296)">
+      <circle r="46" fill="#fff8e8" fill-opacity="0.18" stroke="#1d2428" stroke-width="9"/>
+      <circle r="37" fill="none" stroke="#ff7a59" stroke-width="3"/>
+      <g stroke="#1d2428" stroke-width="2">
+        <line x1="-36" y1="0" x2="36" y2="0"/><line x1="0" y1="-36" x2="0" y2="36"/>
+        <line x1="-26" y1="-26" x2="26" y2="26"/><line x1="-26" y1="26" x2="26" y2="-26"/>
+      </g>
+      <circle r="7" fill="#ffe066" stroke="#1d2428" stroke-width="2.5"/>
+    </g>
+
+    <path d="M230 296 L316 296 L378 220 L286 220 Z M316 296 L282 204 M414 296 L374 192 L402 188" fill="none" stroke="#ff5c5c" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="282" cy="204" rx="19" ry="7" fill="#1d2428"/>
+
+    <g id="pelican">
+      <ellipse cx="290" cy="176" rx="54" ry="36" fill="#ffffff" stroke="#1d2428" stroke-width="3.5"/>
+      <path d="M324 156 C346 134 342 96 360 82 C376 70 398 80 394 102 C390 124 366 138 354 168 Z" fill="#ffffff" stroke="#1d2428" stroke-width="3.5" stroke-linejoin="round"/>
+      <!-- Oversized cheerful beak + little blue fish peeking out! -->
+      <path d="M390 88 L484 100 Q490 105 480 110 L388 104 Z" fill="#ff9f1c" stroke="#1d2428" stroke-width="3"/>
+      <path d="M388 102 L478 107 Q460 156 404 140 Q386 132 384 108 Z" fill="#ffbf3f" stroke="#1d2428" stroke-width="3"/>
+      <path d="M446 98 Q460 90 468 98 Q458 105 446 98 Z M467 98 L477 92 L476 104 Z" fill="#3da5d9" stroke="#1d2428" stroke-width="2"/>
+      <!-- Happy eye & rosy cheek -->
+      <circle cx="372" cy="94" r="6" fill="#1d2428"/><circle cx="374" cy="92" r="2.2" fill="#fff"/>
+      <ellipse cx="364" cy="105" rx="6" ry="3.5" fill="#ff8fa3" opacity="0.75"/>
+      <!-- Wing -->
+      <path d="M282 168 C318 158 362 174 398 190 C366 206 318 202 276 188 Z" fill="#edf4f7" stroke="#1d2428" stroke-width="3.5" stroke-linejoin="round"/>
+    </g>
+
+    <polyline id="ln" fill="none" stroke="#ff9f1c" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle id="pedal" cx="316" cy="296" r="6" fill="#1d2428"/>
+  </g>
+</svg>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const stripesG = document.getElementById("stripes"), stripes = [];
+  for (let i = 0; i < 9; i++) {
+    const r = document.createElementNS(NS, "rect");
+    r.setAttribute("y", 336); r.setAttribute("width", 40); r.setAttribute("height", 6); r.setAttribute("rx", 3);
+    stripesG.appendChild(r); stripes.push(r);
+  }
+  const w1 = document.getElementById("w1"), w2 = document.getElementById("w2");
+  const pel = document.getElementById("pelican"), gulls = document.getElementById("gulls");
+  const ln = document.getElementById("ln"), ped = document.getElementById("pedal");
+  let paused = false, t = 0, last = performance.now();
+  addEventListener("message", e => {
+    if (e.data?.type === "guagua:pause") paused = true;
+    if (e.data?.type === "guagua:play") { paused = false; last = performance.now(); }
+  });
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused) t += dt;
+    const ang = t * 5.2, deg = ang * 180 / Math.PI, bob = Math.sin(ang * 2) * 4.5;
+    w1.setAttribute("transform", `translate(230,296) rotate(${deg})`);
+    w2.setAttribute("transform", `translate(414,296) rotate(${deg})`);
+    pel.setAttribute("transform", `translate(0,${bob}) rotate(${Math.sin(ang) * 2} 310 180)`);
+    gulls.setAttribute("transform", `translate(${-((t * 28) % 720) + 120},${Math.sin(t * 4) * 5})`);
+    const px = 316 + Math.cos(ang) * 20, py = 296 + Math.sin(ang) * 20;
+    const kx = (290 + px) / 2 + 24, ky = (196 + bob + py) / 2 - 12;
+    ln.setAttribute("points", `290,${196 + bob} ${kx},${ky} ${px},${py}`);
+    ped.setAttribute("cx", px); ped.setAttribute("cy", py);
+    stripes.forEach((s, i) => s.setAttribute("x", ((i * 80 - t * 250) % 720 + 720) % 720 - 45));
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

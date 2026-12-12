@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelican Riding a Bicycle — Mid-Century Geometric SVG</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#f7e8c8}svg{width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<svg viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="400" fill="#f7e6c4"/>
+  <circle cx="136" cy="112" r="56" fill="#f27d52"/>
+  <path d="M0 240 Q160 198 320 226 T640 218 V292 H0Z" fill="#70b3a4"/>
+  <path d="M0 264 Q180 242 360 262 T640 250 V298 H0Z" fill="#3a8178"/>
+  <rect y="294" width="640" height="106" fill="#233238"/>
+  <g id="road" fill="#f7e6c4"></g>
+
+  <g id="bike-all">
+    <ellipse cx="322" cy="347" rx="115" ry="9" fill="#131c20" opacity="0.45"/>
+    <g id="wr" transform="translate(230,296)">
+      <circle r="48" fill="#f7e6c4" fill-opacity="0.08" stroke="#182226" stroke-width="9"/>
+      <circle r="38" fill="none" stroke="#f2b84b" stroke-width="3"/>
+      <g stroke="#f7e6c4" stroke-width="1.6" opacity="0.7">
+        <line x1="-38" y1="0" x2="38" y2="0"/><line x1="0" y1="-38" x2="0" y2="38"/>
+        <line x1="-27" y1="-27" x2="27" y2="27"/><line x1="-27" y1="27" x2="27" y2="-27"/>
+      </g>
+      <circle r="7" fill="#f27d52"/>
+    </g>
+    <g id="wf" transform="translate(414,296)">
+      <circle r="48" fill="#f7e6c4" fill-opacity="0.08" stroke="#182226" stroke-width="9"/>
+      <circle r="38" fill="none" stroke="#f2b84b" stroke-width="3"/>
+      <g stroke="#f7e6c4" stroke-width="1.6" opacity="0.7">
+        <line x1="-38" y1="0" x2="38" y2="0"/><line x1="0" y1="-38" x2="0" y2="38"/>
+        <line x1="-27" y1="-27" x2="27" y2="27"/><line x1="-27" y1="27" x2="27" y2="-27"/>
+      </g>
+      <circle r="7" fill="#f27d52"/>
+    </g>
+
+    <path d="M230 296 L316 296 L378 220 L286 220 Z M316 296 L282 204 M414 296 L372 194 L398 190" fill="none" stroke="#f2b84b" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="264" y="199" width="34" height="9" rx="4.5" fill="#182226"/>
+    <circle cx="316" cy="296" r="14" fill="#182226" stroke="#f27d52" stroke-width="3"/>
+
+    <g id="bird">
+      <!-- Fluttering red scarf -->
+      <path id="scarf" d="M342 134 Q300 120 256 132 Q284 146 338 144 Z" fill="#e6533c"/>
+      <!-- Geometric pelican torso -->
+      <path d="M232 178 C240 144 300 138 338 162 C332 202 276 216 232 178 Z" fill="#fffaf0"/>
+      <path d="M236 176 L206 164 L224 190 Z" fill="#d8d2c3"/>
+      <!-- Neck + Head -->
+      <path d="M322 156 C340 132 340 94 360 80 C376 70 392 80 390 98 C388 118 364 134 352 166 Z" fill="#fffaf0"/>
+      <!-- Stylized Beak & Pouch -->
+      <polygon points="388,84 480,98 386,102" fill="#f28729"/>
+      <path d="M386 100 L476 102 C464 142 414 146 382 114 Z" fill="#f7b731"/>
+      <circle cx="372" cy="91" r="5" fill="#182226"/>
+      <circle cx="373.5" cy="89.5" r="1.7" fill="#fff"/>
+      <!-- Wing -->
+      <path d="M276 164 C318 158 362 172 396 192 C354 202 308 196 276 164 Z" fill="#e6dfd0"/>
+    </g>
+
+    <polyline id="leg1" fill="none" stroke="#e6533c" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <polyline id="leg2" fill="none" stroke="#b83e2a" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
+<script>
+(() => {
+  const NS = "http://www.w3.org/2000/svg";
+  const road = document.getElementById("road"), dashes = [];
+  for (let i = 0; i < 9; i++) {
+    const r = document.createElementNS(NS, "rect");
+    r.setAttribute("y", 344); r.setAttribute("width", 44); r.setAttribute("height", 6); r.setAttribute("rx", 3);
+    road.appendChild(r); dashes.push(r);
+  }
+  const wr = document.getElementById("wr"), wf = document.getElementById("wf");
+  const bird = document.getElementById("bird"), scarf = document.getElementById("scarf");
+  const leg1 = document.getElementById("leg1"), leg2 = document.getElementById("leg2");
+  let paused = false, t = 0, last = performance.now();
+  addEventListener("message", e => {
+    if (e.data?.type === "guagua:pause") paused = true;
+    if (e.data?.type === "guagua:play") { paused = false; last = performance.now(); }
+  });
+  function ik(hx, hy, px, py) {
+    const dx = px - hx, dy = py - hy, d = Math.min(110, Math.max(12, Math.hypot(dx, dy)));
+    const a = d / 2, h = Math.sqrt(Math.max(0, 56 * 56 - a * a));
+    return [hx + (a * dx + h * dy) / d, hy + (a * dy - h * dx) / d];
+  }
+  function tick(now) {
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!paused) t += dt;
+    const ang = t * 5.1, deg = ang * 180 / Math.PI, bob = Math.sin(ang * 2) * 3.4;
+    wr.setAttribute("transform", `translate(230,296) rotate(${deg})`);
+    wf.setAttribute("transform", `translate(414,296) rotate(${deg})`);
+    bird.setAttribute("transform", `translate(0,${bob})`);
+    const wave = Math.sin(t * 9) * 8;
+    scarf.setAttribute("d", `M342 134 Q298 ${118 + wave} 248 ${130 - wave * 0.6} Q284 ${148 + wave * 0.4} 338 144 Z`);
+    const p1x = 316 + Math.cos(ang) * 20, p1y = 296 + Math.sin(ang) * 20;
+    const p2x = 316 + Math.cos(ang + Math.PI) * 20, p2y = 296 + Math.sin(ang + Math.PI) * 20;
+    const [k1x, k1y] = ik(288, 196 + bob, p1x, p1y);
+    const [k2x, k2y] = ik(282, 196 + bob, p2x, p2y);
+    leg1.setAttribute("points", `288,${196 + bob} ${k1x},${k1y} ${p1x},${p1y}`);
+    leg2.setAttribute("points", `282,${196 + bob} ${k2x},${k2y} ${p2x},${p2y}`);
+    dashes.forEach((d, i) => d.setAttribute("x", ((i * 84 - t * 240) % 756 + 756) % 756 - 50));
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

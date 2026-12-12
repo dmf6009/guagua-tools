@@ -1,1 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630"><rect width="1200" height="630" fill="#f7f5ed"/><circle cx="1015" cy="72" r="270" fill="none" stroke="#d9d7cd"/><circle cx="1015" cy="72" r="220" fill="none" stroke="#d9d7cd"/><rect x="80" y="78" width="62" height="62" rx="31" fill="#d5ff66" stroke="#151712" stroke-width="3"/><text x="111" y="121" text-anchor="middle" font-family="sans-serif" font-size="27" font-weight="700">G</text><text x="80" y="270" font-family="sans-serif" font-size="92" font-weight="800" letter-spacing="-6" fill="#151712">GUAGUA TOOLS</text><text x="80" y="380" font-family="sans-serif" font-size="45" fill="#315f49">Make small, complex things simple.</text><text x="82" y="505" font-family="monospace" font-size="20" letter-spacing="3" fill="#6c7067">FREE · LIGHTWEIGHT · PRIVACY-FIRST</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f7f5ed"/>
+  <circle cx="1015" cy="84" r="270" fill="none" stroke="#d9d7cd" stroke-width="1.5"/>
+  <circle cx="1015" cy="84" r="215" fill="none" stroke="#d9d7cd" stroke-width="1.5"/>
+  <circle cx="1015" cy="84" r="160" fill="none" stroke="#d9d7cd" stroke-width="1.5"/>
+  <rect x="80" y="76" width="64" height="64" rx="32" fill="#d5ff66" stroke="#151712" stroke-width="3"/>
+  <text x="112" y="118" text-anchor="middle" font-family="system-ui,sans-serif" font-size="28" font-weight="800" fill="#151712">G</text>
+  <text x="164" y="117" font-family="system-ui,sans-serif" font-size="24" font-weight="800" letter-spacing="2" fill="#151712">GUAGUA <tspan fill="#2a5842">BENCH</tspan></text>
+  <text x="80" y="276" font-family="system-ui,sans-serif" font-size="88" font-weight="800" letter-spacing="-4" fill="#151712">One prompt.</text>
+  <text x="80" y="372" font-family="Georgia,serif" font-style="italic" font-size="86" fill="#2a5842">Every model side by side.</text>
+  <text x="82" y="478" font-family="ui-monospace,monospace" font-size="21" letter-spacing="2" fill="#5d6259">PELICAN ON A BICYCLE · 2D PHYSICS · ARCADE GAMES · UI CRAFT</text>
+  <rect x="80" y="520" width="268" height="44" rx="22" fill="#151712"/>
+  <text x="214" y="548" text-anchor="middle" font-family="ui-monospace,monospace" font-size="16" font-weight="700" fill="#d5ff66">guagua-alvin.top</text>
+</svg>

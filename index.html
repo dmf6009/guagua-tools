@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Guagua Tools: Free MCP &amp; AI Agent Tools and Practical Guides</title>
-  <meta name="description" content="Free browser tools and step-by-step guides for the Model Context Protocol and AI agents: convert MCP configs, fix connection and OAuth errors, validate server.json, and check agent files.">
+  <title>Guagua Bench: Visual AI Model Benchmarks Side by Side</title>
+  <meta name="description" content="Compare frontier AI models side by side on the exact same visual prompt: Pelican Riding a Bicycle 2D animation, spinning hexagon physics, one-shot arcade games, and interactive UI craft.">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="theme-color" content="#f7f5ed">
   <link rel="canonical" href="https://guagua-alvin.top/">
@@ -13,173 +13,232 @@
   <link rel="stylesheet" href="/styles.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Free MCP, AI Agent & Developer Tools | Guagua Tools">
-  <meta property="og:description" content="Fourteen free browser tools and twelve practical guides for MCP Tasks, MCP Apps, AG-UI, A2UI, agent discovery, security, and print preparation.">
+  <meta property="og:title" content="Guagua Bench — Visual AI Model Benchmarks Side by Side">
+  <meta property="og:description" content="One prompt, every frontier LLM, running live in isolated sandboxes: Pelican riding a bicycle 2D animations, 2D physics, playable arcade games, and UI craft.">
   <meta property="og:url" content="https://guagua-alvin.top/">
   <meta property="og:image" content="https://guagua-alvin.top/assets/social-card.svg">
   <meta name="twitter:card" content="summary_large_image">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[
-    {"@type":"WebSite","@id":"https://guagua-alvin.top/#website","url":"https://guagua-alvin.top/","name":"Guagua Tools","description":"Free MCP, AI agent, developer, security, SEO, and print browser tools","inLanguage":"en"},
-    {"@type":"Organization","@id":"https://guagua-alvin.top/#organization","name":"Guagua Tools","url":"https://guagua-alvin.top/","logo":{"@type":"ImageObject","url":"https://guagua-alvin.top/assets/favicon.svg"}},
-    {"@type":["CollectionPage","ItemList"],"@id":"https://guagua-alvin.top/#directory","url":"https://guagua-alvin.top/","name":"Free MCP, AI Agent & Developer Tools","description":"Fourteen focused browser tools for MCP 2026 migration, Tasks, Apps, AG-UI, A2UI, ARD discovery, security, robots.txt, and print preparation.","isPartOf":{"@id":"https://guagua-alvin.top/#website"},"numberOfItems":14,"itemListElement":[
-      {"@type":"ListItem","position":1,"url":"https://printspeclab.guagua-alvin.top/","name":"PrintSpec Lab"},
-      {"@type":"ListItem","position":2,"url":"https://mcp.guagua-alvin.top/","name":"MCP Config Lab"},
-      {"@type":"ListItem","position":3,"url":"https://mcpcheck.guagua-alvin.top/","name":"MCP Config Guard"},
-      {"@type":"ListItem","position":4,"url":"https://mcpoauth.guagua-alvin.top/","name":"MCP OAuth Lab"},
-      {"@type":"ListItem","position":5,"url":"https://agentslint.guagua-alvin.top/","name":"AgentFile Check"},
-      {"@type":"ListItem","position":6,"url":"https://skillguard.guagua-alvin.top/","name":"Agent Skill Guard"},
-      {"@type":"ListItem","position":7,"url":"https://mcpregistry.guagua-alvin.top/","name":"RegistryReady"},
-      {"@type":"ListItem","position":8,"url":"https://aipolicy.guagua-alvin.top/","name":"CrawlerPolicy"},
-      {"@type":"ListItem","position":9,"url":"https://ard.guagua-alvin.top/","name":"ARD Catalog Lab"},
-      {"@type":"ListItem","position":10,"url":"https://a2ui.guagua-alvin.top/","name":"A2UI Stream Lab"},
-      {"@type":"ListItem","position":11,"url":"https://agui.guagua-alvin.top/","name":"AG-UI Event Lab"},
-      {"@type":"ListItem","position":12,"url":"https://mcpapps.guagua-alvin.top/","name":"MCP App Ready"},
-      {"@type":"ListItem","position":13,"url":"https://mcptasks.guagua-alvin.top/","name":"MCP Task Trace"},
-      {"@type":"ListItem","position":14,"url":"https://mcp2026.guagua-alvin.top/","name":"MCP 2026 Stateless Check"}]}
-  ]}</script>
+  <script type="application/ld+json">{
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Guagua Bench",
+    "url": "https://guagua-alvin.top/",
+    "description": "Independent visual AI model benchmark comparing frontier LLMs side by side on identical single-file HTML/SVG/Canvas prompts.",
+    "inLanguage": "en"
+  }</script>
 </head>
 <body>
-  <a class="skip-link" href="#tools">Skip to tools</a>
-  <header class="site-header"><a class="brand" href="/" aria-label="Guagua Tools home"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>TOOLS</b></span></a><nav aria-label="Main navigation"><a href="/mcp-tools">MCP tools</a><a href="/ai-agent-tools">Agent tools</a><a href="/guides/">Guides</a><a href="/agents/">Agent skills</a><a href="/about">About</a></nav></header>
+  <a class="skip-link" href="#arena">Skip to live comparison</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
 
-  <main>
+  <main data-arena data-mode="home">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow"><span></span> Free, private browser tools for MCP developers</p>
-        <h1 id="hero-title">Convert, validate,<br><em>and debug MCP.</em></h1>
-        <p class="intro">Convert Claude Desktop MCP JSON to Codex TOML, validate Registry server.json files, trace OAuth 401 metadata, and inspect MCP Apps, Tasks, security, and agent configuration. Fourteen focused browser tools—free, local-first, and usable without an account.</p>
-      </div>
-      <div class="hero-stamp" aria-hidden="true"><span>FREE TO USE</span><strong>14</strong><small>TOOLS &amp; COUNTING</small></div>
-    </section>
-
-    <section class="topic-hubs" aria-labelledby="topic-title">
-      <div class="topic-intro"><p class="section-kicker">Browse by workflow</p><h2 id="topic-title">Start with the problem.</h2><p>Each collection explains the workflow and links to the right focused tools, so both people and search crawlers can discover related pages.</p></div>
-      <div class="topic-links">
-        <a href="/mcp-tools"><span>01 · 7 tools</span><h3>Free MCP tools</h3><p>Convert client configs, validate Tasks and Apps, scan security, debug OAuth, and publish Registry metadata.</p><b>Explore MCP tools →</b></a>
-        <a href="/guides/claude-mcp-to-codex"><span>02 · Most used workflow</span><h3>Claude JSON to Codex TOML</h3><p>See the exact field mapping, conversion example, secret-handling rules, and startup troubleshooting steps.</p><b>Follow the config guide →</b></a>
-        <a href="/ai-agent-tools"><span>02 · 12 tools</span><h3>AI agent tools</h3><p>Validate MCP 2026, Tasks, Apps, AG-UI, A2UI, AGENTS.md and SKILL.md, then publish discovery resources.</p><b>Explore agent tools →</b></a>
-        <a href="/agents/"><span>Maintained · 8 downloads</span><h3>Developer agent skills</h3><p>Download a deliberately small set of reviewable engineering skills with explicit inputs, guardrails, outputs, and plain-text source.</p><b>Browse maintained skills →</b></a>
-      </div>
-    </section>
-
-    <section class="case-section" aria-labelledby="case-title">
-      <div class="case-heading"><div><p class="section-kicker">Guides</p><h2 id="case-title">Start with the failure you can see.</h2></div><p>Twelve practical guides with exact file paths, field names and commands, each checked against the specification or documentation it cites. <a href="/guides/">Browse all guides →</a></p></div>
-      <div class="case-grid">
-        <a href="/guides/mcp-config-file-locations"><small>Configuration · 6 min</small><h3>Where every MCP client keeps its config file</h3><p>Paths and top-level keys for Claude, Cursor, VS Code, Windsurf, Codex, Gemini CLI, Cline and Zed.</p><b>Find the file →</b></a>
-        <a href="/guides/mcp-server-not-connecting"><small>Troubleshooting · 5 min</small><h3>Fix an MCP server that will not connect</h3><p><code>spawn npx ENOENT</code>, stdout logging, Windows <code>npx</code>, timeouts and missing environment variables.</p><b>Find your error →</b></a>
-        <a href="/guides/mcp-stdio-vs-streamable-http"><small>Transports · 5 min</small><h3>stdio, Streamable HTTP and the old SSE transport</h3><p>What each does on the wire, which to choose, and how to recognise a mismatch.</p><b>Compare transports →</b></a>
-        <a href="/guides/migrate-mcp-2026"><small>Protocol upgrade · 6 min</small><h3>Migrate to the stateless 2026-07-28 protocol</h3><p>No <code>initialize</code>, no session IDs, per-request metadata and a migration order that keeps old clients working.</p><b>Follow the migration →</b></a>
-        <a href="/guides/debug-mcp-oauth-401"><small>Authorization · 6 min</small><h3>Fix an MCP OAuth 401 from the first broken link</h3><p>Challenge, protected-resource metadata, issuer, PKCE and token audience, in the order the client sees them.</p><b>Debug the chain →</b></a>
-        <a href="/guides/claude-mcp-to-codex"><small>Config conversion · 5 min</small><h3>Convert a Claude Desktop MCP config to Codex TOML</h3><p>Field-by-field mapping, env tables, remote servers and the errors that follow a bad conversion.</p><b>Convert a config →</b></a>
-        <a href="/guides/block-ai-crawlers-robots-txt"><small>AI crawlers · 5 min</small><h3>Control AI crawlers with robots.txt</h3><p>GPTBot, ClaudeBot, Google-Extended and the rest, with rules for training, search and user-triggered fetches.</p><b>Write the policy →</b></a>
-        <a href="/guides/write-agents-md"><small>Agent instructions · 6 min</small><h3>Write an AGENTS.md that agents actually follow</h3><p>What to include, a complete example, nested files, and the mistakes that get instructions ignored.</p><b>Write the file →</b></a>
-        <a href="/guides/image-resolution-for-print"><small>Print preparation · 7 min</small><h3>How many pixels you need to print at 300 DPI</h3><p>Size charts for A-series, Letter and photo prints, and why the DPI label alone means nothing.</p><b>See the chart →</b></a>
+      <svg class="hero-rings" viewBox="0 0 520 520" aria-hidden="true">
+        <circle cx="260" cy="260" r="240" fill="none" stroke="#d6d3c7" stroke-width="1"/>
+        <circle cx="260" cy="260" r="190" fill="none" stroke="#d6d3c7" stroke-width="1"/>
+        <circle cx="260" cy="260" r="140" fill="none" stroke="#d6d3c7" stroke-width="1"/>
+      </svg>
+      <div class="hero-inner">
+        <div>
+          <p class="eyebrow"><span></span> Live Visual LLM Benchmark · Sandboxed Side-by-Side</p>
+          <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
+          <p class="hero-intro">Leaderboards reduce models to a single number. Guagua Bench runs every frontier LLM's single-file HTML, SVG, and Canvas output live on one screen—starting with the classic <strong>Pelican Riding a Bicycle</strong> 2D animation challenge.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#arena">Watch Live Comparison ↓</a>
+            <a class="btn" href="/methodology">How We Evaluate</a>
+          </div>
+        </div>
+        <div class="hero-stamp" aria-hidden="true">
+          <span>LIVE SUITES</span>
+          <strong>04</strong>
+          <small>18 SANDBOXED RUNS</small>
+        </div>
       </div>
     </section>
 
-    <section class="tool-section" id="tools" aria-labelledby="tools-title">
-      <div class="section-head">
-        <div><p class="section-kicker">Tool directory</p><h2 id="tools-title">Pick one. Use it now.</h2></div>
-        <label class="search-box"><span class="sr-only">Search tools</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m16 16 5 5"></path></svg><input id="tool-search" type="search" placeholder="Search tools…" autocomplete="off"><kbd>/</kbd></label>
+    <section class="suite-tabs-section" aria-label="Switch benchmark suite">
+      <div class="suite-tabs-inner">
+        <div class="suite-tabs" id="suite-tabs" role="tablist" aria-label="Benchmark suites"></div>
+        <a class="suite-permalink" id="suite-permalink" href="/pelican-bicycle">Open permalink /pelican-bicycle ↗</a>
       </div>
-      <div class="filters" role="group" aria-label="Filter by category">
-        <button class="filter active" type="button" data-filter="all">All <span>14</span></button>
-        <button class="filter" type="button" data-filter="agent">AI Agent <span>13</span></button>
-        <button class="filter" type="button" data-filter="security">Security <span>03</span></button>
-        <button class="filter" type="button" data-filter="seo">SEO &amp; Web <span>01</span></button>
-        <button class="filter" type="button" data-filter="creative">Creative <span>01</span></button>
-      </div>
-
-      <div class="tool-grid" id="tool-grid">
-        <a class="tool-card featured" data-categories="creative" data-search="print spec lab print size dpi image pdf pixels dimensions" href="https://printspeclab.guagua-alvin.top/">
-          <div class="card-top"><span class="number">01</span><span class="tag">Creative</span><span class="arrow">↗</span></div><div class="card-icon print-icon" aria-hidden="true"><span></span></div>
-          <h3>PrintSpec Lab</h3><p>Check image pixels, DPI, print dimensions, and PDF page specifications.</p><small>Local processing · No upload</small>
-        </a>
-        <a class="tool-card" data-categories="agent" data-search="mcp config lab json toml codex claude cursor configuration converter" href="https://mcp.guagua-alvin.top/">
-          <div class="card-top"><span class="number">02</span><span class="tag">AI Agent</span><span class="arrow">↗</span></div><div class="card-icon config-icon" aria-hidden="true"><i>{</i><i>}</i></div>
-          <h3>MCP Config Lab</h3><p>Convert between MCP JSON, Codex TOML, and other client configuration formats.</p><small>Instant conversion · Local only</small>
-        </a>
-        <a class="tool-card dark" data-categories="agent security" data-search="mcp config guard security secrets commands package scope scanner" href="https://mcpcheck.guagua-alvin.top/">
-          <div class="card-top"><span class="number">03</span><span class="tag">Security</span><span class="arrow">↗</span></div><div class="card-icon shield-icon" aria-hidden="true">✓</div>
-          <h3>MCP Config Guard</h3><p>Scan MCP configurations for secrets, risky commands, packages, and scope issues.</p><small>Static scan · Nothing stored</small>
-        </a>
-        <a class="tool-card" data-categories="agent security" data-search="mcp oauth metadata rfc 9728 pkce validator authorization" href="https://mcpoauth.guagua-alvin.top/">
-          <div class="card-top"><span class="number">04</span><span class="tag">OAuth</span><span class="arrow">↗</span></div><div class="card-icon oauth-icon" aria-hidden="true"><span></span><i></i></div>
-          <h3>MCP OAuth Lab</h3><p>Validate MCP OAuth metadata chains, RFC 9728 linkage, and PKCE S256.</p><small>Compatibility score · Diagnostics</small>
-        </a>
-        <a class="tool-card" data-categories="agent" data-search="agents md linter agentfile check repository instructions lint claude md" href="https://agentslint.guagua-alvin.top/">
-          <div class="card-top"><span class="number">05</span><span class="tag">AI Agent</span><span class="arrow">↗</span></div><div class="card-icon file-icon" aria-hidden="true"><span>MD</span></div>
-          <h3>AgentFile Check</h3><p>Check AGENTS.md scope, commands, verification steps, and instruction conflicts.</p><small>Quality score · Actionable fixes</small>
-        </a>
-        <a class="tool-card lime" data-categories="agent security" data-search="skill md agent skill guard security scanner frontmatter permissions supply chain" href="https://skillguard.guagua-alvin.top/">
-          <div class="card-top"><span class="number">06</span><span class="tag">Security</span><span class="arrow">↗</span></div><div class="card-icon skill-icon" aria-hidden="true"><span>◆</span></div>
-          <h3>Agent Skill Guard</h3><p>Scan SKILL.md structure, permissions, instruction overrides, and supply-chain risks.</p><small>Structure score · Safety score</small>
-        </a>
-        <a class="tool-card registry-card" data-categories="agent" data-search="mcp registry server json validator generator publish mcp-publisher schema package remote" href="https://mcpregistry.guagua-alvin.top/">
-          <div class="card-top"><span class="number">07</span><span class="tag">MCP Registry</span><span class="arrow">↗</span></div><div class="card-icon registry-icon" aria-hidden="true"><span>R/</span></div>
-          <h3>RegistryReady</h3><p>Validate and generate server.json metadata for the official MCP Registry.</p><small>2025-12-11 schema · 4 KB check</small>
-        </a>
-        <a class="tool-card policy-card" data-categories="agent seo" data-search="ai robots txt checker content signal generator crawler policy seo gptbot claude training" href="https://aipolicy.guagua-alvin.top/">
-          <div class="card-top"><span class="number">08</span><span class="tag">SEO &amp; Web</span><span class="arrow">↗</span></div><div class="card-icon policy-icon" aria-hidden="true"><span></span></div>
-          <h3>CrawlerPolicy</h3><p>Analyze AI crawler access and generate Content-Signal policies for search, answers, and training.</p><small>Access matrix · Policy builder</small>
-        </a>
-        <a class="tool-card ard-card" data-categories="agent" data-search="ard agentic resource discovery ai catalog json validator generator urn air mcp a2a skills" href="https://ard.guagua-alvin.top/">
-          <div class="card-top"><span class="number">09</span><span class="tag">Agent Discovery</span><span class="arrow">↗</span></div><div class="card-icon ard-icon" aria-hidden="true"><span></span><i></i><b></b></div>
-          <h3>ARD Catalog Lab</h3><p>Validate and generate ai-catalog.json manifests for Agentic Resource Discovery.</p><small>URN checks · Discovery readiness</small>
-        </a>
-        <a class="tool-card a2ui-card" data-categories="agent" data-search="a2ui json jsonl stream validator agent generated ui components surface lifecycle renderer" href="https://a2ui.guagua-alvin.top/">
-          <div class="card-top"><span class="number">10</span><span class="tag">Agent UI</span><span class="arrow">↗</span></div><div class="card-icon a2ui-icon" aria-hidden="true"><span>A2</span></div>
-          <h3>A2UI Stream Lab</h3><p>Validate A2UI v0.9 JSONL streams, surface lifecycle, component graphs, and data paths.</p><small>Local validation · Stream semantics</small>
-        </a>
-        <a class="tool-card agui-card" data-categories="agent" data-search="ag-ui agui event validator sse parser jsonl stream agent frontend protocol tool call lifecycle json patch" href="https://agui.guagua-alvin.top/">
-          <div class="card-top"><span class="number">11</span><span class="tag">Agent UI</span><span class="arrow">↗</span></div><div class="card-icon agui-icon" aria-hidden="true"><span>AG</span></div>
-          <h3>AG-UI Event Lab</h3><p>Parse AG-UI SSE and validate event fields, message and tool-call lifecycles, run IDs, and JSON Patch.</p><small>Local validation · SSE timeline</small>
-        </a>
-        <a class="tool-card mcpapps-card" data-categories="agent security" data-search="mcp apps validator ui resource csp checker resourceuri mime sandbox permissions visibility interactive ui" href="https://mcpapps.guagua-alvin.top/">
-          <div class="card-top"><span class="number">12</span><span class="tag">MCP Apps</span><span class="arrow">↗</span></div><div class="card-icon mcpapps-icon" aria-hidden="true"><span>UI</span></div>
-          <h3>MCP App Ready</h3><p>Validate MCP Apps tool links, ui:// resources, HTML content, visibility, permissions, and sandbox CSP.</p><small>2026-01-26 stable · Local only</small>
-        </a>
-        <a class="tool-card mcptasks-card" data-categories="agent" data-search="mcp tasks validator lifecycle checker async long running task status polling input required migration tasks get cancel update" href="https://mcptasks.guagua-alvin.top/">
-          <div class="card-top"><span class="number">13</span><span class="tag">MCP Tasks</span><span class="arrow">↗</span></div><div class="card-icon mcptasks-icon" aria-hidden="true"><span>↻</span></div>
-          <h3>MCP Task Trace</h3><p>Validate asynchronous MCP task states, payloads, timestamps, polling, terminal transitions, and 2025 migration.</p><small>Lifecycle trace · JSONL</small>
-        </a>
-        <a class="tool-card mcp2026-card" data-categories="agent" data-search="mcp 2026 validator stateless migration server discover request meta protocol version initialize session headers json rpc" href="https://mcp2026.guagua-alvin.top/">
-          <div class="card-top"><span class="number">14</span><span class="tag">MCP 2026</span><span class="arrow">↗</span></div><div class="card-icon mcp2026-icon" aria-hidden="true"><span>26</span></div>
-          <h3>MCP 2026 Stateless Check</h3><p>Validate server/discover, per-request metadata, HTTP headers, JSON-RPC envelopes, and legacy session migration.</p><small>2026-07-28 · Local trace check</small>
-        </a>
-      </div>
-      <p class="empty-state" id="empty-state" hidden>No matching tool found. Try another keyword.</p>
     </section>
 
-    <section class="faq" aria-labelledby="faq-title"><div><p class="section-kicker">Common questions</p><h2 id="faq-title">About these free tools</h2></div><div class="faq-list">
-      <details><summary>Are Guagua Tools free?</summary><p>Yes. Every listed tool can be opened and used without creating an account or starting a trial.</p></details>
-      <details><summary>Do the tools upload my configuration or files?</summary><p>Most checks and conversions run locally in the browser. Each tool states its processing and privacy boundaries on its own page.</p></details>
-      <details><summary>Which MCP clients are supported?</summary><p>MCP Config Lab covers common formats used by Claude Desktop, Codex, Cursor, VS Code, and Gemini, while the other MCP tools focus on security, OAuth, and Registry metadata.</p></details>
-      <details><summary>Can I use these tools on mobile?</summary><p>Yes. The directory and individual utilities are responsive, although large configuration files are generally easier to review on a desktop screen.</p></details>
-    </div></section>
+    <section class="arena-section" id="arena" aria-labelledby="arena-title">
+      <div class="arena-header">
+        <div class="arena-title-wrap">
+          <p class="section-kicker" id="arena-kicker">BENCHMARK 01 · 2D ANIMATION</p>
+          <h2 id="arena-title">Pelican Riding a Bicycle (2D Animation)</h2>
+          <p class="arena-subtitle" id="arena-subtitle">Loading benchmark suite…</p>
+        </div>
+        <div class="arena-meta-pills">
+          <span class="meta-pill" id="arena-count-pill">6 Sandboxed Outputs</span>
+          <span class="meta-pill demo-note">Template Demos · Drop-in Ready</span>
+        </div>
+      </div>
 
-    <section class="principles" id="about" aria-labelledby="about-title">
-      <div><p class="section-kicker">Why Guagua Tools</p><h2 id="about-title">Small tools.<br>Clear principles.</h2></div>
-      <ol>
-        <li><span>01</span><div><h3>Open and use</h3><p>No account, no long onboarding, and no unnecessary friction for a simple task.</p></div></li>
-        <li><span>02</span><div><h3>Privacy first</h3><p>If processing can happen in your browser, your configuration and files stay there.</p></div></li>
-        <li><span>03</span><div><h3>Explain the result</h3><p>Get more than a score: see what was found, why it matters, and what to do next.</p></div></li>
-      </ol>
+      <div class="prompt-card">
+        <div class="prompt-head">
+          <span class="prompt-label"><span class="prompt-dot"></span> Exact Shared Prompt</span>
+          <button class="btn btn-sm" id="copy-prompt-btn" type="button">Copy Prompt</button>
+        </div>
+        <p class="prompt-body" id="prompt-body"></p>
+      </div>
+
+      <div class="arena-toolbar">
+        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider"></div>
+        <div class="toolbar-group">
+          <button class="control-btn" id="replay-all-btn" type="button">↻ Replay All</button>
+          <button class="control-btn" id="pause-all-btn" type="button">⏸ Pause All</button>
+          <button class="control-btn" id="blind-mode-btn" type="button">🙈 Blind Mode</button>
+          <div class="layout-group" role="group" aria-label="Grid layout">
+            <button type="button" data-layout="3" class="active">3-Col</button>
+            <button type="button" data-layout="2">2-Col</button>
+            <button type="button" data-layout="duel">1v1 Duel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="blind-banner" id="blind-banner" hidden>
+        <span><strong>Blind Mode Active:</strong> Model identities are hidden and card order is shuffled. Pick your favorite without brand bias, then reveal.</span>
+        <button class="btn btn-sm btn-primary" id="reveal-blind-btn" type="button">Reveal Models</button>
+      </div>
+
+      <div class="duel-bar" id="duel-bar" hidden>
+        <div class="duel-picker">
+          <label for="duel-left">Left Contender</label>
+          <select id="duel-left"></select>
+        </div>
+        <div class="duel-vs">vs</div>
+        <div class="duel-picker">
+          <label for="duel-right">Right Contender</label>
+          <select id="duel-right"></select>
+        </div>
+      </div>
+
+      <div class="model-grid" id="model-grid" aria-live="polite"></div>
     </section>
 
-    <section class="closing"><p>BOOKMARK THE USEFUL THINGS.</p><h2>More tools are coming.<br><em>Keep this door open.</em></h2><a href="#tools">Browse all tools <span>↑</span></a></section>
-  <section id="editorial-value" class="policy-page" aria-labelledby="value-title">
-      <p class="policy-kicker">PURPOSE &amp; METHODOLOGY</p>
-      <h2 id="value-title">A focused tool, with the context to use it well</h2>
-      <p>Guagua Tools was created to publish a curated collection of free MCP, AI agent, and web-development utilities. It is intended for developers and technical creators who need small, focused browser utilities. The tool is free, requires no account, and is paired with original explanations so you can understand the result rather than copy an unexplained output.</p>
-      <h3>How to use the result</h3>
-      <p>Start with a sample or a non-sensitive copy of your data, run the check, and review every finding before changing a production project. Tools are selected for a specific, documented problem. The directory includes original descriptions, topical collections, and direct links to the source repositories so readers can evaluate each utility. Specifications and software evolve, so confirm high-impact decisions against the linked primary documentation.</p>
-      <h3>Privacy and limitations</h3>
-      <p>text or files submitted to individual tools is processed in your browser wherever the tool page states that local processing is used. Avoid entering passwords, access tokens, personal data, or confidential material. Automated output may be incomplete because it cannot know your entire deployment, threat model, or organizational policy.</p>
-      <h3>Independent and transparent</h3>
-      <p>This is an independent developer resource, not an official certification service. Source code and issue tracking are available on <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>. Read more <a href="/about">about the project</a>, review the <a href="/privacy">privacy policy</a>, or <a href="/contact">report an error</a>.</p>
-    </section></main>
-  <footer><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>TOOLS</b></span></a><p>Free MCP, AI agent and developer tools, with the guides to use them.</p><div><a href="/mcp-tools">MCP tools</a><a href="/guides/">Guides</a><a href="/agents/">Agent skills</a><a href="https://games.guagua-alvin.top/">Games</a><a href="/testing-methodology">Testing method</a><a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a><a href="/sitemap.xml">Sitemap</a></div><div class="trust-links" aria-label="Site policies"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a></div></footer>
+    <section class="suites-overview" aria-labelledby="suites-heading">
+      <div class="section-header-row">
+        <div>
+          <p class="section-kicker">Benchmark Suites</p>
+          <h2 id="suites-heading">Four visual tests that numbers miss.</h2>
+        </div>
+        <p>Every suite targets a distinct failure mode in frontier coding models—from biological anatomy and crank kinematics to collision math, playable game loops, and typographic taste. Each runs in an isolated sandbox with zero external libraries.</p>
+      </div>
+      <div class="suite-cards-grid">
+        <a class="suite-card featured" href="/pelican-bicycle">
+          <span class="suite-card-num">01 · Flagship · 6 Models</span>
+          <h3>Pelican Riding a Bicycle</h3>
+          <p>2D animation challenge testing vector anatomy, synchronized pedal kinematics, rotating spoked wheels, and coastal parallax motion.</p>
+          <b>Open full comparison →</b>
+        </a>
+        <a class="suite-card" href="/spinning-hexagon">
+          <span class="suite-card-num">02 · Physics · 4 Models</span>
+          <h3>Spinning Hexagon Physics</h3>
+          <p>Multi-ball gravity and collision simulation inside a rotating polygon—exposing wall tunneling and broken normal reflections immediately.</p>
+          <b>Open physics arena →</b>
+        </a>
+        <a class="suite-card" href="/one-shot-arcade">
+          <span class="suite-card-num">03 · Gameplay · 4 Models</span>
+          <h3>One-Shot Arcade Game</h3>
+          <p>Complete playable HTML5 micro-games with attract-mode AI, hitboxes, particle juice, and click-to-play handoff in one generation.</p>
+          <b>Play &amp; compare →</b>
+        </a>
+        <a class="suite-card" href="/ui-dashboard">
+          <span class="suite-card-num">04 · Frontend · 4 Models</span>
+          <h3>Interactive UI Craft</h3>
+          <p>Tactile micro-interfaces built from scratch without CSS frameworks—judging spacing, visual hierarchy, and real interactive controls.</p>
+          <b>Inspect live widgets →</b>
+        </a>
+      </div>
+    </section>
+
+    <section class="rubric-section" aria-labelledby="rubric-heading">
+      <div class="rubric-box">
+        <div>
+          <p class="section-kicker">Active Suite Rubric</p>
+          <h2 id="rubric-heading">Transparent rules. Zero cherry-picking.</h2>
+          <p>Current showcase runs are labeled <strong>Template Demo</strong> to demonstrate the evaluation harness and drop-in architecture. As raw one-shot API captures are added, each switches to <strong>1-Shot Capture</strong> with full unedited source code available via the Inspect button.</p>
+          <a class="btn btn-primary" href="/methodology">Read Full Methodology →</a>
+        </div>
+        <ol class="rubric-list" id="rubric-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="inspect-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h3 id="modal-title">Inspect Output</h3>
+          <div class="modal-head-meta" id="modal-meta"></div>
+        </div>
+        <button class="btn btn-sm" id="modal-close-btn" type="button">Close ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-stage-col">
+          <iframe id="modal-frame" title="Enlarged sandbox preview" sandbox="allow-scripts"></iframe>
+          <div class="modal-stage-bar">
+            <span id="modal-file-label">sandbox.html</span>
+            <button class="btn btn-sm" id="modal-restart-btn" type="button">↻ Restart Sandbox</button>
+          </div>
+        </div>
+        <div class="modal-code-col">
+          <div class="modal-code-tabs">
+            <span class="prompt-label">Standalone HTML Source</span>
+            <button class="btn btn-sm" id="modal-copy-btn" type="button">Copy Code</button>
+          </div>
+          <pre class="modal-code-pre"><code id="modal-code"></code></pre>
+          <div class="modal-notes" id="modal-notes"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
   <script src="/script.js" defer></script>
 </body>
 </html>

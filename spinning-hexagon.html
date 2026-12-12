@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Spinning Hexagon 2D Physics Benchmark | Guagua Bench</title>
+  <meta name="description" content="Compare how frontier AI models implement gravity, rotating polygon edge collisions, friction, and elastic ball bouncing inside a spinning hexagon.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="theme-color" content="#f7f5ed">
+  <link rel="canonical" href="https://guagua-alvin.top/spinning-hexagon">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+</head>
+<body>
+  <a class="skip-link" href="#arena">Skip to comparison grid</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon" aria-current="page">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main data-arena data-suite="spinning-hexagon">
+    <section class="suite-hero">
+      <p class="breadcrumbs"><a href="/">Home</a> / Benchmark 02 · Spinning Hexagon Physics</p>
+      <p class="section-kicker" id="arena-kicker">BENCHMARK 02 · 2D PHYSICS</p>
+      <h1 id="arena-title">Bouncing Balls in a <em>Spinning Hexagon</em></h1>
+      <p class="suite-hero-desc" id="arena-subtitle">Side-by-side 2D physics simulation comparing wall containment, angular momentum transfer, and collision stability across frontier LLMs.</p>
+    </section>
+
+    <section class="arena-section" id="arena" aria-label="Live benchmark arena">
+      <div class="prompt-card">
+        <div class="prompt-head">
+          <span class="prompt-label"><span class="prompt-dot"></span> Exact Shared Prompt</span>
+          <button class="btn btn-sm" id="copy-prompt-btn" type="button">Copy Prompt</button>
+        </div>
+        <p class="prompt-body" id="prompt-body"></p>
+      </div>
+
+      <div class="arena-toolbar">
+        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider"></div>
+        <div class="toolbar-group">
+          <button class="control-btn" id="replay-all-btn" type="button">↻ Replay All</button>
+          <button class="control-btn" id="pause-all-btn" type="button">⏸ Pause All</button>
+          <button class="control-btn" id="blind-mode-btn" type="button">🙈 Blind Mode</button>
+          <div class="layout-group" role="group" aria-label="Grid layout">
+            <button type="button" data-layout="3" class="active">3-Col</button>
+            <button type="button" data-layout="2">2-Col</button>
+            <button type="button" data-layout="duel">1v1 Duel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="blind-banner" id="blind-banner" hidden>
+        <span><strong>Blind Mode Active:</strong> Model identities are hidden and shuffled. Pick your favorite without bias, then reveal.</span>
+        <button class="btn btn-sm btn-primary" id="reveal-blind-btn" type="button">Reveal Models</button>
+      </div>
+
+      <div class="duel-bar" id="duel-bar" hidden>
+        <div class="duel-picker"><label for="duel-left">Left Contender</label><select id="duel-left"></select></div>
+        <div class="duel-vs">vs</div>
+        <div class="duel-picker"><label for="duel-right">Right Contender</label><select id="duel-right"></select></div>
+      </div>
+
+      <div class="model-grid" id="model-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="rubric-section" aria-labelledby="rubric-heading">
+      <div class="rubric-box">
+        <div>
+          <p class="section-kicker">Scoring Rubric</p>
+          <h2 id="rubric-heading">Why spinning polygons break naive physics.</h2>
+          <p>Static bounding boxes are trivial, but rotating polygon walls require transforming into edge-normal coordinates, accounting for wall tangential velocity at the contact point, and sub-stepping so fast balls never escape.</p>
+          <a class="btn btn-primary" href="/one-shot-arcade">Next Suite: One-Shot Arcade →</a>
+        </div>
+        <ol class="rubric-list" id="rubric-list"></ol>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="inspect-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div><h3 id="modal-title">Inspect Output</h3><div class="modal-head-meta" id="modal-meta"></div></div>
+        <button class="btn btn-sm" id="modal-close-btn" type="button">Close ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-stage-col">
+          <iframe id="modal-frame" title="Enlarged sandbox preview" sandbox="allow-scripts"></iframe>
+          <div class="modal-stage-bar"><span id="modal-file-label">sandbox.html</span><button class="btn btn-sm" id="modal-restart-btn" type="button">↻ Restart Sandbox</button></div>
+        </div>
+        <div class="modal-code-col">
+          <div class="modal-code-tabs"><span class="prompt-label">Standalone HTML Source</span><button class="btn btn-sm" id="modal-copy-btn" type="button">Copy Code</button></div>
+          <pre class="modal-code-pre"><code id="modal-code"></code></pre>
+          <div class="modal-notes" id="modal-notes"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a><a href="/spinning-hexagon">Hexagon Physics</a><a href="/one-shot-arcade">Arcade Games</a><a href="/ui-dashboard">UI Craft</a><a href="/methodology">Methodology</a><a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>

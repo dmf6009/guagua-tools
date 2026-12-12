@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Evaluation Methodology | Guagua Bench</title>
+  <meta name="description" content="How Guagua Bench runs fair, reproducible side-by-side visual AI model evaluations with frozen prompts, sandboxed iframes, and zero cherry-picking.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="theme-color" content="#f7f5ed">
+  <link rel="canonical" href="https://guagua-alvin.top/methodology">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/methodology" aria-current="page">Methodology</a>
+        <a href="/about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="policy-page">
+    <p class="policy-kicker">METHODOLOGY</p>
+    <h1>How Guagua Bench Evaluates Models</h1>
+    <p class="updated">Last updated: December 12, 2026</p>
+    <p>Traditional benchmarks compress model capability into aggregate percentages. Visual coding tasks—like animating a pelican pedaling a bicycle or simulating colliding balls inside a rotating hexagon—reveal spatial reasoning, physics accuracy, and aesthetic taste at a glance.</p>
+
+    <h2>1. Identical Frozen Prompts</h2>
+    <p>Every model inside a suite receives the exact same single-turn prompt displayed at the top of the comparison page. Prompts explicitly prohibit external CDN libraries or remote image URLs so that every output is 100% self-contained and reproducible offline.</p>
+
+    <h2>2. Template Demos vs. Verified 1-Shot Captures</h2>
+    <p>Transparency matters. Every card carries an explicit provenance badge:</p>
+    <ul>
+      <li><strong>Template Demo:</strong> Hand-crafted baseline showcase used to demonstrate the comparison harness, visual styles, and interactive controls while raw model captures are being collected.</li>
+      <li><strong>1-Shot Capture:</strong> Unedited single-file HTML/SVG/Canvas output returned directly from a model's API or web interface on the first run—no follow-up debugging turns and no hand fixes.</li>
+    </ul>
+
+    <h2>3. Sandboxed Isolation</h2>
+    <p>Each model output is stored as an independent file under <code>/benchmarks/&lt;suite&gt;/&lt;model&gt;.html</code> and rendered inside a restricted <code>&lt;iframe sandbox="allow-scripts"&gt;</code> with a strict Content Security Policy (<code>connect-src 'none'</code>). Model outputs cannot make network requests, read parent page storage, or interfere with sibling sandboxes.</p>
+
+    <h2>4. Blind Evaluation Mode</h2>
+    <p>Brand bias heavily influences human judgment. Clicking <strong>Blind Mode</strong> strips model names, provider badges, and file paths while shuffling card order so you can pick your preferred output purely on visual and interactive merit before revealing identities.</p>
+
+    <h2>5. Adding a New Model Output</h2>
+    <p>The entire site is static and data-driven. To add a new model capture to any suite:</p>
+    <pre><code>1. Save the raw HTML output to /benchmarks/&lt;suite-slug&gt;/&lt;model-id&gt;.html
+2. Add an entry in /data/benchmarks.json with "status": "captured"
+3. Open a pull request on GitHub</code></pre>
+    <p>See the <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub repository</a> for the full schema and contribution instructions.</p>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a><a href="/spinning-hexagon">Hexagon Physics</a><a href="/one-shot-arcade">Arcade Games</a><a href="/ui-dashboard">UI Craft</a><a href="/methodology">Methodology</a><a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>

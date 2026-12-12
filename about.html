@@ -3,31 +3,70 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>About the Maintainer and Editorial Method | Guagua Tools</title>
-  <meta name="description" content="Who maintains Guagua Tools, how MCP examples are tested, how corrections are handled, and where the site's limitations begin.">
-  <meta name="robots" content="index,follow">
+  <title>About | Guagua Bench</title>
+  <meta name="description" content="About Guagua Bench, an independent visual AI model evaluation site created and maintained by Alvin Li.">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
+  <meta name="theme-color" content="#f7f5ed">
   <link rel="canonical" href="https://guagua-alvin.top/about">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/styles.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
 </head>
 <body>
-  <header class="site-header"><a class="brand" href="/" aria-label="Guagua Tools home"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>TOOLS</b></span></a><nav aria-label="Main navigation"><a href="/mcp-tools">MCP tools</a><a href="/ai-agent-tools">Agent tools</a><a href="/guides/">Guides</a><a href="/agents/">Agent skills</a><a href="/about">About</a></nav></header>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/methodology">Methodology</a>
+        <a href="/about" aria-current="page">About</a>
+      </nav>
+    </div>
+  </header>
+
   <main class="policy-page">
-    <p class="policy-kicker">ABOUT THE PROJECT</p>
-    <h1>Small developer tools, maintained in public.</h1>
-    <p>Guagua Tools is an independent project maintained by Alvin Li under the GitHub account <a href="https://github.com/dmf6009" rel="me noopener">dmf6009</a>. The site grew from a recurring problem: MCP configuration and protocol errors often require a small, inspectable check, while the available answer is either a long specification or a black-box service.</p>
-    <p>The project is not affiliated with Google, Anthropic, Microsoft, OpenAI, the Model Context Protocol project, or any protocol maintainer. Product names identify compatible formats; they do not imply endorsement.</p>
-    <h2>What is original here</h2>
-    <p>The browser tools, validation rules, conversion behavior, examples, field notes, and downloadable agent packages are maintained in the project's public repositories. The site does not scrape tool directories, republish vendor documentation, or generate pages from search keywords. Examples use fictional hosts and placeholder credentials so they can be inspected safely.</p>
-    <h2>How examples are checked</h2>
-    <p>Configuration examples are compared against the parser and serializer implemented by the corresponding tool. Validation notes identify whether a claim comes from a schema rule, a protocol requirement, or a project-specific warning. A passing browser check is not presented as certification: deployment settings, authorization servers, proxies, and package releases still need independent verification.</p>
-    <p>The full process is documented in the <a href="/testing-methodology">testing and editorial methodology</a>, including update dates, redaction rules, limitations, and correction handling.</p>
-    <h2>Advertising and independence</h2>
-    <p>The site uses Google AdSense code to support hosting and maintenance. Advertising does not determine which tools are listed, what a validator reports, or how a product is described. There are currently no paid rankings, sponsored reviews, affiliate comparisons, or payment-based inclusions.</p>
-    <h2>Corrections and contact</h2>
-    <p>Source code and change history are available in the <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">Guagua Tools repository</a>. If a rule is inaccurate, an example is outdated, or a download behaves differently from its page, use the <a href="/contact">contact page</a> or open a GitHub issue. Corrections affecting safety or interoperability are prioritized.</p>
-    <p class="updated">Last reviewed: November 13, 2026</p>
+    <p class="policy-kicker">ABOUT</p>
+    <h1>About Guagua Bench</h1>
+    <p><strong>Guagua Bench</strong> is an independent visual AI model evaluation showcase maintained by Alvin Li (<a href="https://github.com/dmf6009" rel="noopener me">GitHub: dmf6009</a>).</p>
+    <p>Inspired by playful, high-signal community tests like <em>"generate an SVG of a pelican riding a bicycle"</em> and <em>"balls bouncing in a spinning hexagon"</em>, this site puts frontier model outputs side by side on a single screen—running live in isolated browser sandboxes with synchronized playback, blind voting, and full source inspection.</p>
+
+    <h2>Why visual benchmarks?</h2>
+    <p>Synthetic multiple-choice benchmarks saturate quickly and can leak into training sets. Watching six models try to coordinate a pelican's beak, wing, crank arm, and spinning bicycle wheels in a single HTML file immediately tells you something real about spatial reasoning, code hygiene, and design sensibility.</p>
+
+    <h2>Independent and open source</h2>
+    <p>Guagua Bench is not affiliated with or sponsored by OpenAI, Anthropic, Google, DeepSeek, Alibaba, or xAI. All site code, prompts, and sandbox HTML files live publicly in <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">github.com/dmf6009/guagua-tools</a>. The site is free to browse without accounts and uses lightweight advertising via Google AdSense to help offset hosting and API testing costs.</p>
+
+    <h2>Explore the suites</h2>
+    <ul>
+      <li><a href="/pelican-bicycle">Pelican Riding a Bicycle (2D Animation)</a></li>
+      <li><a href="/spinning-hexagon">Bouncing Balls in a Spinning Hexagon (2D Physics)</a></li>
+      <li><a href="/one-shot-arcade">One-Shot Playable Arcade Games</a></li>
+      <li><a href="/ui-dashboard">Interactive UI Craft &amp; Micro-Widgets</a></li>
+    </ul>
   </main>
-  <footer><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>TOOLS</b></span></a><p>Free MCP, AI agent and developer tools, with the guides to use them.</p><div><a href="/mcp-tools">MCP tools</a><a href="/guides/">Guides</a><a href="/agents/">Agent skills</a><a href="https://games.guagua-alvin.top/">Games</a><a href="/testing-methodology">Testing method</a><a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a><a href="/sitemap.xml">Sitemap</a></div><div class="trust-links" aria-label="Site policies"><a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a></div></footer>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a><a href="/spinning-hexagon">Hexagon Physics</a><a href="/one-shot-arcade">Arcade Games</a><a href="/ui-dashboard">UI Craft</a><a href="/methodology">Methodology</a><a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
 </body>
 </html>

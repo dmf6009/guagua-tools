@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Neon Breakout — One-Shot Arcade</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090d16}canvas{width:100%;height:100%;display:block;cursor:pointer}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const c = document.getElementById("c"), ctx = c.getContext("2d");
+  let W = 640, H = 400, paused = false, playing = false, last = performance.now(), score = 0;
+  let paddleX = 320, targetX = 320;
+  const ball = { x: 320, y: 270, vx: 210, vy: -240, r: 7 };
+  const sparks = [], bricks = [];
+  const rowCols = ["#f43f5e", "#fb923c", "#facc15", "#34d399", "#38bdf8"];
+  function initBricks() {
+    bricks.length = 0;
+    for (let r = 0; r < 5; r++) for (let col = 0; col < 10; col++) {
+      bricks.push({ x: 46 + col * 55, y: 58 + r * 24, w: 48, h: 16, alive: true, color: rowCols[r] });
+    }
+  }
+  initBricks();
+  function resize() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = c.clientWidth || 640; H = c.clientHeight || 400;
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); addEventListener("resize", resize);
+  c.addEventListener("pointermove", e => {
+    const r = c.getBoundingClientRect();
+    const s = Math.min(W / 640, H / 400);
+    const ox = (W - 640 * s) / 2;
+    targetX = Math.max(55, Math.min(585, (e.clientX - r.left - ox) / s));
+  });
+  c.addEventListener("pointerdown", () => { playing = true; });
+  addEventListener("message", e => {
+    if (e.data?.type === "guagua:pause") paused = true;
+    if (e.data?.type === "guagua:play") { paused = false; last = performance.now(); }
+  });
+
+  function loop(now) {
+    const dt = Math.min(0.035, (now - last) / 1000); last = now;
+    if (!paused) {
+      const desired = playing ? targetX : Math.max(55, Math.min(585, ball.x + Math.sin(now * 0.003) * 18));
+      paddleX += (desired - paddleX) * Math.min(1, dt * 16);
+      ball.x += ball.vx * dt; ball.y += ball.vy * dt;
+      if (ball.x < 14 || ball.x > 626) { ball.vx *= -1; ball.x = Math.max(14, Math.min(626, ball.x)); }
+      if (ball.y < 14) { ball.vy = Math.abs(ball.vy); }
+      if (ball.y > 346 && ball.y < 366 && Math.abs(ball.x - paddleX) < 58 && ball.vy > 0) {
+        const hit = (ball.x - paddleX) / 54;
+        ball.vx = hit * 320; ball.vy = -Math.max(210, Math.abs(ball.vy));
+      }
+      if (ball.y > 410) { ball.x = 320; ball.y = 260; ball.vx = 190 * (Math.random() > 0.5 ? 1 : -1); ball.vy = -240; }
+      let remaining = 0;
+      for (const b of bricks) {
+        if (!b.alive) continue;
+        remaining++;
+        if (ball.x + ball.r > b.x && ball.x - ball.r < b.x + b.w && ball.y + ball.r > b.y && ball.y - ball.r < b.y + b.h) {
+          b.alive = false; ball.vy *= -1; score += 100;
+          for (let i = 0; i < 8; i++) sparks.push({ x: b.x + b.w / 2, y: b.y + b.h / 2, vx: (Math.random() - 0.5) * 180, vy: (Math.random() - 0.5) * 180, c: b.color, life: 0.55 });
+          break;
+        }
+      }
+      if (remaining === 0) initBricks();
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const p = sparks[i]; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+        if (p.life <= 0) sparks.splice(i, 1);
+      }
+    }
+
+    ctx.fillStyle = "#090d16"; ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    const s = Math.min(W / 640, H / 400);
+    ctx.translate((W - 640 * s) / 2, (H - 400 * s) / 2); ctx.scale(s, s);
+    for (const b of bricks) {
+      if (!b.alive) continue;
+      ctx.fillStyle = b.color; ctx.fillRect(b.x, b.y, b.w, b.h);
+    }
+    for (const p of sparks) {
+      ctx.fillStyle = p.c; ctx.globalAlpha = Math.max(0, p.life * 1.8); ctx.fillRect(p.x, p.y, 4, 4);
+    }
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(paddleX - 52, 354, 104, 10);
+    ctx.fillStyle = "#d5ff66"; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#94a3b8"; ctx.font = "12px ui-monospace,monospace";
+    ctx.fillText(`SCORE ${score}   ·   ${playing ? "MOUSE TO STEER" : "AUTO ATTRACT · CLICK TO PLAY"}`, 24, 30);
+    ctx.restore();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spinning Hexagon Physics — Vector Telemetry View</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0d1a26}canvas{width:100%;height:100%;display:block;cursor:pointer}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const c = document.getElementById("c"), ctx = c.getContext("2d");
+  let W = 640, H = 400, paused = false, ang = 0, last = performance.now();
+  const omega = 0.68, contacts = [];
+  const balls = [
+    { x: -34, y: -42, vx: 90, vy: -30, r: 14, label: "m1" },
+    { x: 26, y: -20, vx: -75, vy: -50, r: 14, label: "m2" },
+    { x: 0, y: 24, vx: 40, vy: -110, r: 14, label: "m3" }
+  ];
+  function resize() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = c.clientWidth || 640; H = c.clientHeight || 400;
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); addEventListener("resize", resize);
+  c.addEventListener("click", e => {
+    if (balls.length > 8) balls.shift();
+    const rc = c.getBoundingClientRect();
+    balls.push({ x: e.clientX - rc.left - W / 2, y: e.clientY - rc.top - H / 2, vx: (Math.random() - 0.5) * 180, vy: -80, r: 13, label: `m${balls.length + 1}` });
+  });
+  addEventListener("message", e => {
+    if (e.data?.type === "guagua:pause") paused = true;
+    if (e.data?.type === "guagua:play") { paused = false; last = performance.now(); }
+  });
+  function step(dt, R) {
+    const ap = R * Math.cos(Math.PI / 6);
+    for (let s = 0; s < 5; s++) {
+      const sdt = dt / 5; ang += omega * sdt;
+      for (const b of balls) {
+        b.vy += 400 * sdt; b.x += b.vx * sdt; b.y += b.vy * sdt;
+        for (let i = 0; i < 6; i++) {
+          const na = ang + (i + 0.5) * Math.PI / 3, nx = Math.cos(na), ny = Math.sin(na);
+          const d = b.x * nx + b.y * ny;
+          if (d + b.r > ap) {
+            const p = d + b.r - ap; b.x -= nx * p; b.y -= ny * p;
+            const wx = -omega * b.y, wy = omega * b.x;
+            const vn = (b.vx - wx) * nx + (b.vy - wy) * ny;
+            if (vn > 0) {
+              b.vx -= 1.88 * vn * nx; b.vy -= 1.88 * vn * ny;
+              contacts.push({ x: b.x + nx * b.r, y: b.y + ny * b.r, nx: -nx, ny: -ny, life: 0.7 });
+            }
+          }
+        }
+      }
+      for (let i = 0; i < balls.length; i++) for (let j = i + 1; j < balls.length; j++) {
+        const a = balls[i], b = balls[j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy);
+        if (d > 0.01 && d < a.r + b.r) {
+          const nx = dx / d, ny = dy / d, ov = (a.r + b.r - d) / 2;
+          a.x -= nx * ov; a.y -= ny * ov; b.x += nx * ov; b.y += ny * ov;
+          const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+          if (vn < 0) { a.vx += 0.96 * vn * nx; a.vy += 0.96 * vn * ny; b.vx -= 0.96 * vn * nx; b.vy -= 0.96 * vn * ny; }
+        }
+      }
+    }
+    for (let i = contacts.length - 1; i >= 0; i--) {
+      contacts[i].life -= dt * 2.2;
+      if (contacts[i].life <= 0) contacts.splice(i, 1);
+    }
+  }
+  function loop(now) {
+    const dt = Math.min(0.033, (now - last) / 1000); last = now;
+    const R = Math.min(W, H) * 0.42;
+    if (!paused) step(dt, R);
+    ctx.fillStyle = "#0d1a26"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(125,211,252,0.08)"; ctx.lineWidth = 1;
+    for (let x = 0; x < W; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    for (let y = 0; y < H; y += 28) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+
+    ctx.save(); ctx.translate(W / 2, H / 2);
+    ctx.strokeStyle = "#7dd3fc"; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 6; i++) {
+      const a = ang + i * Math.PI / 3;
+      i === 0 ? ctx.moveTo(Math.cos(a) * R, Math.sin(a) * R) : ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R);
+    }
+    ctx.stroke();
+
+    // Contact normals
+    for (const ct of contacts) {
+      ctx.strokeStyle = `rgba(255,107,107,${ct.life})`; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(ct.x, ct.y); ctx.lineTo(ct.x + ct.nx * 28, ct.y + ct.ny * 28); ctx.stroke();
+    }
+
+    // Balls + velocity vectors
+    for (const b of balls) {
+      ctx.strokeStyle = "#d5ff66"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.moveTo(b.x, b.y); ctx.lineTo(b.x + b.vx * 0.14, b.y + b.vy * 0.14); ctx.stroke();
+      ctx.fillStyle = "rgba(125,211,252,0.18)"; ctx.strokeStyle = "#e0f2fe"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#e0f2fe"; ctx.font = "9px ui-monospace,monospace"; ctx.textAlign = "center";
+      ctx.fillText(b.label, b.x, b.y + 3);
+    }
+    ctx.restore();
+    ctx.textAlign = "left"; ctx.fillStyle = "#7dd3fc"; ctx.font = "11px ui-monospace,monospace";
+    ctx.fillText("GREEN=v(t)  RED=n̂ CONTACT NORMAL", 14, 22);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

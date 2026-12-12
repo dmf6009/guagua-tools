@@ -1,1 +1,16 @@
-{"name":"Guagua Tools","short_name":"Guagua Tools","description":"Free, lightweight, privacy-first web tools.","start_url":"/","display":"standalone","background_color":"#f7f5ed","theme_color":"#f7f5ed","icons":[{"src":"/assets/favicon.svg","sizes":"any","type":"image/svg+xml"}]}
+{
+  "name": "Guagua Bench",
+  "short_name": "Guagua Bench",
+  "description": "Side-by-side visual benchmarks comparing frontier AI models on the exact same prompt.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ed",
+  "theme_color": "#f7f5ed",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

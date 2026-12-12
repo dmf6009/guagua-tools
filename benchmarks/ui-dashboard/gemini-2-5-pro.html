@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU Cluster Telemetry — Interactive UI</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;background:#0c1117;color:#e6edf3;font-family:Inter,system-ui,sans-serif;display:grid;place-items:center;padding:14px;overflow:hidden}
+  .panel{width:100%;max-width:450px;background:#131a23;border:1px solid #263241;border-radius:10px;padding:14px 16px}
+  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .head strong{font:700 11px ui-monospace,monospace;letter-spacing:.08em;color:#7dd3fc}
+  .tabs{display:flex;gap:4px}
+  .tabs button{border:1px solid #2a3748;background:#0d131a;color:#9fb0c3;padding:4px 8px;border-radius:4px;font:11px ui-monospace,monospace;cursor:pointer}
+  .tabs button.active{background:#2f6fed;border-color:#2f6fed;color:#fff}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .stat{background:#0d131a;border:1px solid #202b38;border-radius:6px;padding:8px 10px}
+  .stat small{display:block;font:10px ui-monospace,monospace;color:#7d8ea3;margin-bottom:4px}
+  .stat b{font:700 19px ui-monospace,monospace;color:#e6edf3}
+  svg{width:100%;height:78px;display:block;background:#0d131a;border:1px solid #202b38;border-radius:6px}
+</style>
+</head>
+<body>
+  <div class="panel">
+    <div class="head">
+      <strong>CLUSTER TELEMETRY · LIVE</strong>
+      <div class="tabs">
+        <button class="active" data-n="0">H200-A</button>
+        <button data-n="1">B200-B</button>
+        <button data-n="2">TPU-v6</button>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>UTIL</small><b id="u">88%</b></div>
+      <div class="stat"><small>TOK/S</small><b id="tok">142</b></div>
+      <div class="stat"><small>TEMP</small><b id="tmp">64°C</b></div>
+    </div>
+    <svg viewBox="0 0 360 78" preserveAspectRatio="none">
+      <polyline id="line" fill="none" stroke="#38bdf8" stroke-width="2.5" points=""/>
+    </svg>
+  </div>
+<script>
+(() => {
+  const nodes = [
+    { base: 86, tok: 142, temp: 64, pts: [68, 72, 79, 84, 82, 88, 91, 86, 89, 87, 92, 88] },
+    { base: 93, tok: 218, temp: 69, pts: [82, 85, 89, 91, 94, 92, 95, 93, 96, 94, 91, 94] },
+    { base: 78, tok: 185, temp: 58, pts: [62, 69, 74, 72, 77, 81, 78, 83, 79, 76, 80, 78] }
+  ];
+  let idx = 0, paused = false;
+  const u = document.getElementById("u"), tok = document.getElementById("tok"), tmp = document.getElementById("tmp"), line = document.getElementById("line");
+  function draw() {
+    const n = nodes[idx];
+    const last = n.pts[n.pts.length - 1];
+    u.textContent = last + "%";
+    tok.textContent = Math.round(n.tok + (last - n.base) * 2.2);
+    tmp.textContent = Math.round(n.temp + (last - n.base) * 0.35) + "°C";
+    line.setAttribute("points", n.pts.map((v, i) => `${(i / (n.pts.length - 1)) * 360},${74 - (v / 100) * 66}`).join(" "));
+  }
+  document.querySelectorAll("[data-n]").forEach(b => b.onclick = () => {
+    idx = +b.dataset.n;
+    document.querySelectorAll("[data-n]").forEach(x => x.classList.toggle("active", x === b));
+    draw();
+  });
+  addEventListener("message", e => {
+    if (e.data?.type === "guagua:pause") paused = true;
+    if (e.data?.type === "guagua:play") paused = false;
+  });
+  setInterval(() => {
+    if (paused) return;
+    nodes.forEach(n => {
+      const next = Math.max(40, Math.min(99, Math.round(n.base + (Math.random() - 0.5) * 14)));
+      n.pts.shift(); n.pts.push(next);
+    });
+    draw();
+  }, 750);
+  draw();
+})();
+</script>
+</body>
+</html>

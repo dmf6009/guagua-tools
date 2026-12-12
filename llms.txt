@@ -1,78 +1,21 @@
-# Guagua Tools
+# Guagua Bench
 
-> A free, lightweight collection of browser tools for developers, AI agent users, and creators.
+> Side-by-side visual AI model benchmarks running live in isolated browser sandboxes.
 
-- Home: https://guagua-alvin.top/
-- Privacy: https://guagua-alvin.top/privacy
-- MCP tools collection: https://guagua-alvin.top/mcp-tools
-- AI agent tools collection: https://guagua-alvin.top/ai-agent-tools
-- Expert agent blueprint library: https://guagua-alvin.top/agents/
-- Agent plugin download catalog: https://guagua-alvin.top/downloads/agent-plugins.json
-- Web utilities collection: https://guagua-alvin.top/web-utilities
-- PrintSpec Lab: https://printspeclab.guagua-alvin.top/
-- MCP Config Lab: https://mcp.guagua-alvin.top/
-- MCP Config Guard: https://mcpcheck.guagua-alvin.top/
-- MCP OAuth Lab: https://mcpoauth.guagua-alvin.top/
-- AgentFile Check: https://agentslint.guagua-alvin.top/
-- Agent Skill Guard: https://skillguard.guagua-alvin.top/
-- RegistryReady: https://mcpregistry.guagua-alvin.top/
-- CrawlerPolicy: https://aipolicy.guagua-alvin.top/
-- ARD Catalog Lab: https://ard.guagua-alvin.top/
-- A2UI Stream Lab: https://a2ui.guagua-alvin.top/
-- AG-UI Event Lab: https://agui.guagua-alvin.top/
-- MCP App Ready: https://mcpapps.guagua-alvin.top/
-- MCP Task Trace: https://mcptasks.guagua-alvin.top/
-- MCP 2026 Stateless Check: https://mcp2026.guagua-alvin.top/
+Guagua Bench (https://guagua-alvin.top/) compares frontier LLMs on identical single-file HTML/SVG/Canvas visual prompts—including synchronized playback, blind mode, 1v1 duel comparison, and full HTML source inspection.
 
-## Guides
+## Benchmark Suites
 
-- All guides: https://guagua-alvin.top/guides/
-- Where every MCP client keeps its config file: https://guagua-alvin.top/guides/mcp-config-file-locations
-- Fix an MCP server that will not connect: https://guagua-alvin.top/guides/mcp-server-not-connecting
-- MCP transports: stdio, Streamable HTTP and the old SSE transport: https://guagua-alvin.top/guides/mcp-stdio-vs-streamable-http
-- Convert a Claude Desktop MCP config to Codex TOML: https://guagua-alvin.top/guides/claude-mcp-to-codex
-- Fix an MCP OAuth 401 from the first broken link: https://guagua-alvin.top/guides/debug-mcp-oauth-401
-- Fix an MCP App that opens as a blank panel: https://guagua-alvin.top/guides/fix-mcp-app-blank-ui
-- Find why an MCP Task never leaves "working": https://guagua-alvin.top/guides/debug-mcp-task-polling
-- Migrate an MCP server to the stateless 2026-07-28 protocol: https://guagua-alvin.top/guides/migrate-mcp-2026
-- Publish an MCP server to the official MCP Registry: https://guagua-alvin.top/guides/publish-mcp-registry-server
-- Control AI crawlers with robots.txt and Content-Signal: https://guagua-alvin.top/guides/block-ai-crawlers-robots-txt
-- Write an AGENTS.md that coding agents actually follow: https://guagua-alvin.top/guides/write-agents-md
-- How many pixels you need to print at 300 DPI: https://guagua-alvin.top/guides/image-resolution-for-print
+- [Pelican Riding a Bicycle (2D Animation)](https://guagua-alvin.top/pelican-bicycle): 2D SVG/Canvas vector animation testing anatomy, pedal kinematics, spoked wheel rotation, and coastal parallax.
+- [Bouncing Balls in a Spinning Hexagon (2D Physics)](https://guagua-alvin.top/spinning-hexagon): Rotating polygon collision math, gravity, tangential wall impulse, and multi-ball containment.
+- [One-Shot Playable Arcade Games](https://guagua-alvin.top/one-shot-arcade): Complete interactive HTML5 micro-games with attract-mode AI and click-to-play controls.
+- [Interactive UI Craft](https://guagua-alvin.top/ui-dashboard): Single-file zero-framework interactive micro-UI widgets evaluating typography, spacing, and live state transitions.
 
-The directory requires no account. Individual tools describe their own local-processing and privacy boundaries.
+## Reference & Policies
 
-## Expert agent blueprints
-
-- Accessibility Auditor: https://guagua-alvin.top/agents/accessibility-auditor
-- Incident Response Commander: https://guagua-alvin.top/agents/incident-response-commander
-- Security Engineer: https://guagua-alvin.top/agents/security-engineer
-- Site Reliability Engineer: https://guagua-alvin.top/agents/site-reliability-engineer
-- Sprint Priority Manager: https://guagua-alvin.top/agents/sprint-priority-manager
-- Technical Documentation Engineer: https://guagua-alvin.top/agents/technical-documentation-engineer
-- App Store Optimization Expert: https://guagua-alvin.top/agents/app-store-optimization-expert
-- Reddit Community Builder: https://guagua-alvin.top/agents/reddit-community-builder
-- API Testing Expert: https://guagua-alvin.top/agents/api-testing-expert
-- Database Optimization Expert: https://guagua-alvin.top/agents/database-optimization-expert
-- UX Researcher: https://guagua-alvin.top/agents/user-experience-researcher
-- AI Meeting Notes Extractor: https://guagua-alvin.top/agents/ai-meeting-notes
-- Code Review Expert: https://guagua-alvin.top/agents/code-review-expert
-- Backend Architect: https://guagua-alvin.top/agents/backend-architect
-- Developer Advocate: https://guagua-alvin.top/agents/developer-evangelist
-- A/B Experiment Analyst: https://guagua-alvin.top/agents/ab-experiment-analyst
-- Brand Guardian: https://guagua-alvin.top/agents/brand-guardian
-- Content Distribution Strategist: https://guagua-alvin.top/agents/content-distribution-strategist
-- Customer Support Expert: https://guagua-alvin.top/agents/customer-support-expert
-- Study Planner: https://guagua-alvin.top/agents/study-planner
-- Market Researcher: https://guagua-alvin.top/agents/market-researcher
-- Proposal Strategist: https://guagua-alvin.top/agents/proposal-strategist
-- Supply Chain Strategist: https://guagua-alvin.top/agents/supply-chain-strategist
-- Tool Evaluation Expert: https://guagua-alvin.top/agents/tool-evaluation-expert
-- Dockerfile Generator: https://guagua-alvin.top/agents/dockerfile-generator
-- Git Workflow Expert: https://guagua-alvin.top/agents/git-workflow-expert
-- DevOps Automation Engineer: https://guagua-alvin.top/agents/devops-automation-engineer
-- API Development Expert: https://guagua-alvin.top/agents/api-development-expert
-- Data Engineer: https://guagua-alvin.top/agents/data-engineer
-- Frontend Developer: https://guagua-alvin.top/agents/frontend-developer
-- Software Architect: https://guagua-alvin.top/agents/software-architect
-- Web App Testing Expert: https://guagua-alvin.top/agents/web-app-testing-expert
+- [Evaluation Methodology](https://guagua-alvin.top/methodology)
+- [About](https://guagua-alvin.top/about)
+- [Contact](https://guagua-alvin.top/contact)
+- [Privacy Policy](https://guagua-alvin.top/privacy)
+- [Terms of Use](https://guagua-alvin.top/terms)
+- [Cookie Policy](https://guagua-alvin.top/cookies)

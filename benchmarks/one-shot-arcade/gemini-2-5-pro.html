@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orbital Dodge — One-Shot Arcade</title>
+<style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0e0c1d}canvas{width:100%;height:100%;display:block;cursor:pointer}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+(() => {
+  const c = document.getElementById("c"), ctx = c.getContext("2d");
+  let W = 640, H = 400, paused = false, playing = false, dir = 1, ang = 0, score = 0, last = performance.now(), spawnT = 0.5;
+  const meteors = [], trail = [];
+  let star = { a: 2.2 };
+  function resize() {
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    W = c.clientWidth || 640; H = c.clientHeight || 400;
+    c.width = W * dpr; c.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize(); addEventListener("resize", resize);
+  function flip() { playing = true; dir *= -1; }
+  c.addEventListener("pointerdown", flip);
+  addEventListener("keydown", e => { if (e.code === "Space") { e.preventDefault(); flip(); } });
+  addEventListener("message", e => {
+    if (e.data?.type === "guagua:pause") paused = true;
+    if (e.data?.type === "guagua:play") { paused = false; last = performance.now(); }
+  });
+  function loop(now) {
+    const dt = Math.min(0.035, (now - last) / 1000); last = now;
+    const R = Math.min(W, H) * 0.31;
+    if (!paused) {
+      ang += dir * 2.15 * dt;
+      spawnT -= dt;
+      if (spawnT <= 0) {
+        const ma = Math.random() * Math.PI * 2;
+        meteors.push({ a: ma, dist: 0, speed: 120 + Math.random() * 55 });
+        spawnT = 0.95;
+      }
+      const px = Math.cos(ang) * R, py = Math.sin(ang) * R;
+      trail.push([px, py]); if (trail.length > 22) trail.shift();
+      const sx = Math.cos(star.a) * R, sy = Math.sin(star.a) * R;
+      if (Math.hypot(px - sx, py - sy) < 22) { score += 50; star.a = (star.a + 1.8 + Math.random() * 2.4) % (Math.PI * 2); }
+      for (let i = meteors.length - 1; i >= 0; i--) {
+        const m = meteors[i]; m.dist += m.speed * dt;
+        const mx = Math.cos(m.a) * m.dist, my = Math.sin(m.a) * m.dist;
+        if (!playing && Math.abs(m.dist - R) < 28 && Math.hypot(px - mx, py - my) < 42) dir *= -1;
+        if (playing && Math.hypot(px - mx, py - my) < 16) { score = 0; meteors.length = 0; break; }
+        if (m.dist > Math.max(W, H) * 0.7) meteors.splice(i, 1);
+      }
+    }
+    ctx.fillStyle = "#0e0c1d"; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.translate(W / 2, H / 2);
+    ctx.strokeStyle = "rgba(147,197,253,0.25)"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 0, R, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#fb7185"; ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+    for (const m of meteors) {
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath(); ctx.arc(Math.cos(m.a) * m.dist, Math.sin(m.a) * m.dist, 6, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath(); ctx.arc(Math.cos(star.a) * R, Math.sin(star.a) * R, 8, 0, Math.PI * 2); ctx.fill();
+    for (let i = 1; i < trail.length; i++) {
+      ctx.strokeStyle = "#38bdf8"; ctx.globalAlpha = (i / trail.length) * 0.6; ctx.lineWidth = (i / trail.length) * 10;
+      ctx.beginPath(); ctx.moveTo(trail[i - 1][0], trail[i - 1][1]); ctx.lineTo(trail[i][0], trail[i][1]); ctx.stroke();
+    }
+    ctx.globalAlpha = 1; ctx.fillStyle = "#e0f2fe";
+    ctx.beginPath(); ctx.arc(Math.cos(ang) * R, Math.sin(ang) * R, 9, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "12px ui-monospace,monospace";
+    ctx.fillText(`STARS ${score}  ·  ${playing ? "CLICK / SPACE TO REVERSE ORBIT" : "AUTO ATTRACT · CLICK TO REVERSE"}`, 16, 24);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
