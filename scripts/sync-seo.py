@@ -171,6 +171,7 @@ def render_head(
   <title>{esc(title)}</title>
   <meta name="description" content="{esc(description)}">
   <meta name="author" content="Alvin Li">
+  <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="theme-color" content="#f7f5ed">
   <link rel="canonical" href="{esc(canonical)}">
