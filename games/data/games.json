@@ -61,11 +61,11 @@
       "shortTitle": "Pixel Ore Spirits",
       "aspect": "portrait",
       "kicker": "GAME 02 · Claude Opus 5.5 Showcase · Falling-Sand Swarm Physics",
-      "title": "Pixel Ore Spirits (像素矿灵) — Built by Claude Opus 5.5",
+      "title": "Pixel Ore Spirits — Built by Claude Opus 5.5",
       "subtitle": "A fast-paced 9:16 pixel-destruction arcade game built by Claude Opus 5.5 using a raw 180×320 Uint32 pixel buffer. Hold and drag to aim ore spirits into ×2/×3 splitting crystals, watch identical spirits merge up to Level 5, collapse procedural sand and rock strata, and unearth buried +1 shot rubies.",
       "promptLabel": "Game Mechanics & Technical Highlights (Claude Opus 5.5 Build)",
       "controlsHint": "Controls: Hold & drag to aim · Release to launch · R retry layer · N next layer",
-      "prompt": "Pure HTML5 Canvas falling-sand & multiplying-swarm pixel digger (180×320 logical pixel buffer, zero external assets). Features procedural fBm noise geology (dirt, clay, rock, hard rock, gold ore, collapsing sand), gravitational ×2/×3 split crystals, spatial-hash 5-tier spirit merging, buried +1 ammo rubies, progressive 12-layer difficulty curve, and Web Audio 8-bit SFX. Original in-game HUD is in Simplified Chinese (像素矿灵).",
+      "prompt": "Pure HTML5 Canvas falling-sand & multiplying-swarm pixel digger (180×320 logical pixel buffer, zero external assets). Features procedural fBm noise geology (dirt, clay, rock, hard rock, gold ore, collapsing sand), gravitational ×2/×3 split crystals, spatial-hash 5-tier spirit merging, buried +1 ammo rubies, progressive 12-layer difficulty curve, and Web Audio 8-bit SFX.",
       "models": [
         {
           "id": "claude-opus-5-5",
@@ -76,7 +76,7 @@
           "codeLines": 711,
           "latencySec": null,
           "capturedAt": "2026-12-13",
-          "artifactTitle": "像素矿灵 · 180×320 Falling-Sand Swarm",
+          "artifactTitle": "Pixel Ore Spirits · 180×320 Falling-Sand Swarm",
           "styleNote": "180×320 raw pixel buffer · ×2/×3 crystal splitting · 5-tier spirit merging · collapsing sand",
           "status": "featured"
         }

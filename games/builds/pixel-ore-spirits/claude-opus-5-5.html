@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>像素矿灵 Demo</title>
+<title>Pixel Ore Spirits</title>
 <style>
   html, body { margin: 0; height: 100%; background: #07040c; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
-  body { display: flex; align-items: center; justify-content: center; font-family: "PingFang SC", "Microsoft YaHei", monospace; }
+  body { display: flex; align-items: center; justify-content: center; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
   #wrap { position: relative; }
   #game { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
   #hud { position: absolute; inset: 0; pointer-events: none; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px #000; }
@@ -25,11 +25,11 @@
   #barlabel { position: absolute; bottom: 4.2%; width: 100%; text-align: center; font-size: clamp(10px, 1.9vh, 16px); font-weight: 700; }
   #banner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(7,4,12,.72); pointer-events: auto; text-align: center; padding: 0 8%; }
   #banner.hide { display: none; }
-  #btitle { font-size: clamp(26px, 6vh, 54px); font-weight: 900; color: #ffe14d; }
-  #bsub { margin-top: 1.2em; font-size: clamp(13px, 2.2vh, 20px); line-height: 1.7; white-space: pre-line; }
-  #btap { margin-top: 2em; font-size: clamp(12px, 2vh, 18px); color: #5ef2ff; animation: blink 1s steps(2) infinite; }
+  #btitle { font-size: clamp(22px, 5vh, 42px); font-weight: 900; color: #ffe14d; letter-spacing: 0.04em; }
+  #bsub { margin-top: 1.1em; font-size: clamp(11px, 1.95vh, 17px); line-height: 1.65; white-space: pre-line; }
+  #btap { margin-top: 1.8em; font-size: clamp(12px, 2vh, 18px); color: #5ef2ff; animation: blink 1s steps(2) infinite; letter-spacing: 0.06em; }
   @keyframes blink { 50% { opacity: .3; } }
-  #toast { position: absolute; top: 40%; width: 100%; text-align: center; font-size: clamp(24px, 5.5vh, 48px); font-weight: 900; color: #ff4fd8; opacity: 0; transition: opacity .25s; }
+  #toast { position: absolute; top: 40%; width: 100%; text-align: center; font-size: clamp(18px, 4.4vh, 38px); font-weight: 900; color: #ff4fd8; opacity: 0; transition: opacity .25s; }
   #toast.on { opacity: 1; }
 </style>
 </head>
@@ -37,65 +37,65 @@
 <div id="wrap">
   <canvas id="game"></canvas>
   <div id="hud">
-    <div id="top"><div id="layer">第 1 层</div><div id="gems">◆ 0</div><div id="shots"></div></div>
+    <div id="top"><div id="layer">LAYER 1</div><div id="gems">◆ 0</div><div id="shots"></div></div>
     <div id="count">×1</div>
     <div id="toast"></div>
-    <div id="barlabel">击穿进度 0%</div>
+    <div id="barlabel">BREAKTHROUGH 0%</div>
     <div id="barwrap"><div id="bar"></div><div id="goal"></div></div>
-    <div id="banner"><div id="btitle">像素矿灵</div><div id="bsub"></div><div id="btap">点击开始</div></div>
+    <div id="banner"><div id="btitle">PIXEL ORE SPIRITS</div><div id="bsub"></div><div id="btap">TAP TO START</div></div>
   </div>
 </div>
 <script>
 'use strict';
-// 像素矿灵 Demo —— 纯 Canvas，无依赖，方便移植到抖音 / 微信小游戏
+// Pixel Ore Spirits -- Pure HTML5 Canvas, zero dependencies
 (() => {
-  // ================= 基础常量 =================
-  const W = 180, H = 320, TOP = 44;          // 逻辑分辨率（竖屏 9:16），TOP 以上是发射区
+  // ================= Core Constants =================
+  const W = 180, H = 320, TOP = 44;          // Logical 9:16 portrait resolution; launch zone above TOP
   const LAUNCH = { x: 90, y: 22 };
-  // 可调数值都放在 CFG 里，方便试玩调参
+  // Tunable gameplay parameters
   const CFG = window.CFG = {
-    SPEED: 1.6,           // 整体游戏速度（短视频节奏要快）
+    SPEED: 1.6,           // Overall simulation speed multiplier
     GRAV: 70, MIN_SPEED: 70, MAX_SPEED: 230, LAUNCH_SPEED: 175,
     BASE_ENERGY: 80, ENERGY_CAP: 160, DIG_COST: 0.08,
-    DIG_EXTRA: 1.2, BOUNCE_COST: 0.15,       // 啃咬范围比身体大多少
+    DIG_EXTRA: 1.2, BOUNCE_COST: 0.15,       // Extra digging radius beyond spirit body
     SPLIT_SPREAD: 0.45,
-    CRYSTAL_RANGE: 9,     // 晶石触发范围
-    SWEEP: 1.0,           // 击穿进度 100% 才算"清空"，立刻进下一关
-    LEFTOVER: 0.005,      // 卡住时剩余不到 0.5%（零星残渣）就自动震碎算清空
-    STALL_TIME: 2.5,      // 已击穿且这么久（游戏秒）没再挖碎任何东西，也直接进下一关
-    ADVANCE_DELAY: 1.6,   // 进下一关前的庆祝时间（游戏秒）
-    FIRE_COOLDOWN: 0.15,  // 连发最短间隔（真实秒数，防误触）
-    PULL_RANGE: 34, PULL: 420,  // 晶石引力范围和强度
-    RESPLIT_TIME: 1.5,    // 同一只矿灵隔多久能再次被同一颗晶石分裂
+    CRYSTAL_RANGE: 9,     // Split crystal trigger radius
+    SWEEP: 1.0,           // 100% cleared triggers immediate sweep advance
+    LEFTOVER: 0.005,      // Auto-shatter remaining dust below 0.5% when stalled
+    STALL_TIME: 2.5,      // Advance if breached and no pixels broken for this many game seconds
+    ADVANCE_DELAY: 1.6,   // Celebration pause before next layer (game seconds)
+    FIRE_COOLDOWN: 0.15,  // Minimum rapid-fire interval (real seconds)
+    PULL_RANGE: 34, PULL: 420,  // Crystal gravity well range and pull strength
+    RESPLIT_TIME: 1.5,    // Cooldown before a spirit can re-trigger the same crystal
   };
   const SHOTS_PER_LAYER = 3;
-  // 难度曲线：每层的参数。第 1–2 层让新手一发爽到，之后逐层收紧
+  // Progressive difficulty curve across layers 1-12
   const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
-  // 每项是 [第 1 层, 第 12 层] 的取值，中间线性过渡
+  // Each entry is [Layer 1, Layer 12]
   const CURVE = window.CURVE = {
-    goal:     [0.40, 0.60],   // 击穿需要的破坏比例
-    crystals: [10, 5],        // 晶石数量
-    uses:     [40, 15],       // 每颗晶石能分裂几次
-    triple:   [0.30, 0.15],   // ×3 晶石的概率
-    hard:     [0, 0.45],      // 地层整体变硬
-    decay:    [2.0, 3.2],     // 矿灵能量流失速度
-    bonus:    [40, 23],       // 每次分裂晶石补给的能量
-    ammo:     [3, 2],         // 每层埋几颗红宝石（矿灵碰到 +1 发）
+    goal:     [0.40, 0.60],   // Breakthrough destruction target
+    crystals: [10, 5],        // Number of split crystals
+    uses:     [40, 15],       // Splits per crystal
+    triple:   [0.30, 0.15],   // Probability of x3 split crystal
+    hard:     [0, 0.45],      // Overall rock hardness bias
+    decay:    [2.0, 3.2],     // Spirit energy drain rate
+    bonus:    [40, 23],       // Energy bonus granted per crystal split
+    ammo:     [3, 2],         // Buried +1 shot rubies per layer
   };
   function diff(n) {
-    const t = Math.pow(Math.min(1, (n - 1) / 11), 0.85), o = {};   // 前中期稍微陡一点
+    const t = Math.pow(Math.min(1, (n - 1) / 11), 0.85), o = {};   // Slightly steeper early-mid curve
     for (const k in CURVE) o[k] = lerp(CURVE[k][0], CURVE[k][1], t);
     o.crystals = Math.round(o.crystals); o.uses = Math.round(o.uses);
     return o;
   }
-  const MAX_SPIRITS = 1200;                   // 矿灵数量上限
-  const PRESSURE = 700;                       // 超过这个数，矿灵会更容易合体
+  const MAX_SPIRITS = 1200;                   // Max active spirits
+  const PRESSURE = 700;                       // Above this count, spirits merge more aggressively
   const MAXLV = 5;
-  const R   = [0, 1.5, 2.3, 3.2, 4.4, 6.0];   // 各级矿灵半径
-  const DMG = [0, 1, 1, 2, 4, 9];             // 各级伤害
+  const R   = [0, 1.5, 2.3, 3.2, 4.4, 6.0];   // Spirit radius per tier
+  const DMG = [0, 1, 1, 2, 4, 9];             // Dig damage per tier
   const SPIRIT_COL = [null, '#5ef2ff', '#7dff8a', '#ffe14d', '#ff8a3d', '#ff4fd8'];
 
-  // ================= 画布 =================
+  // ================= Canvas =================
   const cvs = document.getElementById('game');
   const wrap = document.getElementById('wrap');
   const ctx = cvs.getContext('2d');
@@ -115,22 +115,22 @@
   const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
   const scale = (c, f) => pack(Math.min(255, c[0] * f | 0), Math.min(255, c[1] * f | 0), Math.min(255, c[2] * f | 0));
 
-  // ================= 材质 =================
+  // ================= Materials =================
   const EMPTY = 0, DIRT = 1, CLAY = 2, ROCK = 3, HARD = 4, ORE = 5, SAND = 6;
   const MATS = [
     null,
-    { hp: 1, c: [138, 90, 59] },    // 泥土
-    { hp: 2, c: [170, 100, 62] },   // 黏土
-    { hp: 4, c: [112, 112, 130] },  // 岩石
-    { hp: 9, c: [66, 70, 98] },     // 硬岩
-    { hp: 2, c: [255, 200, 64] },   // 矿石
-    { hp: 1, c: [216, 180, 112] },  // 沙子（会塌）
+    { hp: 1, c: [138, 90, 59] },    // Dirt
+    { hp: 2, c: [170, 100, 62] },   // Clay
+    { hp: 4, c: [112, 112, 130] },  // Rock
+    { hp: 9, c: [66, 70, 98] },     // Hard rock
+    { hp: 2, c: [255, 200, 64] },   // Gold ore
+    { hp: 1, c: [216, 180, 112] },  // Collapsing sand
   ];
   const PAL = MATS.map((m, i) => {
     if (!m) return null;
     const arr = [];
     for (let s = 0; s < 8; s++) {
-      if (i === ORE && s === 7) arr.push(pack(255, 255, 230));          // 矿石闪光点
+      if (i === ORE && s === 7) arr.push(pack(255, 255, 230));          // Ore sparkle highlight
       else arr.push(scale(m.c, 0.78 + s * 0.05));
     }
     return arr;
@@ -144,7 +144,7 @@
     bg[y * W + x] = y < TOP ? pack(20 + d, 12 + d, 34 + d) : pack(30 - t * 16 + d | 0, 18 - t * 8 + d | 0, 34 - t * 10 + d | 0);
   }
 
-  // ================= 噪声 =================
+  // ================= Procedural Noise =================
   function hash(x, y, s) {
     let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041);
     h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -159,7 +159,7 @@
   }
   const fbm = (x, y, s) => vnoise(x, y, s) * 0.6 + vnoise(x * 2, y * 2, s + 7) * 0.3 + vnoise(x * 4, y * 4, s + 13) * 0.1;
 
-  // ================= 游戏状态 =================
+  // ================= Game State =================
   let layer = 1, gems = 0, shots = SHOTS_PER_LAYER, total = 1, broken = 0, D = diff(1);
   let spirits = [], crystals = [], parts = [], ammoGems = [];
   let state = 'banner', bannerAction = null;
@@ -179,9 +179,9 @@
       const d = (y - TOP) / (H - TOP);
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
-        // 地表起伏
+        // Surface relief
         if (y < TOP + 3 + vnoise(x * 0.08, 0, seed) * 8) continue;
-        // 空洞
+        // Cavern pockets
         if (fbm(x * 0.05, y * 0.05, seed + 1) > 0.69) continue;
         const h = fbm(x * 0.03, y * 0.03, seed + 2) + d * 0.35 + D.hard;
         let m = h < 0.55 ? DIRT : h < 0.76 ? CLAY : h < 0.98 ? ROCK : HARD;
@@ -191,7 +191,7 @@
         if (m === ORE && hash(x, y, seed + 6) > 0.8) shade[i] = 7;
       }
     }
-    // 分裂晶石
+    // Split crystals
     crystals = [];
     const count = D.crystals;
     const tryPlace = (x, y, force) => {
@@ -200,8 +200,8 @@
       crystals.push({ id: crystals.length, x, y, v, uses: D.uses, flash: 0 });
       return true;
     };
-    tryPlace(70 + rnd() * 40 | 0, TOP + 26, 3);   // 第一颗 ×3 晶石保证在上方中间，开局 3 秒内就有分裂
-    // 其余晶石从上到下均匀错开（左右交替），保证每层都有一条能连起来的分裂链
+    tryPlace(70 + rnd() * 40 | 0, TOP + 26, 3);   // First x3 crystal near upper center for instant splits
+    // Alternate remaining crystals left/right down the shaft to form a chain
     const rows = count - 1, y0 = TOP + 58, y1 = H - 22;
     for (let k = 0; k < rows; k++) {
       const y = Math.round(y0 + (y1 - y0) * (rows === 1 ? 0.5 : k / (rows - 1)) + (rnd() - 0.5) * 10);
@@ -212,7 +212,7 @@
       }
     }
     for (const c of crystals) carve(c.x, c.y, 7);
-    // 红宝石：埋在地层里（不挖空），矿灵挖到就 +1 发
+    // Buried rubies: embedded in terrain; digging one grants +1 shot
     ammoGems = [];
     const ammoCount = Math.round(D.ammo);
     for (let k = 0; k < 400 && ammoGems.length < ammoCount; k++) {
@@ -221,7 +221,7 @@
       if (ammoGems.some(g => (g.x - x) ** 2 + (g.y - y) ** 2 < 40 * 40)) continue;
       ammoGems.push({ x, y });
     }
-    // 从发射口到第一颗晶石挖一条竖井，保证第一发能分裂
+    // Carve an entry shaft from launcher to the first crystal
     { const c = crystals[0]; for (let t = 0; t <= 1; t += 0.01) carve(Math.round(LAUNCH.x + (c.x - LAUNCH.x) * t), Math.round(TOP + (c.y - TOP) * t), 3); }
     for (let i = 0; i < N; i++) if (mat[i]) total++;
     total = Math.max(1, total);
@@ -236,7 +236,7 @@
     }
   }
 
-  // ================= 音效 =================
+  // ================= Web Audio SFX =================
   let ac = null, hitBudget = 0;
   function initAudio() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
@@ -265,12 +265,12 @@
     fail() { [392, 330, 262].forEach((f, i) => blip(f, 0.2, 'triangle', 0.05, 0, i * 0.12)); },
   };
 
-  // ================= 矿灵 =================
+  // ================= Ore Spirits =================
   function newSpirit(x, y, vx, vy, lv, e, mask) {
     return { x, y, vx, vy, lv, e, mask, maskT: 0, age: 0, dead: false };
   }
   function fire() {
-    // 飞行中也能继续发射（连发），只留一个很短的冷却防止误触双击
+    // Allow rapid-fire while spirits are in flight, guarded by short cooldown
     if ((state !== 'aim' && state !== 'run') || shots <= 0 || performance.now() < fireCd) return;
     const dx = aimX - LAUNCH.x, dy = aimY - LAUNCH.y;
     const l = Math.hypot(dx, dy) || 1;
@@ -297,7 +297,7 @@
     if (s.maskT > CFG.RESPLIT_TIME) { s.maskT = 0; s.mask = 0; }
     s.e -= D.decay * dt;
     s.vy += CFG.GRAV * dt;
-    // 晶石引力：附近还没被它分裂过的矿灵会被吸过去（画面上形成"矿灵流"，也让连锁更稳定）
+    // Crystal gravity well: attracts nearby spirits that have not split on it yet
     for (const c of crystals) {
       if (s.mask & (1 << c.id)) continue;
       const dx = c.x - s.x, dy = c.y - s.y, d2 = dx * dx + dy * dy;
@@ -313,14 +313,14 @@
     const h = dt / steps;
     for (let st = 0; st < steps; st++) {
       s.x += s.vx * h; s.y += s.vy * h;
-      // 墙壁
+      // Arena walls
       if (s.x < r) { s.x = r; s.vx = Math.abs(s.vx); }
       if (s.x > W - r) { s.x = W - r; s.vx = -Math.abs(s.vx); }
       if (s.y < r) { s.y = r; s.vy = Math.abs(s.vy); }
       if (s.y > H - r) { s.y = H - r; s.vy = -Math.abs(s.vy) * 0.85; }
-      // 地层碰撞：重叠的像素全部受伤，按重叠方向反弹
+      // Terrain collision: damage overlapping pixels and bounce off hard rock
       let nx = 0, ny = 0, hits = 0, kills = 0, hard = 0;
-      // 天花板：矿灵不会飞回发射区
+      // Ceiling barrier: keep active spirits below the launch zone
       if (s.age > 0.4 && s.y < TOP - 6) { s.y = TOP - 6; s.vy = Math.abs(s.vy); }
       const x0 = Math.max(0, Math.floor(s.x - dr)), x1 = Math.min(W - 1, Math.floor(s.x + dr));
       const y0 = Math.max(0, Math.floor(s.y - dr)), y1 = Math.min(H - 1, Math.floor(s.y + dr));
@@ -335,7 +335,7 @@
         else { hp[i] -= dmg; if (hp[i] > dmg * 2) { hard++; nx -= dx; ny -= dy; } }
       }
       if (hits) {
-        // 软的边啃边钻（挖隧道），硬的才反弹
+        // Tunnel through soft layers, bounce off hard rock
         if (hard) {
           let l = Math.hypot(nx, ny);
           if (l < 1e-6) { nx = -s.vx; ny = -s.vy; l = Math.hypot(nx, ny) || 1; }
@@ -348,7 +348,7 @@
         s.e -= kills * CFG.DIG_COST + (hard ? CFG.BOUNCE_COST : 0);
         sfx.hit();
       }
-      // 分裂晶石
+      // Split crystals
       for (const c of crystals) {
         if (c.uses <= 0 || (s.mask & (1 << c.id))) continue;
         const dx = s.x - c.x, dy = s.y - c.y;
@@ -357,7 +357,7 @@
         c.uses--; c.flash = 0.15;
         if (spirits.length < MAX_SPIRITS) {
           const a = Math.atan2(s.vy, s.vx), spd = Math.hypot(s.vx, s.vy);
-          // 能量平分给分裂出的每一只，晶石再补一点：总破坏量由晶石决定，难度可控
+          // Share energy across split copies plus crystal bonus
           s.e = Math.min(CFG.ENERGY_CAP, s.e / c.v + D.bonus);
           for (let k = 1; k < c.v; k++) {
             const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * CFG.SPLIT_SPREAD;
@@ -376,14 +376,14 @@
       burst(g.x, g.y, '#ff4a5a', 26);
       parts.push({ x: g.x, y: g.y, vx: 0, vy: -40, life: 1.4, col: pack(255, 74, 90), ammo: true });
       shake = Math.max(shake, 2);
-      toast('+1 发射！');
+      toast('+1 SHOT!');
       sfx.ammo();
       updateHud(true);
     }
     if (s.e <= 0) { s.dead = true; burst(s.x, s.y, SPIRIT_COL[s.lv], 3 + s.lv * 2); }
   }
 
-  // 合体：同级矿灵贴在一起 -> 升一级
+  // Merge: identical-tier spirits touching upgrade to the next tier
   const GS = 8, GW = Math.ceil(W / GS), GH = Math.ceil(H / GS);
   const head = new Int32Array(GW * GH), nxt = new Int32Array(MAX_SPIRITS * 2);
   function doMerges() {
@@ -438,7 +438,7 @@
     }
   }
 
-  // ================= 沙子坍塌 =================
+  // ================= Falling Sand =================
   let sandFlip = false;
   function stepSand() {
     sandFlip = !sandFlip;
@@ -459,7 +459,7 @@
     }
   }
 
-  // ================= 更新 =================
+  // ================= Simulation Update =================
   function update(dt) {
     hitBudget = Math.min(6, hitBudget + dt * 28);
     for (const c of crystals) c.flash = Math.max(0, c.flash - dt);
@@ -469,12 +469,12 @@
       spirits = spirits.filter(s => !s.dead);
       crystals = crystals.filter(c => c.uses > 0);
       peak = Math.max(peak, spirits.length);
-      if (!clearedShown && broken / total >= D.goal) { clearedShown = true; toast('地层击穿！'); sfx.clear(); }
-      // 地层基本清空，或者已击穿但矿灵已经挖不动东西了 -> 不等矿灵耗完，直接进下一关
+      if (!clearedShown && broken / total >= D.goal) { clearedShown = true; toast('STRATA BREACHED!'); sfx.clear(); }
+      // Advance immediately when swept, or when breached and digging stalls
       const ratio = broken / total;
       if (ratio >= CFG.SWEEP) startAdvance(true);
       else if (ratio >= D.goal && gameT - lastBreak > CFG.STALL_TIME) {
-        // 卡住了：只剩角落里零星残渣就自动震碎，补满 100% 算清空；剩得多就按普通击穿进关
+        // Auto-shatter tiny corner dust below threshold to count as a full clear
         if (total - broken <= total * CFG.LEFTOVER) { sweepRest(); startAdvance(true); }
         else startAdvance(false);
       }
@@ -506,10 +506,10 @@
 
   function startAdvance(swept) {
     state = 'advance'; advanceT = CFG.ADVANCE_DELAY; aiming = false;
-    for (const s of spirits) burst(s.x, s.y, SPIRIT_COL[s.lv], 2 + s.lv);   // 剩下的矿灵全部化成烟花
+    for (const s of spirits) burst(s.x, s.y, SPIRIT_COL[s.lv], 2 + s.lv);   // Pop remaining spirits as fireworks
     spirits = [];
     shake = Math.max(shake, 4);
-    toast(`${swept ? '清空' : '击穿'}！峰值 ×${peak}`);
+    toast(`${swept ? 'CLEARED' : 'BREACHED'}! PEAK ×${peak}`);
     sfx.clear();
     updateHud(true);
   }
@@ -518,15 +518,15 @@
     state = 'aim';
     const ratio = broken / total;
     if (ratio >= D.goal) {
-      startAdvance(false);   // 击穿后矿灵耗完，同样直接进下一关
+      startAdvance(false);   // Advance once spirits finish after breach
     } else if (shots <= 0) {
       sfx.fail();
-      showBanner('能量耗尽', `破坏 ${(ratio * 100) | 0}%，需要 ${(D.goal * 100) | 0}%\n本层峰值矿灵 ×${peak}`, '点击重试本层', () => genLayer(layer));
+      showBanner('OUT OF ENERGY', `Dug ${(ratio * 100) | 0}% (need ${(D.goal * 100) | 0}%)\nPeak swarm: ×${peak}`, 'TAP TO RETRY LAYER', () => genLayer(layer));
     }
   }
 
-  // ================= 渲染 =================
-  // 3x5 像素字体，用于晶石上的倍数
+  // ================= Rendering =================
+  // 3x5 pixel bitmap font for crystal multipliers
   const FONT = { '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', 'x': '000101010101000', '+': '000010111010000' };
   function drawText(str, x, y, col) {
     for (const ch of str) {
@@ -540,7 +540,7 @@
     if (x >= 0 && y >= 0 && x < W && y < H) buf[y * W + x] = c;
   }
 
-  // 矿灵像素精灵（按等级预生成）
+  // Pre-baked pixel sprites per spirit tier
   const SPRITES = [null];
   for (let lv = 1; lv <= MAXLV; lv++) {
     const r = R[lv], c = hex(SPIRIT_COL[lv]);
@@ -571,11 +571,11 @@
   let time = 0;
   function render() {
     for (let i = 0; i < N; i++) { const m = mat[i]; buf[i] = m ? PAL[m][shade[i]] : bg[i]; }
-    // 发射口
+    // Launcher ring
     const ring = pack(120, 80, 200), core = pack(255, 255, 255);
     for (let a = 0; a < 16; a++) px(LAUNCH.x + Math.cos(a / 16 * Math.PI * 2) * 5, LAUNCH.y + Math.sin(a / 16 * Math.PI * 2) * 5, ring);
     if ((state === 'aim' || state === 'run') && shots > 0) px(LAUNCH.x, LAUNCH.y, core);
-    // 晶石
+    // Split crystals
     for (const c of crystals) {
       const glow = c.flash > 0 || ((time * 3 + c.id) % 2 < 0.25);
       const col = c.v === 3 ? (glow ? pack(255, 200, 255) : pack(255, 90, 220)) : (glow ? pack(230, 255, 255) : pack(90, 230, 255));
@@ -583,7 +583,7 @@
       for (const [dx, dy] of CRY) px(c.x + dx, c.y + dy, (dx + dy) > 0 ? dark : col);
       drawText('x' + c.v, c.x - 3, c.y - 10, pack(255, 255, 255));
     }
-    // 红宝石（+1 发）：一直可见，方便玩家瞄准；一闪一闪
+    // Buried rubies (+1 shot): always visible and pulsing for aiming
     for (const g of ammoGems) {
       const on = (time * 4 + g.x) % 2 < 1;
       const body = on ? pack(255, 90, 105) : pack(225, 50, 70), dark = pack(120, 15, 35), hi = pack(255, 220, 225);
@@ -594,14 +594,14 @@
       px(g.x - 1, g.y - 1, hi);
       drawText('+1', g.x - 3, g.y - 9, on ? pack(255, 255, 255) : pack(255, 170, 180));
     }
-    // 粒子
+    // Particles
     for (const p of parts) px(p.x, p.y, p.col);
-    // 矿灵
+    // Ore spirits
     for (const s of spirits) {
       const sp = SPRITES[s.lv], ox = Math.round(s.x), oy = Math.round(s.y);
       for (let k = 0; k < sp.length; k += 3) px(ox + sp[k], oy + sp[k + 1], sp[k + 2]);
     }
-    // 瞄准线（只考虑重力的预测）
+    // Aiming trajectory preview (gravity-only prediction)
     if ((state === 'aim' || state === 'run') && aiming && shots > 0) {
       const dx = aimX - LAUNCH.x, dy = aimY - LAUNCH.y, l = Math.hypot(dx, dy) || 1;
       let x = LAUNCH.x, y = LAUNCH.y, vx = dx / l * CFG.LAUNCH_SPEED, vy = dy / l * CFG.LAUNCH_SPEED;
@@ -631,7 +631,7 @@
     if (!force && now - lastHud < 80) return;
     lastHud = now;
     if (force) elGoal.style.left = D.goal * 100 + '%';
-    elLayer.textContent = `第 ${layer} 层`;
+    elLayer.textContent = `LAYER ${layer}`;
     elGems.textContent = `◆ ${gems}`;
     let s = '';
     for (let k = 0; k < Math.max(shots, SHOTS_PER_LAYER); k++) s += `<span class="${k < shots ? (k >= SHOTS_PER_LAYER ? 'extra' : '') : 'used'}"></span>`;
@@ -647,7 +647,7 @@
     }
     const ratio = Math.min(1, broken / total);
     elBar.style.width = ratio * 100 + '%';
-    elBarLabel.textContent = `击穿进度 ${(ratio * 100) | 0}%`;
+    elBarLabel.textContent = `BREAKTHROUGH ${(ratio * 100) | 0}%`;
   }
   function toast(t) {
     elToast.textContent = t; elToast.classList.add('on');
@@ -660,7 +660,7 @@
     bannerAction = action;
   }
 
-  // ================= 输入 =================
+  // ================= Input =================
   function toLogic(e) {
     const r = cvs.getBoundingClientRect();
     return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
@@ -680,13 +680,13 @@
   });
   cvs.addEventListener('pointermove', e => { if (aiming) [aimX, aimY] = toLogic(e); });
   cvs.addEventListener('pointerup', e => { if (!aiming) return; aiming = false; [aimX, aimY] = toLogic(e); fire(); });
-  // 调试快捷键：N 下一层，R 重开本层（录视频时方便）
+  // Hotkeys: N next layer, R retry current layer
   addEventListener('keydown', e => {
     if (e.key === 'n' || e.key === 'N') { layer++; genLayer(layer); state = 'aim'; elBanner.classList.add('hide'); }
     if (e.key === 'r' || e.key === 'R') { genLayer(layer); state = 'aim'; elBanner.classList.add('hide'); }
   });
 
-  // ================= 主循环 =================
+  // ================= Main Loop =================
   let last = performance.now(), acc = 0;
   const STEP = 1 / 60;
   function loop(now) {
@@ -697,10 +697,10 @@
   }
 
   genLayer(layer);
-  showBanner('像素矿灵', '按住屏幕拖动瞄准，松手发射矿灵\n碰到晶石 → 分裂成 2 只 / 3 只\n同级矿灵贴在一起 → 合体变大\n挖到红宝石 → 多一发\n砸碎 ' + (D.goal * 100 | 0) + '% 地层 → 击穿进入下一层', '点击开始', null);
+  showBanner('PIXEL ORE SPIRITS', 'Hold & drag to aim, release to launch\nHit crystals -> split ×2 or ×3\nMatching spirits touch -> merge bigger\nDig up rubies -> +1 extra shot\nClear ' + (D.goal * 100 | 0) + '% strata -> advance to next layer', 'TAP TO START', null);
   requestAnimationFrame(loop);
 
-  // 暴露给调试
+  // Debug handle
   window.__game = { get spirits() { return spirits; }, get crystals() { return crystals; }, get broken() { return broken; }, get total() { return total; }, get state() { return state; }, get mat() { return mat; }, get hp() { return hp; }, get D() { return D; }, get shots() { return shots; }, fireAt(x, y) { aimX = x; aimY = y; fire(); },
     sim(sec) { const st = performance.now(); let t = 0, pk = 0; while (t < sec && state === 'run') { update(1 / 60); t += 1 / 60; pk = Math.max(pk, spirits.length); } return { t: +t.toFixed(1), peak: pk, ratio: +(broken / total).toFixed(3), ms: Math.round(performance.now() - st), state, lv: spirits.reduce((a, s) => (a[s.lv] = (a[s.lv] || 0) + 1, a), {}) }; },
     regen(n) { layer = n || layer; genLayer(layer); state = 'aim'; elBanner.classList.add('hide'); } };
