@@ -389,7 +389,7 @@
           "codeLines": 150,
           "latencySec": 137.1,
           "artifactTitle": "Neon Invaders",
-          "note": "Unedited 1-shot retro shooter titled \"Neon Invaders\" from Claude Opus 5.5 (High) in 150 lines."
+          "note": "1-shot \"Neon Invaders\" from Claude Opus 5.5 (High) in 150 lines (1-line dt>=0 clamp added to fix iframe frame-1 rAF<performance.now() race)."
         },
         {
           "id": "gpt-6-3-astra",

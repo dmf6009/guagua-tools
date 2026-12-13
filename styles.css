@@ -1138,12 +1138,14 @@ main {
   display: flex;
   flex-direction: column;
   min-height: 360px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .modal-stage-col iframe {
   width: 100%;
   flex: 1;
-  min-height: 380px;
+  min-height: 320px;
   border: 0;
   display: block;
 }
@@ -1159,6 +1161,7 @@ main {
   color: #e4eae6;
   font-family: var(--mono);
   font-size: 11px;
+  flex-shrink: 0;
 }
 
 .modal-code-col {
