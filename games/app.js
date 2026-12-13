@@ -35,7 +35,7 @@
   }
 
   function getOrderedModels(game) {
-    if (!state.blind) return game.models;
+    if (!state.blind || game.models.length < 2) return game.models;
     const byId = new Map(game.models.map((m) => [m.id, m]));
     return state.blindOrder.map((id) => byId.get(id)).filter(Boolean);
   }
@@ -66,6 +66,18 @@
     return arr;
   }
 
+  function syncUrlParam(gameId) {
+    try {
+      const url = new URL(window.location.href);
+      if (state.data && state.data.games[0] && gameId === state.data.games[0].id) {
+        url.searchParams.delete("game");
+      } else {
+        url.searchParams.set("game", gameId);
+      }
+      window.history.replaceState(null, "", url.toString());
+    } catch (_) {}
+  }
+
   function renderGamePills() {
     const wrap = qs("#game-pills");
     if (!wrap || !state.data) return;
@@ -76,9 +88,15 @@
       btn.className = "game-pill" + (g.id === state.gameId ? " active" : "");
       btn.innerHTML = `<span class="pill-num">0${idx + 1}</span><span>${escapeHtml(g.shortTitle)}</span>`;
       btn.addEventListener("click", () => {
+        if (state.gameId === g.id) return;
         state.gameId = g.id;
         state.activeModelId = g.models[0]?.id || null;
         state.blindOrder = shuffleIds(g.models);
+        if (g.models.length < 2) {
+          state.blind = false;
+          state.viewMode = "cabinet";
+        }
+        syncUrlParam(g.id);
         renderAll();
       });
       wrap.appendChild(btn);
@@ -97,16 +115,31 @@
     const title = qs("#arcade-title");
     const subtitle = qs("#arcade-subtitle");
     const promptBody = qs("#prompt-body");
-    if (kicker) kicker.textContent = `${game.kicker} · ${game.models.length} Real 1-Shot Builds`;
+    const promptLabel = qs("#prompt-label-text");
+    const controlsHint = qs("#controls-hint");
+    const countLabel = game.models.length === 1 ? "1 Featured Build" : `${game.models.length} Real 1-Shot Builds`;
+    if (kicker) kicker.textContent = `${game.kicker} · ${countLabel}`;
     if (title) title.textContent = game.title;
     if (subtitle) subtitle.textContent = game.subtitle;
     if (promptBody) promptBody.textContent = game.prompt;
+    if (promptLabel) promptLabel.textContent = game.promptLabel || "Exact Shared Prompt";
+    if (controlsHint && game.controlsHint) controlsHint.textContent = game.controlsHint;
   }
 
   function renderCabinet(game) {
     const wrap = qs("#cabinet-wrap");
     const grid = qs("#sbs-grid");
+    const arcadeControls = qs(".arcade-controls");
     if (!wrap || !grid) return;
+
+    const multiModel = game.models.length > 1;
+    if (!multiModel) {
+      state.viewMode = "cabinet";
+      state.blind = false;
+    }
+    if (arcadeControls) {
+      arcadeControls.hidden = !multiModel;
+    }
 
     const models = getOrderedModels(game);
     if (!models.some((m) => m.id === state.activeModelId)) {
@@ -135,10 +168,15 @@
 
   function renderCabinetView(game, models) {
     const switcher = qs("#model-switcher");
+    const stage = qs("#cabinet-stage");
     const iframe = qs("#cabinet-iframe");
     const telemetry = qs("#cabinet-telemetry");
     const voteBtn = qs("#vote-active-btn");
     const sourceBtn = qs("#source-active-btn");
+
+    if (stage) {
+      stage.classList.toggle("portrait", game.aspect === "portrait");
+    }
 
     const activeIdx = Math.max(0, models.findIndex((m) => m.id === state.activeModelId));
     const active = models[activeIdx];
@@ -169,7 +207,7 @@
 
     if (telemetry) {
       const pills = [
-        `<span class="t-pill real">1-Shot Capture</span>`,
+        `<span class="t-pill real">${escapeHtml(active.badge || "1-Shot Capture")}</span>`,
         `<span class="t-pill">${escapeHtml(active.codeLines)} lines</span>`
       ];
       if (!state.blind && active.latencySec != null) {
@@ -301,7 +339,6 @@
   }
 
   function wireStaticControls() {
-    // Mobile nav toggle
     const navBtn = qs("[data-nav-toggle]");
     const nav = qs("#site-nav");
     if (navBtn && nav) {
@@ -311,7 +348,6 @@
       });
     }
 
-    // View mode toggle
     qsa("[data-view-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.viewMode = btn.dataset.viewMode;
@@ -320,12 +356,11 @@
       });
     });
 
-    // Blind Play toggle
     const blindBtn = qs("#blind-play-btn");
     if (blindBtn) {
       blindBtn.addEventListener("click", () => {
         const game = getGame();
-        if (!game) return;
+        if (!game || game.models.length < 2) return;
         state.blind = !state.blind;
         if (state.blind) state.blindOrder = shuffleIds(game.models);
         renderCabinet(game);
@@ -342,7 +377,6 @@
       });
     }
 
-    // Cabinet actions
     const restartBtn = qs("#restart-active-btn");
     if (restartBtn) {
       restartBtn.addEventListener("click", () => {
@@ -391,7 +425,6 @@
       });
     }
 
-    // Copy Prompt
     const copyPromptBtn = qs("#copy-prompt-btn");
     if (copyPromptBtn) {
       copyPromptBtn.addEventListener("click", async () => {
@@ -404,7 +437,6 @@
       });
     }
 
-    // Source modal controls
     qs("#close-source-modal")?.addEventListener("click", closeSourceModal);
     qs("#source-modal")?.addEventListener("click", (e) => {
       if (e.target === e.currentTarget) closeSourceModal();
@@ -431,11 +463,13 @@
       const res = await fetch("./data/games.json", { cache: "no-cache" });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
-      const firstGame = state.data.games[0];
-      if (firstGame) {
-        state.gameId = firstGame.id;
-        state.activeModelId = firstGame.models[0]?.id || null;
-        state.blindOrder = shuffleIds(firstGame.models);
+      const params = new URLSearchParams(window.location.search);
+      const requested = params.get("game");
+      const initialGame = state.data.games.find((g) => g.id === requested) || state.data.games[0];
+      if (initialGame) {
+        state.gameId = initialGame.id;
+        state.activeModelId = initialGame.models[0]?.id || null;
+        state.blindOrder = shuffleIds(initialGame.models);
       }
       renderAll();
     } catch (err) {

@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>像素矿灵 Demo</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #07040c; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  body { display: flex; align-items: center; justify-content: center; font-family: "PingFang SC", "Microsoft YaHei", monospace; }
+  #wrap { position: relative; }
+  #game { display: block; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; }
+  #hud { position: absolute; inset: 0; pointer-events: none; color: #fff; text-shadow: 0 2px 0 #000, 0 0 6px #000; }
+  #top { position: absolute; top: 1.2%; left: 3%; right: 3%; display: flex; justify-content: space-between; font-weight: 800; font-size: clamp(12px, 2.6vh, 22px); }
+  #gems { color: #ffd34a; }
+  #shots span { display: inline-block; width: .7em; height: .7em; margin-left: .25em; background: #5ef2ff; box-shadow: 0 2px 0 #000; }
+  #shots span.used { background: #333; }
+  #shots span.extra { background: #ff4a5a; }
+  #count { position: absolute; top: 6%; width: 100%; text-align: center; font-weight: 900; font-size: clamp(22px, 6vh, 52px); color: #5ef2ff; letter-spacing: 1px; opacity: 0; transition: opacity .2s; }
+  #count.on { opacity: 1; }
+  #count.pop { animation: pop .18s ease-out; }
+  @keyframes pop { 0% { transform: scale(1.35); } 100% { transform: scale(1); } }
+  #barwrap { position: absolute; bottom: 1.6%; left: 6%; right: 6%; height: clamp(10px, 1.8vh, 16px); background: #1b1224; border: 2px solid #000; }
+  #bar { height: 100%; width: 0; background: linear-gradient(90deg, #ff8a3d, #ffe14d); }
+  #goal { position: absolute; top: -3px; bottom: -3px; width: 2px; background: #fff; }
+  #barlabel { position: absolute; bottom: 4.2%; width: 100%; text-align: center; font-size: clamp(10px, 1.9vh, 16px); font-weight: 700; }
+  #banner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; background: rgba(7,4,12,.72); pointer-events: auto; text-align: center; padding: 0 8%; }
+  #banner.hide { display: none; }
+  #btitle { font-size: clamp(26px, 6vh, 54px); font-weight: 900; color: #ffe14d; }
+  #bsub { margin-top: 1.2em; font-size: clamp(13px, 2.2vh, 20px); line-height: 1.7; white-space: pre-line; }
+  #btap { margin-top: 2em; font-size: clamp(12px, 2vh, 18px); color: #5ef2ff; animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .3; } }
+  #toast { position: absolute; top: 40%; width: 100%; text-align: center; font-size: clamp(24px, 5.5vh, 48px); font-weight: 900; color: #ff4fd8; opacity: 0; transition: opacity .25s; }
+  #toast.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div id="top"><div id="layer">第 1 层</div><div id="gems">◆ 0</div><div id="shots"></div></div>
+    <div id="count">×1</div>
+    <div id="toast"></div>
+    <div id="barlabel">击穿进度 0%</div>
+    <div id="barwrap"><div id="bar"></div><div id="goal"></div></div>
+    <div id="banner"><div id="btitle">像素矿灵</div><div id="bsub"></div><div id="btap">点击开始</div></div>
+  </div>
+</div>
+<script>
+'use strict';
+// 像素矿灵 Demo —— 纯 Canvas，无依赖，方便移植到抖音 / 微信小游戏
+(() => {
+  // ================= 基础常量 =================
+  const W = 180, H = 320, TOP = 44;          // 逻辑分辨率（竖屏 9:16），TOP 以上是发射区
+  const LAUNCH = { x: 90, y: 22 };
+  // 可调数值都放在 CFG 里，方便试玩调参
+  const CFG = window.CFG = {
+    SPEED: 1.6,           // 整体游戏速度（短视频节奏要快）
+    GRAV: 70, MIN_SPEED: 70, MAX_SPEED: 230, LAUNCH_SPEED: 175,
+    BASE_ENERGY: 80, ENERGY_CAP: 160, DIG_COST: 0.08,
+    DIG_EXTRA: 1.2, BOUNCE_COST: 0.15,       // 啃咬范围比身体大多少
+    SPLIT_SPREAD: 0.45,
+    CRYSTAL_RANGE: 9,     // 晶石触发范围
+    SWEEP: 1.0,           // 击穿进度 100% 才算"清空"，立刻进下一关
+    LEFTOVER: 0.005,      // 卡住时剩余不到 0.5%（零星残渣）就自动震碎算清空
+    STALL_TIME: 2.5,      // 已击穿且这么久（游戏秒）没再挖碎任何东西，也直接进下一关
+    ADVANCE_DELAY: 1.6,   // 进下一关前的庆祝时间（游戏秒）
+    FIRE_COOLDOWN: 0.15,  // 连发最短间隔（真实秒数，防误触）
+    PULL_RANGE: 34, PULL: 420,  // 晶石引力范围和强度
+    RESPLIT_TIME: 1.5,    // 同一只矿灵隔多久能再次被同一颗晶石分裂
+  };
+  const SHOTS_PER_LAYER = 3;
+  // 难度曲线：每层的参数。第 1–2 层让新手一发爽到，之后逐层收紧
+  const lerp = (a, b, t) => a + (b - a) * Math.max(0, Math.min(1, t));
+  // 每项是 [第 1 层, 第 12 层] 的取值，中间线性过渡
+  const CURVE = window.CURVE = {
+    goal:     [0.40, 0.60],   // 击穿需要的破坏比例
+    crystals: [10, 5],        // 晶石数量
+    uses:     [40, 15],       // 每颗晶石能分裂几次
+    triple:   [0.30, 0.15],   // ×3 晶石的概率
+    hard:     [0, 0.45],      // 地层整体变硬
+    decay:    [2.0, 3.2],     // 矿灵能量流失速度
+    bonus:    [40, 23],       // 每次分裂晶石补给的能量
+    ammo:     [3, 2],         // 每层埋几颗红宝石（矿灵碰到 +1 发）
+  };
+  function diff(n) {
+    const t = Math.pow(Math.min(1, (n - 1) / 11), 0.85), o = {};   // 前中期稍微陡一点
+    for (const k in CURVE) o[k] = lerp(CURVE[k][0], CURVE[k][1], t);
+    o.crystals = Math.round(o.crystals); o.uses = Math.round(o.uses);
+    return o;
+  }
+  const MAX_SPIRITS = 1200;                   // 矿灵数量上限
+  const PRESSURE = 700;                       // 超过这个数，矿灵会更容易合体
+  const MAXLV = 5;
+  const R   = [0, 1.5, 2.3, 3.2, 4.4, 6.0];   // 各级矿灵半径
+  const DMG = [0, 1, 1, 2, 4, 9];             // 各级伤害
+  const SPIRIT_COL = [null, '#5ef2ff', '#7dff8a', '#ffe14d', '#ff8a3d', '#ff4fd8'];
+
+  // ================= 画布 =================
+  const cvs = document.getElementById('game');
+  const wrap = document.getElementById('wrap');
+  const ctx = cvs.getContext('2d');
+  cvs.width = W; cvs.height = H;
+  const img = ctx.createImageData(W, H);
+  const buf = new Uint32Array(img.data.buffer);
+
+  function fit() {
+    const s = Math.min(innerWidth / W, innerHeight / H);
+    const k = s >= 2 ? Math.floor(s) : s;
+    wrap.style.width = W * k + 'px';
+    wrap.style.height = H * k + 'px';
+  }
+  addEventListener('resize', fit); fit();
+
+  const pack = (r, g, b) => ((255 << 24) | (b << 16) | (g << 8) | r) >>> 0;
+  const hex = h => { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+  const scale = (c, f) => pack(Math.min(255, c[0] * f | 0), Math.min(255, c[1] * f | 0), Math.min(255, c[2] * f | 0));
+
+  // ================= 材质 =================
+  const EMPTY = 0, DIRT = 1, CLAY = 2, ROCK = 3, HARD = 4, ORE = 5, SAND = 6;
+  const MATS = [
+    null,
+    { hp: 1, c: [138, 90, 59] },    // 泥土
+    { hp: 2, c: [170, 100, 62] },   // 黏土
+    { hp: 4, c: [112, 112, 130] },  // 岩石
+    { hp: 9, c: [66, 70, 98] },     // 硬岩
+    { hp: 2, c: [255, 200, 64] },   // 矿石
+    { hp: 1, c: [216, 180, 112] },  // 沙子（会塌）
+  ];
+  const PAL = MATS.map((m, i) => {
+    if (!m) return null;
+    const arr = [];
+    for (let s = 0; s < 8; s++) {
+      if (i === ORE && s === 7) arr.push(pack(255, 255, 230));          // 矿石闪光点
+      else arr.push(scale(m.c, 0.78 + s * 0.05));
+    }
+    return arr;
+  });
+
+  const N = W * H;
+  const mat = new Uint8Array(N), hp = new Uint8Array(N), shade = new Uint8Array(N);
+  const bg = new Uint32Array(N);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const t = y / H, d = ((x + y) & 1) ? 0 : 3;
+    bg[y * W + x] = y < TOP ? pack(20 + d, 12 + d, 34 + d) : pack(30 - t * 16 + d | 0, 18 - t * 8 + d | 0, 34 - t * 10 + d | 0);
+  }
+
+  // ================= 噪声 =================
+  function hash(x, y, s) {
+    let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function vnoise(x, y, s) {
+    const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+    const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+    const a = hash(xi, yi, s), b = hash(xi + 1, yi, s), c = hash(xi, yi + 1, s), d = hash(xi + 1, yi + 1, s);
+    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+  }
+  const fbm = (x, y, s) => vnoise(x, y, s) * 0.6 + vnoise(x * 2, y * 2, s + 7) * 0.3 + vnoise(x * 4, y * 4, s + 13) * 0.1;
+
+  // ================= 游戏状态 =================
+  let layer = 1, gems = 0, shots = SHOTS_PER_LAYER, total = 1, broken = 0, D = diff(1);
+  let spirits = [], crystals = [], parts = [], ammoGems = [];
+  let state = 'banner', bannerAction = null;
+  let aiming = false, aimX = 90, aimY = 200;
+  let shake = 0, peak = 0, clearedShown = false, fireCd = 0;
+  let gameT = 0, lastBreak = 0, advanceT = 0;
+  let rngState = 1;
+  const rnd = () => { rngState = (Math.imul(rngState, 1664525) + 1013904223) >>> 0; return rngState / 4294967296; };
+
+  function genLayer(n) {
+    const seed = n * 977 + 13;
+    rngState = seed;
+    D = diff(n);
+    mat.fill(0); hp.fill(0);
+    total = 0; broken = 0; clearedShown = false;
+    for (let y = TOP; y < H; y++) {
+      const d = (y - TOP) / (H - TOP);
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        // 地表起伏
+        if (y < TOP + 3 + vnoise(x * 0.08, 0, seed) * 8) continue;
+        // 空洞
+        if (fbm(x * 0.05, y * 0.05, seed + 1) > 0.69) continue;
+        const h = fbm(x * 0.03, y * 0.03, seed + 2) + d * 0.35 + D.hard;
+        let m = h < 0.55 ? DIRT : h < 0.76 ? CLAY : h < 0.98 ? ROCK : HARD;
+        if (m <= CLAY && fbm(x * 0.07, y * 0.07, seed + 3) > 0.68) m = SAND;
+        if (vnoise(x * 0.2, y * 0.2, seed + 4) > 0.9) m = ORE;
+        mat[i] = m; hp[i] = MATS[m].hp; shade[i] = hash(x, y, seed + 5) * 8 | 0;
+        if (m === ORE && hash(x, y, seed + 6) > 0.8) shade[i] = 7;
+      }
+    }
+    // 分裂晶石
+    crystals = [];
+    const count = D.crystals;
+    const tryPlace = (x, y, force) => {
+      for (const c of crystals) if ((c.x - x) ** 2 + (c.y - y) ** 2 < 26 * 26) return false;
+      const v = force || (rnd() < D.triple ? 3 : 2);
+      crystals.push({ id: crystals.length, x, y, v, uses: D.uses, flash: 0 });
+      return true;
+    };
+    tryPlace(70 + rnd() * 40 | 0, TOP + 26, 3);   // 第一颗 ×3 晶石保证在上方中间，开局 3 秒内就有分裂
+    // 其余晶石从上到下均匀错开（左右交替），保证每层都有一条能连起来的分裂链
+    const rows = count - 1, y0 = TOP + 58, y1 = H - 22;
+    for (let k = 0; k < rows; k++) {
+      const y = Math.round(y0 + (y1 - y0) * (rows === 1 ? 0.5 : k / (rows - 1)) + (rnd() - 0.5) * 10);
+      const left = (k + (seed & 1)) % 2 === 0;
+      for (let tries = 0; tries < 20; tries++) {
+        const x = Math.round(left ? 16 + rnd() * 62 : 102 + rnd() * 62);
+        if (tryPlace(x, y)) break;
+      }
+    }
+    for (const c of crystals) carve(c.x, c.y, 7);
+    // 红宝石：埋在地层里（不挖空），矿灵挖到就 +1 发
+    ammoGems = [];
+    const ammoCount = Math.round(D.ammo);
+    for (let k = 0; k < 400 && ammoGems.length < ammoCount; k++) {
+      const x = 14 + rnd() * (W - 28) | 0, y = TOP + 70 + rnd() * (H - TOP - 100) | 0;
+      if (crystals.some(c => (c.x - x) ** 2 + (c.y - y) ** 2 < 20 * 20)) continue;
+      if (ammoGems.some(g => (g.x - x) ** 2 + (g.y - y) ** 2 < 40 * 40)) continue;
+      ammoGems.push({ x, y });
+    }
+    // 从发射口到第一颗晶石挖一条竖井，保证第一发能分裂
+    { const c = crystals[0]; for (let t = 0; t <= 1; t += 0.01) carve(Math.round(LAUNCH.x + (c.x - LAUNCH.x) * t), Math.round(TOP + (c.y - TOP) * t), 3); }
+    for (let i = 0; i < N; i++) if (mat[i]) total++;
+    total = Math.max(1, total);
+    shots = SHOTS_PER_LAYER; peak = 0; fireCd = 0;
+    spirits = []; parts = [];
+    updateHud(true);
+  }
+  function carve(cx, cy, r) {
+    for (let y = cy - r; y <= cy + r; y++) for (let x = cx - r; x <= cx + r; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H) continue;
+      if ((x - cx) ** 2 + (y - cy) ** 2 <= r * r) mat[y * W + x] = 0;
+    }
+  }
+
+  // ================= 音效 =================
+  let ac = null, hitBudget = 0;
+  function initAudio() {
+    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; }
+  }
+  function blip(freq, dur, type = 'square', vol = 0.04, slide = 0, delay = 0) {
+    if (!ac) return;
+    const t = ac.currentTime + delay;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(freq * slide, t + dur);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g).connect(ac.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  const sfx = {
+    hit() { if (hitBudget >= 1) { hitBudget--; blip(180 + Math.random() * 260, 0.04, 'square', 0.018); } },
+    ore() { if (hitBudget >= 1) { hitBudget--; blip(1200 + Math.random() * 400, 0.06, 'triangle', 0.03); } },
+    split(v) { blip(520, 0.12, 'square', 0.04, v === 3 ? 2.2 : 1.6); },
+    merge(lv) { blip(220 * lv, 0.18, 'sawtooth', 0.04, 1.5); blip(330 * lv, 0.18, 'square', 0.025, 1.5, 0.04); },
+    fire() { blip(300, 0.15, 'square', 0.05, 0.5); },
+    ammo() { [660, 880, 1320].forEach((f, i) => blip(f, 0.12, 'square', 0.05, 0, i * 0.06)); },
+    clear() { [523, 659, 784, 1047].forEach((f, i) => blip(f, 0.16, 'square', 0.05, 0, i * 0.09)); },
+    fail() { [392, 330, 262].forEach((f, i) => blip(f, 0.2, 'triangle', 0.05, 0, i * 0.12)); },
+  };
+
+  // ================= 矿灵 =================
+  function newSpirit(x, y, vx, vy, lv, e, mask) {
+    return { x, y, vx, vy, lv, e, mask, maskT: 0, age: 0, dead: false };
+  }
+  function fire() {
+    // 飞行中也能继续发射（连发），只留一个很短的冷却防止误触双击
+    if ((state !== 'aim' && state !== 'run') || shots <= 0 || performance.now() < fireCd) return;
+    const dx = aimX - LAUNCH.x, dy = aimY - LAUNCH.y;
+    const l = Math.hypot(dx, dy) || 1;
+    spirits.push(newSpirit(LAUNCH.x, LAUNCH.y, dx / l * CFG.LAUNCH_SPEED, dy / l * CFG.LAUNCH_SPEED, 1, CFG.BASE_ENERGY, 0));
+    shots--; state = 'run'; fireCd = performance.now() + CFG.FIRE_COOLDOWN * 1000;
+    sfx.fire(); updateHud(true);
+  }
+
+  function destroyCell(i, x, y) {
+    const m = mat[i];
+    mat[i] = 0; hp[i] = 0; broken++; lastBreak = gameT;
+    if (m === ORE) {
+      gems++;
+      parts.push({ x, y, vx: (Math.random() - 0.5) * 40, vy: -60, life: 1.4, col: PAL[ORE][7], gem: true });
+      sfx.ore();
+    } else if (parts.length < 1800 && Math.random() < 0.35) {
+      parts.push({ x, y, vx: (Math.random() - 0.5) * 50, vy: -Math.random() * 50, life: 0.5 + Math.random() * 0.5, col: PAL[m][shade[i]] });
+    }
+  }
+
+  function stepSpirit(s, dt) {
+    s.age += dt;
+    s.maskT += dt;
+    if (s.maskT > CFG.RESPLIT_TIME) { s.maskT = 0; s.mask = 0; }
+    s.e -= D.decay * dt;
+    s.vy += CFG.GRAV * dt;
+    // 晶石引力：附近还没被它分裂过的矿灵会被吸过去（画面上形成"矿灵流"，也让连锁更稳定）
+    for (const c of crystals) {
+      if (s.mask & (1 << c.id)) continue;
+      const dx = c.x - s.x, dy = c.y - s.y, d2 = dx * dx + dy * dy;
+      if (d2 > CFG.PULL_RANGE * CFG.PULL_RANGE || d2 < 1) continue;
+      const d = Math.sqrt(d2), f = CFG.PULL * (1 - d / CFG.PULL_RANGE) * dt / d;
+      s.vx += dx * f; s.vy += dy * f;
+    }
+    let sp = Math.hypot(s.vx, s.vy);
+    if (sp < CFG.MIN_SPEED) { const k = CFG.MIN_SPEED / (sp || 1); s.vx *= k; s.vy *= k; if (!sp) s.vy = CFG.MIN_SPEED; sp = CFG.MIN_SPEED; }
+    if (sp > CFG.MAX_SPEED) { const k = CFG.MAX_SPEED / sp; s.vx *= k; s.vy *= k; sp = CFG.MAX_SPEED; }
+    const r = R[s.lv], dmg = DMG[s.lv], dr = r + CFG.DIG_EXTRA;
+    const steps = Math.max(1, Math.ceil(sp * dt / 1.0));
+    const h = dt / steps;
+    for (let st = 0; st < steps; st++) {
+      s.x += s.vx * h; s.y += s.vy * h;
+      // 墙壁
+      if (s.x < r) { s.x = r; s.vx = Math.abs(s.vx); }
+      if (s.x > W - r) { s.x = W - r; s.vx = -Math.abs(s.vx); }
+      if (s.y < r) { s.y = r; s.vy = Math.abs(s.vy); }
+      if (s.y > H - r) { s.y = H - r; s.vy = -Math.abs(s.vy) * 0.85; }
+      // 地层碰撞：重叠的像素全部受伤，按重叠方向反弹
+      let nx = 0, ny = 0, hits = 0, kills = 0, hard = 0;
+      // 天花板：矿灵不会飞回发射区
+      if (s.age > 0.4 && s.y < TOP - 6) { s.y = TOP - 6; s.vy = Math.abs(s.vy); }
+      const x0 = Math.max(0, Math.floor(s.x - dr)), x1 = Math.min(W - 1, Math.floor(s.x + dr));
+      const y0 = Math.max(0, Math.floor(s.y - dr)), y1 = Math.min(H - 1, Math.floor(s.y + dr));
+      const rr = dr * dr + 0.25;
+      for (let cy = y0; cy <= y1; cy++) for (let cx = x0; cx <= x1; cx++) {
+        const i = cy * W + cx;
+        if (!mat[i]) continue;
+        const dx = cx + 0.5 - s.x, dy = cy + 0.5 - s.y;
+        if (dx * dx + dy * dy > rr) continue;
+        hits++;
+        if (hp[i] <= dmg) { destroyCell(i, cx, cy); kills++; }
+        else { hp[i] -= dmg; if (hp[i] > dmg * 2) { hard++; nx -= dx; ny -= dy; } }
+      }
+      if (hits) {
+        // 软的边啃边钻（挖隧道），硬的才反弹
+        if (hard) {
+          let l = Math.hypot(nx, ny);
+          if (l < 1e-6) { nx = -s.vx; ny = -s.vy; l = Math.hypot(nx, ny) || 1; }
+          nx /= l; ny /= l;
+          const vn = s.vx * nx + s.vy * ny;
+          if (vn < 0) { s.vx -= 1.55 * vn * nx; s.vy -= 1.55 * vn * ny; }
+          s.x += nx * 0.6; s.y += ny * 0.6;
+        } else if (kills < hits) { s.vx *= 0.9; s.vy *= 0.9; }
+        else { s.vx *= 0.994; s.vy *= 0.994; }
+        s.e -= kills * CFG.DIG_COST + (hard ? CFG.BOUNCE_COST : 0);
+        sfx.hit();
+      }
+      // 分裂晶石
+      for (const c of crystals) {
+        if (c.uses <= 0 || (s.mask & (1 << c.id))) continue;
+        const dx = s.x - c.x, dy = s.y - c.y;
+        if (dx * dx + dy * dy > (r + CFG.CRYSTAL_RANGE) ** 2) continue;
+        s.mask |= 1 << c.id;
+        c.uses--; c.flash = 0.15;
+        if (spirits.length < MAX_SPIRITS) {
+          const a = Math.atan2(s.vy, s.vx), spd = Math.hypot(s.vx, s.vy);
+          // 能量平分给分裂出的每一只，晶石再补一点：总破坏量由晶石决定，难度可控
+          s.e = Math.min(CFG.ENERGY_CAP, s.e / c.v + D.bonus);
+          for (let k = 1; k < c.v; k++) {
+            const off = (k % 2 ? 1 : -1) * Math.ceil(k / 2) * CFG.SPLIT_SPREAD;
+            spirits.push(newSpirit(s.x, s.y, Math.cos(a + off) * spd, Math.sin(a + off) * spd, s.lv, s.e, s.mask));
+          }
+          if (Math.random() < 0.25) sfx.split(c.v);
+        }
+        if (c.uses <= 0) { burst(c.x, c.y, '#bff8ff', 30); shake = Math.max(shake, 2); }
+      }
+    }
+    for (let k = ammoGems.length - 1; k >= 0; k--) {
+      const g = ammoGems[k];
+      if ((s.x - g.x) ** 2 + (s.y - g.y) ** 2 > (r + 4) ** 2) continue;
+      ammoGems.splice(k, 1);
+      shots++;
+      burst(g.x, g.y, '#ff4a5a', 26);
+      parts.push({ x: g.x, y: g.y, vx: 0, vy: -40, life: 1.4, col: pack(255, 74, 90), ammo: true });
+      shake = Math.max(shake, 2);
+      toast('+1 发射！');
+      sfx.ammo();
+      updateHud(true);
+    }
+    if (s.e <= 0) { s.dead = true; burst(s.x, s.y, SPIRIT_COL[s.lv], 3 + s.lv * 2); }
+  }
+
+  // 合体：同级矿灵贴在一起 -> 升一级
+  const GS = 8, GW = Math.ceil(W / GS), GH = Math.ceil(H / GS);
+  const head = new Int32Array(GW * GH), nxt = new Int32Array(MAX_SPIRITS * 2);
+  function doMerges() {
+    const n = spirits.length;
+    if (n < 2) return;
+    const crowded = n > PRESSURE;
+    head.fill(-1);
+    for (let i = 0; i < n; i++) {
+      const s = spirits[i];
+      const b = Math.min(GH - 1, (s.y | 0) >> 3) * GW + Math.min(GW - 1, (s.x | 0) >> 3);
+      nxt[i] = head[b]; head[b] = i;
+    }
+    for (let i = 0; i < n; i++) {
+      const s = spirits[i];
+      if (s.dead || s.lv >= MAXLV) continue;
+      if (!crowded && s.age < 0.8) continue;
+      const bx = (s.x | 0) >> 3, by = (s.y | 0) >> 3;
+      const lim = R[s.lv] * (crowded ? 2.4 : 1.3), lim2 = lim * lim;
+      search:
+      for (let oy = -1; oy <= 1; oy++) for (let ox = -1; ox <= 1; ox++) {
+        const gx = bx + ox, gy = by + oy;
+        if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue;
+        for (let j = head[gy * GW + gx]; j !== -1; j = nxt[j]) {
+          if (j <= i) continue;
+          const o = spirits[j];
+          if (o.dead || o.lv !== s.lv || (!crowded && o.age < 0.8)) continue;
+          const dx = o.x - s.x, dy = o.y - s.y;
+          if (dx * dx + dy * dy > lim2) continue;
+          merge(s, o);
+          break search;
+        }
+      }
+    }
+  }
+  function merge(s, o) {
+    const sp = Math.max(Math.hypot(s.vx, s.vy), Math.hypot(o.vx, o.vy));
+    let vx = s.vx + o.vx, vy = s.vy + o.vy;
+    const l = Math.hypot(vx, vy) || 1;
+    s.x = (s.x + o.x) / 2; s.y = (s.y + o.y) / 2;
+    s.vx = vx / l * sp; s.vy = vy / l * sp;
+    s.lv++; s.e = Math.min(CFG.ENERGY_CAP, Math.max(s.e, o.e) + Math.min(s.e, o.e) * 0.35); s.mask |= o.mask; s.age = 0.3;
+    o.dead = true;
+    burst(s.x, s.y, SPIRIT_COL[s.lv], 6 + s.lv * 3);
+    if (s.lv >= 3) { shake = Math.max(shake, s.lv - 1); sfx.merge(s.lv); }
+  }
+
+  function burst(x, y, color, n) {
+    const c = hex(color), col = pack(c[0], c[1], c[2]);
+    for (let k = 0; k < n && parts.length < 2000; k++) {
+      const a = Math.random() * Math.PI * 2, v = 20 + Math.random() * 60;
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.3 + Math.random() * 0.4, col });
+    }
+  }
+
+  // ================= 沙子坍塌 =================
+  let sandFlip = false;
+  function stepSand() {
+    sandFlip = !sandFlip;
+    for (let y = H - 2; y >= TOP - 10; y--) {
+      for (let k = 0; k < W; k++) {
+        const x = sandFlip ? k : W - 1 - k;
+        const i = y * W + x;
+        if (mat[i] !== SAND) continue;
+        let t = -1;
+        if (!mat[i + W]) t = i + W;
+        else {
+          const d = Math.random() < 0.5 ? -1 : 1;
+          if (x + d >= 0 && x + d < W && !mat[i + W + d]) t = i + W + d;
+          else if (x - d >= 0 && x - d < W && !mat[i + W - d]) t = i + W - d;
+        }
+        if (t >= 0) { mat[t] = SAND; hp[t] = hp[i]; shade[t] = shade[i]; mat[i] = 0; hp[i] = 0; }
+      }
+    }
+  }
+
+  // ================= 更新 =================
+  function update(dt) {
+    hitBudget = Math.min(6, hitBudget + dt * 28);
+    for (const c of crystals) c.flash = Math.max(0, c.flash - dt);
+    if (state === 'run') {
+      for (let i = 0; i < spirits.length; i++) stepSpirit(spirits[i], dt);
+      doMerges();
+      spirits = spirits.filter(s => !s.dead);
+      crystals = crystals.filter(c => c.uses > 0);
+      peak = Math.max(peak, spirits.length);
+      if (!clearedShown && broken / total >= D.goal) { clearedShown = true; toast('地层击穿！'); sfx.clear(); }
+      // 地层基本清空，或者已击穿但矿灵已经挖不动东西了 -> 不等矿灵耗完，直接进下一关
+      const ratio = broken / total;
+      if (ratio >= CFG.SWEEP) startAdvance(true);
+      else if (ratio >= D.goal && gameT - lastBreak > CFG.STALL_TIME) {
+        // 卡住了：只剩角落里零星残渣就自动震碎，补满 100% 算清空；剩得多就按普通击穿进关
+        if (total - broken <= total * CFG.LEFTOVER) { sweepRest(); startAdvance(true); }
+        else startAdvance(false);
+      }
+      else if (!spirits.length) endShot();
+    } else if (state === 'advance') {
+      advanceT -= dt;
+      if (advanceT <= 0) { layer++; genLayer(layer); state = 'aim'; }
+    }
+    gameT += dt;
+    stepSand();
+    for (const p of parts) {
+      if (p.gem || p.ammo) { const tx = p.ammo ? 165 : 12; p.vx += (tx - p.x) * dt * 6; p.vy += (6 - p.y) * dt * 6; p.vx *= 0.96; p.vy *= 0.96; }
+      else p.vy += 120 * dt;
+      p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
+    }
+    parts = parts.filter(p => p.life > 0);
+    shake = Math.max(0, shake - dt * 12);
+    updateHud(false);
+  }
+
+  function sweepRest() {
+    for (let i = 0; i < N; i++) if (mat[i]) {
+      const x = i % W, y = i / W | 0;
+      if (parts.length < 2000) parts.push({ x, y, vx: (Math.random() - 0.5) * 80, vy: -Math.random() * 90, life: 0.8, col: PAL[mat[i]][shade[i]] });
+      mat[i] = 0; hp[i] = 0; broken++;
+    }
+    broken = total;
+  }
+
+  function startAdvance(swept) {
+    state = 'advance'; advanceT = CFG.ADVANCE_DELAY; aiming = false;
+    for (const s of spirits) burst(s.x, s.y, SPIRIT_COL[s.lv], 2 + s.lv);   // 剩下的矿灵全部化成烟花
+    spirits = [];
+    shake = Math.max(shake, 4);
+    toast(`${swept ? '清空' : '击穿'}！峰值 ×${peak}`);
+    sfx.clear();
+    updateHud(true);
+  }
+
+  function endShot() {
+    state = 'aim';
+    const ratio = broken / total;
+    if (ratio >= D.goal) {
+      startAdvance(false);   // 击穿后矿灵耗完，同样直接进下一关
+    } else if (shots <= 0) {
+      sfx.fail();
+      showBanner('能量耗尽', `破坏 ${(ratio * 100) | 0}%，需要 ${(D.goal * 100) | 0}%\n本层峰值矿灵 ×${peak}`, '点击重试本层', () => genLayer(layer));
+    }
+  }
+
+  // ================= 渲染 =================
+  // 3x5 像素字体，用于晶石上的倍数
+  const FONT = { '1': '010110010010111', '2': '111001111100111', '3': '111001111001111', 'x': '000101010101000', '+': '000010111010000' };
+  function drawText(str, x, y, col) {
+    for (const ch of str) {
+      const g = FONT[ch];
+      if (g) for (let k = 0; k < 15; k++) if (g[k] === '1') px(x + k % 3, y + (k / 3 | 0), col);
+      x += 4;
+    }
+  }
+  function px(x, y, c) {
+    x |= 0; y |= 0;
+    if (x >= 0 && y >= 0 && x < W && y < H) buf[y * W + x] = c;
+  }
+
+  // 矿灵像素精灵（按等级预生成）
+  const SPRITES = [null];
+  for (let lv = 1; lv <= MAXLV; lv++) {
+    const r = R[lv], c = hex(SPIRIT_COL[lv]);
+    const body = pack(c[0], c[1], c[2]), edge = scale(c, 0.55), hi = pack(255, 255, 255), eye = pack(20, 10, 30);
+    const list = [], ri = Math.ceil(r);
+    for (let dy = -ri; dy <= ri; dy++) for (let dx = -ri; dx <= ri; dx++) {
+      const d2 = dx * dx + dy * dy;
+      if (d2 > r * r) continue;
+      let col = d2 > (r - 1) * (r - 1) && lv > 1 ? edge : body;
+      if (lv >= 2 && dy === -1 && (dx === -1 || dx === 1) && lv < 4) col = eye;
+      if (lv >= 4 && dy === -1 && (dx === -2 || dx === 1 || dx === -1 || dx === 2) && Math.abs(dx) !== 1) col = eye;
+      if (dx === -Math.floor(r / 2) && dy === -Math.floor(r / 2) - (lv > 2 ? 1 : 0) && lv > 1) col = hi;
+      list.push(dx, dy, col);
+    }
+    SPRITES.push(list);
+  }
+  const RUBY = [[-1, -2], [0, -2], [1, -2], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]];
+  const RUBY_EDGE = (() => {
+    const set = new Set(RUBY.map(([x, y]) => x + ',' + y)), out = new Set();
+    for (const [x, y] of RUBY) for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const k = (x + ox) + ',' + (y + oy);
+      if (!set.has(k)) out.add(k);
+    }
+    return [...out].map(k => k.split(',').map(Number));
+  })();
+  const CRY = [[0, -3], [-1, -2], [0, -2], [1, -2], [-2, -1], [-1, -1], [0, -1], [1, -1], [2, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2]];
+
+  let time = 0;
+  function render() {
+    for (let i = 0; i < N; i++) { const m = mat[i]; buf[i] = m ? PAL[m][shade[i]] : bg[i]; }
+    // 发射口
+    const ring = pack(120, 80, 200), core = pack(255, 255, 255);
+    for (let a = 0; a < 16; a++) px(LAUNCH.x + Math.cos(a / 16 * Math.PI * 2) * 5, LAUNCH.y + Math.sin(a / 16 * Math.PI * 2) * 5, ring);
+    if ((state === 'aim' || state === 'run') && shots > 0) px(LAUNCH.x, LAUNCH.y, core);
+    // 晶石
+    for (const c of crystals) {
+      const glow = c.flash > 0 || ((time * 3 + c.id) % 2 < 0.25);
+      const col = c.v === 3 ? (glow ? pack(255, 200, 255) : pack(255, 90, 220)) : (glow ? pack(230, 255, 255) : pack(90, 230, 255));
+      const dark = c.v === 3 ? pack(140, 30, 120) : pack(30, 110, 160);
+      for (const [dx, dy] of CRY) px(c.x + dx, c.y + dy, (dx + dy) > 0 ? dark : col);
+      drawText('x' + c.v, c.x - 3, c.y - 10, pack(255, 255, 255));
+    }
+    // 红宝石（+1 发）：一直可见，方便玩家瞄准；一闪一闪
+    for (const g of ammoGems) {
+      const on = (time * 4 + g.x) % 2 < 1;
+      const body = on ? pack(255, 90, 105) : pack(225, 50, 70), dark = pack(120, 15, 35), hi = pack(255, 220, 225);
+      const edge = pack(30, 4, 12), halo = pack(255, 150, 165);
+      for (const [dx, dy] of RUBY_EDGE) px(g.x + dx, g.y + dy, edge);
+      if (on) for (let a = 0; a < 14; a++) px(g.x + Math.cos(a / 14 * Math.PI * 2 + time) * 6, g.y + Math.sin(a / 14 * Math.PI * 2 + time) * 6, halo);
+      for (const [dx, dy] of RUBY) px(g.x + dx, g.y + dy, dy >= 1 ? dark : body);
+      px(g.x - 1, g.y - 1, hi);
+      drawText('+1', g.x - 3, g.y - 9, on ? pack(255, 255, 255) : pack(255, 170, 180));
+    }
+    // 粒子
+    for (const p of parts) px(p.x, p.y, p.col);
+    // 矿灵
+    for (const s of spirits) {
+      const sp = SPRITES[s.lv], ox = Math.round(s.x), oy = Math.round(s.y);
+      for (let k = 0; k < sp.length; k += 3) px(ox + sp[k], oy + sp[k + 1], sp[k + 2]);
+    }
+    // 瞄准线（只考虑重力的预测）
+    if ((state === 'aim' || state === 'run') && aiming && shots > 0) {
+      const dx = aimX - LAUNCH.x, dy = aimY - LAUNCH.y, l = Math.hypot(dx, dy) || 1;
+      let x = LAUNCH.x, y = LAUNCH.y, vx = dx / l * CFG.LAUNCH_SPEED, vy = dy / l * CFG.LAUNCH_SPEED;
+      const dot = pack(255, 255, 255);
+      for (let k = 0; k < 60; k++) {
+        vy += CFG.GRAV * 0.012; x += vx * 0.012; y += vy * 0.012;
+        if (x < 0 || x >= W || y >= H) break;
+        if (mat[(y | 0) * W + (x | 0)]) break;
+        if (k % 3 === 0) px(x, y, dot);
+      }
+    }
+    ctx.fillStyle = '#07040c';
+    ctx.fillRect(0, 0, W, H);
+    const sx = shake ? (Math.random() - 0.5) * shake * 2 | 0 : 0, sy = shake ? (Math.random() - 0.5) * shake * 2 | 0 : 0;
+    ctx.putImageData(img, sx, sy);
+  }
+
+  // ================= HUD =================
+  const $ = id => document.getElementById(id);
+  const elLayer = $('layer'), elGems = $('gems'), elShots = $('shots'), elCount = $('count');
+  const elBar = $('bar'), elGoal = $('goal'), elBarLabel = $('barlabel'), elBanner = $('banner');
+  const elToast = $('toast');
+  elGoal.style.left = D.goal * 100 + '%';
+  let lastCount = 0, lastHud = 0, toastTimer = 0;
+  function updateHud(force) {
+    const now = performance.now();
+    if (!force && now - lastHud < 80) return;
+    lastHud = now;
+    if (force) elGoal.style.left = D.goal * 100 + '%';
+    elLayer.textContent = `第 ${layer} 层`;
+    elGems.textContent = `◆ ${gems}`;
+    let s = '';
+    for (let k = 0; k < Math.max(shots, SHOTS_PER_LAYER); k++) s += `<span class="${k < shots ? (k >= SHOTS_PER_LAYER ? 'extra' : '') : 'used'}"></span>`;
+    if (elShots.innerHTML !== s) elShots.innerHTML = s;
+    const n = spirits.length;
+    elCount.classList.toggle('on', state === 'run' && n > 0);
+    if (n !== lastCount) {
+      elCount.textContent = '×' + n;
+      const top = spirits.reduce((m, s) => Math.max(m, s.lv), 1);
+      elCount.style.color = SPIRIT_COL[top];
+      if (n > lastCount) { elCount.classList.remove('pop'); void elCount.offsetWidth; elCount.classList.add('pop'); }
+      lastCount = n;
+    }
+    const ratio = Math.min(1, broken / total);
+    elBar.style.width = ratio * 100 + '%';
+    elBarLabel.textContent = `击穿进度 ${(ratio * 100) | 0}%`;
+  }
+  function toast(t) {
+    elToast.textContent = t; elToast.classList.add('on');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => elToast.classList.remove('on'), 1200);
+  }
+  function showBanner(title, sub, tap, action) {
+    state = 'banner';
+    $('btitle').textContent = title; $('bsub').textContent = sub; $('btap').textContent = tap;
+    elBanner.classList.remove('hide');
+    bannerAction = action;
+  }
+
+  // ================= 输入 =================
+  function toLogic(e) {
+    const r = cvs.getBoundingClientRect();
+    return [(e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H];
+  }
+  elBanner.addEventListener('pointerdown', e => {
+    e.preventDefault(); initAudio();
+    elBanner.classList.add('hide');
+    state = 'aim';
+    const a = bannerAction; bannerAction = null;
+    if (a) a();
+  });
+  cvs.addEventListener('pointerdown', e => {
+    initAudio();
+    if ((state !== 'aim' && state !== 'run') || shots <= 0) return;
+    aiming = true; [aimX, aimY] = toLogic(e);
+    cvs.setPointerCapture(e.pointerId);
+  });
+  cvs.addEventListener('pointermove', e => { if (aiming) [aimX, aimY] = toLogic(e); });
+  cvs.addEventListener('pointerup', e => { if (!aiming) return; aiming = false; [aimX, aimY] = toLogic(e); fire(); });
+  // 调试快捷键：N 下一层，R 重开本层（录视频时方便）
+  addEventListener('keydown', e => {
+    if (e.key === 'n' || e.key === 'N') { layer++; genLayer(layer); state = 'aim'; elBanner.classList.add('hide'); }
+    if (e.key === 'r' || e.key === 'R') { genLayer(layer); state = 'aim'; elBanner.classList.add('hide'); }
+  });
+
+  // ================= 主循环 =================
+  let last = performance.now(), acc = 0;
+  const STEP = 1 / 60;
+  function loop(now) {
+    acc += Math.max(0, Math.min(0.1, (now - last) / 1000)); last = now;
+    while (acc >= STEP) { update(STEP * CFG.SPEED); time += STEP; acc -= STEP; }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  genLayer(layer);
+  showBanner('像素矿灵', '按住屏幕拖动瞄准，松手发射矿灵\n碰到晶石 → 分裂成 2 只 / 3 只\n同级矿灵贴在一起 → 合体变大\n挖到红宝石 → 多一发\n砸碎 ' + (D.goal * 100 | 0) + '% 地层 → 击穿进入下一层', '点击开始', null);
+  requestAnimationFrame(loop);
+
+  // 暴露给调试
+  window.__game = { get spirits() { return spirits; }, get crystals() { return crystals; }, get broken() { return broken; }, get total() { return total; }, get state() { return state; }, get mat() { return mat; }, get hp() { return hp; }, get D() { return D; }, get shots() { return shots; }, fireAt(x, y) { aimX = x; aimY = y; fire(); },
+    sim(sec) { const st = performance.now(); let t = 0, pk = 0; while (t < sec && state === 'run') { update(1 / 60); t += 1 / 60; pk = Math.max(pk, spirits.length); } return { t: +t.toFixed(1), peak: pk, ratio: +(broken / total).toFixed(3), ms: Math.round(performance.now() - st), state, lv: spirits.reduce((a, s) => (a[s.lv] = (a[s.lv] || 0) + 1, a), {}) }; },
+    regen(n) { layer = n || layer; genLayer(layer); state = 'aim'; elBanner.classList.add('hide'); } };
+})();
+
+</script>
+</body>
+</html>

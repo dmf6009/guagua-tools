@@ -392,6 +392,7 @@ select {
   gap: 8px;
   flex-wrap: wrap;
 }
+.arcade-controls[hidden] { display: none; }
 
 .view-toggle {
   display: inline-flex;
@@ -448,6 +449,7 @@ select {
   color: #edf2ff;
   margin-bottom: 24px;
 }
+.cabinet-wrap[hidden] { display: none; }
 
 .cabinet-bar {
   display: flex;
@@ -534,6 +536,11 @@ select {
   margin: 0 auto;
   aspect-ratio: 16 / 10;
   background: var(--stage);
+}
+.cabinet-stage.portrait {
+  max-width: 480px;
+  aspect-ratio: 9 / 15;
+  max-height: 76vh;
 }
 .cabinet-stage:fullscreen {
   max-width: none;
@@ -915,5 +922,9 @@ select {
   }
   .cabinet-stage {
     aspect-ratio: 4 / 3;
+  }
+  .cabinet-stage.portrait {
+    aspect-ratio: 9 / 15;
+    max-height: 74vh;
   }
 }

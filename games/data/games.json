@@ -2,8 +2,7 @@
   "site": "Guagua AI Arcade",
   "updatedAt": "2026-12-13",
   "upcoming": [
-    "02 · Pixel Snake (Next)",
-    "03 · Retro Space Shooter (Next)"
+    "03 · Pixel Snake (Next)"
   ],
   "games": [
     {
@@ -12,12 +11,15 @@
       "kicker": "GAME 01 · Retro Pixel-Art Breakout · HTML5 Canvas + 8-Bit Web Audio",
       "title": "Pixel Brick Breaker — Frontier Model Showdown",
       "subtitle": "Each frontier model received the exact same single-shot prompt to build a crisp retro pixel-art Brick Breaker game with multi-row destructible bricks, power-up drops, particle shatter bursts, and 8-bit Web Audio SFX. Switch cabinets below or play them side by side.",
+      "promptLabel": "Exact Shared Prompt (Frozen for Every Model)",
+      "controlsHint": "Controls: Mouse / Touch drag · ← → or A / D · Space to launch",
       "prompt": "Create a complete, playable retro pixel-art Brick Breaker (Breakout / Arkanoid) arcade game in a single self-contained HTML file using HTML5 Canvas. Features required: authentic crisp pixel-art visuals (pixelated bricks with cracks/highlights, retro paddle, glowing pixel ball, CRT/arcade atmosphere), smooth mouse/touch and keyboard (Arrow/A/D) controls, multi-row destructible brick levels with power-up drops (e.g. wide paddle, multi-ball, slow or laser), Web Audio API retro 8-bit sound effects (only initialized after user interaction), particle shatter bursts, score/lives/level HUD, clean start screen with click/Space to start, and game-over/restart loop. Zero external libraries, fonts, or image URLs. Guard any localStorage access with try/catch and clamp requestAnimationFrame dt >= 0. Fit cleanly inside any responsive iframe viewport (width: 100%; height: 100%; overflow: hidden).",
       "models": [
         {
           "id": "gemini-4-neon",
           "name": "Gemini 4 Neon",
           "provider": "Google",
+          "badge": "1-Shot Capture",
           "file": "./builds/pixel-brick-breaker/gemini-4-neon.html",
           "codeLines": 1005,
           "latencySec": null,
@@ -30,6 +32,7 @@
           "id": "gpt-6-3-astra",
           "name": "GPT-6.3 Astra",
           "provider": "OpenAI",
+          "badge": "1-Shot Capture",
           "file": "./builds/pixel-brick-breaker/gpt-6-3-astra.html",
           "codeLines": 381,
           "latencySec": 252.6,
@@ -42,6 +45,7 @@
           "id": "qwen4-max",
           "name": "Qwen4-Max",
           "provider": "Alibaba",
+          "badge": "1-Shot Capture",
           "file": "./builds/pixel-brick-breaker/qwen4-max.html",
           "codeLines": 486,
           "latencySec": 72.6,
@@ -49,6 +53,32 @@
           "artifactTitle": "Pixel Brick Breaker • 240×320 NES Scale",
           "styleNote": "240×320 NES-scale pixel buffer · CRT scanlines & vignette · power-up drops",
           "status": "captured"
+        }
+      ]
+    },
+    {
+      "id": "pixel-ore-spirits",
+      "shortTitle": "Pixel Ore Spirits",
+      "aspect": "portrait",
+      "kicker": "GAME 02 · Claude Opus 5.5 Showcase · Falling-Sand Swarm Physics",
+      "title": "Pixel Ore Spirits (像素矿灵) — Built by Claude Opus 5.5",
+      "subtitle": "A fast-paced 9:16 pixel-destruction arcade game built by Claude Opus 5.5 using a raw 180×320 Uint32 pixel buffer. Hold and drag to aim ore spirits into ×2/×3 splitting crystals, watch identical spirits merge up to Level 5, collapse procedural sand and rock strata, and unearth buried +1 shot rubies.",
+      "promptLabel": "Game Mechanics & Technical Highlights (Claude Opus 5.5 Build)",
+      "controlsHint": "Controls: Hold & drag to aim · Release to launch · R retry layer · N next layer",
+      "prompt": "Pure HTML5 Canvas falling-sand & multiplying-swarm pixel digger (180×320 logical pixel buffer, zero external assets). Features procedural fBm noise geology (dirt, clay, rock, hard rock, gold ore, collapsing sand), gravitational ×2/×3 split crystals, spatial-hash 5-tier spirit merging, buried +1 ammo rubies, progressive 12-layer difficulty curve, and Web Audio 8-bit SFX. Original in-game HUD is in Simplified Chinese (像素矿灵).",
+      "models": [
+        {
+          "id": "claude-opus-5-5",
+          "name": "Claude Opus 5.5",
+          "provider": "Anthropic",
+          "badge": "Featured Build",
+          "file": "./builds/pixel-ore-spirits/claude-opus-5-5.html",
+          "codeLines": 711,
+          "latencySec": null,
+          "capturedAt": "2026-12-13",
+          "artifactTitle": "像素矿灵 · 180×320 Falling-Sand Swarm",
+          "styleNote": "180×320 raw pixel buffer · ×2/×3 crystal splitting · 5-tier spirit merging · collapsing sand",
+          "status": "featured"
         }
       ]
     }
