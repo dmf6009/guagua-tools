@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Brick Breaker</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #05030c; }
+  body { display: flex; align-items: center; justify-content: center; font-family: monospace; }
+  #wrap { position: relative; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  canvas { image-rendering: pixelated; image-rendering: crisp-edges; touch-action: none; cursor: none; background: #0a0618; box-shadow: 0 0 40px rgba(90,60,200,.35), 0 0 4px rgba(160,140,255,.6); }
+  #scan { position: absolute; pointer-events: none; background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,.22) 3px, rgba(0,0,0,.22) 4px); mix-blend-mode: multiply; }
+  #vig { position: absolute; pointer-events: none; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,0,.55) 100%); }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <canvas id="game"></canvas>
+  <div id="scan"></div>
+  <div id="vig"></div>
+</div>
+<script>
+"use strict";
+(function () {
+  /* ---------- Core setup: low-res internal buffer scaled up crisply ---------- */
+  const VW = 240, VH = 320;                 // virtual pixel resolution
+  const cv = document.getElementById("game");
+  const ctx = cv.getContext("2d");
+  cv.width = VW; cv.height = VH;
+  ctx.imageSmoothingEnabled = false;
+  const scan = document.getElementById("scan"), vig = document.getElementById("vig");
+
+  function resize() {
+    const w = window.innerWidth, h = window.innerHeight;
+    const s = Math.max(1, Math.min(w / VW, h / VH));
+    const cw = Math.floor(VW * s), ch = Math.floor(VH * s);
+    cv.style.width = cw + "px"; cv.style.height = ch + "px";
+    for (const el of [scan, vig]) {
+      el.style.width = cw + "px"; el.style.height = ch + "px";
+      el.style.left = ((w - cw) / 2) + "px"; el.style.top = ((h - ch) / 2) + "px";
+    }
+  }
+  window.addEventListener("resize", resize); resize();
+
+  /* ---------- Audio: 8-bit Web Audio, initialized only after interaction ---------- */
+  let AC = null;
+  function initAudio() {
+    if (AC) return;
+    try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; }
+  }
+  function beep(freq, dur, type, vol, slide) {
+    if (!AC) return;
+    try {
+      const t = AC.currentTime, o = AC.createOscillator(), g = AC.createGain();
+      o.type = type || "square"; o.frequency.setValueAtTime(freq, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, freq + slide), t + dur);
+      g.gain.setValueAtTime(vol || .12, t);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + dur + .02);
+    } catch (e) {}
+  }
+  const SFX = {
+    paddle: () => beep(220, .07, "square", .13, 60),
+    wall:   () => beep(160, .05, "square", .09),
+    brick:  () => beep(440, .06, "square", .12, 120),
+    crack:  () => beep(300, .05, "triangle", .1),
+    power:  () => { beep(523, .07, "square", .12); setTimeout(() => beep(784, .09, "square", .12), 70); },
+    laser:  () => beep(880, .09, "sawtooth", .08, -600),
+    die:    () => beep(200, .4, "sawtooth", .14, -160),
+    level:  () => { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => beep(f, .12, "square", .12), i * 90)); },
+    over:   () => { [392, 330, 262, 196].forEach((f, i) => setTimeout(() => beep(f, .22, "triangle", .14), i * 180)); }
+  };
+
+  /* ---------- Game state ---------- */
+  const G = {
+    mode: "start", score: 0, lives: 3, level: 1, best: 0,
+    bricks: [], balls: [], drops: [], parts: [], lasers: [], stars: [],
+    paddle: { x: VW / 2 - 20, y: VH - 22, w: 40, h: 6, baseW: 40 },
+    wideT: 0, slowT: 0, laserT: 0, laserCd: 0, shake: 0, flash: 0, msg: "", msgT: 0, t: 0
+  };
+  try { G.best = parseInt(localStorage.getItem("pbb_best") || "0", 10) || 0; } catch (e) { G.best = 0; }
+  function saveBest() { try { localStorage.setItem("pbb_best", String(G.best)); } catch (e) {} }
+
+  for (let i = 0; i < 40; i++) G.stars.push({ x: Math.random() * VW, y: Math.random() * VH, s: Math.random() * .3 + .05 });
+
+  const ROW_COLORS = [
+    ["#ff4f6d", "#a02040", "#ffa0b0"], ["#ff9838", "#a05818", "#ffd090"],
+    ["#ffe14d", "#a08820", "#fff8b0"], ["#5dff7a", "#208838", "#c0ffc8"],
+    ["#4dc8ff", "#1c68a0", "#b8ecff"], ["#b06dff", "#5c2ca0", "#e0c8ff"]
+  ];
+  const BW = 20, BH = 9, COLS = 10, TOP = 40, GAPX = 2, GAPY = 2;
+  const LEFT = (VW - (COLS * (BW + GAPX) - GAPX)) / 2;
+
+  function buildLevel(n) {
+    G.bricks = [];
+    const rows = Math.min(4 + n, 7);
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < COLS; c++) {
+        // patterned gaps for variety
+        if (n % 3 === 2 && (r + c) % 5 === 0) continue;
+        if (n % 3 === 0 && r > 1 && (c === 0 || c === COLS - 1) && r % 2 === 0) continue;
+        const hp = (n >= 2 && r === 0) ? 2 : 1;
+        G.bricks.push({ x: LEFT + c * (BW + GAPX), y: TOP + r * (BH + GAPY), hp, max: hp, col: ROW_COLORS[r % ROW_COLORS.length], alive: true });
+      }
+    }
+  }
+
+  function newBall(x, y, vx, vy) { return { x, y, vx, vy, r: 3, stuck: false }; }
+  function resetBall() {
+    G.balls = [{ x: G.paddle.x + G.paddle.w / 2, y: G.paddle.y - 4, vx: 0, vy: 0, r: 3, stuck: true }];
+  }
+  function launch() {
+    for (const b of G.balls) if (b.stuck) {
+      b.stuck = false;
+      const a = (-Math.PI / 2) + (Math.random() * .6 - .3);
+      const sp = ballSpeed();
+      b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp;
+    }
+  }
+  function ballSpeed() { return (95 + G.level * 8) * (G.slowT > 0 ? .62 : 1); }
+
+  function startGame() {
+    G.score = 0; G.lives = 3; G.level = 1;
+    G.drops = []; G.parts = []; G.lasers = [];
+    G.wideT = G.slowT = G.laserT = 0;
+    G.paddle.w = G.paddle.baseW; G.paddle.x = VW / 2 - G.paddle.w / 2;
+    buildLevel(1); resetBall(); G.mode = "play";
+  }
+  function nextLevel() {
+    G.level++; buildLevel(G.level); resetBall();
+    G.drops = []; G.lasers = []; G.wideT = G.slowT = G.laserT = 0;
+    G.paddle.w = G.paddle.baseW;
+    G.msg = "LEVEL " + G.level; G.msgT = 1.4; SFX.level();
+  }
+
+  /* ---------- Particles ---------- */
+  function burst(x, y, color, n, pow) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, s = (Math.random() * .7 + .3) * (pow || 60);
+      G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 20, life: .4 + Math.random() * .4, max: .8, c: color, sz: Math.random() < .4 ? 2 : 1 });
+    }
+  }
+
+  /* ---------- Power-ups ---------- */
+  const POWERS = ["wide", "multi", "slow", "laser", "life"];
+  const POWER_COL = { wide: "#5dff7a", multi: "#4dc8ff", slow: "#ffe14d", laser: "#ff4f6d", life: "#ff9ad5" };
+  const POWER_TXT = { wide: "W", multi: "M", slow: "S", laser: "L", life: "+" };
+  function maybeDrop(x, y) {
+    if (Math.random() < .16) {
+      const kind = POWERS[Math.floor(Math.random() * (G.lives < 3 ? 5 : 4))];
+      G.drops.push({ x, y, vy: 42, kind });
+    }
+  }
+  function applyPower(k) {
+    SFX.power(); G.flash = .12;
+    if (k === "wide") { G.wideT = 10; G.paddle.w = 62; }
+    else if (k === "slow") { G.slowT = 8; for (const b of G.balls) { const m = Math.hypot(b.vx, b.vy) || 1, sp = ballSpeed(); b.vx = b.vx / m * sp; b.vy = b.vy / m * sp; } }
+    else if (k === "laser") { G.laserT = 8; }
+    else if (k === "life") { G.lives = Math.min(5, G.lives + 1); G.msg = "EXTRA LIFE!"; G.msgT = 1.2; }
+    else if (k === "multi") {
+      const src = G.balls.filter(b => !b.stuck);
+      const base = src[0] || G.balls[0];
+      if (base) {
+        for (let i = 0; i < 2; i++) {
+          const a = Math.atan2(base.vy || -1, base.vx || .3) + (i ? .5 : -.5);
+          const sp = ballSpeed();
+          G.balls.push(newBall(base.x, base.y, Math.cos(a) * sp, Math.sin(a) * sp));
+        }
+      }
+      G.msg = "MULTI-BALL!"; G.msgT = 1.2;
+    }
+    if (k === "wide") { G.msg = "WIDE PADDLE!"; G.msgT = 1.2; }
+    if (k === "slow") { G.msg = "SLOW BALL!"; G.msgT = 1.2; }
+    if (k === "laser") { G.msg = "LASER READY!"; G.msgT = 1.2; }
+  }
+
+  /* ---------- Input ---------- */
+  const keys = {};
+  let mouseX = null;
+  function toVirtual(clientX) {
+    const r = cv.getBoundingClientRect();
+    return (clientX - r.left) / r.width * VW;
+  }
+  function press() {
+    initAudio();
+    if (AC && AC.state === "suspended") AC.resume().catch(() => {});
+    if (G.mode === "start" || G.mode === "over") { startGame(); return; }
+    if (G.mode === "play") {
+      launch();
+      if (G.laserT > 0 && G.laserCd <= 0) fireLaser();
+    }
+  }
+  function fireLaser() {
+    G.laserCd = .28; SFX.laser();
+    G.lasers.push({ x: G.paddle.x + 3, y: G.paddle.y }, { x: G.paddle.x + G.paddle.w - 3, y: G.paddle.y });
+  }
+  window.addEventListener("keydown", e => {
+    if (["ArrowLeft", "ArrowRight", " ", "Spacebar"].includes(e.key)) e.preventDefault();
+    keys[e.key.toLowerCase()] = true;
+    if (e.key === " " || e.key === "Spacebar" || e.key === "Enter") press();
+  });
+  window.addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+  cv.addEventListener("mousemove", e => { mouseX = toVirtual(e.clientX); });
+  cv.addEventListener("mousedown", e => { mouseX = toVirtual(e.clientX); press(); });
+  cv.addEventListener("touchstart", e => { e.preventDefault(); mouseX = toVirtual(e.touches[0].clientX); press(); }, { passive: false });
+  cv.addEventListener("touchmove", e => { e.preventDefault(); mouseX = toVirtual(e.touches[0].clientX); }, { passive: false });
+
+  /* ---------- Update ---------- */
+  function hitBrick(br, bx, by) {
+    br.hp--;
+    if (br.hp <= 0) {
+      br.alive = false;
+      G.score += 10 * G.level;
+      burst(bx, by, br.col[0], 12, 70);
+      burst(bx, by, br.col[2], 5, 40);
+      maybeDrop(br.x + BW / 2, br.y + BH / 2);
+      SFX.brick(); G.shake = Math.max(G.shake, 1.5);
+    } else {
+      G.score += 5; burst(bx, by, br.col[2], 5, 40); SFX.crack();
+    }
+  }
+
+  function update(dt) {
+    G.t += dt;
+    if (G.shake > 0) G.shake = Math.max(0, G.shake - dt * 8);
+    if (G.flash > 0) G.flash -= dt;
+    if (G.msgT > 0) G.msgT -= dt;
+    for (const s of G.stars) { s.y += s.s * dt * 8; if (s.y > VH) { s.y = 0; s.x = Math.random() * VW; } }
+    // particles always animate
+    for (let i = G.parts.length - 1; i >= 0; i--) {
+      const p = G.parts[i];
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 160 * dt;
+      if (p.life <= 0) G.parts.splice(i, 1);
+    }
+    if (G.mode !== "play") return;
+
+    if (G.wideT > 0) { G.wideT -= dt; if (G.wideT <= 0) { const cx = G.paddle.x + G.paddle.w / 2; G.paddle.w = G.paddle.baseW; G.paddle.x = cx - G.paddle.w / 2; } }
+    if (G.slowT > 0) { G.slowT -= dt; if (G.slowT <= 0) for (const b of G.balls) { const m = Math.hypot(b.vx, b.vy) || 1, sp = ballSpeed(); b.vx = b.vx / m * sp; b.vy = b.vy / m * sp; } }
+    if (G.laserT > 0) G.laserT -= dt;
+    if (G.laserCd > 0) G.laserCd -= dt;
+    if (G.laserT > 0 && (keys[" "] || keys["spacebar"]) && G.laserCd <= 0) fireLaser();
+
+    // paddle movement
+    const p = G.paddle, spd = 220;
+    if (keys["arrowleft"] || keys["a"]) { p.x -= spd * dt; mouseX = null; }
+    if (keys["arrowright"] || keys["d"]) { p.x += spd * dt; mouseX = null; }
+    if (mouseX !== null) p.x += (mouseX - p.w / 2 - p.x) * Math.min(1, dt * 22);
+    p.x = Math.max(4, Math.min(VW - 4 - p.w, p.x));
+
+    // balls
+    for (let i = G.balls.length - 1; i >= 0; i--) {
+      const b = G.balls[i];
+      if (b.stuck) { b.x = p.x + p.w / 2; b.y = p.y - b.r - 1; continue; }
+      const steps = 3, sdt = dt / steps;
+      for (let s = 0; s < steps; s++) {
+        b.x += b.vx * sdt; b.y += b.vy * sdt;
+        if (b.x < 4 + b.r) { b.x = 4 + b.r; b.vx = Math.abs(b.vx); SFX.wall(); }
+        if (b.x > VW - 4 - b.r) { b.x = VW - 4 - b.r; b.vx = -Math.abs(b.vx); SFX.wall(); }
+        if (b.y < 26 + b.r) { b.y = 26 + b.r; b.vy = Math.abs(b.vy); SFX.wall(); }
+        // paddle
+        if (b.vy > 0 && b.y + b.r >= p.y && b.y - b.r <= p.y + p.h && b.x >= p.x - b.r && b.x <= p.x + p.w + b.r) {
+          const rel = Math.max(-1, Math.min(1, (b.x - (p.x + p.w / 2)) / (p.w / 2)));
+          const ang = -Math.PI / 2 + rel * 1.05, sp = ballSpeed();
+          b.vx = Math.cos(ang) * sp; b.vy = Math.sin(ang) * sp;
+          b.y = p.y - b.r - .5; SFX.paddle();
+          burst(b.x, p.y, "#ffffff", 3, 30);
+        }
+        // bricks
+        for (const br of G.bricks) {
+          if (!br.alive) continue;
+          if (b.x + b.r > br.x && b.x - b.r < br.x + BW && b.y + b.r > br.y && b.y - b.r < br.y + BH) {
+            const ox = Math.min(b.x + b.r - br.x, br.x + BW - (b.x - b.r));
+            const oy = Math.min(b.y + b.r - br.y, br.y + BH - (b.y - b.r));
+            if (ox < oy) b.vx = -b.vx; else b.vy = -b.vy;
+            hitBrick(br, b.x, b.y);
+            break;
+          }
+        }
+      }
+      if (b.y - b.r > VH) {
+        G.balls.splice(i, 1);
+        burst(b.x, VH - 4, "#ff4f6d", 8, 50);
+      }
+    }
+
+    // lasers
+    for (let i = G.lasers.length - 1; i >= 0; i--) {
+      const l = G.lasers[i]; l.y -= 260 * dt;
+      let dead = l.y < 26;
+      for (const br of G.bricks) {
+        if (br.alive && l.x >= br.x && l.x <= br.x + BW && l.y <= br.y + BH && l.y >= br.y - 4) {
+          hitBrick(br, l.x, br.y + BH); dead = true; break;
+        }
+      }
+      if (dead) G.lasers.splice(i, 1);
+    }
+
+    // drops
+    for (let i = G.drops.length - 1; i >= 0; i--) {
+      const d = G.drops[i]; d.y += d.vy * dt;
+      if (d.y > VH) { G.drops.splice(i, 1); continue; }
+      if (d.y + 5 >= p.y && d.y - 5 <= p.y + p.h && d.x >= p.x - 5 && d.x <= p.x + p.w + 5) {
+        applyPower(d.kind); burst(d.x, d.y, POWER_COL[d.kind], 10, 50);
+        G.drops.splice(i, 1);
+      }
+    }
+
+    // lose life
+    if (G.balls.length === 0) {
+      G.lives--; SFX.die(); G.shake = 4;
+      G.wideT = G.slowT = G.laserT = 0; G.paddle.w = G.paddle.baseW;
+      if (G.lives <= 0) {
+        G.mode = "over"; SFX.over();
+        if (G.score > G.best) { G.best = G.score; saveBest(); }
+      } else { resetBall(); G.msg = "READY?"; G.msgT = 1; }
+    }
+    // level clear
+    if (G.bricks.every(b => !b.alive)) nextLevel();
+  }
+
+  /* ---------- Pixel drawing helpers ---------- */
+  function px(x, y, w, h, c) { ctx.fillStyle = c; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
+
+  function drawBrick(br) {
+    const [main, dark, light] = br.col;
+    px(br.x, br.y, BW, BH, main);
+    px(br.x, br.y, BW, 1, light);            // top highlight
+    px(br.x, br.y, 1, BH, light);            // left highlight
+    px(br.x, br.y + BH - 1, BW, 1, dark);    // bottom shadow
+    px(br.x + BW - 1, br.y, 1, BH, dark);    // right shadow
+    px(br.x + 2, br.y + 2, 2, 1, light);     // gloss dot
+    if (br.hp < br.max) {                    // cracks
+      ctx.fillStyle = dark;
+      ctx.fillRect(br.x + 6, br.y + 1, 1, 3); ctx.fillRect(br.x + 7, br.y + 3, 1, 2);
+      ctx.fillRect(br.x + 8, br.y + 5, 2, 1); ctx.fillRect(br.x + 13, br.y + 4, 1, 3);
+      ctx.fillRect(br.x + 12, br.y + 2, 1, 2); ctx.fillRect(br.x + 14, br.y + 6, 2, 1);
+    }
+  }
+
+  function drawPaddle() {
+    const p = G.paddle, glow = G.laserT > 0;
+    const c1 = glow ? "#ff6d8d" : "#c8d8ff", c2 = glow ? "#a02040" : "#4858a0", c3 = glow ? "#ffd0dc" : "#ffffff";
+    px(p.x, p.y, p.w, p.h, c2);
+    px(p.x + 1, p.y, p.w - 2, 2, c1);
+    px(p.x + 2, p.y, p.w - 4, 1, c3);
+    px(p.x, p.y + 1, 2, p.h - 1, c3); px(p.x + p.w - 2, p.y + 1, 2, p.h - 1, c1);
+    px(p.x + 1, p.y + p.h - 1, p.w - 2, 1, "#202848");
+    if (glow) { px(p.x + 2, p.y - 2, 2, 2, "#ff4f6d"); px(p.x + p.w - 4, p.y - 2, 2, 2, "#ff4f6d"); }
+  }
+
+  function drawBall(b) {
+    const pulse = Math.sin(G.t * 12) * .5 + .5;
+    ctx.globalAlpha = .18 + pulse * .1;
+    px(b.x - 5, b.y - 5, 10, 10, "#8fd8ff");
+    ctx.globalAlpha = .3;
+    px(b.x - 4, b.y - 4, 8, 8, "#bfeaff");
+    ctx.globalAlpha = 1;
+    px(b.x - 3, b.y - 2, 6, 4, "#e8f8ff"); px(b.x - 2, b.y - 3, 4, 6, "#e8f8ff");
+    px(b.x - 2, b.y - 2, 2, 2, "#ffffff");
+    px(b.x + 1, b.y + 1, 2, 2, "#7ab8e8");
+  }
+
+  /* tiny 3x5 pixel font */
+  const FONT = {
+    "0":[7,5,5,5,7],"1":[2,6,2,2,7],"2":[7,1,7,4,7],"3":[7,1,3,1,7],"4":[5,5,7,1,1],
+    "5":[7,4,7,1,7],"6":[7,4,7,5,7],"7":[7,1,1,2,2],"8":[7,5,7,5,7],"9":[7,5,7,1,7],
+    "A":[2,5,7,5,5],"B":[6,5,6,5,6],"C":[3,4,4,4,3],"D":[6,5,5,5,6],"E":[7,4,6,4,7],
+    "F":[7,4,6,4,4],"G":[3,4,5,5,3],"H":[5,5,7,5,5],"I":[7,2,2,2,7],"J":[1,1,1,5,2],
+    "K":[5,5,6,5,5],"L":[4,4,4,4,7],"M":[5,7,7,5,5],"N":[6,5,5,5,5],"O":[2,5,5,5,2],
+    "P":[6,5,6,4,4],"Q":[2,5,5,7,3],"R":[6,5,6,5,5],"S":[3,4,2,1,6],"T":[7,2,2,2,2],
+    "U":[5,5,5,5,7],"V":[5,5,5,5,2],"W":[5,5,7,7,5],"X":[5,5,2,5,5],"Y":[5,5,2,2,2],
+    "Z":[7,1,2,4,7]," ":[0,0,0,0,0],"!":[2,2,2,0,2],"?":[6,1,2,0,2],":":[0,2,0,2,0],
+    "-":[0,0,7,0,0],"+":[0,2,7,2,0],".":[0,0,0,0,2],"/":[1,1,2,4,4]
+  };
+  function text(str, x, y, scale, color, center) {
+    str = String(str).toUpperCase();
+    const w = str.length * 4 * scale - scale;
+    let sx = center ? Math.round(x - w / 2) : Math.round(x);
+    ctx.fillStyle = color;
+    for (const ch of str) {
+      const g = FONT[ch] || FONT["?"];
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++)
+        if (g[r] & (4 >> c)) ctx.fillRect(sx + c * scale, y + r * scale, scale, scale);
+      sx += 4 * scale;
+    }
+  }
+  function textShadow(str, x, y, s, color, center) {
+    text(str, x + s, y + s, s, "#000000", center); text(str, x, y, s, color, center);
+  }
+
+  /* ---------- Render ---------- */
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    // background gradient bands (retro)
+    ctx.fillStyle = "#0a0618"; ctx.fillRect(0, 0, VW, VH);
+    for (let i = 0; i < 8; i++) { ctx.fillStyle = "rgba(40,20,80," + (0.04 + i * 0.012) + ")"; ctx.fillRect(0, i * 40, VW, 40); }
+    for (const s of G.stars) { ctx.fillStyle = "rgba(160,150,255," + (s.s * 1.6) + ")"; ctx.fillRect(Math.round(s.x), Math.round(s.y), 1, 1); }
+
+    if (G.shake > 0) ctx.translate(Math.round((Math.random() - .5) * G.shake * 2), Math.round((Math.random() - .5) * G.shake * 2));
+
+    // walls
+    px(0, 24, VW, 2, "#3a2a70"); px(0, 26, 4, VH, "#3a2a70"); px(VW - 4, 26, 4, VH, "#3a2a70");
+    px(0, 26, 1, VH, "#6a5ac0"); px(VW - 1, 26, 1, VH, "#6a5ac0"); px(0, 24, VW, 1, "#6a5ac0");
+
+    // HUD
+    px(0, 0, VW, 24, "#120a28");
+    text("SCORE", 6, 3, 1, "#8878c8"); textShadow(String(G.score).padStart(6, "0"), 6, 11, 1, "#ffe14d");
+    text("LV", VW / 2 - 10, 3, 1, "#8878c8"); textShadow(String(G.level), VW / 2, 11, 1, "#5dff7a", true);
+    text("HI", VW - 46, 3, 1, "#8878c8"); textShadow(String(Math.max(G.best, G.score)).padStart(6, "0"), VW - 46, 11, 1, "#4dc8ff");
+    for (let i = 0; i < G.lives; i++) { px(VW / 2 - 14 + i * 8, 19, 5, 3, "#ff4f6d"); px(VW / 2 - 13 + i * 8, 19, 3, 1, "#ffa0b0"); }
+
+    if (G.mode === "play" || G.mode === "over") {
+      for (const br of G.bricks) if (br.alive) drawBrick(br);
+      for (const d of G.drops) {
+        const bob = Math.sin(G.t * 8 + d.x) > 0;
+        px(d.x - 6, d.y - 4, 12, 8, "#101020");
+        px(d.x - 6, d.y - 4, 12, 1, POWER_COL[d.kind]); px(d.x - 6, d.y + 3, 12, 1, POWER_COL[d.kind]);
+        px(d.x - 6, d.y - 4, 1, 8, POWER_COL[d.kind]); px(d.x + 5, d.y - 4, 1, 8, POWER_COL[d.kind]);
+        text(POWER_TXT[d.kind], d.x - 1, d.y - 2, 1, bob ? "#ffffff" : POWER_COL[d.kind]);
+      }
+      for (const l of G.lasers) { px(l.x - 1, l.y, 2, 6, "#ff4f6d"); px(l.x - 1, l.y, 2, 2, "#ffd0dc"); }
+      if (G.mode === "play") { drawPaddle(); for (const b of G.balls) drawBall(b); }
+    }
+    for (const p of G.parts) {
+      ctx.globalAlpha = Math.max(0, p.life / p.max);
+      px(p.x, p.y, p.sz, p.sz, p.c);
+    }
+    ctx.globalAlpha = 1;
+
+    // active power timers
+    if (G.mode === "play") {
+      let ty = 28;
+      const bars = [["W", G.wideT, 10, "#5dff7a"], ["S", G.slowT, 8, "#ffe14d"], ["L", G.laserT, 8, "#ff4f6d"]];
+      for (const [lab, t, max, c] of bars) if (t > 0) {
+        text(lab, 7, ty, 1, c); px(13, ty + 1, 20, 3, "#201840"); px(13, ty + 1, Math.ceil(20 * t / max), 3, c); ty += 7;
+      }
+      if (G.msgT > 0 && Math.floor(G.t * 8) % 2 === 0) textShadow(G.msg, VW / 2, VH / 2 - 30, 1, "#ffffff", true);
+      if (G.balls.some(b => b.stuck) && Math.floor(G.t * 2) % 2 === 0)
+        textShadow("CLICK OR SPACE TO LAUNCH", VW / 2, VH - 44, 1, "#8fd8ff", true);
+    }
+
+    if (G.mode === "start") {
+      // demo bricks backdrop
+      for (let r = 0; r < 3; r++) for (let c = 0; c < COLS; c++)
+        drawBrick({ x: LEFT + c * (BW + GAPX), y: TOP + 8 + r * (BH + GAPY), hp: 1, max: 1, col: ROW_COLORS[r] });
+      px(20, 118, VW - 40, 130, "rgba(8,4,20,0.88)");
+      px(20, 118, VW - 40, 1, "#6a5ac0"); px(20, 247, VW - 40, 1, "#6a5ac0");
+      textShadow("PIXEL", VW / 2, 130, 3, "#4dc8ff", true);
+      textShadow("BRICK BREAKER", VW / 2, 152, 2, "#ffe14d", true);
+      const bl = Math.floor(G.t * 2) % 2 === 0;
+      if (bl) textShadow("CLICK OR PRESS SPACE", VW / 2, 180, 1, "#ffffff", true);
+      text("ARROWS / A D / MOUSE", VW / 2, 198, 1, "#8878c8", true);
+      text("CATCH POWER-UPS!", VW / 2, 210, 1, "#5dff7a", true);
+      text("HI SCORE " + String(G.best).padStart(6, "0"), VW / 2, 228, 1, "#ff9ad5", true);
+      drawPaddle();
+      drawBall({ x: VW / 2 + Math.sin(G.t * 2) * 40, y: 100 + Math.cos(G.t * 3) * 6, r: 3 });
+    }
+
+    if (G.mode === "over") {
+      px(24, 120, VW - 48, 100, "rgba(8,4,20,0.9)");
+      px(24, 120, VW - 48, 1, "#ff4f6d"); px(24, 219, VW - 48, 1, "#ff4f6d");
+      textShadow("GAME OVER", VW / 2, 134, 2, "#ff4f6d", true);
+      textShadow("SCORE " + G.score, VW / 2, 158, 1, "#ffe14d", true);
+      if (G.score >= G.best && G.score > 0) textShadow("NEW BEST!", VW / 2, 172, 1, "#5dff7a", true);
+      else text("BEST " + G.best, VW / 2, 172, 1, "#4dc8ff", true);
+      if (Math.floor(G.t * 2) % 2 === 0) textShadow("CLICK OR SPACE TO RETRY", VW / 2, 196, 1, "#ffffff", true);
+    }
+
+    if (G.flash > 0) { ctx.fillStyle = "rgba(255,255,255," + (G.flash * 1.5) + ")"; ctx.fillRect(-4, -4, VW + 8, VH + 8); }
+  }
+
+  /* ---------- Main loop (clamped non-negative dt) ---------- */
+  let last = performance.now();
+  function frame(now) {
+    let dt = (now - last) / 1000; last = now;
+    if (!(dt >= 0)) dt = 0;
+    dt = Math.min(dt, 1 / 30);
+    update(dt); render();
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

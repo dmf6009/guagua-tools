@@ -1,0 +1,56 @@
+{
+  "site": "Guagua AI Arcade",
+  "updatedAt": "2026-12-13",
+  "upcoming": [
+    "02 · Pixel Snake (Next)",
+    "03 · Retro Space Shooter (Next)"
+  ],
+  "games": [
+    {
+      "id": "pixel-brick-breaker",
+      "shortTitle": "Pixel Brick Breaker",
+      "kicker": "GAME 01 · Retro Pixel-Art Breakout · HTML5 Canvas + 8-Bit Web Audio",
+      "title": "Pixel Brick Breaker — Frontier Model Showdown",
+      "subtitle": "Each frontier model received the exact same single-shot prompt to build a crisp retro pixel-art Brick Breaker game with multi-row destructible bricks, power-up drops, particle shatter bursts, and 8-bit Web Audio SFX. Switch cabinets below or play them side by side.",
+      "prompt": "Create a complete, playable retro pixel-art Brick Breaker (Breakout / Arkanoid) arcade game in a single self-contained HTML file using HTML5 Canvas. Features required: authentic crisp pixel-art visuals (pixelated bricks with cracks/highlights, retro paddle, glowing pixel ball, CRT/arcade atmosphere), smooth mouse/touch and keyboard (Arrow/A/D) controls, multi-row destructible brick levels with power-up drops (e.g. wide paddle, multi-ball, slow or laser), Web Audio API retro 8-bit sound effects (only initialized after user interaction), particle shatter bursts, score/lives/level HUD, clean start screen with click/Space to start, and game-over/restart loop. Zero external libraries, fonts, or image URLs. Guard any localStorage access with try/catch and clamp requestAnimationFrame dt >= 0. Fit cleanly inside any responsive iframe viewport (width: 100%; height: 100%; overflow: hidden).",
+      "models": [
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon",
+          "provider": "Google",
+          "file": "./builds/pixel-brick-breaker/gemini-4-neon.html",
+          "codeLines": 1005,
+          "latencySec": null,
+          "capturedAt": "2026-12-13",
+          "artifactTitle": "PIXEL BREAKER — 320×200 Widescreen CRT",
+          "styleNote": "320×200 widescreen CRT · 4 pixel stages · twin lasers, 3× ball, riveted armor",
+          "status": "captured"
+        },
+        {
+          "id": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "OpenAI",
+          "file": "./builds/pixel-brick-breaker/gpt-6-3-astra.html",
+          "codeLines": 381,
+          "latencySec": 252.6,
+          "capturedAt": "2026-12-13",
+          "artifactTitle": "Brick Breaker • 360×480 Vertical Cabinet",
+          "styleNote": "360×480 vertical arcade cabinet · 5×7 hex pixel font · glowing trails & combos",
+          "status": "captured"
+        },
+        {
+          "id": "qwen4-max",
+          "name": "Qwen4-Max",
+          "provider": "Alibaba",
+          "file": "./builds/pixel-brick-breaker/qwen4-max.html",
+          "codeLines": 486,
+          "latencySec": 72.6,
+          "capturedAt": "2026-12-13",
+          "artifactTitle": "Pixel Brick Breaker • 240×320 NES Scale",
+          "styleNote": "240×320 NES-scale pixel buffer · CRT scanlines & vignette · power-up drops",
+          "status": "captured"
+        }
+      ]
+    }
+  ]
+}

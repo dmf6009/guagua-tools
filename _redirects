@@ -4,3 +4,16 @@
 /hexagon /spinning-hexagon 301
 /arcade /one-shot-arcade 301
 /ui /ui-dashboard 301
+/games/daily-sudoku /games/ 301
+/games/sudoku /games/ 301
+/games/easy-sudoku /games/ 301
+/games/medium-sudoku /games/ 301
+/games/hard-sudoku /games/ 301
+/games/expert-sudoku /games/ 301
+/games/printable-sudoku /games/ 301
+/games/2048 /games/ 301
+/games/minesweeper /games/ 301
+/games/solitaire /games/ 301
+/games/freecell /games/ 301
+/games/spider /games/ 301
+/games/pyramid /games/ 301

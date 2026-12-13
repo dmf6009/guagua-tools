@@ -47,6 +47,10 @@ python3 scripts/sync-seo.py
 5. Optional: To support the parent toolbar's **Pause All / Resume All** buttons inside a custom capture, listen for `window.addEventListener("message", e => ...)` with `e.data.type === "guagua:pause"` and `"guagua:play"`. (**Replay All** and per-card **Restart** work automatically on any raw HTML file!)
 6. Commit and push to `main` — Cloudflare Pages deploys automatically.
 
-## Games Subdomain
+## Guagua AI Arcade (`games.guagua-alvin.top`)
 
-The `/games/` directory and `scripts/build-games.py` are preserved intact for `https://games.guagua-alvin.top/`. Deploy worker updates with `cd ops && npx wrangler deploy`.
+The `/games/` directory powers **Guagua AI Arcade** (<https://games.guagua-alvin.top/>), served via `ops/worker-proxy.js`. Every game is a playable, single-file HTML5 Canvas mini-game built 1-shot by frontier AI models from the exact same prompt (starting with **Pixel Brick Breaker**).
+
+- Game catalog & metadata: `games/data/games.json`
+- Sandboxed single-file model builds: `games/builds/<game-id>/<model-id>.html`
+- Deploy worker updates (if `ops/worker-proxy.js` changes): `cd ops && npx wrangler deploy`

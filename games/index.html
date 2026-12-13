@@ -1,63 +1,243 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Free Online Games: Sudoku, 2048, Solitaire, FreeCell, Minesweeper | Guagua Games</title>
-<meta name="description" content="Free classic games in your browser: Sudoku with a daily puzzle, 2048, Minesweeper, and Klondike, FreeCell, Spider and Pyramid Solitaire. No download, no account, saved progress.">
-<meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
-<meta name="theme-color" content="#f7f5ed">
-<link rel="canonical" href="https://games.guagua-alvin.top/">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="assets/icon-192.png">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="assets/games.css">
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Guagua Games">
-<meta property="og:title" content="Free Online Games: Sudoku, 2048, Solitaire, FreeCell, Minesweeper | Guagua Games">
-<meta property="og:description" content="Free classic games in your browser: Sudoku with a daily puzzle, 2048, Minesweeper, and Klondike, FreeCell, Spider and Pyramid Solitaire. No download, no account, saved progress.">
-<meta property="og:url" content="https://games.guagua-alvin.top/">
-<meta property="og:image" content="https://games.guagua-alvin.top/assets/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["CollectionPage", "ItemList"], "name": "Guagua Games", "url": "https://games.guagua-alvin.top/", "description": "Free classic games in your browser: Sudoku with a daily puzzle, 2048, Minesweeper, and Klondike, FreeCell, Spider and Pyramid Solitaire. No download, no account, saved progress.", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Sudoku", "url": "https://games.guagua-alvin.top/sudoku"}, {"@type": "ListItem", "position": 2, "name": "2048", "url": "https://games.guagua-alvin.top/2048"}, {"@type": "ListItem", "position": 3, "name": "Minesweeper", "url": "https://games.guagua-alvin.top/minesweeper"}, {"@type": "ListItem", "position": 4, "name": "Klondike Solitaire", "url": "https://games.guagua-alvin.top/solitaire"}, {"@type": "ListItem", "position": 5, "name": "FreeCell", "url": "https://games.guagua-alvin.top/freecell"}, {"@type": "ListItem", "position": 6, "name": "Spider Solitaire", "url": "https://games.guagua-alvin.top/spider"}, {"@type": "ListItem", "position": 7, "name": "Pyramid Solitaire", "url": "https://games.guagua-alvin.top/pyramid"}, {"@type": "ListItem", "position": 8, "name": "Daily Sudoku", "url": "https://games.guagua-alvin.top/daily-sudoku"}]}</script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Guagua AI Arcade — Play 1-Shot Games Built by Frontier AI Models</title>
+  <meta name="description" content="Play retro pixel-art mini-games built in a single shot by Gemini 4 Neon, GPT-6.3 Astra, and Qwen4-Max from the exact same prompt. Switch models, play side by side, or vote blind.">
+  <meta name="author" content="Alvin Li">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#f7f5ed">
+  <link rel="canonical" href="https://games.guagua-alvin.top/">
+  <link rel="alternate" hreflang="en" href="https://games.guagua-alvin.top/">
+  <link rel="alternate" hreflang="x-default" href="https://games.guagua-alvin.top/">
+  <link rel="sitemap" type="application/xml" href="./sitemap.xml">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="preload" href="./data/games.json" as="fetch" crossorigin>
+  <link rel="stylesheet" href="./styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+  <meta property="og:site_name" content="Guagua AI Arcade">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Guagua AI Arcade — Play 1-Shot Games Built by Frontier AI Models">
+  <meta property="og:description" content="Play retro pixel-art Brick Breaker games built 1-shot by Gemini 4 Neon, GPT-6.3 Astra, and Qwen4-Max from the exact same prompt.">
+  <meta property="og:url" content="https://games.guagua-alvin.top/">
+  <meta property="og:image" content="https://games.guagua-alvin.top/assets/og.png">
+  <meta property="og:image:type" content="image/png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Guagua AI Arcade — Play 1-Shot Games Built by Frontier AI Models">
+  <meta name="twitter:description" content="Same prompt, different frontier LLMs. Play and compare 1-shot retro pixel-art games live in your browser.">
+  <meta name="twitter:image" content="https://games.guagua-alvin.top/assets/og.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://games.guagua-alvin.top/#website","url":"https://games.guagua-alvin.top/","name":"Guagua AI Arcade","description":"Playable 1-shot retro mini-games built by frontier AI models from identical prompts.","inLanguage":"en","isPartOf":{"@type":"WebSite","url":"https://guagua-alvin.top/","name":"Guagua Bench"}},{"@type":"VideoGame","@id":"https://games.guagua-alvin.top/#pixel-brick-breaker","name":"Pixel Brick Breaker — AI Model Showdown","url":"https://games.guagua-alvin.top/","genre":["Arcade","Breakout","Retro Pixel Art"],"playMode":"SinglePlayer","applicationCategory":"Game","operatingSystem":"Web Browser","description":"Play and compare single-shot HTML5 Canvas retro pixel-art Brick Breaker games generated by Gemini 4 Neon, GPT-6.3 Astra, and Qwen4-Max from one frozen prompt."},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are these Pixel Brick Breaker games really built by AI in a single shot?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every playable build on Guagua AI Arcade is a genuine, single-shot HTML5 Canvas file generated by its labeled model from the exact same prompt, with zero external game engines, sprite sheets, or audio files."}},{"@type":"Question","name":"How do I compare different AI models on the same game?","acceptedAnswer":{"@type":"Answer","text":"Use the Arcade Cabinet switcher at the top of the stage to jump instantly between Gemini 4 Neon, GPT-6.3 Astra, and Qwen4-Max, or toggle Side-by-Side mode to play them next to each other. You can also turn on Blind Play to hide model names before voting."}},{"@type":"Question","name":"Can I inspect the single-file HTML source code of each game?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click View Source on any model build to read and copy the complete standalone HTML5 Canvas and Web Audio source code."}}]}]}</script>
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a><header class="g-header"><a class="g-brand" href="./"><i aria-hidden="true">G</i><span>GUAGUA <b>GAMES</b></span></a><nav aria-label="Games"><a href="daily-sudoku">Daily</a><a href="sudoku">Sudoku</a><a href="2048">2048</a><a href="minesweeper">Minesweeper</a><a href="solitaire">Solitaire</a><a href="./">All games</a></nav></header>
-<main id="main">
-<h1>Classic games, nothing in the way.</h1>
-<p class="deck">Games you already know, built to load fast and stay out of your way. No download, no sign-up, and your game in progress is still there when you come back.</p>
-<div class="daily-cta"><div><b>Daily Sudoku</b><span>One puzzle a day, the same for everyone. Keep your streak going.</span></div><a href="daily-sudoku">Play today's puzzle →</a></div>
-<div class="hub"><a class="tile" href="sudoku"><div class="art"><svg viewBox="0 0 90 90" width="96" height="96" aria-hidden="true"><rect x="3" y="3" width="84" height="84" fill="#fff" stroke="#151712" stroke-width="3"/><path d="M31 3v84M59 3v84M3 31h84M3 59h84" stroke="#151712" stroke-width="2"/><g font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700" text-anchor="middle"><text x="17" y="24">5</text><text x="45" y="52" fill="#315f49">9</text><text x="73" y="24">2</text><text x="17" y="80">7</text><text x="73" y="80" fill="#315f49">4</text></g></svg></div><div class="txt"><b>Sudoku</b><span>Fill the grid so every row, column and box holds 1 to 9. Four levels with notes and hints.</span><br><em>Play Sudoku →</em></div></a><a class="tile" href="2048"><div class="art"><svg viewBox="0 0 90 90" width="96" height="96" aria-hidden="true"><rect x="2" y="2" width="86" height="86" rx="8" fill="#c9c6b8"/><rect x="6" y="6" width="36" height="36" rx="5" fill="#eeeadf"/><text x="24" y="30" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="17" fill="#151712">2</text><rect x="48" y="6" width="36" height="36" rx="5" fill="#cfe3c4"/><text x="66" y="30" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="17" fill="#151712">8</text><rect x="6" y="48" width="36" height="36" rx="5" fill="#d5ff66"/><text x="24" y="72" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="13" fill="#151712">128</text><rect x="48" y="48" width="36" height="36" rx="5" fill="#151712"/><text x="66" y="72" text-anchor="middle" font-family="Inter,system-ui,sans-serif" font-weight="800" font-size="11" fill="#d5ff66">2048</text></svg></div><div class="txt"><b>2048</b><span>Slide and merge tiles to reach 2048. Quick rounds, arrow keys or swipe.</span><br><em>Play 2048 →</em></div></a><a class="tile" href="minesweeper"><div class="art"><svg viewBox="0 0 90 90" width="96" height="96" aria-hidden="true"><g fill="#b9c8bb"><rect x="3" y="3" width="26" height="26" rx="3"/><rect x="32" y="3" width="26" height="26" rx="3"/><rect x="3" y="32" width="26" height="26" rx="3"/><rect x="61" y="61" width="26" height="26" rx="3"/></g><g fill="#fff" stroke="#d9d7cd"><rect x="61" y="3" width="26" height="26" rx="3"/><rect x="32" y="32" width="26" height="26" rx="3"/><rect x="61" y="32" width="26" height="26" rx="3"/><rect x="3" y="61" width="26" height="26" rx="3"/><rect x="32" y="61" width="26" height="26" rx="3"/></g><g font-family="ui-monospace,monospace" font-size="17" font-weight="800" text-anchor="middle"><text x="45" y="51" fill="#1f5fbf">1</text><text x="74" y="51" fill="#2a7a45">2</text><text x="45" y="80" fill="#c33c22">3</text><text x="16" y="22" fill="#d9532b">⚑</text></g></svg></div><div class="txt"><b>Minesweeper</b><span>Clear the board without touching a mine. Classic sizes, safe first click, touch-friendly flags.</span><br><em>Play Minesweeper →</em></div></a><a class="tile" href="solitaire"><div class="art"><svg viewBox="0 0 100 90" width="106" height="96" aria-hidden="true"><g stroke="#9aa39a" fill="#fff"><rect x="8" y="14" width="44" height="62" rx="5" transform="rotate(-10 30 45)"/><rect x="28" y="12" width="44" height="62" rx="5"/><rect x="48" y="14" width="44" height="62" rx="5" transform="rotate(10 70 45)"/></g><g font-family="Georgia,serif" font-weight="700" text-anchor="middle"><text x="50" y="52" font-size="26" fill="#c22d18">♥</text><text x="80" y="34" font-size="13" fill="#151712">K</text><text x="19" y="36" font-size="13" fill="#151712">A</text></g></svg></div><div class="txt"><b>Klondike Solitaire</b><span>Build four suits from Ace to King. Draw 1 or Draw 3, tap or drag, unlimited undo.</span><br><em>Play Klondike Solitaire →</em></div></a><a class="tile" href="freecell"><div class="art"><svg viewBox="0 0 110 90" width="116" height="96" aria-hidden="true"><g fill="none" stroke="#315f49" stroke-dasharray="4 3" stroke-width="2"><rect x="4" y="8" width="22" height="30" rx="3"/><rect x="30" y="8" width="22" height="30" rx="3"/></g><g stroke="#9aa39a" fill="#fff"><rect x="58" y="8" width="22" height="30" rx="3"/><rect x="84" y="8" width="22" height="30" rx="3"/><rect x="20" y="46" width="22" height="30" rx="3"/><rect x="20" y="56" width="22" height="30" rx="3"/><rect x="62" y="46" width="22" height="30" rx="3"/><rect x="62" y="56" width="22" height="30" rx="3"/></g><g font-family="Georgia,serif" font-weight="700" font-size="13"><text x="62" y="22" fill="#151712">A♠</text><text x="88" y="22" fill="#c22d18">A♥</text><text x="23" y="70" fill="#c22d18">7♦</text><text x="65" y="70" fill="#151712">9♣</text></g></svg></div><div class="txt"><b>FreeCell</b><span>All cards face up, four free cells, numbered deals. Nearly every game can be won.</span><br><em>Play FreeCell →</em></div></a><a class="tile" href="spider"><div class="art"><svg viewBox="0 0 110 90" width="116" height="96" aria-hidden="true"><g stroke="#9aa39a" fill="#fff"><rect x="6" y="10" width="18" height="26" rx="3"/><rect x="6" y="22" width="18" height="26" rx="3"/><rect x="6" y="34" width="18" height="26" rx="3"/><rect x="26" y="10" width="18" height="26" rx="3"/><rect x="26" y="22" width="18" height="26" rx="3"/><rect x="26" y="34" width="18" height="26" rx="3"/><rect x="46" y="10" width="18" height="26" rx="3"/><rect x="46" y="22" width="18" height="26" rx="3"/><rect x="46" y="34" width="18" height="26" rx="3"/><rect x="66" y="10" width="18" height="26" rx="3"/><rect x="66" y="22" width="18" height="26" rx="3"/><rect x="66" y="34" width="18" height="26" rx="3"/><rect x="86" y="10" width="18" height="26" rx="3"/><rect x="86" y="22" width="18" height="26" rx="3"/><rect x="86" y="34" width="18" height="26" rx="3"/></g><g font-family="Georgia,serif" font-weight="700" font-size="11" fill="#151712"><text x="8" y="45">K♠</text><text x="28" y="45">Q♠</text><text x="48" y="45">J♠</text><text x="68" y="45">10♠</text><text x="88" y="45">9♠</text></g><text x="55" y="80" text-anchor="middle" font-family="Georgia,serif" font-size="22" fill="#151712">♠</text></svg></div><div class="txt"><b>Spider Solitaire</b><span>Build eight King-to-Ace runs. Choose 1, 2 or 4 suits for easy to expert play.</span><br><em>Play Spider Solitaire →</em></div></a><a class="tile" href="pyramid"><div class="art"><svg viewBox="0 0 110 90" width="116" height="96" aria-hidden="true"><g stroke="#9aa39a" fill="#fff"><rect x="46" y="6" width="18" height="26" rx="3"/><rect x="35" y="26" width="18" height="26" rx="3"/><rect x="57" y="26" width="18" height="26" rx="3"/><rect x="24" y="46" width="18" height="26" rx="3"/><rect x="46" y="46" width="18" height="26" rx="3"/><rect x="68" y="46" width="18" height="26" rx="3"/><rect x="13" y="66" width="18" height="26" rx="3"/><rect x="35" y="66" width="18" height="26" rx="3"/><rect x="57" y="66" width="18" height="26" rx="3"/><rect x="79" y="66" width="18" height="26" rx="3"/></g><g font-family="Georgia,serif" font-weight="700" font-size="10"><text x="16" y="80" fill="#151712">7♠</text><text x="38" y="80" fill="#c22d18">6♥</text><text x="82" y="80" fill="#151712">K♣</text></g></svg></div><div class="txt"><b>Pyramid Solitaire</b><span>Pair cards that add up to 13 to clear the pyramid. Quick to learn, hard to win.</span><br><em>Play Pyramid Solitaire →</em></div></a></div>
-<p class="hub-more"><strong>Sudoku by difficulty:</strong> <a href="easy-sudoku">Easy Sudoku</a><a href="medium-sudoku">Medium Sudoku</a><a href="hard-sudoku">Hard Sudoku</a><a href="expert-sudoku">Expert Sudoku</a><a href="printable-sudoku">Printable Sudoku</a></p>
-<article class="article">
-<h2>What you get</h2>
-<ul>
-<li><strong>Proper rules.</strong> Every Sudoku has exactly one solution. Minesweeper's first click is always safe. FreeCell uses the classic numbered deals. Klondike, Spider and Pyramid follow the standard rules.</li>
-<li><strong>Sudoku on paper too.</strong> <a href="printable-sudoku">Printable Sudoku</a> makes sheets of one to six puzzles with answer pages.</li>
-<li><strong>Works on a phone.</strong> Touch targets are sized for fingers: a number pad for Sudoku, long-press and a flag mode for Minesweeper, tap-to-move and drag for the card games.</li>
-<li><strong>Keyboard support.</strong> Arrow keys and number keys in Sudoku, arrow keys and <kbd>F</kbd> in Minesweeper, <kbd>Ctrl</kbd>+<kbd>Z</kbd> to undo everywhere.</li>
-<li><strong>Saved on your device.</strong> Progress, streaks and best times are kept in your browser's local storage. Nothing about your play is sent to a server.</li>
-<li><strong>A guide under every game.</strong> Each page explains the rules and the techniques that actually improve your results.</li>
-</ul>
-<h2>Which game should I play?</h2>
-<div class="tw"><table><thead><tr><th>Game</th><th>Typical length</th><th>Luck</th><th>Good for</th></tr></thead><tbody>
-<tr><td><a href="sudoku">Sudoku</a></td><td>5 to 30 minutes</td><td>None: pure logic</td><td>Calm, focused thinking</td></tr>
-<tr><td><a href="daily-sudoku">Daily Sudoku</a></td><td>5 to 30 minutes</td><td>None</td><td>A daily habit and comparing times with friends</td></tr>
-<tr><td><a href="2048">2048</a></td><td>3 to 15 minutes</td><td>A little: where new tiles appear</td><td>Short breaks, one more game</td></tr>
-<tr><td><a href="minesweeper">Minesweeper</a></td><td>1 to 5 minutes</td><td>Some: occasional forced guesses</td><td>Quick rounds and beating your best time</td></tr>
-<tr><td><a href="freecell">FreeCell</a></td><td>5 to 15 minutes</td><td>Very little: almost every deal can be won</td><td>Planning ahead with nothing hidden</td></tr>
-<tr><td><a href="solitaire">Klondike Solitaire</a></td><td>5 to 10 minutes</td><td>A lot: not every deal can be won</td><td>Relaxed play with a few real decisions</td></tr>
-<tr><td><a href="spider">Spider Solitaire</a></td><td>10 to 30 minutes</td><td>Moderate, more with 4 suits</td><td>Long sessions with adjustable difficulty</td></tr>
-<tr><td><a href="pyramid">Pyramid Solitaire</a></td><td>3 to 8 minutes</td><td>A lot: many deals cannot be cleared</td><td>Quick games with simple arithmetic</td></tr>
-</tbody></table></div>
-<h2>About these games</h2>
-<p>Guagua Games is a small independent project by Alvin Li, who also maintains the developer tools at <a href="https://guagua-alvin.top/">guagua-alvin.top</a>. The games are written from scratch in plain JavaScript with no game engine, so each page loads quickly even on a slow connection. New games are added one at a time, when each is finished properly.</p>
-<p class="note">Last updated November 17, 2026. Questions or bug reports: <a href="https://guagua-alvin.top/contact">contact</a>. See the <a href="https://guagua-alvin.top/privacy">privacy policy</a> for how advertising and local storage work on this site.</p>
-</article>
-</main>
-<footer class="g-footer"><span>Guagua Games · free browser games by Alvin Li. No download, no account.</span><div><a href="./">All games</a><a href="https://guagua-alvin.top/">Developer tools</a><a href="https://guagua-alvin.top/about">About</a><a href="https://guagua-alvin.top/contact">Contact</a><a href="https://guagua-alvin.top/privacy">Privacy</a><a href="https://guagua-alvin.top/terms">Terms</a><a href="https://guagua-alvin.top/cookies">Cookies</a></div></footer>
+  <a class="skip-link" href="#arcade">Skip to playable arcade</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="./" aria-label="Guagua AI Arcade home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>AI ARCADE</b></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="#arcade" class="active">Play Arcade</a>
+        <a href="#prompt-section">Prompt</a>
+        <a href="#capture-log">Capture Log</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://guagua-alvin.top/" class="nav-pill">Guagua Bench ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div>
+          <p class="eyebrow"><span></span> Live AI-Built Mini-Games · Single-Shot HTML5 Sandboxes</p>
+          <h1 id="hero-title">One game prompt.<br><em>Play every AI model's version.</em></h1>
+          <p class="hero-intro">Instead of reading abstract coding scores, <strong>grab the paddle and play</strong>. Every mini-game below was generated in a single turn by a frontier LLM — <strong>Gemini 4 Neon</strong>, <strong>GPT-6.3 Astra</strong>, and <strong>Qwen4-Max</strong> — using the exact same prompt with zero external assets.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#arcade">Play Pixel Brick Breaker ↓</a>
+            <a class="btn" href="#capture-log">Compare Telemetry</a>
+            <a class="btn" href="https://guagua-alvin.top/">Main Visual Benchmarks ↗</a>
+          </div>
+        </div>
+        <div class="hero-stamp" aria-hidden="true">
+          <span>GAME 01</span>
+          <strong>8-BIT</strong>
+          <small>100% REAL 1-SHOTS</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="game-ribbon" aria-label="Select AI game challenge">
+      <div class="game-ribbon-inner">
+        <div class="game-pills" id="game-pills">
+          <button type="button" class="game-pill active"><span class="pill-num">01</span><span>Pixel Brick Breaker</span></button>
+          <span class="game-pill upcoming">02 · Pixel Snake (Next)</span>
+          <span class="game-pill upcoming">03 · Retro Space Shooter (Next)</span>
+        </div>
+        <span class="ribbon-note">Click inside any cabinet · Mouse / Touch / A-D / Arrows / Space</span>
+      </div>
+    </section>
+
+    <section class="arcade-section" id="arcade" aria-labelledby="arcade-title">
+      <div class="arcade-top">
+        <div>
+          <p class="section-kicker" id="arcade-kicker">GAME 01 · Retro Pixel-Art Breakout · HTML5 Canvas + 8-Bit Web Audio</p>
+          <h2 id="arcade-title">Pixel Brick Breaker — Frontier Model Showdown</h2>
+          <p class="arcade-subtitle" id="arcade-subtitle">Each model received the identical single-shot prompt to design a crisp retro pixel-art Brick Breaker game with multi-row destructible bricks, power-up drops, shatter particles, and 8-bit Web Audio SFX. Switch cabinets below or compare them side by side.</p>
+        </div>
+        <div class="arcade-controls">
+          <div class="view-toggle" role="group" aria-label="Arcade view mode">
+            <button type="button" data-view-mode="cabinet" class="active">Arcade Cabinet</button>
+            <button type="button" data-view-mode="grid">Side-by-Side</button>
+          </div>
+          <button type="button" class="control-btn" id="blind-play-btn">🙈 Blind Play</button>
+        </div>
+      </div>
+
+      <div class="blind-banner" id="blind-banner" hidden>
+        <span><strong>Blind Play Active:</strong> Model names and source code are hidden and tab order is shuffled. Play each cabinet and vote for the best game feel, then reveal who built it.</span>
+        <button type="button" class="btn btn-sm btn-primary" id="reveal-blind-btn">Reveal Models</button>
+      </div>
+
+      <!-- Arcade Cabinet (Single Large Playable Stage) -->
+      <div class="cabinet-wrap" id="cabinet-wrap">
+        <div class="cabinet-bar">
+          <div class="model-switcher" id="model-switcher" role="tablist" aria-label="Choose AI model build"></div>
+          <div class="cabinet-actions">
+            <button type="button" class="cab-btn" id="restart-active-btn">↻ Restart</button>
+            <button type="button" class="cab-btn" id="vote-active-btn">☆ Vote Favorite</button>
+            <button type="button" class="cab-btn" id="fullscreen-active-btn">⛶ Fullscreen</button>
+            <button type="button" class="cab-btn" id="source-active-btn">&lt;/&gt; View Source</button>
+          </div>
+        </div>
+        <div class="cabinet-stage" id="cabinet-stage">
+          <iframe id="cabinet-iframe" title="Playable AI-built Pixel Brick Breaker" sandbox="allow-scripts" allow="fullscreen"></iframe>
+        </div>
+        <div class="cabinet-footer">
+          <div class="telemetry-pills" id="cabinet-telemetry">
+            <span class="t-pill real">1-Shot Capture</span>
+          </div>
+          <span class="controls-hint">Controls: Mouse / Touch drag · ← → or A / D · Space to launch</span>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Multi-Column View -->
+      <div class="sbs-grid" id="sbs-grid" hidden></div>
+
+      <!-- Exact Shared Prompt -->
+      <div class="prompt-card" id="prompt-section">
+        <div class="prompt-head">
+          <span class="prompt-label"><span class="prompt-dot"></span> Exact Shared Prompt (Frozen for Every Model)</span>
+          <button type="button" class="btn btn-sm" id="copy-prompt-btn">Copy Prompt</button>
+        </div>
+        <p class="prompt-body" id="prompt-body">Create a complete, playable retro pixel-art Brick Breaker (Breakout / Arkanoid) arcade game in a single self-contained HTML file using HTML5 Canvas. Features required: authentic crisp pixel-art visuals (pixelated bricks with cracks/highlights, retro paddle, glowing pixel ball, CRT/arcade atmosphere), smooth mouse/touch and keyboard (Arrow/A/D) controls, multi-row destructible brick levels with power-up drops (e.g. wide paddle, multi-ball, slow or laser), Web Audio API retro 8-bit sound effects (only initialized after user interaction), particle shatter bursts, score/lives/level HUD, clean start screen with click/Space to start, and game-over/restart loop. Zero external libraries, fonts, or image URLs. Guard any localStorage access with try/catch and clamp requestAnimationFrame dt &gt;= 0. Fit cleanly inside any responsive iframe viewport (width: 100%; height: 100%; overflow: hidden).</p>
+      </div>
+    </section>
+
+    <section class="info-section" id="capture-log" aria-label="Capture telemetry and FAQ">
+      <div class="info-grid">
+        <div class="panel-box">
+          <h3>Game 01 Real 1-Shot Capture Log</h3>
+          <p>Objective build metadata recorded when each model generated its standalone HTML5 Canvas game from the prompt above. No synthetic scores — play each build yourself and judge collision physics, pixel art craft, sound design, and pacing.</p>
+          <div class="table-wrap">
+            <table class="capture-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>Provider</th>
+                  <th>Build Style</th>
+                  <th>Lines</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="capture-table-body">
+                <tr>
+                  <td><strong>Gemini 4 Neon</strong></td>
+                  <td>Google</td>
+                  <td>320×200 widescreen CRT · 4 pixel stages · twin lasers, 3× ball, riveted armor</td>
+                  <td class="mono">1005</td>
+                  <td><span class="badge-real">1-Shot</span></td>
+                </tr>
+                <tr>
+                  <td><strong>GPT-6.3 Astra</strong></td>
+                  <td>OpenAI</td>
+                  <td>360×480 vertical arcade cabinet · 5×7 hex pixel font · glowing trails &amp; combos</td>
+                  <td class="mono">381</td>
+                  <td><span class="badge-real">1-Shot</span></td>
+                </tr>
+                <tr>
+                  <td><strong>Qwen4-Max</strong></td>
+                  <td>Alibaba</td>
+                  <td>240×320 NES-scale pixel buffer · CRT scanlines &amp; vignette · power-up drops</td>
+                  <td class="mono">486</td>
+                  <td><span class="badge-real">1-Shot</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel-box" id="faq">
+          <h3>Frequently Asked Questions</h3>
+          <p>How Guagua AI Arcade captures, sandboxes, and compares AI-generated mini-games.</p>
+          <div class="faq-list">
+            <details class="faq-item" open>
+              <summary>Are these games unedited single-shot AI outputs?</summary>
+              <p>Yes. Every game runs the standalone HTML file returned by its labeled frontier model from the exact prompt shown above, using zero external libraries, images, or sound files.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Are the game sandboxes safe to play?</summary>
+              <p>Each build executes inside a restricted <code>&lt;iframe sandbox="allow-scripts"&gt;</code> with a strict Content Security Policy blocking network exfiltration and parent-page access.</p>
+            </details>
+            <details class="faq-item">
+              <summary>How does Blind Play work?</summary>
+              <p>Click <strong>Blind Play</strong> to shuffle the cabinets and mask model names and source code. Play each version back-to-back, pick your favorite, and then click <strong>Reveal Models</strong>.</p>
+            </details>
+            <details class="faq-item">
+              <summary>Want more visual LLM comparisons?</summary>
+              <p>Visit <a href="https://guagua-alvin.top/" style="text-decoration:underline;font-weight:700;">Guagua Bench</a> to compare 14 frontier models across 38 live sandboxes (Pelican Riding a Bicycle 2D, Spinning Hexagon Physics, Arcade, and UI Craft).</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="source-modal" hidden role="dialog" aria-modal="true" aria-labelledby="source-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="source-modal-title">Source Code</h3>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-sm" id="copy-source-btn">Copy HTML</button>
+          <button type="button" class="btn btn-sm btn-primary" id="close-source-modal">Close ✕</button>
+        </div>
+      </div>
+      <pre class="modal-code"><code id="source-modal-code"></code></pre>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>GUAGUA AI ARCADE</strong> · Playable 1-shot AI mini-games by Alvin Li.
+      </div>
+      <div class="footer-links">
+        <a href="https://guagua-alvin.top/">Guagua Bench</a>
+        <a href="https://guagua-alvin.top/pelican-bicycle">Pelican 2D</a>
+        <a href="https://guagua-alvin.top/compare/">1v1 Compare</a>
+        <a href="https://guagua-alvin.top/methodology">Methodology</a>
+        <a href="https://guagua-alvin.top/privacy">Privacy</a>
+        <a href="https://guagua-alvin.top/terms">Terms</a>
+        <a href="https://guagua-alvin.top/contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
 </body>
 </html>

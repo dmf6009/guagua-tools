@@ -241,6 +241,7 @@ def render_header(active_path: str) -> str:
         ("/ui-dashboard", "UI Craft"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
+        ("https://games.guagua-alvin.top/", "AI Games ↗"),
         ("/methodology", "Method"),
     ]
     nav_html = "\n        ".join(
@@ -306,6 +307,7 @@ def render_footer() -> str:
         <a href="/ui-dashboard">UI Craft</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">AI Games Arcade</a>
         <a href="/methodology">Methodology</a>
         <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
         <a href="/sitemap.xml">Sitemap</a>
