@@ -72,7 +72,7 @@
           "name": "Claude Opus 5.5",
           "provider": "Anthropic",
           "badge": "Featured Build",
-          "file": "./builds/pixel-ore-spirits/claude-opus-5-5.html",
+          "file": "./builds/pixel-ore-spirits/claude-opus-5-5.html?v=en1",
           "codeLines": 711,
           "latencySec": null,
           "capturedAt": "2026-12-13",
