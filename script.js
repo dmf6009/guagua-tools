@@ -18,7 +18,84 @@
   }
 
   const arenaRoot = document.querySelector("[data-arena]");
-  if (!arenaRoot) return;
+
+  // Support Inspect modal & Restart on static Model Profile / Compare pages
+  const modalBackdrop = document.querySelector("#inspect-modal");
+  const modalTitle = document.querySelector("#modal-title");
+  const modalMeta = document.querySelector("#modal-meta");
+  const modalFrame = document.querySelector("#modal-frame");
+  const modalCode = document.querySelector("#modal-code");
+  const modalNotes = document.querySelector("#modal-notes");
+  const modalFileLabel = document.querySelector("#modal-file-label");
+  const modalCloseBtn = document.querySelector("#modal-close-btn");
+  const modalRestartBtn = document.querySelector("#modal-restart-btn");
+  const modalCopyBtn = document.querySelector("#modal-copy-btn");
+  const staticSourceCache = new Map();
+
+  function reloadFrame(frame) {
+    const base = frame?.dataset?.src;
+    if (!base) return;
+    frame.src = `${base}?t=${Date.now()}`;
+  }
+
+  function closeStaticModal() {
+    if (!modalBackdrop) return;
+    modalBackdrop.hidden = true;
+    if (modalFrame) modalFrame.src = "about:blank";
+    document.body.style.overflow = "";
+  }
+
+  if (!arenaRoot) {
+    document.querySelectorAll("[data-static-card]").forEach((card) => {
+      const frame = card.querySelector("iframe.stage-frame");
+      card.querySelector('[data-action="restart"]')?.addEventListener("click", () => {
+        reloadFrame(frame);
+      });
+      card.querySelector('[data-action="inspect"]')?.addEventListener("click", async () => {
+        if (!modalBackdrop) return;
+        const file = card.dataset.file || "";
+        modalTitle.textContent = card.dataset.title || "Inspect Output";
+        modalMeta.textContent = card.dataset.meta || "";
+        modalFileLabel.textContent = file;
+        modalNotes.textContent = card.dataset.note || "";
+        modalFrame.dataset.src = file;
+        modalFrame.src = file;
+        modalCode.textContent = "Loading standalone HTML source…";
+        modalBackdrop.hidden = false;
+        document.body.style.overflow = "hidden";
+        try {
+          let txt = staticSourceCache.get(file);
+          if (!txt) {
+            const res = await fetch(file);
+            txt = await res.text();
+            staticSourceCache.set(file, txt);
+          }
+          modalCode.textContent = txt;
+        } catch {
+          modalCode.textContent = "Unable to load source file.";
+        }
+      });
+    });
+    modalCloseBtn?.addEventListener("click", closeStaticModal);
+    modalBackdrop?.addEventListener("click", (e) => {
+      if (e.target === modalBackdrop) closeStaticModal();
+    });
+    modalRestartBtn?.addEventListener("click", () => reloadFrame(modalFrame));
+    modalCopyBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(modalCode.textContent || "");
+        const prev = modalCopyBtn.textContent;
+        modalCopyBtn.textContent = "✓ Copied";
+        setTimeout(() => { modalCopyBtn.textContent = prev; }, 1600);
+      } catch {
+        // ignore
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modalBackdrop && !modalBackdrop.hidden) closeStaticModal();
+    });
+    return;
+  }
 
   const fixedSuiteId = arenaRoot.dataset.suite || "";
   const isHome = arenaRoot.dataset.mode === "home";
@@ -89,12 +166,7 @@
     });
   }
 
-  function reloadFrame(frame) {
-    const base = frame.dataset.src;
-    if (!base) return;
-    frame.src = `${base}?t=${Date.now()}`;
-  }
-
+  // Modal references already queried above
   // DOM references
   const tabsWrap = document.querySelector("#suite-tabs");
   const permalinkEl = document.querySelector("#suite-permalink");
@@ -116,18 +188,6 @@
   const blindBtn = document.querySelector("#blind-mode-btn");
   const revealBtn = document.querySelector("#reveal-blind-btn");
   const layoutBtns = [...document.querySelectorAll("[data-layout]")];
-
-  // Modal references
-  const modalBackdrop = document.querySelector("#inspect-modal");
-  const modalTitle = document.querySelector("#modal-title");
-  const modalMeta = document.querySelector("#modal-meta");
-  const modalFrame = document.querySelector("#modal-frame");
-  const modalCode = document.querySelector("#modal-code");
-  const modalNotes = document.querySelector("#modal-notes");
-  const modalFileLabel = document.querySelector("#modal-file-label");
-  const modalCloseBtn = document.querySelector("#modal-close-btn");
-  const modalRestartBtn = document.querySelector("#modal-restart-btn");
-  const modalCopyBtn = document.querySelector("#modal-copy-btn");
 
   function renderTabs() {
     if (!tabsWrap || !state.data) return;
@@ -320,6 +380,22 @@
           )
           .join("");
 
+        const profileIds = new Set([
+          "claude-opus-5-5",
+          "gpt-6-3-astra",
+          "gemini-4-neon",
+          "gpt-6-2-astra",
+          "gpt-6-2-sol",
+          "gemini-4-argon",
+          "qwen4-max",
+          "deepseek-v4-1-flash",
+          "glm-5-4",
+        ]);
+        const nameHtml =
+          !state.blind && profileIds.has(model.id)
+            ? `<a class="model-name-link" href="/models/${escapeHtml(model.id)}">${escapeHtml(displayName)}</a>`
+            : escapeHtml(displayName);
+
         return `<article class="model-card${isVoted ? " voted" : ""}" data-model-id="${escapeHtml(model.id)}">
           <div class="model-card-head">
             <div class="model-identity">
@@ -327,7 +403,7 @@
                 <span class="provider-dot" style="background:${dotColor}"></span>
                 <span>${escapeHtml(displayProvider)}</span>
               </div>
-              <h3 class="model-name">${escapeHtml(displayName)}</h3>
+              <h3 class="model-name">${nameHtml}</h3>
             </div>
             <div class="model-badges">
               <span class="badge">${escapeHtml(model.tech)}</span>

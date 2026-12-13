@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Generate SEO-optimized static HTML pages, JSON-LD, sitemap.xml, and llms.txt
-from data/benchmarks.json. Run after editing data/benchmarks.json:
+"""Generate SEO-optimized static HTML pages (home, 4 suites, /models/*, /compare/*),
+JSON-LD structured data, sitemap.xml, and llms.txt from data/benchmarks.json.
+Run after editing data/benchmarks.json:
     python3 scripts/sync-seo.py
 """
 from __future__ import annotations
@@ -13,6 +14,17 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://guagua-alvin.top"
 OG_IMAGE = f"{SITE_URL}/assets/og-card.png"
 ADSENSE_CLIENT = "ca-pub-3191558815455000"
+
+COMPARE_MATCHUPS = [
+    ("claude-opus-5-5", "gpt-6-3-astra", "Anthropic vs OpenAI flagship showdown across all 4 visual benchmarks."),
+    ("claude-opus-5-5", "gemini-4-neon", "Anthropic Claude Opus 5.5 vs Google Gemini 4 Neon across 3 shared suites."),
+    ("gpt-6-3-astra", "gemini-4-neon", "OpenAI GPT-6.3 Astra vs Google Gemini 4 Neon side by side in live sandboxes."),
+    ("gpt-6-3-astra", "gpt-6-2-astra", "Generational OpenAI comparison: GPT-6.3 Astra vs GPT-6.2 Astra across 4 suites."),
+    ("claude-opus-5-5", "qwen4-max", "Claude Opus 5.5 vs Alibaba Qwen4-Max across animation, physics, arcade, and UI."),
+    ("qwen4-max", "deepseek-v4-1-flash", "Alibaba Qwen4-Max vs DeepSeek-V4.1-Flash across all 4 coding suites."),
+    ("gemini-4-argon", "claude-opus-5-5", "Google Gemini 4 Argon vs Claude Opus 5.5 across all 4 visual coding challenges."),
+    ("glm-5-4", "qwen4-max", "Z.ai GLM-5.4 Loop Transformer vs Alibaba Qwen4-Max across 3 shared suites."),
+]
 
 SUITE_SEO = {
     "pelican-bicycle": {
@@ -28,19 +40,19 @@ SUITE_SEO = {
         "faqs": [
             (
                 "What is the Pelican Riding a Bicycle LLM benchmark?",
-                "Popularized by Simon Willison as a quick SVG drawing test for language models, the Pelican Riding a Bicycle challenge tests whether an LLM truly understands 2D spatial composition. Guagua Bench extends it into a full 2D animation prompt requiring rotating spoked wheels, crank-to-leg kinematics, recognizable pelican anatomy, and coastal parallax motion in one self-contained HTML file."
+                "Popularized by Simon Willison as a quick SVG drawing test for language models, the Pelican Riding a Bicycle challenge tests whether an LLM truly understands 2D spatial composition. Guagua Bench extends it into a full 2D animation prompt requiring rotating spoked wheels, crank-to-leg kinematics, recognizable pelican anatomy, and coastal parallax motion in one self-contained HTML file.",
             ),
             (
                 "Are these Pelican 2D animations real model outputs?",
-                "Yes. All 14 sandboxes on this page are genuine, unedited single-shot (1-Shot) HTML outputs captured from Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3."
+                "Yes. All 14 sandboxes on this page are genuine, unedited single-shot (1-Shot) HTML outputs captured from Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3.",
             ),
             (
                 "How does Blind Mode work in Guagua Bench?",
-                "Clicking Blind Mode hides every model name, provider badge, and source path while shuffling the comparison grid. You can watch all animations simultaneously, vote for your favorite output without brand bias, and then click Reveal Models."
+                "Clicking Blind Mode hides every model name, provider badge, and source path while shuffling the comparison grid. You can watch all animations simultaneously, vote for your favorite output without brand bias, and then click Reveal Models.",
             ),
             (
                 "Can I inspect the exact HTML, SVG, and Canvas source code?",
-                "Yes. Every card includes an Inspect button that opens an enlarged live sandbox alongside the complete standalone HTML file returned by the model with one-click copy."
+                "Yes. Every card includes an Inspect button that opens an enlarged live sandbox alongside the complete standalone HTML file returned by the model with one-click copy.",
             ),
         ],
     },
@@ -53,19 +65,19 @@ SUITE_SEO = {
         "next_href": "/one-shot-arcade",
         "next_label": "Next Suite: One-Shot Arcade →",
         "table_heading": "8-Model Spinning Hexagon Real 1-Shot Capture Log",
-        "table_intro": "Unedited first-try HTML5 Canvas physics simulations captured on December 12, 2026 with objective line count and generation latency.",
+        "table_intro": "Unedited first-try HTML5 Canvas physics simulations captured in December 2026 with objective line count and generation latency.",
         "faqs": [
             (
                 "Why is the bouncing ball in a spinning hexagon a classic LLM benchmark?",
-                "Because it tests real 2D math rather than memorized boilerplate. A model must compute rotating polygon edge normals, calculate wall surface velocity from angular speed, resolve elastic restitution, and prevent tunneling through moving boundaries."
+                "Because it tests real 2D math rather than memorized boilerplate. A model must compute rotating polygon edge normals, calculate wall surface velocity from angular speed, resolve elastic restitution, and prevent tunneling through moving boundaries.",
             ),
             (
                 "Can I interact with the physics simulations directly?",
-                "Yes. Click anywhere inside any sandboxed hexagon canvas to spawn additional balls and test whether multi-ball collisions and wall containment remain stable."
+                "Yes. Click anywhere inside any sandboxed hexagon canvas to spawn additional balls and test whether multi-ball collisions and wall containment remain stable.",
             ),
             (
                 "What failure modes commonly appear in weaker models?",
-                "Common failures include balls clipping outside the rotating hexagon corners, walls failing to impart tangential spin/friction, energy explosion that shoots balls off-screen, or jittering balls stuck inside edges."
+                "Common failures include balls clipping outside the rotating hexagon corners, walls failing to impart tangential spin/friction, energy explosion that shoots balls off-screen, or jittering balls stuck inside edges.",
             ),
         ],
     },
@@ -78,19 +90,19 @@ SUITE_SEO = {
         "next_href": "/ui-dashboard",
         "next_label": "Next Suite: Interactive UI Craft →",
         "table_heading": "8-Model One-Shot Arcade Real Capture Log",
-        "table_intro": "Every game below is an unedited single-shot HTML5 Canvas output captured on December 12, 2026—click any card to play live.",
+        "table_intro": "Every game below is a single-shot HTML5 Canvas output captured in December 2026—click any card to play live.",
         "faqs": [
             (
                 "How do I play the games inside the comparison grid?",
-                "Click directly inside any sandboxed canvas to take over from the built-in attract-mode AI. You can also click Inspect to play in a larger modal view or study the complete game loop code."
+                "Click directly inside any sandboxed canvas to take over from the built-in attract-mode AI. You can also click Inspect to play in a larger modal view or study the complete game loop code.",
             ),
             (
                 "Why test LLMs on one-shot playable games?",
-                "A working game requires tight coordination across rendering, delta-time physics, collision rules, input handling, and state resets—all inside a single self-contained file with zero external assets."
+                "A working game requires tight coordination across rendering, delta-time physics, collision rules, input handling, and state resets—all inside a single self-contained file with zero external assets.",
             ),
             (
                 "Are the game sandboxes safe to run in my browser?",
-                "Yes. Each game runs in a restricted iframe with sandbox=\"allow-scripts\" and a strict Content Security Policy blocking network exfiltration and parent-page access."
+                'Yes. Each game runs in a restricted iframe with sandbox="allow-scripts" and a strict Content Security Policy blocking network exfiltration and parent-page access.',
             ),
         ],
     },
@@ -103,19 +115,19 @@ SUITE_SEO = {
         "next_href": "/pelican-bicycle",
         "next_label": "Back to Flagship: Pelican 2D →",
         "table_heading": "8-Model Interactive UI Real 1-Shot Capture Log",
-        "table_intro": "Unedited first-try zero-framework web widgets generated on December 12, 2026—from wave synthesizers and acoustic engines to focus timers and harmonographs.",
+        "table_intro": "Unedited first-try zero-framework web widgets generated in December 2026—from wave synthesizers and climate controls to focus timers and harmonographs.",
         "faqs": [
             (
                 "Why disallow CSS frameworks like Tailwind or Bootstrap in this UI benchmark?",
-                "Requiring single-file vanilla HTML, CSS, and JavaScript isolates a model's genuine visual judgment—spacing scale, contrast ratio, layout responsiveness, and micro-interaction craft—without hiding behind external theme defaults."
+                "Requiring single-file vanilla HTML, CSS, and JavaScript isolates a model's genuine visual judgment—spacing scale, contrast ratio, layout responsiveness, and micro-interaction craft—without hiding behind external theme defaults.",
             ),
             (
                 "What makes a good UI output on this benchmark?",
-                "Strong outputs exhibit clear typographic hierarchy, high contrast legibility, genuinely functional controls that update live state, and zero overflow across container sizes."
+                "Strong outputs exhibit clear typographic hierarchy, high contrast legibility, genuinely functional controls that update live state, and zero overflow across container sizes.",
             ),
             (
                 "How can I submit another model's HTML output to Guagua Bench?",
-                "Copy the exact prompt from any suite, save the model's unedited single-file HTML output under benchmarks/<suite>/<model>.html, register it in data/benchmarks.json with status \"captured\", and open a pull request on GitHub."
+                'Copy the exact prompt from any suite, save the model\'s unedited single-file HTML output under benchmarks/<suite>/<model>.html, register it in data/benchmarks.json with status "captured", and open a pull request on GitHub.',
             ),
         ],
     },
@@ -124,19 +136,19 @@ SUITE_SEO = {
 HOME_FAQS = [
     (
         "What is Guagua Bench?",
-        "Guagua Bench is an independent visual AI model evaluation site that runs real, unedited single-shot HTML, SVG, and Canvas outputs from frontier LLMs side by side on the exact same prompt—including Pelican Riding a Bicycle 2D animations, spinning hexagon physics, playable arcade games, and interactive UI widgets."
+        "Guagua Bench is an independent visual AI model evaluation site that runs real, unedited single-shot HTML, SVG, and Canvas outputs from frontier LLMs side by side on the exact same prompt—including Pelican Riding a Bicycle 2D animations, spinning hexagon physics, playable arcade games, and interactive UI widgets.",
     ),
     (
         "Are all outputs on Guagua Bench real model generations?",
-        "Yes. Every single one of the 38 live sandboxes across all 4 suites is a real, unedited 1-Shot Capture from frontier models including Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3."
+        "Yes. Every single one of the 38 live sandboxes across all 4 suites is a real, unedited 1-Shot Capture from frontier models including Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3.",
     ),
     (
         "Why don't you display synthetic AI-generated 1-to-10 scores?",
-        "Instead of arbitrary numbers, Guagua Bench reports objective capture telemetry (exact line count, real generation latency, and rendering engine) and lets you judge outputs directly with your own eyes—including Blind Mode voting."
+        "Instead of arbitrary numbers, Guagua Bench reports objective capture telemetry (exact line count, real generation latency, and rendering engine) and lets you judge outputs directly with your own eyes—including Blind Mode voting and 1v1 comparison pages.",
     ),
     (
         "How do I compare two specific models head to head?",
-        "Switch the layout toolbar to 1v1 Duel to place any two models side by side in oversized stages, or toggle Blind Mode to hide model names and vote without brand bias."
+        "Browse our dedicated 1v1 comparison pages under /compare/ (such as Claude Opus 5.5 vs GPT-6.3 Astra), or switch the homepage toolbar to 1v1 Duel to place any two models side by side.",
     ),
 ]
 
@@ -145,9 +157,26 @@ def esc(val: object) -> str:
     return html.escape(str(val), quote=True)
 
 
-def avg_score(model: dict, rubric: list[dict]) -> float:
-    vals = [model["scores"][r["key"]] for r in rubric if r["key"] in model.get("scores", {})]
-    return sum(vals) / len(vals) if vals else 0.0
+def collect_models(data: dict) -> dict[str, dict]:
+    index: dict[str, dict] = {}
+    for s in data["suites"]:
+        for m in s["models"]:
+            entry = index.setdefault(
+                m["id"],
+                {
+                    "id": m["id"],
+                    "name": m["name"],
+                    "provider": m["provider"],
+                    "release": m.get("release", "2026"),
+                    "runs": [],
+                },
+            )
+            entry["runs"].append({"suite": s, "model": m})
+    return index
+
+
+def profile_model_ids(models_index: dict[str, dict]) -> list[str]:
+    return [mid for mid, info in models_index.items() if len(info["runs"]) >= 3]
 
 
 def render_head(
@@ -155,7 +184,7 @@ def render_head(
     description: str,
     canonical: str,
     json_ld: dict,
-    preload_data: bool = True,
+    preload_data: bool = False,
 ) -> str:
     preload = (
         '  <link rel="preload" href="/data/benchmarks.json" as="fetch" crossorigin>\n'
@@ -207,11 +236,12 @@ def render_head(
 def render_header(active_path: str) -> str:
     links = [
         ("/pelican-bicycle", "Pelican 2D"),
-        ("/spinning-hexagon", "Hexagon Physics"),
-        ("/one-shot-arcade", "Arcade Games"),
+        ("/spinning-hexagon", "Hexagon"),
+        ("/one-shot-arcade", "Arcade"),
         ("/ui-dashboard", "UI Craft"),
-        ("/methodology", "Methodology"),
-        ("/about", "About"),
+        ("/compare/", "Compare"),
+        ("/models/", "Models"),
+        ("/methodology", "Method"),
     ]
     nav_html = "\n        ".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == active_path else ""}>{label}</a>'
@@ -274,6 +304,8 @@ def render_footer() -> str:
         <a href="/spinning-hexagon">Hexagon Physics</a>
         <a href="/one-shot-arcade">Arcade Games</a>
         <a href="/ui-dashboard">UI Craft</a>
+        <a href="/compare/">1v1 Compare</a>
+        <a href="/models/">Models</a>
         <a href="/methodology">Methodology</a>
         <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
         <a href="/sitemap.xml">Sitemap</a>
@@ -293,6 +325,53 @@ def render_footer() -> str:
   </footer>"""
 
 
+def render_static_card(suite: dict, m: dict, data: dict, title_override: str | None = None, link_suite: bool = False) -> str:
+    color = data["providers"].get(m["provider"], {}).get("color", "#2a5842")
+    lat = f"{m['latencySec']:.1f}s" if m.get("latencySec") is not None else "Direct"
+    heading_text = title_override or m["name"]
+    heading_html = (
+        f'<a class="model-name-link" href="{esc(suite["permalink"])}">{esc(heading_text)}</a>'
+        if link_suite
+        else f'<a class="model-name-link" href="/models/{esc(m["id"])}">{esc(heading_text)}</a>'
+    )
+    meta_str = f"{m['provider']} · {m['tech']} · {m['codeLines']} lines · {lat}"
+    modal_t = f"{m['name']} — {suite['shortTitle']}"
+    return f"""<article class="model-card" data-static-card data-file="{esc(m['file'])}" data-title="{esc(modal_t)}" data-meta="{esc(meta_str)}" data-note="{esc(m['note'])}">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:{color}"></span>
+                <span>{esc(suite['shortTitle'] if link_suite else m['provider'])}</span>
+              </div>
+              <h3 class="model-name">{heading_html}</h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">{esc(m['tech'])}</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="{esc(modal_t)}" src="{esc(m['file'])}" data-src="{esc(m['file'])}" sandbox="allow-scripts" loading="lazy"></iframe>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">{esc(m['note'])}</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>{m['codeLines']}</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>{lat}</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>{esc(m['tech'].replace('HTML5 ', ''))}</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+              </div>
+              <span class="model-metrics">{esc(m.get('capturedAt', '2026-12-12'))}</span>
+            </div>
+          </div>
+        </article>"""
+
+
 def render_rubric_items(suite: dict) -> str:
     return "\n          ".join(
         f"<li><span>0{i + 1} · {esc(r['label'])}</span><h3>{esc(r['title'])}</h3><p>{esc(r['desc'])}</p></li>"
@@ -300,13 +379,18 @@ def render_rubric_items(suite: dict) -> str:
     )
 
 
-def render_comparison_table(suite: dict, heading: str, intro: str) -> str:
+def render_comparison_table(suite: dict, heading: str, intro: str, p_ids: set[str]) -> str:
     rows = []
     for m in suite["models"]:
         lat = f"{m['latencySec']:.1f}s" if m.get("latencySec") is not None else "Direct"
         artifact = m.get("artifactTitle") or m.get("note", "")
+        name_cell = (
+            f'<a href="/models/{esc(m["id"])}" style="color:var(--green);text-decoration:underline"><strong>{esc(m["name"])}</strong></a>'
+            if m["id"] in p_ids
+            else f"<strong>{esc(m['name'])}</strong>"
+        )
         rows.append(
-            f"<tr><td><strong>{esc(m['name'])}</strong></td>"
+            f"<tr><td>{name_cell}</td>"
             f"<td>{esc(m['provider'])}</td>"
             f"<td>{esc(m['tech'])}</td>"
             f"<td>{esc(artifact)}</td>"
@@ -380,7 +464,7 @@ def render_related_suites(current_id: str, suites: list[dict]) -> str:
           <p class="section-kicker">Continue Comparing</p>
           <h2 id="related-heading">Explore other visual benchmarks.</h2>
         </div>
-        <p>Every suite uses the same isolated sandbox architecture, blind voting mode, and full HTML source inspection. Read the <a href="/methodology" style="text-decoration:underline;color:var(--green)">evaluation methodology</a>.</p>
+        <p>Browse <a href="/compare/" style="text-decoration:underline;color:var(--green)">1v1 model showdowns</a>, <a href="/models/" style="text-decoration:underline;color:var(--green)">all model profiles</a>, or our <a href="/methodology" style="text-decoration:underline;color:var(--green)">evaluation methodology</a>.</p>
       </div>
       <div class="related-grid">
         {cards}
@@ -402,7 +486,7 @@ def build_faq_ld(faqs: list[tuple[str, str]]) -> dict:
     }
 
 
-def build_home(data: dict) -> str:
+def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> str:
     suites = data["suites"]
     flagship = suites[0]
     total_runs = sum(len(s["models"]) for s in suites)
@@ -465,17 +549,28 @@ def build_home(data: dict) -> str:
         for s in suites
     )
 
+    matchup_cards = "\n        ".join(
+        f"""<a class="related-card" href="/compare/{a}-vs-{b}">
+          <span>1v1 Head-to-Head</span>
+          <h3>{esc(models_index[a]['name'])} vs {esc(models_index[b]['name'])}</h3>
+          <p>{esc(desc)}</p>
+          <b>Compare side by side →</b>
+        </a>"""
+        for a, b, desc in COMPARE_MATCHUPS[:6]
+    )
+
     head = render_head(title, description, canonical, json_ld, preload_data=True)
     header = render_header("/")
     table_sec = render_comparison_table(
         flagship,
         "Flagship 14-Model Pelican 2D Capture Log",
         "Every frontier model receives the exact same frozen prompt above. All 14 sandboxes are unedited first-try outputs captured in December 2026.",
+        p_ids,
     )
     faq_sec = render_faq_section(
         "Common Questions",
         "About Guagua Bench",
-        "How prompts are standardized, how sandboxes stay safe, and how Template Demos transition into raw 1-Shot Captures.",
+        "How prompts are standardized, how sandboxes stay safe, and how every run is captured with zero cherry-picking.",
         HOME_FAQS,
     )
 
@@ -495,16 +590,17 @@ def build_home(data: dict) -> str:
         <div>
           <p class="eyebrow"><span></span> Live Visual LLM Benchmark · Sandboxed Side-by-Side</p>
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
-          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>38 unedited, first-try 1-shot HTML, SVG, and Canvas captures</strong> from <strong>Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra &amp; Sol, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3</strong> live on one screen.</p>
+          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, SVG, and Canvas captures</strong> from <strong>Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra &amp; Sol, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3</strong> live on one screen.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#arena">Watch Live Comparison ↓</a>
-            <a class="btn" href="/methodology">How We Evaluate</a>
+            <a class="btn" href="/compare/">1v1 Model Showdowns</a>
+            <a class="btn" href="/models/">All Model Profiles</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
           <span>LIVE SUITES</span>
           <strong>0{len(suites)}</strong>
-          <small>{total_runs} SANDBOXED RUNS</small>
+          <small>{total_runs} REAL 1-SHOTS</small>
         </div>
       </div>
     </section>
@@ -587,12 +683,25 @@ def build_home(data: dict) -> str:
       </div>
     </section>
 
+    <section class="seo-section" aria-labelledby="matchups-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Head-to-Head 1v1 Showdowns</p>
+          <h2 id="matchups-heading">Popular frontier model matchups.</h2>
+        </div>
+        <p>Compare two flagship models directly across every shared benchmark suite on one dedicated page. <a href="/compare/" style="color:var(--green);text-decoration:underline">View all {len(COMPARE_MATCHUPS)} comparisons →</a></p>
+      </div>
+      <div class="related-grid">
+        {matchup_cards}
+      </div>
+    </section>
+
     <section class="rubric-section" aria-labelledby="rubric-heading">
       <div class="rubric-box">
         <div>
           <p class="section-kicker">Active Suite Rubric</p>
           <h2 id="rubric-heading">Transparent rules. Zero cherry-picking.</h2>
-          <p>Every sandbox on Guagua Bench is an unedited <strong>1-Shot Capture</strong> generated directly from the frozen prompt with zero follow-up debugging or hand fixes. Use <strong>Blind Mode</strong> to vote without brand bias, or click <strong>Inspect</strong> to audit the raw single-file HTML.</p>
+          <p>Every sandbox on Guagua Bench is a real <strong>1-Shot Capture</strong> generated directly from the frozen prompt with zero follow-up debugging turns. Use <strong>Blind Mode</strong> to vote without brand bias, or click <strong>Inspect</strong> to audit the raw single-file HTML.</p>
           <a class="btn btn-primary" href="/methodology">Read Full Methodology →</a>
         </div>
         <ol class="rubric-list" id="rubric-list">
@@ -613,7 +722,7 @@ def build_home(data: dict) -> str:
 """
 
 
-def build_suite_page(suite: dict, data: dict) -> str:
+def build_suite_page(suite: dict, data: dict, p_ids: set[str]) -> str:
     cfg = SUITE_SEO[suite["id"]]
     canonical = f"{SITE_URL}{suite['permalink']}"
     updated = data["site"]["updated"]
@@ -663,7 +772,7 @@ def build_suite_page(suite: dict, data: dict) -> str:
 
     head = render_head(cfg["title"], cfg["description"], canonical, json_ld, preload_data=True)
     header = render_header(suite["permalink"])
-    table_sec = render_comparison_table(suite, cfg["table_heading"], cfg["table_intro"])
+    table_sec = render_comparison_table(suite, cfg["table_heading"], cfg["table_intro"], p_ids)
     faq_sec = render_faq_section(
         "Suite FAQ",
         f"Questions about {suite['shortTitle']}",
@@ -753,12 +862,490 @@ def build_suite_page(suite: dict, data: dict) -> str:
 """
 
 
-def build_sitemap(data: dict) -> str:
+def build_models_index(data: dict, models_index: dict[str, dict], p_ids: list[str]) -> str:
+    canonical = f"{SITE_URL}/models/"
+    title = "Tested AI Models Directory (14 Frontier LLMs) | Guagua Bench"
+    description = (
+        "Explore all 14 frontier AI models benchmarked on Guagua Bench — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4 & more."
+    )
+    json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Guagua Bench", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Tested Models", "item": canonical},
+                ],
+            },
+            {
+                "@type": "ItemList",
+                "name": "Frontier AI Models Benchmarked on Guagua Bench",
+                "numberOfItems": len(p_ids),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i + 1,
+                        "url": f"{SITE_URL}/models/{mid}",
+                        "name": f"{models_index[mid]['name']} ({models_index[mid]['provider']})",
+                    }
+                    for i, mid in enumerate(p_ids)
+                ],
+            },
+        ],
+    }
+
+    cards = []
+    for mid in p_ids:
+        info = models_index[mid]
+        runs = info["runs"]
+        avg_lines = round(sum(r["model"]["codeLines"] for r in runs) / len(runs))
+        lats = [r["model"]["latencySec"] for r in runs if r["model"].get("latencySec") is not None]
+        avg_lat = f"{sum(lats) / len(lats):.1f}s avg" if lats else "Direct 1-Shot"
+        color = data["providers"].get(info["provider"], {}).get("color", "#2a5842")
+        suites_txt = " · ".join(r["suite"]["shortTitle"] for r in runs)
+        cards.append(
+            f"""<a class="hub-card" href="/models/{esc(mid)}">
+          <div class="model-provider-row"><span class="provider-dot" style="background:{color}"></span><span>{esc(info['provider'])}</span></div>
+          <h3>{esc(info['name'])}</h3>
+          <p>{esc(suites_txt)}</p>
+          <div class="hub-card-meta"><span>{len(runs)}/4 Suites · ~{avg_lines} lines · {avg_lat}</span><span>Inspect →</span></div>
+        </a>"""
+        )
+
+    other_rows = []
+    for mid, info in models_index.items():
+        if mid in p_ids:
+            continue
+        r = info["runs"][0]
+        m = r["model"]
+        lat = f"{m['latencySec']:.1f}s" if m.get("latencySec") is not None else "Direct"
+        other_rows.append(
+            f'<tr><td><strong>{esc(m["name"])}</strong></td><td>{esc(m["provider"])}</td>'
+            f'<td><a href="{esc(r["suite"]["permalink"])}" style="color:var(--green);text-decoration:underline">{esc(r["suite"]["shortTitle"])}</a></td>'
+            f'<td>{esc(m["tech"])}</td><td class="num">{m["codeLines"]}</td><td class="num">{lat}</td></tr>'
+        )
+
+    head = render_head(title, description, canonical, json_ld)
+    return f"""{head}
+<body>
+{render_header("/models/")}
+  <main>
+    <section class="suite-hero">
+      <p class="breadcrumbs"><a href="/">Home</a> / Models</p>
+      <p class="section-kicker">MODEL PROFILES · 14 FRONTIER LLMS</p>
+      <h1>Every tested model, <em>all real 1-shots.</em></h1>
+      <p class="suite-hero-desc">Open any multi-suite model portfolio below to inspect all of its unedited HTML, SVG, and Canvas captures across Pelican 2D animation, spinning hexagon physics, playable arcade games, and interactive UI craft.</p>
+    </section>
+
+    <section class="arena-section">
+      <div class="hub-cards">
+        {"".join(cards)}
+      </div>
+    </section>
+
+    <section class="seo-section" aria-labelledby="single-suite-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Additional Flagship Captures</p>
+          <h2 id="single-suite-heading">Models tested on Pelican 2D.</h2>
+        </div>
+        <p>These 5 models are also benchmarked live on the flagship <a href="/pelican-bicycle" style="color:var(--green);text-decoration:underline">14-model Pelican Riding a Bicycle page</a>.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead><tr><th>Model</th><th>Provider</th><th>Suite</th><th>Engine</th><th>Lines</th><th>Latency</th></tr></thead>
+          <tbody>{"".join(other_rows)}</tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+{render_footer()}
+  <script src="/script.js" defer></script>
+</body>
+</html>
+"""
+
+
+def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str, dict]) -> str:
+    runs = info["runs"]
+    name = info["name"]
+    provider = info["provider"]
+    canonical = f"{SITE_URL}/models/{mid}"
+    avg_lines = round(sum(r["model"]["codeLines"] for r in runs) / len(runs))
+    lats = [r["model"]["latencySec"] for r in runs if r["model"].get("latencySec") is not None]
+    avg_lat = f"{sum(lats) / len(lats):.1f}s" if lats else "Direct"
+    engines = sorted({r["model"]["tech"] for r in runs})
+    primary_engine = " / ".join(engines[:2])
+
+    title = f"{name} Visual Benchmark Results ({len(runs)} 1-Shots) | Guagua Bench"
+    description = (
+        f"Inspect all {len(runs)} real 1-shot HTML/SVG/Canvas captures from {name} ({provider}) — Pelican 2D animation, physics, arcade game, and interactive UI."
+    )
+
+    faqs = [
+        (
+            f"How many visual benchmarks has {name} completed on Guagua Bench?",
+            f"{name} ({provider}) has {len(runs)} verified 1-Shot Captures across {', '.join(r['suite']['shortTitle'] for r in runs)}, averaging {avg_lines} lines of single-file HTML/SVG/Canvas code per prompt.",
+        ),
+        (
+            f"Are {name}'s outputs on this page edited or cherry-picked?",
+            f"No. Every sandbox on this page is a single-shot output generated from the exact frozen prompt without follow-up debugging turns. Click Inspect on any card to audit the full standalone HTML source.",
+        ),
+    ]
+
+    json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Guagua Bench", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Models", "item": f"{SITE_URL}/models/"},
+                    {"@type": "ListItem", "position": 3, "name": name, "item": canonical},
+                ],
+            },
+            {
+                "@type": "Dataset",
+                "name": f"{name} — Real 1-Shot Visual Benchmark Portfolio",
+                "description": description,
+                "url": canonical,
+                "dateModified": data["site"]["updated"],
+                "creator": {"@type": "Person", "name": "Alvin Li"},
+            },
+            build_faq_ld(faqs),
+        ],
+    }
+
+    cards_html = "\n        ".join(
+        render_static_card(r["suite"], r["model"], data, title_override=r["suite"]["shortTitle"], link_suite=True)
+        for r in runs
+    )
+
+    # Related 1v1 comparisons involving this model
+    rel_comps = [
+        (a, b, desc) for a, b, desc in COMPARE_MATCHUPS if a == mid or b == mid
+    ]
+    comp_html = ""
+    if rel_comps:
+        comp_cards = "\n        ".join(
+            f"""<a class="related-card" href="/compare/{a}-vs-{b}">
+          <span>1v1 Head-to-Head</span>
+          <h3>{esc(models_index[a]['name'])} vs {esc(models_index[b]['name'])}</h3>
+          <p>{esc(desc)}</p>
+          <b>Open side-by-side duel →</b>
+        </a>"""
+            for a, b, desc in rel_comps[:3]
+        )
+        comp_html = f"""    <section class="seo-section" aria-labelledby="model-duels-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Head-to-Head Matchups</p>
+          <h2 id="model-duels-heading">Compare {esc(name)} directly.</h2>
+        </div>
+        <p>See how {esc(name)} stacks up side by side against other frontier models on identical prompts.</p>
+      </div>
+      <div class="related-grid">
+        {comp_cards}
+      </div>
+    </section>"""
+
+    table_rows = "\n            ".join(
+        f'<tr><td><a href="{esc(r["suite"]["permalink"])}" style="color:var(--green);text-decoration:underline"><strong>{esc(r["suite"]["shortTitle"])}</strong></a></td>'
+        f'<td>{esc(r["model"].get("artifactTitle", ""))}</td>'
+        f'<td>{esc(r["model"]["tech"])}</td>'
+        f'<td class="num">{r["model"]["codeLines"]}</td>'
+        f'<td class="num">{f"{r["model"]["latencySec"]:.1f}s" if r["model"].get("latencySec") is not None else "Direct"}</td>'
+        f'<td class="avg-cell">1-Shot</td></tr>'
+        for r in runs
+    )
+
+    head = render_head(title, description, canonical, json_ld)
+    return f"""{head}
+<body>
+{render_header("/models/")}
+  <main>
+    <section class="suite-hero">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/models/">Models</a> / {esc(name)}</p>
+      <p class="section-kicker">{esc(provider)} · MODEL PORTFOLIO</p>
+      <h1>{esc(name)} <em>1-Shot Results</em></h1>
+      <p class="suite-hero-desc">Complete collection of {len(runs)} real single-shot HTML, SVG, and Canvas benchmark outputs generated by <strong>{esc(name)}</strong> ({esc(provider)}). Click <strong>Inspect</strong> on any card to read the standalone source code.</p>
+      <div class="stat-strip">
+        <div class="stat-box"><span>Suites Tested</span><strong>{len(runs)} / 4</strong></div>
+        <div class="stat-box"><span>Avg Output</span><strong>{avg_lines} lines</strong></div>
+        <div class="stat-box"><span>Avg Latency</span><strong>{avg_lat}</strong></div>
+        <div class="stat-box"><span>Engines Used</span><strong style="font-size:18px">{esc(primary_engine)}</strong></div>
+      </div>
+    </section>
+
+    <section class="arena-section" aria-label="Live model sandboxes">
+      <div class="model-grid cols-2">
+        {cards_html}
+      </div>
+    </section>
+
+    <section class="seo-section" aria-labelledby="model-log-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Capture Telemetry</p>
+          <h2 id="model-log-heading">{esc(name)} run summary.</h2>
+        </div>
+        <p>Exact file metrics recorded for each single-shot prompt capture.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead><tr><th>Benchmark Suite</th><th>Generated Artifact</th><th>Engine</th><th>Lines</th><th>Latency</th><th>Mode</th></tr></thead>
+          <tbody>
+            {table_rows}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+{comp_html}
+
+{render_faq_section("Model FAQ", f"About {name} on Guagua Bench", f"Quick facts about {name}'s benchmark runs and how to compare it with peer models.", faqs)}
+  </main>
+{render_modal()}
+{render_footer()}
+  <script src="/script.js" defer></script>
+</body>
+</html>
+"""
+
+
+def build_compare_index(data: dict, models_index: dict[str, dict]) -> str:
+    canonical = f"{SITE_URL}/compare/"
+    title = "1v1 AI Model Visual Comparisons (8 Showdowns) | Guagua Bench"
+    description = (
+        "Side-by-side 1v1 visual benchmark comparisons of frontier LLMs: Claude Opus 5.5 vs GPT-6.3 Astra, GPT-6.3 Astra vs Gemini 4 Neon, Qwen4-Max vs DeepSeek-V4.1-Flash & more."
+    )
+    json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Guagua Bench", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "1v1 Comparisons", "item": canonical},
+                ],
+            },
+            {
+                "@type": "ItemList",
+                "name": "Head-to-Head Visual AI Model Comparisons",
+                "numberOfItems": len(COMPARE_MATCHUPS),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i + 1,
+                        "url": f"{SITE_URL}/compare/{a}-vs-{b}",
+                        "name": f"{models_index[a]['name']} vs {models_index[b]['name']}",
+                    }
+                    for i, (a, b, _) in enumerate(COMPARE_MATCHUPS)
+                ],
+            },
+        ],
+    }
+
+    cards = []
+    for a, b, desc in COMPARE_MATCHUPS:
+        ma, mb = models_index[a], models_index[b]
+        shared = sum(
+            1
+            for s in data["suites"]
+            if any(m["id"] == a for m in s["models"]) and any(m["id"] == b for m in s["models"])
+        )
+        cards.append(
+            f"""<a class="hub-card" href="/compare/{a}-vs-{b}">
+          <div class="model-provider-row"><span>{esc(ma['provider'])} vs {esc(mb['provider'])}</span></div>
+          <h3>{esc(ma['name'])} vs {esc(mb['name'])}</h3>
+          <p>{esc(desc)}</p>
+          <div class="hub-card-meta"><span>{shared} Shared Live Suites</span><span>Compare 1v1 →</span></div>
+        </a>"""
+        )
+
+    head = render_head(title, description, canonical, json_ld)
+    return f"""{head}
+<body>
+{render_header("/compare/")}
+  <main>
+    <section class="suite-hero">
+      <p class="breadcrumbs"><a href="/">Home</a> / Compare</p>
+      <p class="section-kicker">HEAD-TO-HEAD 1V1 SHOWDOWNS</p>
+      <h1>Two models. <em>Every shared prompt side by side.</em></h1>
+      <p class="suite-hero-desc">Pick any head-to-head matchup below to watch both frontier models run side by side across Pelican 2D animation, spinning hexagon physics, playable arcade games, and interactive UI craft.</p>
+    </section>
+
+    <section class="arena-section">
+      <div class="hub-cards">
+        {"".join(cards)}
+      </div>
+    </section>
+  </main>
+{render_footer()}
+  <script src="/script.js" defer></script>
+</body>
+</html>
+"""
+
+
+def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_index: dict[str, dict]) -> str:
+    ma, mb = models_index[a_id], models_index[b_id]
+    slug = f"{a_id}-vs-{b_id}"
+    canonical = f"{SITE_URL}/compare/{slug}"
+
+    shared_suites = []
+    for s in data["suites"]:
+        ra = next((m for m in s["models"] if m["id"] == a_id), None)
+        rb = next((m for m in s["models"] if m["id"] == b_id), None)
+        if ra and rb:
+            shared_suites.append((s, ra, rb))
+
+    title = f"{ma['name']} vs {mb['name']} Visual Benchmark | Guagua Bench"
+    description = (
+        f"Side-by-side 1-shot benchmark of {ma['name']} ({ma['provider']}) vs {mb['name']} ({mb['provider']}) across {len(shared_suites)} live HTML/SVG/Canvas suites."
+    )
+
+    faqs = [
+        (
+            f"How do {ma['name']} and {mb['name']} compare on Guagua Bench?",
+            f"Both models were given the exact same {len(shared_suites)} visual coding prompts ({', '.join(s['shortTitle'] for s, _, _ in shared_suites)}). Every sandbox on this page is a real single-shot capture running live side by side so you can compare rendering style, physics accuracy, gameplay feel, and code size directly.",
+        ),
+        (
+            f"Can I inspect the raw code generated by {ma['name']} and {mb['name']}?",
+            f"Yes. Click Inspect on any card above to open an enlarged preview alongside the complete standalone HTML document generated by {ma['name']} or {mb['name']}.",
+        ),
+    ]
+
+    json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Guagua Bench", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Compare", "item": f"{SITE_URL}/compare/"},
+                    {"@type": "ListItem", "position": 3, "name": f"{ma['name']} vs {mb['name']}", "item": canonical},
+                ],
+            },
+            {
+                "@type": "Dataset",
+                "name": f"{ma['name']} vs {mb['name']} — Visual Coding Benchmark",
+                "description": description,
+                "url": canonical,
+                "dateModified": data["site"]["updated"],
+                "creator": {"@type": "Person", "name": "Alvin Li"},
+            },
+            build_faq_ld(faqs),
+        ],
+    }
+
+    blocks = []
+    rows = []
+    for s, ra, rb in shared_suites:
+        card_a = render_static_card(s, ra, data)
+        card_b = render_static_card(s, rb, data)
+        blocks.append(
+            f"""<section class="compare-block" aria-labelledby="cmp-{esc(s['id'])}">
+        <div class="compare-block-head">
+          <div>
+            <p class="section-kicker">BENCHMARK {esc(s['number'])} · {esc(s['category'])}</p>
+            <h2 id="cmp-{esc(s['id'])}">{esc(s['title'])}</h2>
+          </div>
+          <a class="suite-permalink" href="{esc(s['permalink'])}">Open full {len(s['models'])}-model suite ↗</a>
+        </div>
+        <div class="compare-pair">
+          {card_a}
+          {card_b}
+        </div>
+      </section>"""
+        )
+        lat_a = f"{ra['latencySec']:.1f}s" if ra.get("latencySec") is not None else "Direct"
+        lat_b = f"{rb['latencySec']:.1f}s" if rb.get("latencySec") is not None else "Direct"
+        rows.append(
+            f'<tr><td><a href="{esc(s["permalink"])}" style="color:var(--green);text-decoration:underline"><strong>{esc(s["shortTitle"])}</strong></a></td>'
+            f'<td>{esc(ra["tech"])} · {ra["codeLines"]} lines ({lat_a})</td>'
+            f'<td>{esc(rb["tech"])} · {rb["codeLines"]} lines ({lat_b})</td></tr>'
+        )
+
+    other_duels = [
+        (x, y, d) for x, y, d in COMPARE_MATCHUPS if f"{x}-vs-{y}" != slug
+    ][:3]
+    other_cards = "\n        ".join(
+        f"""<a class="related-card" href="/compare/{x}-vs-{y}">
+          <span>1v1 Head-to-Head</span>
+          <h3>{esc(models_index[x]['name'])} vs {esc(models_index[y]['name'])}</h3>
+          <p>{esc(d)}</p>
+          <b>Compare side by side →</b>
+        </a>"""
+        for x, y, d in other_duels
+    )
+
+    head = render_head(title, description, canonical, json_ld)
+    return f"""{head}
+<body>
+{render_header("/compare/")}
+  <main>
+    <section class="suite-hero">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/compare/">Compare</a> / {esc(ma['name'])} vs {esc(mb['name'])}</p>
+      <p class="section-kicker">1V1 HEAD-TO-HEAD · {len(shared_suites)} SHARED SUITES</p>
+      <h1>{esc(ma['name'])} <em>vs</em> {esc(mb['name'])}</h1>
+      <p class="suite-hero-desc">{esc(blurb)} Every pair below runs live from the exact same frozen single-shot prompt—inspect either sandbox or view full portfolios for <a href="/models/{esc(a_id)}" style="color:var(--green);text-decoration:underline">{esc(ma['name'])}</a> and <a href="/models/{esc(b_id)}" style="color:var(--green);text-decoration:underline">{esc(mb['name'])}</a>.</p>
+    </section>
+
+    <section class="arena-section">
+      {"".join(blocks)}
+    </section>
+
+    <section class="seo-section" aria-labelledby="cmp-summary-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Telemetry Comparison</p>
+          <h2 id="cmp-summary-heading">{esc(ma['name'])} vs {esc(mb['name'])} at a glance.</h2>
+        </div>
+        <p>Objective engine choice, code length, and real generation latency across all shared suites.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead><tr><th>Benchmark Suite</th><th>{esc(ma['name'])} ({esc(ma['provider'])})</th><th>{esc(mb['name'])} ({esc(mb['provider'])})</th></tr></thead>
+          <tbody>{"".join(rows)}</tbody>
+        </table>
+      </div>
+    </section>
+
+{render_faq_section("Comparison FAQ", f"{ma['name']} vs {mb['name']} FAQ", "How this 1v1 visual benchmark is conducted and verified.", faqs)}
+
+    <section class="seo-section" aria-labelledby="more-duels-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">More Showdowns</p>
+          <h2 id="more-duels-heading">Explore other 1v1 matchups.</h2>
+        </div>
+        <p><a href="/compare/" style="color:var(--green);text-decoration:underline">Browse all {len(COMPARE_MATCHUPS)} comparisons →</a></p>
+      </div>
+      <div class="related-grid">
+        {other_cards}
+      </div>
+    </section>
+  </main>
+{render_modal()}
+{render_footer()}
+  <script src="/script.js" defer></script>
+</body>
+</html>
+"""
+
+
+def build_sitemap(data: dict, p_ids: list[str]) -> str:
     updated = data["site"]["updated"]
     urls = [
         (f"{SITE_URL}/", "1.0", "weekly"),
         *[(f"{SITE_URL}{s['permalink']}", "0.95" if s.get("featured") else "0.9", "weekly") for s in data["suites"]],
-        (f"{SITE_URL}/methodology", "0.8", "monthly"),
+        (f"{SITE_URL}/compare/", "0.85", "weekly"),
+        *[(f"{SITE_URL}/compare/{a}-vs-{b}", "0.85", "weekly") for a, b, _ in COMPARE_MATCHUPS],
+        (f"{SITE_URL}/models/", "0.85", "weekly"),
+        *[(f"{SITE_URL}/models/{mid}", "0.8", "weekly") for mid in p_ids],
+        (f"{SITE_URL}/methodology", "0.75", "monthly"),
         (f"{SITE_URL}/about", "0.6", "monthly"),
         (f"{SITE_URL}/contact", "0.5", "monthly"),
         (f"{SITE_URL}/privacy", "0.3", "yearly"),
@@ -776,11 +1363,11 @@ def build_sitemap(data: dict) -> str:
 """
 
 
-def build_llms_txt(data: dict) -> str:
+def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str]) -> str:
     lines = [
         "# Guagua Bench",
         "",
-        "> Independent visual AI model benchmarks comparing frontier LLMs side by side on identical single-file HTML/SVG/Canvas prompts.",
+        "> Independent visual AI model benchmarks comparing 14 frontier LLMs side by side via 38 real, unedited 1-shot HTML/SVG/Canvas captures.",
         "",
         f"Canonical URL: {SITE_URL}/",
         f"Last updated: {data['site']['updated']}",
@@ -796,7 +1383,17 @@ def build_llms_txt(data: dict) -> str:
         lines.append(f"- Exact shared prompt: {s['prompt']}")
         lines.append("")
 
+    lines.extend(["## Head-to-Head 1v1 Comparisons", ""])
+    for a, b, desc in COMPARE_MATCHUPS:
+        lines.append(f"- [{models_index[a]['name']} vs {models_index[b]['name']}]({SITE_URL}/compare/{a}-vs-{b}): {desc}")
+
+    lines.extend(["", "## Model Portfolios", ""])
+    for mid in p_ids:
+        info = models_index[mid]
+        lines.append(f"- [{info['name']} ({info['provider']})]({SITE_URL}/models/{mid}): {len(info['runs'])} real 1-shot captures")
+
     lines.extend([
+        "",
         "## Reference & Policies",
         "",
         f"- [Evaluation Methodology]({SITE_URL}/methodology)",
@@ -813,13 +1410,30 @@ def build_llms_txt(data: dict) -> str:
 
 def main() -> None:
     data = json.loads((ROOT / "data" / "benchmarks.json").read_text(encoding="utf-8"))
-    (ROOT / "index.html").write_text(build_home(data), encoding="utf-8")
+    models_index = collect_models(data)
+    p_ids = profile_model_ids(models_index)
+    p_id_set = set(p_ids)
+
+    (ROOT / "index.html").write_text(build_home(data, models_index, p_id_set), encoding="utf-8")
     for suite in data["suites"]:
-        out = ROOT / f"{suite['id']}.html"
-        out.write_text(build_suite_page(suite, data), encoding="utf-8")
-    (ROOT / "sitemap.xml").write_text(build_sitemap(data), encoding="utf-8")
-    (ROOT / "llms.txt").write_text(build_llms_txt(data), encoding="utf-8")
-    print(f"Synced index.html, {len(data['suites'])} suite pages, sitemap.xml, and llms.txt.")
+        (ROOT / f"{suite['id']}.html").write_text(build_suite_page(suite, data, p_id_set), encoding="utf-8")
+
+    models_dir = ROOT / "models"
+    models_dir.mkdir(exist_ok=True)
+    (models_dir / "index.html").write_text(build_models_index(data, models_index, p_ids), encoding="utf-8")
+    for mid in p_ids:
+        (models_dir / f"{mid}.html").write_text(build_model_profile(mid, models_index[mid], data, models_index), encoding="utf-8")
+
+    compare_dir = ROOT / "compare"
+    compare_dir.mkdir(exist_ok=True)
+    (compare_dir / "index.html").write_text(build_compare_index(data, models_index), encoding="utf-8")
+    for a, b, blurb in COMPARE_MATCHUPS:
+        (compare_dir / f"{a}-vs-{b}.html").write_text(build_compare_page(a, b, blurb, data, models_index), encoding="utf-8")
+
+    (ROOT / "sitemap.xml").write_text(build_sitemap(data, p_ids), encoding="utf-8")
+    (ROOT / "llms.txt").write_text(build_llms_txt(data, models_index, p_ids), encoding="utf-8")
+    total_pages = 1 + len(data["suites"]) + 1 + len(p_ids) + 1 + len(COMPARE_MATCHUPS) + 6
+    print(f"Synced {total_pages} sitemap pages: home, {len(data['suites'])} suites, {len(p_ids)} model profiles, {len(COMPARE_MATCHUPS)} 1v1 comparisons, sitemap.xml, and llms.txt.")
 
 
 if __name__ == "__main__":

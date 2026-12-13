@@ -49,11 +49,12 @@
       <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
       <nav class="site-nav" id="site-nav" aria-label="Main navigation">
         <a href="/pelican-bicycle">Pelican 2D</a>
-        <a href="/spinning-hexagon" aria-current="page">Hexagon Physics</a>
-        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/spinning-hexagon" aria-current="page">Hexagon</a>
+        <a href="/one-shot-arcade">Arcade</a>
         <a href="/ui-dashboard">UI Craft</a>
-        <a href="/methodology">Methodology</a>
-        <a href="/about">About</a>
+        <a href="/compare/">Compare</a>
+        <a href="/models/">Models</a>
+        <a href="/methodology">Method</a>
       </nav>
     </div>
   </header>
@@ -110,7 +111,7 @@
           <p class="section-kicker">Verified 1-Shot Capture Log</p>
           <h2 id="matrix-heading">8-Model Spinning Hexagon Real 1-Shot Capture Log</h2>
         </div>
-        <p>Unedited first-try HTML5 Canvas physics simulations captured on December 12, 2026 with objective line count and generation latency.</p>
+        <p>Unedited first-try HTML5 Canvas physics simulations captured in December 2026 with objective line count and generation latency.</p>
       </div>
       <div class="table-scroll">
         <table class="bench-table">
@@ -126,14 +127,14 @@
             </tr>
           </thead>
           <tbody>
-            <tr><td><strong>Claude Opus 5.5</strong></td><td>Anthropic</td><td>HTML5 Canvas</td><td>Balls in a Rotating Hexagon</td><td class="num">225</td><td class="num">63.3s</td><td class="avg-cell">1-Shot</td></tr>
-            <tr><td><strong>GPT-6.3 Astra</strong></td><td>OpenAI</td><td>SVG + Canvas</td><td>Hex Bounce</td><td class="num">290</td><td class="num">246.2s</td><td class="avg-cell">1-Shot</td></tr>
-            <tr><td><strong>Gemini 4 Neon</strong></td><td>Google</td><td>HTML5 Canvas</td><td>Ripple &amp; Comet Arcs</td><td class="num">103</td><td class="num">Direct</td><td class="avg-cell">1-Shot</td></tr>
-            <tr><td><strong>GPT-6.2 Astra</strong></td><td>OpenAI</td><td>HTML5 Canvas</td><td>Hexfield — Kinetic Studies</td><td class="num">161</td><td class="num">68.3s</td><td class="avg-cell">1-Shot</td></tr>
-            <tr><td><strong>Gemini 4 Argon</strong></td><td>Google</td><td>HTML5 Canvas</td><td>Rotating Hexagon Physics</td><td class="num">397</td><td class="num">70.0s</td><td class="avg-cell">1-Shot</td></tr>
-            <tr><td><strong>Qwen4-Max</strong></td><td>Alibaba</td><td>HTML5 Canvas</td><td>Bouncing Balls in a Rotating Hexagon</td><td class="num">352</td><td class="num">35.8s</td><td class="avg-cell">1-Shot</td></tr>
-            <tr><td><strong>DeepSeek-V4.1-Flash</strong></td><td>DeepSeek</td><td>HTML5 Canvas</td><td>Bouncing Balls in a Rotating Hexagon</td><td class="num">415</td><td class="num">74.7s</td><td class="avg-cell">1-Shot</td></tr>
-            <tr><td><strong>GLM-5.4</strong></td><td>Z.ai</td><td>HTML5 Canvas</td><td>Rotating Hexagon Ball Pit</td><td class="num">222</td><td class="num">136.8s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><a href="/models/claude-opus-5-5" style="color:var(--green);text-decoration:underline"><strong>Claude Opus 5.5</strong></a></td><td>Anthropic</td><td>HTML5 Canvas</td><td>Balls in a Rotating Hexagon</td><td class="num">225</td><td class="num">63.3s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><a href="/models/gpt-6-3-astra" style="color:var(--green);text-decoration:underline"><strong>GPT-6.3 Astra</strong></a></td><td>OpenAI</td><td>SVG + Canvas</td><td>Hex Bounce</td><td class="num">290</td><td class="num">246.2s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><a href="/models/gemini-4-neon" style="color:var(--green);text-decoration:underline"><strong>Gemini 4 Neon</strong></a></td><td>Google</td><td>HTML5 Canvas</td><td>Ripple &amp; Comet Arcs</td><td class="num">103</td><td class="num">Direct</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><a href="/models/gpt-6-2-astra" style="color:var(--green);text-decoration:underline"><strong>GPT-6.2 Astra</strong></a></td><td>OpenAI</td><td>HTML5 Canvas</td><td>Hexfield — Kinetic Studies</td><td class="num">161</td><td class="num">68.3s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><a href="/models/gemini-4-argon" style="color:var(--green);text-decoration:underline"><strong>Gemini 4 Argon</strong></a></td><td>Google</td><td>HTML5 Canvas</td><td>Rotating Hexagon Physics</td><td class="num">397</td><td class="num">70.0s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><a href="/models/qwen4-max" style="color:var(--green);text-decoration:underline"><strong>Qwen4-Max</strong></a></td><td>Alibaba</td><td>HTML5 Canvas</td><td>Bouncing Balls in a Rotating Hexagon</td><td class="num">352</td><td class="num">35.8s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><a href="/models/deepseek-v4-1-flash" style="color:var(--green);text-decoration:underline"><strong>DeepSeek-V4.1-Flash</strong></a></td><td>DeepSeek</td><td>HTML5 Canvas</td><td>Bouncing Balls in a Rotating Hexagon</td><td class="num">415</td><td class="num">74.7s</td><td class="avg-cell">1-Shot</td></tr>
+            <tr><td><a href="/models/glm-5-4" style="color:var(--green);text-decoration:underline"><strong>GLM-5.4</strong></a></td><td>Z.ai</td><td>HTML5 Canvas</td><td>Rotating Hexagon Ball Pit</td><td class="num">222</td><td class="num">136.8s</td><td class="avg-cell">1-Shot</td></tr>
           </tbody>
         </table>
       </div>
@@ -177,7 +178,7 @@
           <p class="section-kicker">Continue Comparing</p>
           <h2 id="related-heading">Explore other visual benchmarks.</h2>
         </div>
-        <p>Every suite uses the same isolated sandbox architecture, blind voting mode, and full HTML source inspection. Read the <a href="/methodology" style="text-decoration:underline;color:var(--green)">evaluation methodology</a>.</p>
+        <p>Browse <a href="/compare/" style="text-decoration:underline;color:var(--green)">1v1 model showdowns</a>, <a href="/models/" style="text-decoration:underline;color:var(--green)">all model profiles</a>, or our <a href="/methodology" style="text-decoration:underline;color:var(--green)">evaluation methodology</a>.</p>
       </div>
       <div class="related-grid">
         <a class="related-card" href="/pelican-bicycle">
@@ -242,6 +243,8 @@
         <a href="/spinning-hexagon">Hexagon Physics</a>
         <a href="/one-shot-arcade">Arcade Games</a>
         <a href="/ui-dashboard">UI Craft</a>
+        <a href="/compare/">1v1 Compare</a>
+        <a href="/models/">Models</a>
         <a href="/methodology">Methodology</a>
         <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
         <a href="/sitemap.xml">Sitemap</a>

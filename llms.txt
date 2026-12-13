@@ -1,6 +1,6 @@
 # Guagua Bench
 
-> Independent visual AI model benchmarks comparing frontier LLMs side by side on identical single-file HTML/SVG/Canvas prompts.
+> Independent visual AI model benchmarks comparing 14 frontier LLMs side by side via 38 real, unedited 1-shot HTML/SVG/Canvas captures.
 
 Canonical URL: https://guagua-alvin.top/
 Last updated: 2026-12-13
@@ -26,6 +26,29 @@ Last updated: 2026-12-13
 - Category: Frontend Craft · Micro-UI
 - Compared models (8): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai)
 - Exact shared prompt: Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.
+
+## Head-to-Head 1v1 Comparisons
+
+- [Claude Opus 5.5 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/claude-opus-5-5-vs-gpt-6-3-astra): Anthropic vs OpenAI flagship showdown across all 4 visual benchmarks.
+- [Claude Opus 5.5 vs Gemini 4 Neon](https://guagua-alvin.top/compare/claude-opus-5-5-vs-gemini-4-neon): Anthropic Claude Opus 5.5 vs Google Gemini 4 Neon across 3 shared suites.
+- [GPT-6.3 Astra vs Gemini 4 Neon](https://guagua-alvin.top/compare/gpt-6-3-astra-vs-gemini-4-neon): OpenAI GPT-6.3 Astra vs Google Gemini 4 Neon side by side in live sandboxes.
+- [GPT-6.3 Astra vs GPT-6.2 Astra](https://guagua-alvin.top/compare/gpt-6-3-astra-vs-gpt-6-2-astra): Generational OpenAI comparison: GPT-6.3 Astra vs GPT-6.2 Astra across 4 suites.
+- [Claude Opus 5.5 vs Qwen4-Max](https://guagua-alvin.top/compare/claude-opus-5-5-vs-qwen4-max): Claude Opus 5.5 vs Alibaba Qwen4-Max across animation, physics, arcade, and UI.
+- [Qwen4-Max vs DeepSeek-V4.1-Flash](https://guagua-alvin.top/compare/qwen4-max-vs-deepseek-v4-1-flash): Alibaba Qwen4-Max vs DeepSeek-V4.1-Flash across all 4 coding suites.
+- [Gemini 4 Argon vs Claude Opus 5.5](https://guagua-alvin.top/compare/gemini-4-argon-vs-claude-opus-5-5): Google Gemini 4 Argon vs Claude Opus 5.5 across all 4 visual coding challenges.
+- [GLM-5.4 vs Qwen4-Max](https://guagua-alvin.top/compare/glm-5-4-vs-qwen4-max): Z.ai GLM-5.4 Loop Transformer vs Alibaba Qwen4-Max across 3 shared suites.
+
+## Model Portfolios
+
+- [Claude Opus 5.5 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-5): 4 real 1-shot captures
+- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 4 real 1-shot captures
+- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 3 real 1-shot captures
+- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 4 real 1-shot captures
+- [GPT-6.2 Sol (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-sol): 3 real 1-shot captures
+- [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 4 real 1-shot captures
+- [Qwen4-Max (Alibaba)](https://guagua-alvin.top/models/qwen4-max): 4 real 1-shot captures
+- [DeepSeek-V4.1-Flash (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash): 4 real 1-shot captures
+- [GLM-5.4 (Z.ai)](https://guagua-alvin.top/models/glm-5-4): 3 real 1-shot captures
 
 ## Reference & Policies
 

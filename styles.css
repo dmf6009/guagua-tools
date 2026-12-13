@@ -1546,6 +1546,119 @@ main {
   color: var(--green);
 }
 
+/* Model Profiles & 1v1 Comparison Pages */
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 32px;
+}
+
+.stat-box {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px 18px;
+}
+
+.stat-box span {
+  display: block;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.stat-box strong {
+  font-size: 26px;
+  letter-spacing: -0.04em;
+  color: var(--ink);
+}
+
+.compare-block {
+  margin-bottom: 48px;
+}
+
+.compare-block-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--ink);
+  padding-top: 20px;
+  margin-bottom: 18px;
+}
+
+.compare-block-head h2 {
+  margin: 0;
+  font-size: clamp(24px, 3.2vw, 34px);
+  letter-spacing: -0.035em;
+}
+
+.compare-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.hub-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.hub-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.hub-card:hover {
+  border-color: var(--ink);
+  box-shadow: var(--shadow);
+}
+
+.hub-card h3 {
+  margin: 4px 0 2px;
+  font-size: 20px;
+  letter-spacing: -0.03em;
+}
+
+.hub-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.hub-card-meta {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--green);
+  margin-top: auto;
+  padding-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.model-name-link {
+  text-decoration: none;
+}
+
+.model-name-link:hover {
+  color: var(--green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
   .model-grid {
@@ -1554,8 +1667,13 @@ main {
   .suite-cards-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .related-grid {
+  .related-grid,
+  .hub-cards,
+  .compare-pair {
     grid-template-columns: 1fr;
+  }
+  .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .seo-head,
   .faq-grid {
