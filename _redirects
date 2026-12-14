@@ -4,6 +4,9 @@
 /hexagon /spinning-hexagon 301
 /arcade /one-shot-arcade 301
 /ui /ui-dashboard 301
+/svg-benchmark /svg-precision 301
+/svg /svg-precision 301
+/open-source-llm /best-open-source-coding-llm 301
 /games/daily-sudoku /games/ 301
 /games/sudoku /games/ 301
 /games/easy-sudoku /games/ 301

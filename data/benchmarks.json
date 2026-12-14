@@ -1,17 +1,33 @@
 {
   "site": {
     "name": "Guagua Bench",
-    "updated": "2026-12-13"
+    "updated": "2026-12-14"
   },
   "providers": {
-    "Anthropic": { "color": "#c96442" },
-    "OpenAI": { "color": "#10a37f" },
-    "Google": { "color": "#2f6fed" },
-    "Alibaba": { "color": "#d97706" },
-    "DeepSeek": { "color": "#4f46e5" },
-    "Z.ai": { "color": "#7c3aed" },
-    "Moonshot AI": { "color": "#0ea5e9" },
-    "MiniMax": { "color": "#e11d48" }
+    "Anthropic": {
+      "color": "#c96442"
+    },
+    "OpenAI": {
+      "color": "#10a37f"
+    },
+    "Google": {
+      "color": "#2f6fed"
+    },
+    "Alibaba": {
+      "color": "#d97706"
+    },
+    "DeepSeek": {
+      "color": "#4f46e5"
+    },
+    "Z.ai": {
+      "color": "#7c3aed"
+    },
+    "Moonshot AI": {
+      "color": "#0ea5e9"
+    },
+    "MiniMax": {
+      "color": "#e11d48"
+    }
   },
   "suites": [
     {
@@ -25,10 +41,30 @@
       "subtitle": "Inspired by Simon Willison's classic LLM visual test — upgraded to a full 2D animation prompt across 14 frontier models including Claude Opus 5.5, GPT-6.3 Astra, and Gemini 4 Neon. Every card below is an unedited, single-shot HTML capture from the exact same prompt.",
       "prompt": "Create a single self-contained HTML file with a 2D animation of a pelican riding a bicycle along a breezy coastal road. The pelican must be clearly recognizable (long beak with throat pouch, wings gripping the handlebars, webbed feet pedaling). Animate rotating spoked wheels, crank & pedal linkage, synchronized leg movement, subtle body bobbing, and a parallax background. No external libraries or image URLs.",
       "rubric": [
-        { "key": "anatomy", "label": "Anatomy", "title": "Pelican Recognizability", "desc": "Distinct long beak, gular pouch, feathered posture, and wings plausibly reaching the handlebars." },
-        { "key": "kinematics", "label": "Motion", "title": "Pedal & Wheel Sync", "desc": "Legs track the rotating crank smoothly while spoked wheels rotate in the forward travel direction." },
-        { "key": "craft", "label": "Craft", "title": "Composition & Atmosphere", "desc": "Balanced framing, lighting or color harmony, and parallax background that sells forward speed." },
-        { "key": "adherence", "label": "Prompt", "title": "Zero-Dependency Execution", "desc": "Single-file HTML/SVG/Canvas running smoothly at 60fps without broken layouts or external assets." }
+        {
+          "key": "anatomy",
+          "label": "Anatomy",
+          "title": "Pelican Recognizability",
+          "desc": "Distinct long beak, gular pouch, feathered posture, and wings plausibly reaching the handlebars."
+        },
+        {
+          "key": "kinematics",
+          "label": "Motion",
+          "title": "Pedal & Wheel Sync",
+          "desc": "Legs track the rotating crank smoothly while spoked wheels rotate in the forward travel direction."
+        },
+        {
+          "key": "craft",
+          "label": "Craft",
+          "title": "Composition & Atmosphere",
+          "desc": "Balanced framing, lighting or color harmony, and parallax background that sells forward speed."
+        },
+        {
+          "key": "adherence",
+          "label": "Prompt",
+          "title": "Zero-Dependency Execution",
+          "desc": "Single-file HTML/SVG/Canvas running smoothly at 60fps without broken layouts or external assets."
+        }
       ],
       "models": [
         {
@@ -237,13 +273,33 @@
       "title": "Bouncing Balls in a Spinning Hexagon (2D Physics)",
       "permalink": "/spinning-hexagon",
       "featured": false,
-      "subtitle": "The canonical spatial reasoning & 2D physics simulation benchmark. All 8 cards below are unedited single-shot captures testing gravity, rotating polygon edge normals, elastic restitution, and wall containment.",
+      "subtitle": "Compare 11 real 1-shot HTML5 Canvas physics simulations — including Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, GLM-5.3 Flash, Kimi K3.1 Pro, and MiniMax-M4 — bouncing balls inside a continuously rotating hexagon.",
       "prompt": "Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.",
       "rubric": [
-        { "key": "anatomy", "label": "Containment", "title": "Zero Wall Tunneling", "desc": "Sub-stepped collision detection keeps every ball strictly inside the rotating hexagon." },
-        { "key": "kinematics", "label": "Physics", "title": "Angular Wall Impulse", "desc": "Moving walls transfer realistic tangential momentum and bounce restitution." },
-        { "key": "craft", "label": "Visuals", "title": "Clarity & Feedback", "desc": "Crisp trails, wall impact flashes, and smooth 60fps canvas rendering." },
-        { "key": "adherence", "label": "Interactive", "title": "Controls & Stability", "desc": "Supports click-to-spawn and remains numerically stable over long runs." }
+        {
+          "key": "anatomy",
+          "label": "Containment",
+          "title": "Zero Wall Tunneling",
+          "desc": "Sub-stepped collision detection keeps every ball strictly inside the rotating hexagon."
+        },
+        {
+          "key": "kinematics",
+          "label": "Physics",
+          "title": "Angular Wall Impulse",
+          "desc": "Moving walls transfer realistic tangential momentum and bounce restitution."
+        },
+        {
+          "key": "craft",
+          "label": "Visuals",
+          "title": "Clarity & Feedback",
+          "desc": "Crisp trails, wall impact flashes, and smooth 60fps canvas rendering."
+        },
+        {
+          "key": "adherence",
+          "label": "Interactive",
+          "title": "Controls & Stability",
+          "desc": "Supports click-to-spawn and remains numerically stable over long runs."
+        }
       ],
       "models": [
         {
@@ -357,6 +413,48 @@
           "latencySec": 136.8,
           "artifactTitle": "Rotating Hexagon Ball Pit",
           "note": "222-line unedited 1-shot capture titled \"Rotating Hexagon Ball Pit\"."
+        },
+        {
+          "id": "kimi-k3-1-pro",
+          "name": "Kimi K3.1 Pro",
+          "provider": "Moonshot AI",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/spinning-hexagon/kimi-k3-1-pro.html",
+          "codeLines": 537,
+          "latencySec": 195.5,
+          "artifactTitle": "Hexagon Bounce",
+          "note": "Unedited 1-shot HTML5 Canvas physics simulation from Moonshot AI Kimi K3.1 Pro (537 lines)."
+        },
+        {
+          "id": "minimax-m4",
+          "name": "MiniMax-M4",
+          "provider": "MiniMax",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/spinning-hexagon/minimax-m4.html",
+          "codeLines": 270,
+          "latencySec": 85.5,
+          "artifactTitle": "Rotating Hexagon — Bouncing Balls",
+          "note": "Unedited 1-shot HTML5 Canvas physics capture from MiniMax-M4 (270 lines, 85.5s)."
+        },
+        {
+          "id": "glm-5-3-flash",
+          "name": "GLM-5.3 Flash",
+          "provider": "Z.ai",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/spinning-hexagon/glm-5-3-flash.html",
+          "codeLines": 349,
+          "latencySec": null,
+          "artifactTitle": "Rotating Hexagon · Ball Pit",
+          "note": "Unedited 1-shot HTML5 Canvas physics capture from Z.ai GLM-5.3 Flash (349 lines)."
         }
       ]
     },
@@ -368,13 +466,33 @@
       "title": "One-Shot Playable Arcade Game (Interactive Gameplay)",
       "permalink": "/one-shot-arcade",
       "featured": false,
-      "subtitle": "Tests whether a model can ship a complete, responsive game loop in one generation — input handling, collision rules, scoring, particles, and attract-mode AI across 8 frontier models. Click any canvas to take over!",
+      "subtitle": "Play 10 real 1-shot HTML5 Canvas arcade games built from one frozen prompt — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, and Kimi K3.1 Pro. Click inside any card to take over from attract mode.",
       "prompt": "Build a complete, playable retro arcade mini-game in a single HTML file with HTML5 Canvas. Include crisp controls (mouse/touch or keyboard), score tracking, particle effects, game-over/restart flow, and an automatic attract-mode demo until the player clicks inside the canvas. Zero external assets.",
       "rubric": [
-        { "key": "anatomy", "label": "Playability", "title": "Responsive Controls", "desc": "Smooth mouse, touch, or keyboard responsiveness with fair hitboxes." },
-        { "key": "kinematics", "label": "Game Loop", "title": "Rules & Progression", "desc": "Clear scoring, escalating challenge, and clean win/restart transitions." },
-        { "key": "craft", "label": "Juice", "title": "Visual Polish & FX", "desc": "Particle bursts, readable HUD typography, and cohesive arcade art direction." },
-        { "key": "adherence", "label": "Attract", "title": "Self-Contained Loop", "desc": "Runs an automated preview cleanly and switches seamlessly into live player control." }
+        {
+          "key": "anatomy",
+          "label": "Playability",
+          "title": "Responsive Controls",
+          "desc": "Smooth mouse, touch, or keyboard responsiveness with fair hitboxes."
+        },
+        {
+          "key": "kinematics",
+          "label": "Game Loop",
+          "title": "Rules & Progression",
+          "desc": "Clear scoring, escalating challenge, and clean win/restart transitions."
+        },
+        {
+          "key": "craft",
+          "label": "Juice",
+          "title": "Visual Polish & FX",
+          "desc": "Particle bursts, readable HUD typography, and cohesive arcade art direction."
+        },
+        {
+          "key": "adherence",
+          "label": "Attract",
+          "title": "Self-Contained Loop",
+          "desc": "Runs an automated preview cleanly and switches seamlessly into live player control."
+        }
       ],
       "models": [
         {
@@ -488,6 +606,34 @@
           "latencySec": 129.7,
           "artifactTitle": "NEON DRIFTER",
           "note": "Ambitious 680-line unedited 1-shot arcade game titled \"NEON DRIFTER\"."
+        },
+        {
+          "id": "glm-5-4",
+          "name": "GLM-5.4",
+          "provider": "Z.ai",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/one-shot-arcade/glm-5-4.html",
+          "codeLines": 270,
+          "latencySec": 68.6,
+          "artifactTitle": "VECTOR STORM",
+          "note": "Unedited 1-shot HTML5 Canvas retro arcade game from Z.ai GLM-5.4 titled \"VECTOR STORM\"."
+        },
+        {
+          "id": "kimi-k3-1-pro",
+          "name": "Kimi K3.1 Pro",
+          "provider": "Moonshot AI",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/one-shot-arcade/kimi-k3-1-pro.html",
+          "codeLines": 324,
+          "latencySec": 91.2,
+          "artifactTitle": "NEON SWARM",
+          "note": "Unedited 1-shot HTML5 Canvas arcade shooter from Moonshot AI Kimi K3.1 Pro titled \"NEON SWARM\"."
         }
       ]
     },
@@ -499,13 +645,33 @@
       "title": "Interactive UI Reconstruction (Frontend Design & Craft)",
       "permalink": "/ui-dashboard",
       "featured": false,
-      "subtitle": "Evaluates typography, spatial hierarchy, color taste, and tactile micro-interactions from one open-ended frontend prompt across 8 frontier models. Every widget below is an unedited 1-shot capture running live.",
+      "subtitle": "Compare 10 real 1-shot zero-framework interactive web widgets — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, and Kimi K3.1 Pro — side by side in live sandboxes.",
       "prompt": "Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.",
       "rubric": [
-        { "key": "anatomy", "label": "Hierarchy", "title": "Typography & Spacing", "desc": "Balanced alignment, crisp contrast, and intentional information density." },
-        { "key": "kinematics", "label": "States", "title": "Working Interactivity", "desc": "Every visible toggle, slider, or tab genuinely updates the live interface state." },
-        { "key": "craft", "label": "Aesthetic", "title": "Taste & Cohesion", "desc": "Distinct visual personality without generic template clutter or broken overflows." },
-        { "key": "adherence", "label": "Clean CSS", "title": "Zero-Framework Polish", "desc": "Self-contained semantic HTML/CSS/JS that adapts smoothly to container size." }
+        {
+          "key": "anatomy",
+          "label": "Hierarchy",
+          "title": "Typography & Spacing",
+          "desc": "Balanced alignment, crisp contrast, and intentional information density."
+        },
+        {
+          "key": "kinematics",
+          "label": "States",
+          "title": "Working Interactivity",
+          "desc": "Every visible toggle, slider, or tab genuinely updates the live interface state."
+        },
+        {
+          "key": "craft",
+          "label": "Aesthetic",
+          "title": "Taste & Cohesion",
+          "desc": "Distinct visual personality without generic template clutter or broken overflows."
+        },
+        {
+          "key": "adherence",
+          "label": "Clean CSS",
+          "title": "Zero-Framework Polish",
+          "desc": "Self-contained semantic HTML/CSS/JS that adapts smoothly to container size."
+        }
       ],
       "models": [
         {
@@ -535,6 +701,20 @@
           "latencySec": 270.5,
           "artifactTitle": "Weather · Lake Tahoe",
           "note": "Unedited 1-shot interactive weather widget titled \"Weather · Lake Tahoe\" from GPT-6.3 Astra."
+        },
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "Vanilla HTML/CSS/JS",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/ui-dashboard/gemini-4-neon.html",
+          "codeLines": 419,
+          "latencySec": null,
+          "artifactTitle": "Atelier Sound Console",
+          "note": "Direct 1-shot zero-framework mastering EQ console with live 24-band spectrum meter, presets, and bypass toggle."
         },
         {
           "id": "gpt-6-2-astra",
@@ -619,6 +799,171 @@
           "latencySec": 251.1,
           "artifactTitle": "Trace — Harmonograph Studio",
           "note": "361-line unedited 1-shot interactive harmonograph studio titled \"Trace\"."
+        },
+        {
+          "id": "kimi-k3-1-pro",
+          "name": "Kimi K3.1 Pro",
+          "provider": "Moonshot AI",
+          "release": "Dec 2026",
+          "tech": "Vanilla HTML/CSS/JS",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/ui-dashboard/kimi-k3-1-pro.html",
+          "codeLines": 282,
+          "latencySec": 69.4,
+          "artifactTitle": "Aurora — Focus Timer",
+          "note": "Unedited 1-shot zero-framework focus timer widget from Moonshot AI Kimi K3.1 Pro (282 lines)."
+        }
+      ]
+    },
+    {
+      "id": "svg-precision",
+      "number": "05",
+      "category": "Pure SVG · Vector Geometry & Analog Clock",
+      "shortTitle": "Pure SVG Precision",
+      "title": "Pure SVG Mechanical Clock Benchmark (Zero Canvas)",
+      "permalink": "/svg-precision",
+      "featured": false,
+      "subtitle": "Inspired by SVG-Bench, Qwen SVG tests, and analog clock reasoning benchmarks — 8 frontier models build a Swiss mechanical skeleton wall clock in 100% pure SVG (zero HTML5 Canvas) with mathematically computed 60-tick dials, rotating brass gears, and live hands.",
+      "prompt": "Create a single self-contained HTML file featuring an intricate, pure-SVG (zero <canvas>, zero external libraries or image URLs) Swiss-inspired mechanical skeleton wall clock set in a minimalist architectural frame. Requirements: exact 12-hour Roman or crisp numeral dial with 60 precision minute/second ticks computed mathematically, exposed interlocking brass gears that visibly rotate via SVG transforms, working hour, minute, and sweeping second hands synced to the user's real local time (plus a clean 10:10 / Live Time toggle button and day/night dial theme switch), subtle metallic SVG gradients, drop shadows, and a crisp responsive viewBox that fits cleanly inside any iframe (width: 100%; height: 100%; overflow: hidden). Clamp any requestAnimationFrame dt >= 0 and guard localStorage with try/catch.",
+      "rubric": [
+        {
+          "key": "geometry",
+          "label": "Dial Math",
+          "title": "Exact 12 Numerals & 60 Ticks",
+          "desc": "Mathematically aligned radial ticks and evenly spaced numerals with zero overlap or inverted indices."
+        },
+        {
+          "key": "gears",
+          "label": "Gears",
+          "title": "Interlocking Rotating SVG Gears",
+          "desc": "Exposed brass/steel gear teeth rotating smoothly via declarative SVG transforms."
+        },
+        {
+          "key": "time",
+          "label": "Hands",
+          "title": "Accurate Local Time & 10:10 Mode",
+          "desc": "Hour, minute, and sweeping second hands accurately track local time with a working 10:10 showcase toggle."
+        },
+        {
+          "key": "svg",
+          "label": "Pure SVG",
+          "title": "Zero Canvas & Metallic Craft",
+          "desc": "100% pure SVG gradients, drop shadows, Day/Night switch, and clean responsive viewBox scaling."
+        }
+      ],
+      "models": [
+        {
+          "id": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/svg-precision/gpt-6-3-astra.html",
+          "codeLines": 339,
+          "latencySec": 257.9,
+          "artifactTitle": "Atelier 01 — Skeleton Clock",
+          "note": "Unedited 1-shot pure-SVG mechanical skeleton clock from OpenAI GPT-6.3 Astra (339 lines)."
+        },
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/svg-precision/gemini-4-neon.html",
+          "codeLines": 400,
+          "latencySec": null,
+          "artifactTitle": "Calibre Neon-04 Skeleton Clock",
+          "note": "Direct 1-shot pure-SVG skeleton wall clock with 4 interlocking brass/steel/copper gears, ruby bridges, and Day/Night toggle."
+        },
+        {
+          "id": "qwen4-max",
+          "name": "Qwen4-Max",
+          "provider": "Alibaba",
+          "release": "Dec 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/svg-precision/qwen4-max.html",
+          "codeLines": 279,
+          "latencySec": 49.2,
+          "artifactTitle": "Helvetia Skeleton — Swiss Mechanical Wall Clock",
+          "note": "Unedited 1-shot Qwen SVG capture from Alibaba Qwen4-Max (279 lines, 49.2s)."
+        },
+        {
+          "id": "deepseek-v4-1-flash",
+          "name": "DeepSeek-V4.1-Flash",
+          "provider": "DeepSeek",
+          "release": "Dec 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/svg-precision/deepseek-v4-1-flash.html",
+          "codeLines": 485,
+          "latencySec": 15.4,
+          "artifactTitle": "Swiss Skeleton Wall Clock",
+          "note": "Ultra-fast 15.4s unedited 1-shot pure-SVG skeleton wall clock from DeepSeek-V4.1-Flash (485 lines)."
+        },
+        {
+          "id": "glm-5-4",
+          "name": "GLM-5.4",
+          "provider": "Z.ai",
+          "release": "Dec 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/svg-precision/glm-5-4.html",
+          "codeLines": 233,
+          "latencySec": 125.4,
+          "artifactTitle": "Aurum Genève — Cal. LX Skeleton",
+          "note": "Unedited 1-shot pure-SVG mechanical regulator from Z.ai GLM-5.4 (233 lines)."
+        },
+        {
+          "id": "kimi-k3-1-pro",
+          "name": "Kimi K3.1 Pro",
+          "provider": "Moonshot AI",
+          "release": "Dec 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/svg-precision/kimi-k3-1-pro.html",
+          "codeLines": 330,
+          "latencySec": 116.2,
+          "artifactTitle": "Helvetia Skeleton — Mechanical Wall Clock",
+          "note": "Unedited 1-shot pure-SVG mechanical wall clock from Moonshot AI Kimi K3.1 Pro (330 lines)."
+        },
+        {
+          "id": "gpt-6-2-astra",
+          "name": "GPT-6.2 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/svg-precision/gpt-6-2-astra.html",
+          "codeLines": 184,
+          "latencySec": 46.9,
+          "artifactTitle": "Atelier 04 — Skeleton Regulator",
+          "note": "Compact 184-line unedited 1-shot pure-SVG skeleton regulator from OpenAI GPT-6.2 Astra."
+        },
+        {
+          "id": "gemini-4-argon",
+          "name": "Gemini 4 Argon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-14",
+          "file": "/benchmarks/svg-precision/gemini-4-argon.html",
+          "codeLines": 657,
+          "latencySec": 114.1,
+          "artifactTitle": "Swiss Mechanical Skeleton Wall Clock",
+          "note": "Detailed 657-line unedited 1-shot pure-SVG skeleton clock from Google Gemini 4 Argon."
         }
       ]
     }

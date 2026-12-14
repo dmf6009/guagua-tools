@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Hexagon Bounce</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background: #050713;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  .hud {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    user-select: none;
+    color: #eef3ff;
+  }
+  .brand {
+    position: absolute;
+    top: 24px;
+    left: 28px;
+    letter-spacing: .02em;
+  }
+  .eyebrow {
+    margin-bottom: 7px;
+    color: #7ee8ff;
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: .24em;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(22px, 3vw, 34px);
+    line-height: 1;
+    font-weight: 760;
+  }
+  h1 span {
+    color: #a99bff;
+    font-weight: 350;
+  }
+  .sub {
+    margin-top: 9px;
+    color: #8390ae;
+    font-size: 11px;
+    letter-spacing: .05em;
+  }
+  .stats {
+    position: absolute;
+    top: 25px;
+    right: 28px;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 14px;
+    border: 1px solid rgba(157,179,255,.14);
+    border-radius: 12px;
+    background: rgba(10,14,31,.52);
+    backdrop-filter: blur(8px);
+    font-size: 10px;
+    letter-spacing: .14em;
+    color: #8e9ab8;
+  }
+  .stats strong {
+    color: #f4f7ff;
+    font-size: 14px;
+    letter-spacing: 0;
+  }
+  .divider {
+    width: 1px;
+    height: 18px;
+    background: rgba(255,255,255,.12);
+  }
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #69f5c2;
+    box-shadow: 0 0 9px #69f5c2;
+  }
+  .help {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    white-space: nowrap;
+    color: #7885a4;
+    font-size: 11px;
+    letter-spacing: .035em;
+  }
+  .help b { color: #d7def2; font-weight: 550; }
+  kbd {
+    padding: 3px 6px;
+    border: 1px solid rgba(255,255,255,.14);
+    border-bottom-color: rgba(255,255,255,.25);
+    border-radius: 5px;
+    background: rgba(255,255,255,.05);
+    color: #c6d0e9;
+    font: inherit;
+    font-size: 9px;
+  }
+  .pause-card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%) scale(.96);
+    padding: 18px 28px;
+    border: 1px solid rgba(174,192,255,.22);
+    border-radius: 16px;
+    background: rgba(7,10,25,.76);
+    box-shadow: 0 20px 70px rgba(0,0,0,.4);
+    text-align: center;
+    letter-spacing: .22em;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity .2s, transform .2s;
+  }
+  .pause-card small {
+    display: block;
+    margin-top: 8px;
+    color: #8491af;
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: .12em;
+  }
+  .pause-card.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  @media (max-width: 600px) {
+    .brand { top: 18px; left: 18px; }
+    .stats { top: 18px; right: 18px; padding: 8px 10px; }
+    .sub, .stats .divider, .stats .spin { display: none; }
+    .help { bottom: 13px; gap: 7px; font-size: 9px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="Colorful balls colliding inside a rotating hexagon"></canvas>
+<div class="hud">
+  <div class="brand">
+    <div class="eyebrow">KINETIC PLAYGROUND</div>
+    <h1>Hexagon <span>Bounce</span></h1>
+    <div class="sub">Gravity · friction · elastic collisions</div>
+  </div>
+  <div class="stats">
+    <strong id="ballCount">0</strong><span>BALLS</span>
+    <i class="divider"></i>
+    <span class="spin">ω 0.48</span>
+    <i class="divider"></i>
+    <span class="live-dot"></span><span id="status">LIVE</span>
+  </div>
+  <div class="help">
+    <b>Click to spawn</b><span>·</span><kbd>SPACE</kbd><span>pause</span><span>·</span><kbd>R</kbd><span>reset</span>
+  </div>
+  <div id="pauseCard" class="pause-card">PAUSED<small>PRESS SPACE TO RESUME</small></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const countEl = document.getElementById('ballCount');
+  const statusEl = document.getElementById('status');
+  const pauseCard = document.getElementById('pauseCard');
+  const TAU = Math.PI * 2;
+  const STEP = 1 / 120;
+  const OMEGA = 0.48;
+  const WALL_RESTITUTION = 0.90;
+  const WALL_FRICTION = 0.22;
+  const BALL_RESTITUTION = 0.95;
+  const MAX_BALLS = 70;
+
+  let w = 0, h = 0, dpr = 1;
+  let cx = 0, cy = 0, radius = 1, apothem = 1;
+  let gravity = 700, angle = 0, nextHue = Math.random() * 360;
+  let balls = [], stars = [], paused = false;
+  let last = performance.now(), accumulator = 0, tick = 0;
+
+  const color = (hue, lightness, alpha = 1) =>
+    `hsla(${hue},92%,${lightness}%,${alpha})`;
+
+  function resize() {
+    const oldX = cx, oldY = cy, oldR = radius;
+    w = window.innerWidth;
+    h = window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cx = w * 0.5;
+    cy = h * 0.51;
+    radius = Math.min(w * 0.44, h * 0.38);
+    apothem = radius * Math.cos(Math.PI / 6);
+    gravity = Math.max(430, radius * 2.1);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+
+    if (oldR > 1 && balls.length) {
+      const scale = radius / oldR;
+      for (const b of balls) {
+        b.x = cx + (b.x - oldX) * scale;
+        b.y = cy + (b.y - oldY) * scale;
+        b.r *= scale;
+        b.m = b.r * b.r;
+        b.vx *= scale;
+        b.vy *= scale;
+        for (const p of b.trail) {
+          p.x = cx + (p.x - oldX) * scale;
+          p.y = cy + (p.y - oldY) * scale;
+        }
+      }
+    }
+    stars = Array.from({ length: Math.min(90, Math.floor(w * h / 13000)) }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      r: Math.random() * 1.15 + 0.25,
+      a: Math.random() * 0.28 + 0.06
+    }));
+  }
+
+  function fitInside(b) {
+    let dx = b.x - cx, dy = b.y - cy;
+    let farthest = -Infinity;
+    for (let i = 0; i < 6; i++) {
+      const a = angle + Math.PI / 6 + i * TAU / 6;
+      farthest = Math.max(farthest, dx * Math.cos(a) + dy * Math.sin(a));
+    }
+    const limit = Math.max(1, apothem - b.r - 3);
+    if (farthest > limit && farthest > 0) {
+      const scale = limit / farthest;
+      b.x = cx + dx * scale;
+      b.y = cy + dy * scale;
+    }
+  }
+
+  function addBall(x, y) {
+    if (balls.length >= MAX_BALLS) balls.shift();
+    nextHue = (nextHue + 47) % 360;
+    const base = Math.max(5, Math.min(16, radius * 0.045));
+    const r = base * (0.72 + Math.random() * 0.55);
+    const b = {
+      x, y, r, m: r * r,
+      vx: (Math.random() - 0.5) * 320,
+      vy: (Math.random() - 0.5) * 240 - 45,
+      hue: nextHue + Math.random() * 14,
+      trail: []
+    };
+    fitInside(b);
+    balls.push(b);
+    countEl.textContent = balls.length;
+    return b;
+  }
+
+  function reset() {
+    balls = [];
+    angle = 0;
+    accumulator = 0;
+    for (let i = 0; i < 12; i++) {
+      const a = Math.random() * TAU;
+      const d = Math.sqrt(Math.random()) * radius * 0.48;
+      addBall(cx + Math.cos(a) * d, cy + Math.sin(a) * d);
+    }
+  }
+
+  function solveBallCollisions() {
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i];
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const minDist = a.r + b.r;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= minDist * minDist) continue;
+
+        const dist = Math.sqrt(d2);
+        const nx = dist > 0.0001 ? dx / dist : 1;
+        const ny = dist > 0.0001 ? dy / dist : 0;
+        const invA = 1 / a.m, invB = 1 / b.m;
+        const invSum = invA + invB;
+        const correction = Math.max(minDist - dist - 0.02, 0) * 0.88 / invSum;
+        a.x -= nx * correction * invA;
+        a.y -= ny * correction * invA;
+        b.x += nx * correction * invB;
+        b.y += ny * correction * invB;
+
+        const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+        const normalSpeed = rvx * nx + rvy * ny;
+        if (normalSpeed < 0) {
+          const impulse = -(1 + BALL_RESTITUTION) * normalSpeed / invSum;
+          a.vx -= impulse * nx * invA;
+          a.vy -= impulse * ny * invA;
+          b.vx += impulse * nx * invB;
+          b.vy += impulse * ny * invB;
+        }
+      }
+    }
+  }
+
+  function collideWalls(b) {
+    for (let i = 0; i < 6; i++) {
+      const a = angle + Math.PI / 6 + i * TAU / 6;
+      const nx = Math.cos(a), ny = Math.sin(a);
+      const penetration = (b.x - cx) * nx + (b.y - cy) * ny + b.r - apothem;
+      if (penetration <= 0) continue;
+
+      b.x -= nx * penetration;
+      b.y -= ny * penetration;
+
+      // Contact-point wall velocity is omega x r. Work in the wall's frame.
+      const rx = b.x + nx * b.r - cx;
+      const ry = b.y + ny * b.r - cy;
+      const wallVx = -OMEGA * ry;
+      const wallVy = OMEGA * rx;
+      const rvx = b.vx - wallVx;
+      const rvy = b.vy - wallVy;
+      const vn = rvx * nx + rvy * ny;
+
+      if (vn > 0) {
+        const tx = -ny, ty = nx;
+        const vt = rvx * tx + rvy * ty;
+        const normalImpulse = (1 + WALL_RESTITUTION) * vn;
+        const frictionLimit = WALL_FRICTION * normalImpulse;
+        const tangentImpulse = Math.max(-frictionLimit, Math.min(frictionLimit, -vt));
+        b.vx += -normalImpulse * nx + tangentImpulse * tx;
+        b.vy += -normalImpulse * ny + tangentImpulse * ty;
+      }
+    }
+  }
+
+  function update(dt) {
+    angle = (angle + OMEGA * dt) % TAU;
+    for (const b of balls) {
+      b.vy += gravity * dt;
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+    }
+
+    for (let pass = 0; pass < 2; pass++) {
+      solveBallCollisions();
+      for (const b of balls) collideWalls(b);
+    }
+
+    tick++;
+    for (const b of balls) {
+      const speed = Math.hypot(b.vx, b.vy);
+      if (speed > 1500) {
+        b.vx *= 1500 / speed;
+        b.vy *= 1500 / speed;
+      }
+      if (tick % 2 === 0) {
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > 15) b.trail.shift();
+      }
+    }
+  }
+
+  function hexPath() {
+    ctx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = angle + i * TAU / 6;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawBackground() {
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#080b1c');
+    bg.addColorStop(1, '#03050e');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const glow = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius * 1.7);
+    glow.addColorStop(0, 'rgba(75,61,160,.19)');
+    glow.addColorStop(0.55, 'rgba(27,62,108,.08)');
+    glow.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = '#b6c8ff';
+    for (const s of stars) {
+      ctx.globalAlpha = s.a;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawTrails() {
+    ctx.lineCap = 'round';
+    for (const b of balls) {
+      const points = b.trail;
+      for (let i = 1; i < points.length; i++) {
+        const t = i / points.length;
+        ctx.globalAlpha = 0.015 + t * 0.13;
+        ctx.strokeStyle = color(b.hue, 65);
+        ctx.lineWidth = b.r * (0.2 + t * 0.95);
+        ctx.beginPath();
+        ctx.moveTo(points[i - 1].x, points[i - 1].y);
+        ctx.lineTo(points[i].x, points[i].y);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawBalls() {
+    for (const b of balls) {
+      const gradient = ctx.createRadialGradient(
+        b.x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.08,
+        b.x, b.y, b.r
+      );
+      gradient.addColorStop(0, '#ffffff');
+      gradient.addColorStop(0.23, color(b.hue, 75));
+      gradient.addColorStop(1, color(b.hue, 43));
+      ctx.fillStyle = gradient;
+      ctx.shadowColor = color(b.hue, 60, 0.7);
+      ctx.shadowBlur = 13;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+  }
+
+  function drawHexagon() {
+    ctx.save();
+    ctx.lineJoin = 'round';
+    hexPath();
+    ctx.fillStyle = 'rgba(10,16,37,.48)';
+    ctx.fill();
+
+    const stroke = ctx.createLinearGradient(cx - radius, cy - radius, cx + radius, cy + radius);
+    stroke.addColorStop(0, '#66e8ff');
+    stroke.addColorStop(0.5, '#a58aff');
+    stroke.addColorStop(1, '#ff76bd');
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 3;
+    ctx.shadowColor = 'rgba(121,137,255,.55)';
+    ctx.shadowBlur = 18;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    for (let i = 0; i < 6; i++) {
+      const a = angle + i * TAU / 6;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius;
+      ctx.fillStyle = color((i * 55 + 180) % 360, 72, 0.95);
+      ctx.beginPath();
+      ctx.arc(x, y, i === 0 ? 4.2 : 2.6, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    drawBackground();
+    hexPath();
+    ctx.fillStyle = 'rgba(10,16,37,.48)';
+    ctx.fill();
+    drawTrails();
+    drawBalls();
+    drawHexagon();
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    if (!paused) {
+      accumulator += dt;
+      while (accumulator >= STEP) {
+        update(STEP);
+        accumulator -= STEP;
+      }
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  function togglePause() {
+    paused = !paused;
+    accumulator = 0;
+    statusEl.textContent = paused ? 'PAUSED' : 'LIVE';
+    pauseCard.classList.toggle('show', paused);
+  }
+
+  canvas.addEventListener('pointerdown', event => {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * w / rect.width;
+    const y = (event.clientY - rect.top) * h / rect.height;
+    addBall(x, y);
+  });
+
+  window.addEventListener('keydown', event => {
+    if (event.code === 'Space') {
+      event.preventDefault();
+      if (!event.repeat) togglePause();
+    } else if (event.key.toLowerCase() === 'r') {
+      reset();
+    }
+  });
+
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    last = performance.now();
+    accumulator = 0;
+  });
+
+  resize();
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

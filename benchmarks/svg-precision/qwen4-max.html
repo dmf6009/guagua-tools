@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helvetia Skeleton — Swiss Mechanical Wall Clock</title>
+<style>
+  :root{--bg:#e9e6df;--wall:#f3f0e9;--ink:#2b2a27;--line:#c9c4b8;--panel:#fffdf8}
+  body.night{--bg:#15171b;--wall:#1d2026;--ink:#e8e4da;--line:#3a3f48;--panel:#22262d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden}
+  body{background:var(--bg);color:var(--ink);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
+       display:flex;flex-direction:column;transition:background .5s,color .5s}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;
+         padding:10px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .brand{letter-spacing:.28em;font-size:12px;text-transform:uppercase;font-weight:700}
+  .brand small{display:block;letter-spacing:.14em;font-weight:400;font-size:10px;opacity:.6;margin-top:3px}
+  .ctrl{display:flex;gap:8px;align-items:center}
+  button{font:inherit;font-size:11px;letter-spacing:.16em;text-transform:uppercase;cursor:pointer;
+         background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:8px 14px;
+         border-radius:2px;transition:all .25s}
+  button:hover{border-color:var(--ink)}
+  button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+  svg{width:100%;height:100%;display:block}
+  footer{padding:6px 18px 10px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+         opacity:.55;display:flex;justify-content:space-between}
+  #digital{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">Helvetia · Squelette<small>Calibre 1957 — 21 jewels — 18 000 A/h</small></div>
+  <div class="ctrl">
+    <button id="modeBtn" aria-pressed="false" title="Toggle 10:10 display / live local time">Live Time</button>
+    <button id="themeBtn" aria-pressed="false" title="Day / night dial">Night Dial</button>
+  </div>
+</header>
+<main>
+<svg id="clock" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Skeleton wall clock">
+  <defs>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6e3a1"/><stop offset=".45" stop-color="#c9a24a"/>
+      <stop offset=".7" stop-color="#8a6a24"/><stop offset="1" stop-color="#e2c574"/>
+    </linearGradient>
+    <linearGradient id="brass2" x1="1" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#efd88f"/><stop offset=".5" stop-color="#b48d35"/><stop offset="1" stop-color="#7a5c1c"/>
+    </linearGradient>
+    <radialGradient id="steel" cx=".35" cy=".3" r=".9">
+      <stop offset="0" stop-color="#fbfbfa"/><stop offset=".5" stop-color="#b9bcc2"/><stop offset="1" stop-color="#5d6169"/>
+    </radialGradient>
+    <linearGradient id="blued" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5f8f"/><stop offset=".5" stop-color="#1c2740"/><stop offset="1" stop-color="#3b4d78"/>
+    </linearGradient>
+    <radialGradient id="ruby" cx=".35" cy=".35" r=".8">
+      <stop offset="0" stop-color="#ff8b8b"/><stop offset=".5" stop-color="#c0182c"/><stop offset="1" stop-color="#6b0713"/>
+    </radialGradient>
+    <linearGradient id="frameG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dcd7cc"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000" flood-opacity=".28"/>
+    </filter>
+    <filter id="gearSh" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="1.5" dy="3" stdDeviation="2" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+    <filter id="handSh" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="2" dy="4" stdDeviation="2.5" flood-color="#000" flood-opacity=".4"/>
+    </filter>
+    <style>
+      .day-only{display:inline}.night-only{display:none}
+      body.night .day-only{display:none}body.night .night-only{display:inline}
+      .num{font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:34px;text-anchor:middle}
+      .micro{font-family:Helvetica,Arial,sans-serif;font-size:9px;letter-spacing:3px;text-anchor:middle}
+    </style>
+  </defs>
+
+  <!-- architectural frame -->
+  <g filter="url(#soft)">
+    <rect x="26" y="26" width="548" height="548" rx="6" fill="url(#frameG)" class="day-only"/>
+    <rect x="26" y="26" width="548" height="548" rx="6" fill="#262a31" class="night-only"/>
+  </g>
+  <rect x="26" y="26" width="548" height="548" rx="6" fill="none" stroke="#9a948a" stroke-width="1.5" opacity=".6"/>
+  <rect x="44" y="44" width="512" height="512" rx="3" fill="none" stroke="#8d877b" stroke-width=".8" opacity=".5"/>
+  <!-- corner screws -->
+  <g id="screws"></g>
+
+  <!-- dial plate ring -->
+  <circle cx="300" cy="300" r="252" fill="none" stroke="url(#steel)" stroke-width="10" filter="url(#gearSh)"/>
+  <circle cx="300" cy="300" r="246" class="day-only" fill="#faf7f0"/>
+  <circle cx="300" cy="300" r="246" class="night-only" fill="#14161a"/>
+  <circle cx="300" cy="300" r="246" fill="none" stroke="#000" stroke-opacity=".15" stroke-width="1"/>
+  <!-- skeleton aperture -->
+  <circle cx="300" cy="300" r="168" class="day-only" fill="#efe9dc"/>
+  <circle cx="300" cy="300" r="168" class="night-only" fill="#0d0f13"/>
+  <circle cx="300" cy="300" r="168" fill="none" stroke="url(#brass)" stroke-width="4"/>
+  <circle cx="300" cy="300" r="163" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="1"/>
+
+  <!-- movement bridges behind gears -->
+  <g opacity=".9">
+    <path d="M300 300 L196 232 M300 300 L410 356 M300 300 L232 410" stroke="url(#steel)" stroke-width="16" stroke-linecap="round" filter="url(#gearSh)"/>
+    <path d="M300 300 L196 232 M300 300 L410 356 M300 300 L232 410" stroke="#000" stroke-opacity=".18" stroke-width="1" fill="none"/>
+  </g>
+
+  <g id="ticks"></g>
+  <g id="numerals"></g>
+  <text x="300" y="118" class="micro day-only" fill="#5a564d">HELVETIA · GENÈVE</text>
+  <text x="300" y="118" class="micro night-only" fill="#a8a294">HELVETIA · GENÈVE</text>
+  <text x="300" y="492" class="micro day-only" fill="#5a564d">SWISS MADE</text>
+  <text x="300" y="492" class="micro night-only" fill="#a8a294">SWISS MADE</text>
+
+  <!-- gear train (built by script) -->
+  <g id="gears"></g>
+  <!-- balance wheel -->
+  <g id="balance" filter="url(#gearSh)">
+    <circle r="34" fill="none" stroke="url(#brass2)" stroke-width="6"/>
+    <path d="M-31 0H31M0 -31V31" stroke="url(#brass2)" stroke-width="4"/>
+    <circle r="7" fill="url(#steel)"/>
+    <circle r="3" fill="url(#ruby)"/>
+    <path id="spring" d="" fill="none" stroke="#7d8aa8" stroke-width="1.2"/>
+  </g>
+
+  <!-- hands -->
+  <g id="hHour" filter="url(#handSh)">
+    <path d="M-7 26 L-5 -96 L0 -128 L5 -96 L7 26 Z" fill="url(#blued)"/>
+    <path d="M-2 -30 L0 -110 L2 -30 Z" fill="#e9e6df" opacity=".85"/>
+  </g>
+  <g id="hMin" filter="url(#handSh)">
+    <path d="M-5.5 32 L-3.5 -160 L0 -196 L3.5 -160 L5.5 32 Z" fill="url(#blued)"/>
+    <path d="M-1.6 -40 L0 -178 L1.6 -40 Z" fill="#e9e6df" opacity=".85"/>
+  </g>
+  <g id="hSec" filter="url(#handSh)">
+    <rect x="-1.1" y="-214" width="2.2" height="256" fill="#c8102e"/>
+    <circle cx="0" cy="34" r="9" fill="#c8102e"/>
+    <circle cx="0" cy="34" r="4" fill="#faf7f0"/>
+  </g>
+  <circle cx="300" cy="300" r="10" fill="url(#steel)" filter="url(#gearSh)"/>
+  <circle cx="300" cy="300" r="4.5" fill="url(#ruby)"/>
+</svg>
+</main>
+<footer><span>Skeleton · Brass Train · Sweep Seconds</span><span id="digital">--:--:--</span></footer>
+
+<script>
+(function(){
+"use strict";
+var NS="http://www.w3.org/2000/svg",CX=300,CY=300;
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+/* ---- corner screws ---- */
+var scr=document.getElementById("screws");
+[[60,60],[540,60],[60,540],[540,540]].forEach(function(p,i){
+  var g=el("g",{transform:"translate("+p[0]+","+p[1]+") rotate("+(i*37+15)+")"},scr);
+  el("circle",{r:7,fill:"url(#steel)",stroke:"#555","stroke-width":.6},g);
+  el("line",{x1:-5,y1:0,x2:5,y2:0,stroke:"#3a3d42","stroke-width":1.6},g);
+});
+
+/* ---- 60 mathematically computed ticks ---- */
+var ticks=document.getElementById("ticks");
+for(var i=0;i<60;i++){
+  var a=i*6*Math.PI/180,maj=i%5===0,r1=maj?222:230,r2=240;
+  var s=Math.sin(a),c=Math.cos(a);
+  el("line",{x1:CX+r1*s,y1:CY-r1*c,x2:CX+r2*s,y2:CY-r2*c,
+    stroke:maj?"#1f1e1b":"#6b675e","stroke-width":maj?4:1.4,"stroke-linecap":"butt","class":"day-only"},ticks);
+  el("line",{x1:CX+r1*s,y1:CY-r1*c,x2:CX+r2*s,y2:CY-r2*c,
+    stroke:maj?"#efe9da":"#8f8a7d","stroke-width":maj?4:1.4,"class":"night-only"},ticks);
+}
+/* ---- crisp numerals ---- */
+var nums=document.getElementById("numerals"),RN=196;
+for(var h=1;h<=12;h++){
+  var a=h*30*Math.PI/180,x=CX+RN*Math.sin(a),y=CY-RN*Math.cos(a);
+  ["day-only","night-only"].forEach(function(cls){
+    var t=el("text",{x:x,y:y+12,"class":"num "+cls,fill:cls==="day-only"?"#1f1e1b":"#efe9da"},nums);
+    t.textContent=h;
+  });
+}
+
+/* ---- gear path generator ---- */
+function gearPath(N,mod){
+  var rp=N*mod/2,ra=rp+mod*0.9,rr=rp-mod*1.1,st=2*Math.PI/N,d="";
+  for(var k=0;k<N;k++){
+    var a=k*st;
+    [[rr,a-st*.26],[ra,a-st*.13],[ra,a+st*.13],[rr,a+st*.26]].forEach(function(p,j){
+      d+=(k===0&&j===0?"M":"L")+(p[0]*Math.cos(p[1])).toFixed(2)+" "+(p[0]*Math.sin(p[1])).toFixed(2);
+    });
+  }
+  return d+"Z";
+}
+function makeGear(o){
+  var wrap=el("g",{transform:"translate("+o.x+","+o.y+")",filter:"url(#gearSh)"},document.getElementById("gears"));
+  var g=el("g",{},wrap),rp=o.N*o.mod/2;
+  el("path",{d:gearPath(o.N,o.mod),fill:o.fill||"url(#brass)",stroke:"#5c4712","stroke-width":.8},g);
+  el("circle",{r:rp-o.mod*2.4,fill:"none",stroke:"#5c4712","stroke-width":1,opacity:.55},g);
+  var hub=rp*0.28,rim=rp-o.mod*3.2;
+  for(var s=0;s<o.spokes;s++){
+    var a=s*2*Math.PI/o.spokes;
+    el("line",{x1:hub*Math.cos(a),y1:hub*Math.sin(a),x2:rim*Math.cos(a),y2:rim*Math.sin(a),
+      stroke:o.fill||"url(#brass)","stroke-width":Math.max(4,rp*.13),"stroke-linecap":"round"},g);
+    el("line",{x1:hub*Math.cos(a),y1:hub*Math.sin(a),x2:rim*Math.cos(a),y2:rim*Math.sin(a),
+      stroke:"#000","stroke-opacity":.2,"stroke-width":.8},g);
+  }
+  el("circle",{r:hub,fill:"url(#steel)",stroke:"#444","stroke-width":.6},g);
+  el("circle",{r:hub*.42,fill:"url(#ruby)"},g);
+  o.node=g;o.phase=o.phase||0;return o;
+}
+/* meshing train: centre wheel drives everything, ratios & phases exact */
+var MOD=3.2;
+var G=[];
+G.push(makeGear({N:40,x:300,y:300,mod:MOD,spokes:5,speed:-6,phase:0}));           // centre: 1 rev / min
+function mesh(parent,N,x,y,speedRatioSign,spokes,fill){
+  var d=Math.hypot(x-parent.x,y-parent.y),ang=Math.atan2(y-parent.y,x-parent.x)*180/Math.PI;
+  /* phase so a tooth of parent meets a gap of child along the line of centres */
+  var ph=(ang*(1+parent.N/N)+180-180/N)% (360/N);
+  var g=makeGear({N:N,x:x,y:y,mod:MOD,spokes:spokes,fill:fill,
+    speed:-parent.speed*parent.N/N,phase:ph});
+  G.push(g);return g;
+}
+var gA=mesh(G[0],24,300-88*Math.cos(.6),300-88*Math.sin(.6),0,4);                 // upper-left
+var gB=mesh(G[0],30,300+96*Math.cos(.45),300+96*Math.sin(.45),0,4,"url(#brass2)");// lower-right
+var gC=mesh(G[0],18,300-74*Math.cos(1.05),300+74*Math.sin(1.05),0,3);             // lower-left
+var gD=mesh(gA,14,gA.x+52*Math.cos(-1.2),gA.y+52*Math.sin(-1.2),0,3,"url(#brass2)");
+var gE=mesh(gB,16,gB.x+62*Math.cos(1.35),gB.y+62*Math.sin(1.35),0,3);
+
+/* hairspring spiral */
+(function(){
+  var d="",bx=232,by=410; // balance position set below
+  for(var t=0;t<=6.5*Math.PI;t+=.12){
+    var r=3+t*1.55,x=r*Math.cos(t),y=r*Math.sin(t);
+    d+=(t===0?"M":"L")+x.toFixed(1)+" "+y.toFixed(1);
+  }
+  document.getElementById("spring").setAttribute("d",d);
+})();
+var balance=document.getElementById("balance"),BX=196,BY=232;
+
+/* ---- state ---- */
+var mode=store("helv_mode")==="demo"?"demo":"live";
+var theme=store("helv_theme")==="night"?"night":"day";
+var modeBtn=document.getElementById("modeBtn"),themeBtn=document.getElementById("themeBtn");
+function applyUI(){
+  document.body.classList.toggle("night",theme==="night");
+  modeBtn.textContent=mode==="live"?"Live Time":"10:10 Display";
+  modeBtn.setAttribute("aria-pressed",mode==="demo");
+  themeBtn.textContent=theme==="day"?"Night Dial":"Day Dial";
+  themeBtn.setAttribute("aria-pressed",theme==="night");
+}
+modeBtn.addEventListener("click",function(){mode=mode==="live"?"demo":"live";store("helv_mode",mode);applyUI();});
+themeBtn.addEventListener("click",function(){theme=theme==="day"?"night":"day";store("helv_theme",theme);applyUI();});
+applyUI();
+
+/* ---- animation ---- */
+var hH=document.getElementById("hHour"),hM=document.getElementById("hMin"),hS=document.getElementById("hSec"),
+    dig=document.getElementById("digital"),last=null,gearT=0,balT=0;
+function pad(n){return(n<10?"0":"")+n;}
+function frame(ts){
+  if(last===null)last=ts;
+  var dt=Math.max(0,(ts-last)/1000);last=ts;
+  var hh,mm,ss,ms;
+  if(mode==="live"){
+    var now=new Date();hh=now.getHours()%12;mm=now.getMinutes();ss=now.getSeconds();ms=now.getMilliseconds();
+  }else{hh=10;mm=10;ss=30;ms=(performance.now()%1000);}
+  var secF=ss+ms/1000,minF=mm+secF/60,hourF=hh+minF/60;
+  hS.setAttribute("transform","translate(300,300) rotate("+(secF*6).toFixed(3)+")");
+  hM.setAttribute("transform","translate(300,300) rotate("+(minF*6).toFixed(3)+")");
+  hH.setAttribute("transform","translate(300,300) rotate("+(hourF*30).toFixed(3)+")");
+  gearT+=dt;balT+=dt;
+  for(var i=0;i<G.length;i++){
+    var g=G[i];
+    g.node.setAttribute("transform","rotate("+((g.phase+g.speed*gearT)%360).toFixed(3)+")");
+  }
+  var swing=38*Math.sin(balT*2*Math.PI*1.25);
+  balance.setAttribute("transform","translate("+BX+","+BY+") rotate("+swing.toFixed(2)+")");
+  dig.textContent=(mode==="live"?pad(new Date().getHours()):"10")+":"+pad(mm)+":"+pad(ss)+(mode==="demo"?" · demo":" · local");
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

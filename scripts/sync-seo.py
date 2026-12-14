@@ -16,14 +16,40 @@ OG_IMAGE = f"{SITE_URL}/assets/og-card.png"
 ADSENSE_CLIENT = "ca-pub-3191558815455000"
 
 COMPARE_MATCHUPS = [
-    ("claude-opus-5-5", "gpt-6-3-astra", "Anthropic vs OpenAI flagship showdown across all 4 visual benchmarks."),
-    ("claude-opus-5-5", "gemini-4-neon", "Anthropic Claude Opus 5.5 vs Google Gemini 4 Neon across 3 shared suites."),
-    ("gpt-6-3-astra", "gemini-4-neon", "OpenAI GPT-6.3 Astra vs Google Gemini 4 Neon side by side in live sandboxes."),
-    ("gpt-6-3-astra", "gpt-6-2-astra", "Generational OpenAI comparison: GPT-6.3 Astra vs GPT-6.2 Astra across 4 suites."),
-    ("claude-opus-5-5", "qwen4-max", "Claude Opus 5.5 vs Alibaba Qwen4-Max across animation, physics, arcade, and UI."),
-    ("qwen4-max", "deepseek-v4-1-flash", "Alibaba Qwen4-Max vs DeepSeek-V4.1-Flash across all 4 coding suites."),
-    ("gemini-4-argon", "claude-opus-5-5", "Google Gemini 4 Argon vs Claude Opus 5.5 across all 4 visual coding challenges."),
-    ("glm-5-4", "qwen4-max", "Z.ai GLM-5.4 Loop Transformer vs Alibaba Qwen4-Max across 3 shared suites."),
+    ("claude-opus-5-5", "gpt-6-3-astra", "Anthropic Claude Opus 5.5 vs OpenAI GPT-6.3 Astra (Astra 6.3 benchmark) across all shared visual coding suites."),
+    ("claude-opus-5-5", "gemini-4-neon", "Gemini 4 Neon vs Claude Opus 5.5 (Gemini Neon vs Opus 5.5 benchmark) across animation, physics, arcade, and UI."),
+    ("gpt-6-3-astra", "gemini-4-neon", "OpenAI GPT-6.3 Astra vs Google Gemini 4 Neon across all 5 visual & SVG coding benchmarks."),
+    ("gpt-6-3-astra", "gpt-6-2-astra", "Generational OpenAI comparison: GPT-6.3 Astra vs GPT-6.2 Astra across 5 live suites."),
+    ("claude-opus-5-5", "qwen4-max", "Claude Opus 5.5 vs Alibaba Qwen4-Max across animation, physics, arcade, and interactive UI."),
+    ("qwen4-max", "deepseek-v4-1-flash", "Alibaba Qwen4-Max vs DeepSeek-V4.1-Flash across all 5 live visual & SVG coding suites."),
+    ("glm-5-4", "gemini-4-neon", "Z.ai GLM-5.4 benchmark vs Google Gemini 4 Neon across 5 live HTML, SVG, and Canvas tests."),
+    ("glm-5-4", "gpt-6-3-astra", "Z.ai GLM-5.4 benchmark vs OpenAI GPT-6.3 Astra across all 5 visual coding suites."),
+    ("glm-5-4", "qwen4-max", "Z.ai GLM-5.4 vs Alibaba Qwen4-Max — open-weights flagship coding & SVG showdown across 5 suites."),
+    ("minimax-m4", "glm-5-4", "MiniMax-M4 benchmark vs Z.ai GLM-5.4 across shared visual coding & physics suites."),
+    ("kimi-k3-1-pro", "qwen4-max", "Moonshot Kimi K3.1 Pro vs Alibaba Qwen4-Max across all 5 live visual & SVG suites."),
+    ("gemini-4-argon", "claude-opus-5-5", "Google Gemini 4 Argon benchmark vs Claude Opus 5.5 across 4 visual coding challenges."),
+]
+
+MODEL_SEO_ALIASES = {
+    "gemini-4-neon": "Gemini Neon Benchmark",
+    "gpt-6-3-astra": "Astra 6.3 Benchmark",
+    "claude-opus-5-5": "Opus 5.5 Benchmark",
+    "qwen4-max": "Qwen4 Max & Qwen SVG Benchmark",
+    "deepseek-v4-1-flash": "DeepSeek V4.1 Flash Benchmark",
+    "glm-5-4": "GLM 5.4 Benchmark",
+    "kimi-k3-1-pro": "Kimi K3.1 Pro Benchmark",
+    "minimax-m4": "MiniMax M4 Benchmark",
+    "gemini-4-argon": "Gemini 4 Argon Benchmark",
+    "gpt-6-2-astra": "GPT-6.2 Astra Benchmark",
+}
+
+OPEN_SOURCE_IDS = [
+    "qwen4-max",
+    "deepseek-v4-1-flash",
+    "glm-5-4",
+    "kimi-k3-1-pro",
+    "minimax-m4",
+    "glm-5-3-flash",
 ]
 
 SUITE_SEO = {
@@ -112,10 +138,10 @@ SUITE_SEO = {
         "h1_html": "Interactive UI <em>Craft &amp; Layout</em>",
         "rubric_heading": "Frontend taste cannot be unit-tested.",
         "rubric_copy": "Evaluating spacing, contrast, typographic rhythm, and tactile micro-interactions side by side reveals which models genuinely design cohesive interfaces versus merely stacking generic cards.",
-        "next_href": "/pelican-bicycle",
-        "next_label": "Back to Flagship: Pelican 2D →",
-        "table_heading": "8-Model Interactive UI Real 1-Shot Capture Log",
-        "table_intro": "Unedited first-try zero-framework web widgets generated in December 2026—from wave synthesizers and climate controls to focus timers and harmonographs.",
+        "next_href": "/svg-precision",
+        "next_label": "Next Suite: Pure SVG Precision →",
+        "table_heading": "Interactive UI Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try zero-framework web widgets generated in December 2026—from wave synthesizers and audio consoles to focus timers and harmonographs.",
         "faqs": [
             (
                 "Why disallow CSS frameworks like Tailwind or Bootstrap in this UI benchmark?",
@@ -128,6 +154,31 @@ SUITE_SEO = {
             (
                 "How can I submit another model's HTML output to Guagua Bench?",
                 'Copy the exact prompt from any suite, save the model\'s unedited single-file HTML output under benchmarks/<suite>/<model>.html, register it in data/benchmarks.json with status "captured", and open a pull request on GitHub.',
+            ),
+        ],
+    },
+    "svg-precision": {
+        "title": "Pure SVG Benchmark: Mechanical Clock & Qwen SVG Test | Guagua Bench",
+        "description": "Live pure-SVG LLM benchmark comparing Qwen4-Max (Qwen SVG), GPT-6.3 Astra, Gemini 4 Neon, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M4 on a Swiss skeleton clock.",
+        "h1_html": "Pure SVG Precision <em>(Mechanical Skeleton Clock)</em>",
+        "rubric_heading": "Why pure SVG analog clocks expose spatial math bugs.",
+        "rubric_copy": "Drawing a skeleton mechanical clock in pure SVG (zero <canvas>) forces an LLM to compute exact radial coordinates for 12 Roman numerals and 60 minute ticks, construct interlocking gear teeth, align live local-time hands, and layer metallic SVG gradients cleanly.",
+        "next_href": "/pelican-bicycle",
+        "next_label": "Back to Flagship: Pelican 2D →",
+        "table_heading": "Pure SVG Precision Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try pure-SVG outputs (zero Canvas, zero external assets) captured in December 2026—benchmarking Qwen SVG, Gemini 4 Neon, GPT-6.3 Astra, GLM-5.4, DeepSeek-V4.1-Flash, and Kimi K3.1 Pro side by side.",
+        "faqs": [
+            (
+                "What is the Pure SVG Precision Benchmark?",
+                "Inspired by SVG-Bench and visual analog clock evaluations, this suite asks frontier LLMs to generate an intricate Swiss mechanical skeleton clock in 100% pure SVG (zero HTML5 Canvas) with mathematically placed ticks, Roman numerals, rotating brass gears, live local-time hands, and 10:10 / Day-Night controls.",
+            ),
+            (
+                "How does Qwen4-Max perform on pure SVG generation (Qwen SVG)?",
+                "You can inspect Qwen4-Max's unedited 1-shot pure-SVG mechanical clock directly inside the live comparison grid above and compare its gear geometry, typography, and SVG code size against GPT-6.3 Astra, Gemini 4 Neon, DeepSeek-V4.1-Flash, GLM-5.4, and Kimi K3.1 Pro.",
+            ),
+            (
+                "Why ban HTML5 Canvas on this SVG benchmark?",
+                "Banning Canvas isolates declarative vector geometry: models must author valid SVG paths, transforms, gradients, and filters rather than falling back to imperative 2D drawing loops.",
             ),
         ],
     },
@@ -239,10 +290,11 @@ def render_header(active_path: str) -> str:
         ("/spinning-hexagon", "Hexagon"),
         ("/one-shot-arcade", "Arcade"),
         ("/ui-dashboard", "UI Craft"),
+        ("/svg-precision", "SVG Bench"),
+        ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
         ("https://games.guagua-alvin.top/", "AI Games ↗"),
-        ("/methodology", "Method"),
     ]
     nav_html = "\n        ".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == active_path else ""}>{label}</a>'
@@ -305,6 +357,8 @@ def render_footer() -> str:
         <a href="/spinning-hexagon">Hexagon Physics</a>
         <a href="/one-shot-arcade">Arcade Games</a>
         <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG Benchmark</a>
+        <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
         <a href="https://games.guagua-alvin.top/">AI Games Arcade</a>
@@ -488,15 +542,32 @@ def build_faq_ld(faqs: list[tuple[str, str]]) -> dict:
     }
 
 
+def active_matchups(data: dict, models_index: dict[str, dict]) -> list[tuple[str, str, str]]:
+    out = []
+    for a, b, blurb in COMPARE_MATCHUPS:
+        if a not in models_index or b not in models_index:
+            continue
+        shared = sum(
+            1
+            for s in data["suites"]
+            if any(m["id"] == a for m in s["models"]) and any(m["id"] == b for m in s["models"])
+        )
+        if shared >= 2:
+            out.append((a, b, blurb))
+    return out
+
+
 def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> str:
     suites = data["suites"]
     flagship = suites[0]
     total_runs = sum(len(s["models"]) for s in suites)
+    total_models = len(models_index)
     updated = data["site"]["updated"]
+    matchups = active_matchups(data, models_index)
 
-    title = "Guagua Bench: Real 1-Shot Visual AI Model Benchmarks"
+    title = "Guagua Bench: Real 1-Shot AI Coding & Visual LLM Benchmarks"
     description = (
-        "Watch 38 unedited 1-shot HTML/SVG/Canvas captures from 14 frontier LLMs — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon & more — live side by side."
+        f"Compare {total_runs} unedited 1-shot HTML, pure SVG & Canvas captures across {total_models} frontier LLMs — Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5, Qwen4-Max, GLM-5.4, DeepSeek-V4.1-Flash, Kimi K3.1 Pro & MiniMax-M4."
     )
     canonical = f"{SITE_URL}/"
 
@@ -558,15 +629,15 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <p>{esc(desc)}</p>
           <b>Compare side by side →</b>
         </a>"""
-        for a, b, desc in COMPARE_MATCHUPS[:6]
+        for a, b, desc in matchups[:6]
     )
 
     head = render_head(title, description, canonical, json_ld, preload_data=True)
     header = render_header("/")
     table_sec = render_comparison_table(
         flagship,
-        "Flagship 14-Model Pelican 2D Capture Log",
-        "Every frontier model receives the exact same frozen prompt above. All 14 sandboxes are unedited first-try outputs captured in December 2026.",
+        f"Flagship {len(flagship['models'])}-Model Pelican 2D Capture Log",
+        f"Every frontier model receives the exact same frozen prompt above. All {len(flagship['models'])} sandboxes are unedited first-try outputs captured in December 2026.",
         p_ids,
     )
     faq_sec = render_faq_section(
@@ -592,11 +663,12 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
         <div>
           <p class="eyebrow"><span></span> Live Visual LLM Benchmark · Sandboxed Side-by-Side</p>
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
-          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, SVG, and Canvas captures</strong> from <strong>Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra &amp; Sol, Gemini 4 Argon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3</strong> live on one screen.</p>
+          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, and Canvas captures</strong> from <strong>Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, GLM-5.4, DeepSeek-V4.1-Flash, Kimi K3.1 Pro, and MiniMax-M4</strong> live on one screen.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#arena">Watch Live Comparison ↓</a>
-            <a class="btn" href="/compare/">1v1 Model Showdowns</a>
-            <a class="btn" href="/models/">All Model Profiles</a>
+            <a class="btn" href="/svg-precision">Pure SVG Benchmark</a>
+            <a class="btn" href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
+            <a class="btn" href="/compare/">1v1 Showdowns</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
@@ -676,9 +748,9 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
       <div class="section-header-row">
         <div>
           <p class="section-kicker">Benchmark Suites</p>
-          <h2 id="suites-heading">Four visual tests that numbers miss.</h2>
+          <h2 id="suites-heading">Five visual coding tests that numbers miss.</h2>
         </div>
-        <p>Every suite targets a distinct failure mode in frontier coding models—from biological anatomy and crank kinematics to collision math, playable game loops, and typographic taste. Each runs in an isolated sandbox with zero external libraries.</p>
+        <p>Every suite targets a distinct failure mode in frontier coding models—from biological anatomy and pure SVG mechanical geometry to collision math, playable game loops, and typographic taste. Each runs in an isolated sandbox with zero external libraries.</p>
       </div>
       <div class="suite-cards-grid">
         {suite_cards}
@@ -691,7 +763,7 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <p class="section-kicker">Head-to-Head 1v1 Showdowns</p>
           <h2 id="matchups-heading">Popular frontier model matchups.</h2>
         </div>
-        <p>Compare two flagship models directly across every shared benchmark suite on one dedicated page. <a href="/compare/" style="color:var(--green);text-decoration:underline">View all {len(COMPARE_MATCHUPS)} comparisons →</a></p>
+        <p>Compare two flagship models directly across every shared benchmark suite on one dedicated page. <a href="/compare/" style="color:var(--green);text-decoration:underline">View all {len(matchups)} comparisons →</a></p>
       </div>
       <div class="related-grid">
         {matchup_cards}
@@ -866,9 +938,11 @@ def build_suite_page(suite: dict, data: dict, p_ids: set[str]) -> str:
 
 def build_models_index(data: dict, models_index: dict[str, dict], p_ids: list[str]) -> str:
     canonical = f"{SITE_URL}/models/"
-    title = "Tested AI Models Directory (14 Frontier LLMs) | Guagua Bench"
+    total_models = len(models_index)
+    total_suites = len(data["suites"])
+    title = f"AI Coding Model Benchmark Directory ({total_models} Frontier LLMs) | Guagua Bench"
     description = (
-        "Explore all 14 frontier AI models benchmarked on Guagua Bench — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4 & more."
+        f"Explore all {total_models} frontier AI models benchmarked on Guagua Bench — Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M4."
     )
     json_ld = {
         "@context": "https://schema.org",
@@ -911,7 +985,7 @@ def build_models_index(data: dict, models_index: dict[str, dict], p_ids: list[st
           <div class="model-provider-row"><span class="provider-dot" style="background:{color}"></span><span>{esc(info['provider'])}</span></div>
           <h3>{esc(info['name'])}</h3>
           <p>{esc(suites_txt)}</p>
-          <div class="hub-card-meta"><span>{len(runs)}/4 Suites · ~{avg_lines} lines · {avg_lat}</span><span>Inspect →</span></div>
+          <div class="hub-card-meta"><span>{len(runs)}/{total_suites} Suites · ~{avg_lines} lines · {avg_lat}</span><span>Inspect →</span></div>
         </a>"""
         )
 
@@ -935,9 +1009,9 @@ def build_models_index(data: dict, models_index: dict[str, dict], p_ids: list[st
   <main>
     <section class="suite-hero">
       <p class="breadcrumbs"><a href="/">Home</a> / Models</p>
-      <p class="section-kicker">MODEL PROFILES · 14 FRONTIER LLMS</p>
+      <p class="section-kicker">MODEL PROFILES · {total_models} FRONTIER LLMS</p>
       <h1>Every tested model, <em>all real 1-shots.</em></h1>
-      <p class="suite-hero-desc">Open any multi-suite model portfolio below to inspect all of its unedited HTML, SVG, and Canvas captures across Pelican 2D animation, spinning hexagon physics, playable arcade games, and interactive UI craft.</p>
+      <p class="suite-hero-desc">Open any multi-suite model portfolio below to inspect all of its unedited HTML, pure SVG, and Canvas captures across Pelican 2D animation, spinning hexagon physics, playable arcade games, interactive UI craft, and pure SVG precision.</p>
     </section>
 
     <section class="arena-section">
@@ -950,9 +1024,9 @@ def build_models_index(data: dict, models_index: dict[str, dict], p_ids: list[st
       <div class="seo-head">
         <div>
           <p class="section-kicker">Additional Flagship Captures</p>
-          <h2 id="single-suite-heading">Models tested on Pelican 2D.</h2>
+          <h2 id="single-suite-heading">Additional tested models.</h2>
         </div>
-        <p>These 5 models are also benchmarked live on the flagship <a href="/pelican-bicycle" style="color:var(--green);text-decoration:underline">14-model Pelican Riding a Bicycle page</a>.</p>
+        <p>These {len(other_rows)} models are also benchmarked live across our flagship <a href="/pelican-bicycle" style="color:var(--green);text-decoration:underline">Pelican Riding a Bicycle</a> and physics suites.</p>
       </div>
       <div class="table-scroll">
         <table class="bench-table">
@@ -980,9 +1054,10 @@ def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str
     engines = sorted({r["model"]["tech"] for r in runs})
     primary_engine = " / ".join(engines[:2])
 
-    title = f"{name} Visual Benchmark Results ({len(runs)} 1-Shots) | Guagua Bench"
+    alias = MODEL_SEO_ALIASES.get(mid, f"{name} Benchmark")
+    title = f"{name} Benchmark ({len(runs)} Live 1-Shot AI Coding Tests) | Guagua Bench"
     description = (
-        f"Inspect all {len(runs)} real 1-shot HTML/SVG/Canvas captures from {name} ({provider}) — Pelican 2D animation, physics, arcade game, and interactive UI."
+        f"{alias}: inspect all {len(runs)} real 1-shot HTML, pure SVG & Canvas captures from {name} ({provider}) — {', '.join(r['suite']['shortTitle'] for r in runs)}."
     )
 
     faqs = [
@@ -1026,7 +1101,7 @@ def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str
 
     # Related 1v1 comparisons involving this model
     rel_comps = [
-        (a, b, desc) for a, b, desc in COMPARE_MATCHUPS if a == mid or b == mid
+        (a, b, desc) for a, b, desc in active_matchups(data, models_index) if a == mid or b == mid
     ]
     comp_html = ""
     if rel_comps:
@@ -1069,11 +1144,11 @@ def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str
   <main>
     <section class="suite-hero">
       <p class="breadcrumbs"><a href="/">Home</a> / <a href="/models/">Models</a> / {esc(name)}</p>
-      <p class="section-kicker">{esc(provider)} · MODEL PORTFOLIO</p>
-      <h1>{esc(name)} <em>1-Shot Results</em></h1>
-      <p class="suite-hero-desc">Complete collection of {len(runs)} real single-shot HTML, SVG, and Canvas benchmark outputs generated by <strong>{esc(name)}</strong> ({esc(provider)}). Click <strong>Inspect</strong> on any card to read the standalone source code.</p>
+      <p class="section-kicker">{esc(provider)} · {esc(alias.upper())}</p>
+      <h1>{esc(name)} <em>Benchmark Results</em></h1>
+      <p class="suite-hero-desc">Complete <strong>{esc(alias)}</strong> portfolio with {len(runs)} real single-shot HTML, pure SVG, and Canvas coding outputs generated by <strong>{esc(name)}</strong> ({esc(provider)}). Click <strong>Inspect</strong> on any card to read the standalone source code.</p>
       <div class="stat-strip">
-        <div class="stat-box"><span>Suites Tested</span><strong>{len(runs)} / 4</strong></div>
+        <div class="stat-box"><span>Suites Tested</span><strong>{len(runs)} / {len(data['suites'])}</strong></div>
         <div class="stat-box"><span>Avg Output</span><strong>{avg_lines} lines</strong></div>
         <div class="stat-box"><span>Avg Latency</span><strong>{avg_lat}</strong></div>
         <div class="stat-box"><span>Engines Used</span><strong style="font-size:18px">{esc(primary_engine)}</strong></div>
@@ -1118,9 +1193,10 @@ def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str
 
 def build_compare_index(data: dict, models_index: dict[str, dict]) -> str:
     canonical = f"{SITE_URL}/compare/"
-    title = "1v1 AI Model Visual Comparisons (8 Showdowns) | Guagua Bench"
+    matchups = active_matchups(data, models_index)
+    title = f"1v1 AI Coding Model Benchmarks ({len(matchups)} Showdowns) | Guagua Bench"
     description = (
-        "Side-by-side 1v1 visual benchmark comparisons of frontier LLMs: Claude Opus 5.5 vs GPT-6.3 Astra, GPT-6.3 Astra vs Gemini 4 Neon, Qwen4-Max vs DeepSeek-V4.1-Flash & more."
+        "Side-by-side 1v1 AI coding & visual benchmark comparisons: Gemini 4 Neon vs Claude Opus 5.5, GPT-6.3 Astra vs Gemini 4 Neon, GLM-5.4 vs Qwen4-Max, MiniMax-M4 & more."
     )
     json_ld = {
         "@context": "https://schema.org",
@@ -1135,7 +1211,7 @@ def build_compare_index(data: dict, models_index: dict[str, dict]) -> str:
             {
                 "@type": "ItemList",
                 "name": "Head-to-Head Visual AI Model Comparisons",
-                "numberOfItems": len(COMPARE_MATCHUPS),
+                "numberOfItems": len(matchups),
                 "itemListElement": [
                     {
                         "@type": "ListItem",
@@ -1143,14 +1219,14 @@ def build_compare_index(data: dict, models_index: dict[str, dict]) -> str:
                         "url": f"{SITE_URL}/compare/{a}-vs-{b}",
                         "name": f"{models_index[a]['name']} vs {models_index[b]['name']}",
                     }
-                    for i, (a, b, _) in enumerate(COMPARE_MATCHUPS)
+                    for i, (a, b, _) in enumerate(matchups)
                 ],
             },
         ],
     }
 
     cards = []
-    for a, b, desc in COMPARE_MATCHUPS:
+    for a, b, desc in matchups:
         ma, mb = models_index[a], models_index[b]
         shared = sum(
             1
@@ -1203,9 +1279,9 @@ def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_inde
         if ra and rb:
             shared_suites.append((s, ra, rb))
 
-    title = f"{ma['name']} vs {mb['name']} Visual Benchmark | Guagua Bench"
+    title = f"{ma['name']} vs {mb['name']} Benchmark (Live AI Coding Showdown) | Guagua Bench"
     description = (
-        f"Side-by-side 1-shot benchmark of {ma['name']} ({ma['provider']}) vs {mb['name']} ({mb['provider']}) across {len(shared_suites)} live HTML/SVG/Canvas suites."
+        f"Side-by-side 1-shot benchmark of {ma['name']} ({ma['provider']}) vs {mb['name']} ({mb['provider']}) across {len(shared_suites)} live HTML, pure SVG & Canvas suites."
     )
 
     faqs = [
@@ -1270,8 +1346,9 @@ def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_inde
             f'<td>{esc(rb["tech"])} · {rb["codeLines"]} lines ({lat_b})</td></tr>'
         )
 
+    matchups = active_matchups(data, models_index)
     other_duels = [
-        (x, y, d) for x, y, d in COMPARE_MATCHUPS if f"{x}-vs-{y}" != slug
+        (x, y, d) for x, y, d in matchups if f"{x}-vs-{y}" != slug
     ][:3]
     other_cards = "\n        ".join(
         f"""<a class="related-card" href="/compare/{x}-vs-{y}">
@@ -1323,7 +1400,7 @@ def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_inde
           <p class="section-kicker">More Showdowns</p>
           <h2 id="more-duels-heading">Explore other 1v1 matchups.</h2>
         </div>
-        <p><a href="/compare/" style="color:var(--green);text-decoration:underline">Browse all {len(COMPARE_MATCHUPS)} comparisons →</a></p>
+        <p><a href="/compare/" style="color:var(--green);text-decoration:underline">Browse all {len(matchups)} comparisons →</a></p>
       </div>
       <div class="related-grid">
         {other_cards}
@@ -1338,13 +1415,181 @@ def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_inde
 """
 
 
-def build_sitemap(data: dict, p_ids: list[str]) -> str:
+def build_open_source_page(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> str:
+    canonical = f"{SITE_URL}/best-open-source-coding-llm"
+    oss_models = [models_index[mid] for mid in OPEN_SOURCE_IDS if mid in models_index]
+    oss_names = ", ".join(m["name"] for m in oss_models)
+    total_oss_runs = sum(len(m["runs"]) for m in oss_models)
+
+    title = "Best Open-Source LLM for Coding Benchmark (2026 Live Visual Tests) | Guagua Bench"
+    description = (
+        f"Compare the best open-source & open-weights coding LLMs side by side across {total_oss_runs} real 1-shot HTML, pure SVG & Canvas captures: {oss_names}."
+    )
+
+    faqs = [
+        (
+            "Which is the best open-source LLM for coding right now?",
+            f"Instead of trusting static leaderboard percentages, Guagua Bench puts {oss_names} head to head on identical single-shot visual coding prompts—pure SVG precision clocks, 2D animations, rotating physics simulations, playable Canvas arcade games, and framework-free UI widgets.",
+        ),
+        (
+            "How does Qwen4-Max compare to DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4?",
+            "Every model runs live in an isolated browser sandbox on this page and on dedicated 1v1 showdown pages (/compare/qwen4-max-vs-deepseek-v4-1-flash, /compare/glm-5-4-vs-qwen4-max, and /compare/kimi-k3-1-pro-vs-qwen4-max) with full single-file HTML inspection.",
+        ),
+        (
+            "Are these open-source coding benchmark outputs unedited 1-shots?",
+            "Yes. Every sandbox is a genuine first-try single-shot HTML file with zero external libraries or manual debugging fixes.",
+        ),
+    ]
+
+    json_ld = {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "BreadcrumbList",
+                "itemListElement": [
+                    {"@type": "ListItem", "position": 1, "name": "Guagua Bench", "item": f"{SITE_URL}/"},
+                    {"@type": "ListItem", "position": 2, "name": "Best Open-Source Coding LLMs", "item": canonical},
+                ],
+            },
+            {
+                "@type": "Dataset",
+                "name": "Best Open-Source LLM for Coding — Live Visual Benchmark",
+                "description": description,
+                "url": canonical,
+                "dateModified": data["site"]["updated"],
+                "creator": {"@type": "Person", "name": "Alvin Li"},
+                "keywords": [
+                    "best open source llm for coding",
+                    "ai coding benchmark",
+                    "qwen svg",
+                    "glm 5.4 benchmark",
+                    "minimax m4 benchmark",
+                    "deepseek v4.1 flash",
+                    "kimi k3.1 pro",
+                ],
+            },
+            {
+                "@type": "ItemList",
+                "name": "Compared Open-Weights Coding LLMs",
+                "numberOfItems": len(oss_models),
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i + 1,
+                        "name": f"{m['name']} ({m['provider']})",
+                        "url": f"{SITE_URL}/models/{m['id']}" if m["id"] in p_ids else canonical,
+                    }
+                    for i, m in enumerate(oss_models)
+                ],
+            },
+            build_faq_ld(faqs),
+        ],
+    }
+
+    # Showcase live sandboxes grouped by our top coding suites (SVG Precision, Pelican 2D, Arcade, UI Craft)
+    featured_suite_ids = ["svg-precision", "pelican-bicycle", "one-shot-arcade", "ui-dashboard"]
+    suite_map = {s["id"]: s for s in data["suites"]}
+    oss_set = set(OPEN_SOURCE_IDS)
+    sections_html = []
+    for sid in featured_suite_ids:
+        s = suite_map.get(sid)
+        if not s:
+            continue
+        cards = [
+            render_static_card(s, m, data)
+            for m in s["models"]
+            if m["id"] in oss_set
+        ]
+        if not cards:
+            continue
+        sections_html.append(
+            f"""<section class="compare-block" aria-labelledby="oss-{esc(sid)}">
+        <div class="compare-block-head">
+          <div>
+            <p class="section-kicker">BENCHMARK {esc(s['number'])} · {esc(s['category'])}</p>
+            <h2 id="oss-{esc(sid)}">{esc(s['title'])}</h2>
+          </div>
+          <a class="suite-permalink" href="{esc(s['permalink'])}">Compare all {len(s['models'])} models ↗</a>
+        </div>
+        <div class="model-grid cols-2">
+          {"".join(cards)}
+        </div>
+      </section>"""
+        )
+
+    rows = []
+    for info in oss_models:
+        runs = info["runs"]
+        avg_lines = round(sum(r["model"]["codeLines"] for r in runs) / len(runs))
+        lats = [r["model"]["latencySec"] for r in runs if r["model"].get("latencySec") is not None]
+        avg_lat = f"{sum(lats) / len(lats):.1f}s" if lats else "Direct"
+        suites_txt = ", ".join(r["suite"]["shortTitle"] for r in runs)
+        name_cell = (
+            f'<a href="/models/{esc(info["id"])}" style="color:var(--green);text-decoration:underline"><strong>{esc(info["name"])}</strong></a>'
+            if info["id"] in p_ids
+            else f'<strong>{esc(info["name"])}</strong>'
+        )
+        rows.append(
+            f'<tr><td>{name_cell}</td><td>{esc(info["provider"])}</td>'
+            f'<td class="num">{len(runs)} / {len(data["suites"])}</td>'
+            f'<td>{esc(suites_txt)}</td><td class="num">{avg_lines}</td><td class="num">{avg_lat}</td></tr>'
+        )
+
+    head = render_head(title, description, canonical, json_ld)
+    return f"""{head}
+<body>
+{render_header("/best-open-source-coding-llm")}
+  <main>
+    <section class="suite-hero">
+      <p class="breadcrumbs"><a href="/">Home</a> / Best Open-Source Coding LLMs</p>
+      <p class="section-kicker">AI CODING BENCHMARK · OPEN-WEIGHTS SHOWDOWN</p>
+      <h1>Best Open-Source LLM for <em>Coding</em></h1>
+      <p class="suite-hero-desc">Stop guessing from synthetic benchmark charts. Test <strong>{esc(oss_names)}</strong> side by side across <strong>{total_oss_runs} unedited 1-shot HTML, pure SVG, and Canvas coding captures</strong> — including pure SVG mechanical clocks, 2D animations, physics engines, playable games, and interactive UI craft.</p>
+      <div class="hero-actions" style="margin-top:18px">
+        <a class="btn btn-primary" href="/svg-precision">Pure SVG Benchmark (Qwen SVG) →</a>
+        <a class="btn" href="/compare/qwen4-max-vs-deepseek-v4-1-flash">Qwen4-Max vs DeepSeek-V4.1-Flash</a>
+        <a class="btn" href="/compare/glm-5-4-vs-qwen4-max">GLM-5.4 vs Qwen4-Max</a>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-labelledby="oss-table-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Objective Telemetry</p>
+          <h2 id="oss-table-heading">Open-weights coding models at a glance.</h2>
+        </div>
+        <p>Coverage, average single-file output size, and measured generation latency across our December 2026 1-shot captures.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead><tr><th>Model</th><th>Provider</th><th>Suites</th><th>Tested Challenges</th><th>Avg Lines</th><th>Avg Latency</th></tr></thead>
+          <tbody>{"".join(rows)}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="arena-section">
+      {"".join(sections_html)}
+    </section>
+
+{render_faq_section("Open-Source Coding FAQ", "Best Open-Source LLM for Coding FAQ", "How we benchmark open-weights coding models fairly without synthetic scores.", faqs)}
+  </main>
+{render_modal()}
+{render_footer()}
+  <script src="/script.js" defer></script>
+</body>
+</html>
+"""
+
+
+def build_sitemap(data: dict, p_ids: list[str], matchups: list[tuple[str, str, str]]) -> str:
     updated = data["site"]["updated"]
     urls = [
         (f"{SITE_URL}/", "1.0", "weekly"),
         *[(f"{SITE_URL}{s['permalink']}", "0.95" if s.get("featured") else "0.9", "weekly") for s in data["suites"]],
+        (f"{SITE_URL}/best-open-source-coding-llm", "0.92", "weekly"),
         (f"{SITE_URL}/compare/", "0.85", "weekly"),
-        *[(f"{SITE_URL}/compare/{a}-vs-{b}", "0.85", "weekly") for a, b, _ in COMPARE_MATCHUPS],
+        *[(f"{SITE_URL}/compare/{a}-vs-{b}", "0.85", "weekly") for a, b, _ in matchups],
         (f"{SITE_URL}/models/", "0.85", "weekly"),
         *[(f"{SITE_URL}/models/{mid}", "0.8", "weekly") for mid in p_ids],
         (f"{SITE_URL}/methodology", "0.75", "monthly"),
@@ -1365,14 +1610,20 @@ def build_sitemap(data: dict, p_ids: list[str]) -> str:
 """
 
 
-def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str]) -> str:
+def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], matchups: list[tuple[str, str, str]]) -> str:
+    total_runs = sum(len(s["models"]) for s in data["suites"])
     lines = [
         "# Guagua Bench",
         "",
-        "> Independent visual AI model benchmarks comparing 14 frontier LLMs side by side via 38 real, unedited 1-shot HTML/SVG/Canvas captures.",
+        f"> Independent visual AI coding & LLM benchmarks comparing {len(models_index)} frontier models side by side via {total_runs} real, unedited 1-shot HTML, pure SVG, and Canvas captures.",
         "",
         f"Canonical URL: {SITE_URL}/",
         f"Last updated: {data['site']['updated']}",
+        "",
+        "## Featured Landing Pages",
+        "",
+        f"- [Best Open-Source LLM for Coding Benchmark]({SITE_URL}/best-open-source-coding-llm): Live visual coding comparison of Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4.",
+        f"- [Guagua AI Arcade](https://games.guagua-alvin.top/): Playable AI-built mini-games including Pixel Brick Breaker (Gemini 4 Neon, GPT-6.3 Astra, Qwen4-Max) and Pixel Ore Spirits (Claude Opus 5.5).",
         "",
         "## Benchmark Suites",
         "",
@@ -1386,7 +1637,7 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str]) 
         lines.append("")
 
     lines.extend(["## Head-to-Head 1v1 Comparisons", ""])
-    for a, b, desc in COMPARE_MATCHUPS:
+    for a, b, desc in matchups:
         lines.append(f"- [{models_index[a]['name']} vs {models_index[b]['name']}]({SITE_URL}/compare/{a}-vs-{b}): {desc}")
 
     lines.extend(["", "## Model Portfolios", ""])
@@ -1415,10 +1666,15 @@ def main() -> None:
     models_index = collect_models(data)
     p_ids = profile_model_ids(models_index)
     p_id_set = set(p_ids)
+    matchups = active_matchups(data, models_index)
 
     (ROOT / "index.html").write_text(build_home(data, models_index, p_id_set), encoding="utf-8")
     for suite in data["suites"]:
         (ROOT / f"{suite['id']}.html").write_text(build_suite_page(suite, data, p_id_set), encoding="utf-8")
+
+    (ROOT / "best-open-source-coding-llm.html").write_text(
+        build_open_source_page(data, models_index, p_id_set), encoding="utf-8"
+    )
 
     models_dir = ROOT / "models"
     models_dir.mkdir(exist_ok=True)
@@ -1429,13 +1685,13 @@ def main() -> None:
     compare_dir = ROOT / "compare"
     compare_dir.mkdir(exist_ok=True)
     (compare_dir / "index.html").write_text(build_compare_index(data, models_index), encoding="utf-8")
-    for a, b, blurb in COMPARE_MATCHUPS:
+    for a, b, blurb in matchups:
         (compare_dir / f"{a}-vs-{b}.html").write_text(build_compare_page(a, b, blurb, data, models_index), encoding="utf-8")
 
-    (ROOT / "sitemap.xml").write_text(build_sitemap(data, p_ids), encoding="utf-8")
-    (ROOT / "llms.txt").write_text(build_llms_txt(data, models_index, p_ids), encoding="utf-8")
-    total_pages = 1 + len(data["suites"]) + 1 + len(p_ids) + 1 + len(COMPARE_MATCHUPS) + 6
-    print(f"Synced {total_pages} sitemap pages: home, {len(data['suites'])} suites, {len(p_ids)} model profiles, {len(COMPARE_MATCHUPS)} 1v1 comparisons, sitemap.xml, and llms.txt.")
+    (ROOT / "sitemap.xml").write_text(build_sitemap(data, p_ids, matchups), encoding="utf-8")
+    (ROOT / "llms.txt").write_text(build_llms_txt(data, models_index, p_ids, matchups), encoding="utf-8")
+    total_pages = 1 + len(data["suites"]) + 1 + 1 + len(p_ids) + 1 + len(matchups) + 6
+    print(f"Synced {total_pages} sitemap pages: home, {len(data['suites'])} suites, open-source page, {len(p_ids)} model profiles, {len(matchups)} 1v1 comparisons, sitemap.xml, and llms.txt.")
 
 
 if __name__ == "__main__":

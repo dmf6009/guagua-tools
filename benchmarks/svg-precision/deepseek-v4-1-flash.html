@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiss Skeleton Wall Clock</title>
+<style>
+  :root{ color-scheme: light dark; }
+  *{ box-sizing: border-box; }
+  html, body {
+    width: 100%; height: 100%; margin: 0; overflow: hidden;
+    background: #101214;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  #stage {
+    position: relative; width: 100%; height: 100%; overflow: hidden;
+    background:
+      radial-gradient(120% 90% at 50% 0%, #2a2f36 0%, #16191d 55%, #0c0e11 100%);
+    display: flex; align-items: center; justify-content: center;
+  }
+  #clock {
+    width: 100%; height: 100%; display: block;
+  }
+  .ui {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+    padding: 8px 10px; border-radius: 999px;
+    background: rgba(14,16,19,.62);
+    border: 1px solid rgba(226,183,96,.28);
+    backdrop-filter: blur(6px);
+    box-shadow: 0 8px 26px rgba(0,0,0,.45);
+    z-index: 5;
+  }
+  button {
+    font: 600 12px/1 ui-sans-serif, system-ui, "Helvetica Neue", Arial, sans-serif;
+    letter-spacing: .14em; text-transform: uppercase;
+    padding: 9px 15px; border-radius: 999px; cursor: pointer;
+    color: #f0d79a;
+    background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,0));
+    border: 1px solid rgba(226,183,96,.45);
+    transition: .16s ease;
+    white-space: nowrap;
+  }
+  button:hover { color: #fff6dd; border-color: #e6c079; background: rgba(226,183,96,.16); }
+  button:active { transform: translateY(1px); }
+  button[aria-pressed="true"] {
+    background: linear-gradient(180deg, #e8c67e, #b98b3f);
+    color: #1a1408; border-color: #f2d99f;
+    box-shadow: 0 0 18px rgba(232,198,126,.45);
+  }
+  @media (max-width: 460px){
+    button{ font-size: 10.5px; padding: 8px 11px; letter-spacing: .1em; }
+    .ui{ bottom: 8px; gap: 7px; padding: 6px 8px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <svg id="clock" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid meet"
+       role="img" aria-label="Swiss mechanical skeleton wall clock">
+    <defs>
+      <!-- metal gradients -->
+      <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%"  stop-color="#f7e3ac"/>
+        <stop offset="28%" stop-color="#d9b25f"/>
+        <stop offset="58%" stop-color="#a87f2d"/>
+        <stop offset="82%" stop-color="#e3c377"/>
+        <stop offset="100%" stop-color="#8d6a24"/>
+      </linearGradient>
+      <linearGradient id="brassDark" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#c9a55b"/>
+        <stop offset="50%" stop-color="#8a6826"/>
+        <stop offset="100%" stop-color="#5e4517"/>
+      </linearGradient>
+      <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e8eef4"/>
+        <stop offset="35%" stop-color="#9aa7b5"/>
+        <stop offset="65%" stop-color="#5d6a78"/>
+        <stop offset="100%" stop-color="#c3ced9"/>
+      </linearGradient>
+      <linearGradient id="steelDark" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#8d99a6"/>
+        <stop offset="55%" stop-color="#3b444f"/>
+        <stop offset="100%" stop-color="#20262c"/>
+      </linearGradient>
+      <linearGradient id="plateGrad" x1="0.1" y1="0" x2="0.9" y2="1">
+        <stop offset="0%" stop-color="#3a4048"/>
+        <stop offset="45%" stop-color="#232830"/>
+        <stop offset="100%" stop-color="#14171c"/>
+      </linearGradient>
+      <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#5a626d"/>
+        <stop offset="30%" stop-color="#2c323a"/>
+        <stop offset="70%" stop-color="#191d22"/>
+        <stop offset="100%" stop-color="#3f464f"/>
+      </linearGradient>
+      <radialGradient id="dialGrad" cx="42%" cy="34%" r="78%">
+        <stop offset="0%" stop-color="#fbf8f1"/>
+        <stop offset="62%" stop-color="#e9e2d3"/>
+        <stop offset="100%" stop-color="#cbc2ae"/>
+      </radialGradient>
+      <radialGradient id="dialGradNight" cx="42%" cy="34%" r="78%">
+        <stop offset="0%" stop-color="#2b3340"/>
+        <stop offset="60%" stop-color="#1a2029"/>
+        <stop offset="100%" stop-color="#0d1116"/>
+      </radialGradient>
+      <radialGradient id="vignette" cx="50%" cy="46%" r="72%">
+        <stop offset="55%" stop-color="rgba(0,0,0,0)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0.75)"/>
+      </radialGradient>
+      <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+        <stop offset="0%" stop-color="rgba(240,200,110,0.22)"/>
+        <stop offset="100%" stop-color="rgba(240,200,110,0)"/>
+      </radialGradient>
+
+      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+        <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#000" flood-opacity="0.55"/>
+      </filter>
+      <filter id="handShadow" x="-50%" y="-50%" width="200%" height="200%">
+        <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#000" flood-opacity="0.6"/>
+      </filter>
+      <filter id="gearShadow" x="-40%" y="-40%" width="180%" height="180%">
+        <feDropShadow dx="0" dy="2" stdDeviation="2.6" flood-color="#000" flood-opacity="0.5"/>
+      </filter>
+      <filter id="innerShadow" x="-20%" y="-20%" width="140%" height="140%">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="6" result="b"/>
+        <feOffset in="b" dx="0" dy="4" result="o"/>
+        <feComposite in="o" in2="SourceAlpha" operator="out" result="c"/>
+        <feFlood flood-color="#000" flood-opacity="0.7" result="f"/>
+        <feComposite in="f" in2="c" operator="in" result="s"/>
+        <feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    <!-- architectural backdrop -->
+    <rect x="0" y="0" width="800" height="800" fill="url(#plateGrad)"/>
+    <g stroke="rgba(255,255,255,0.045)" stroke-width="1">
+      <path d="M40 40 H760 V760 H40 Z"/>
+      <path d="M70 70 H730 V730 H70 Z"/>
+      <path d="M400 70 V730"/>
+      <path d="M70 400 H730"/>
+    </g>
+    <circle cx="400" cy="400" r="330" fill="url(#glow)"/>
+
+    <!-- outer frame -->
+    <g filter="url(#soft)">
+      <rect x="46" y="46" width="708" height="708" rx="26" fill="none"
+            stroke="url(#frameGrad)" stroke-width="16"/>
+      <rect x="46" y="46" width="708" height="708" rx="26" fill="none"
+            stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>
+      <rect x="62" y="62" width="676" height="676" rx="18" fill="none"
+            stroke="rgba(226,183,96,0.30)" stroke-width="2"/>
+    </g>
+    <!-- corner rivets -->
+    <g fill="url(#brass)">
+      <circle cx="70" cy="70" r="5"/><circle cx="730" cy="70" r="5"/>
+      <circle cx="70" cy="730" r="5"/><circle cx="730" cy="730" r="5"/>
+    </g>
+
+    <!-- ===== exposed gear train (behind dial) ===== -->
+    <g id="gears" filter="url(#gearShadow)"></g>
+
+    <!-- skeleton bridges -->
+    <g fill="none" stroke="url(#brassDark)" stroke-width="9" stroke-linecap="round" opacity="0.9">
+      <path d="M400 400 L214 246"/>
+      <path d="M400 400 L596 258"/>
+      <path d="M400 400 L646 566"/>
+      <path d="M400 400 L178 574"/>
+      <path d="M400 400 L400 128"/>
+    </g>
+    <g fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="2">
+      <path d="M400 400 L214 246"/>
+      <path d="M400 400 L596 258"/>
+      <path d="M400 400 L646 566"/>
+      <path d="M400 400 L178 574"/>
+    </g>
+
+    <!-- ===== dial ===== -->
+    <g id="dialGroup" filter="url(#innerShadow)">
+      <circle id="dialFace" cx="400" cy="400" r="252" fill="url(#dialGrad)"/>
+      <circle cx="400" cy="400" r="252" fill="none"
+              stroke="url(#steel)" stroke-width="7"/>
+      <circle cx="400" cy="400" r="243" fill="none"
+              stroke="rgba(0,0,0,0.16)" stroke-width="1.5"/>
+      <circle cx="400" cy="400" r="200" fill="none"
+              stroke="rgba(0,0,0,0.10)" stroke-width="1.2"/>
+    </g>
+
+    <!-- ticks + numerals -->
+    <g id="ticks"></g>
+    <g id="numerals"></g>
+
+    <!-- subtle vignette over dial -->
+    <circle cx="400" cy="400" r="252" fill="url(#vignette)" pointer-events="none"/>
+
+    <!-- hands -->
+    <g id="handGroup" filter="url(#handShadow)">
+      <g id="handHour">
+        <path d="M400 218 L416 392 L400 424 L384 392 Z" fill="url(#steelDark)"/>
+        <path d="M400 218 L410 392 L400 424 L390 392 Z" fill="url(#steel)" opacity="0.85"/>
+      </g>
+      <g id="handMin">
+        <path d="M400 152 L412 394 L400 428 L388 394 Z" fill="url(#steelDark)"/>
+        <path d="M400 152 L407 394 L400 428 L393 394 Z" fill="url(#steel)" opacity="0.85"/>
+      </g>
+      <g id="handSec">
+        <path d="M400 138 L404 400 L400 404 L396 400 Z" fill="#c9453a"/>
+        <circle cx="400" cy="454" r="8" fill="#c9453a"/>
+        <circle cx="400" cy="454" r="3.4" fill="#2a1512"/>
+      </g>
+    </g>
+
+    <!-- center cap -->
+    <g filter="url(#soft)">
+      <circle cx="400" cy="400" r="19" fill="url(#brass)"/>
+      <circle cx="400" cy="400" r="11" fill="url(#brassDark)"/>
+      <circle cx="400" cy="400" r="4.2" fill="#e9edf1"/>
+    </g>
+
+    <!-- glass highlight -->
+    <g pointer-events="none" opacity="0.30">
+      <path d="M258 300 A252 252 0 0 1 512 214" fill="none"
+            stroke="rgba(255,255,255,0.55)" stroke-width="10" stroke-linecap="round"/>
+    </g>
+  </svg>
+
+  <div class="ui">
+    <button id="modeBtn" aria-pressed="false">10:10 Demo</button>
+    <button id="themeBtn" aria-pressed="false">Night Dial</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var CX = 400, CY = 400;
+
+  var els = {
+    gears: document.getElementById("gears"),
+    ticks: document.getElementById("ticks"),
+    numerals: document.getElementById("numerals"),
+    dialFace: document.getElementById("dialFace"),
+    handHour: document.getElementById("handHour"),
+    handMin: document.getElementById("handMin"),
+    handSec: document.getElementById("handSec"),
+    modeBtn: document.getElementById("modeBtn"),
+    themeBtn: document.getElementById("themeBtn")
+  };
+
+  /* ---------- safe storage ---------- */
+  function save(k, v){ try{ localStorage.setItem(k, v); }catch(e){} }
+  function load(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+  /* ---------- build 60 precision ticks (computed mathematically) ---------- */
+  (function buildTicks(){
+    var NS = SVG_NS, frag = document.createDocumentFragment();
+    for (var i = 0; i < 60; i++) {
+      var ang = (i * 6 - 90) * Math.PI / 180;
+      var isHour  = (i % 5 === 0);
+      var isQuarter = (i % 15 === 0);
+      var rOuter = 238;
+      var rInner = isQuarter ? 206 : (isHour ? 212 : 224);
+      var x1 = CX + Math.cos(ang) * rOuter;
+      var y1 = CY + Math.sin(ang) * rOuter;
+      var x2 = CX + Math.cos(ang) * rInner;
+      var y2 = CY + Math.sin(ang) * rInner;
+      var l = document.createElementNS(NS, "line");
+      l.setAttribute("x1", x1.toFixed(2)); l.setAttribute("y1", y1.toFixed(2));
+      l.setAttribute("x2", x2.toFixed(2)); l.setAttribute("y2", y2.toFixed(2));
+      l.setAttribute("stroke", isHour ? "currentColor" : "currentColor");
+      l.setAttribute("stroke-width", isQuarter ? 6 : (isHour ? 4 : 1.6));
+      l.setAttribute("stroke-linecap", "round");
+      l.setAttribute("opacity", isHour ? "0.95" : "0.55");
+      l.setAttribute("class", isHour ? "tickHour" : "tickMin");
+      frag.appendChild(l);
+    }
+    els.ticks.appendChild(frag);
+  })();
+
+  /* ---------- crisp numerals ---- */
+  (function buildNumerals(){
+    var NS = SVG_NS, frag = document.createDocumentFragment();
+    var romans = ["XII","I","II","III","IV","V","VI","VII","VIII","IX","X","XI"];
+    for (var i = 0; i < 12; i++) {
+      var ang = (i * 30 - 90) * Math.PI / 180;
+      var r = 184;
+      var x = CX + Math.cos(ang) * r;
+      var y = CY + Math.sin(ang) * r;
+      var t = document.createElementNS(NS, "text");
+      t.setAttribute("x", x.toFixed(2));
+      t.setAttribute("y", (y + 10).toFixed(2));
+      t.setAttribute("text-anchor", "middle");
+      t.setAttribute("font-family", "Georgia, 'Times New Roman', serif");
+      t.setAttribute("font-size", (i % 3 === 0) ? 30 : 24);
+      t.setAttribute("font-weight", "700");
+      t.setAttribute("letter-spacing", "0.5");
+      t.setAttribute("fill", "currentColor");
+      t.setAttribute("opacity", "0.92");
+      t.setAttribute("class", "numeral");
+      t.textContent = romans[i];
+      frag.appendChild(t);
+    }
+    els.numerals.appendChild(frag);
+  })();
+
+  /* ---------- gear geometry generator ---------- */
+  function gearPath(teeth, rOuter, rRoot){
+    var pts = [], step = (Math.PI * 2) / teeth;
+    for (var i = 0; i < teeth; i++) {
+      var a = i * step;
+      var a1 = a, a2 = a + step * 0.18, a3 = a + step * 0.30, a4 = a + step * 0.50;
+      var a5 = a + step * 0.62, a6 = a + step * 0.74, a7 = a + step * 0.92;
+      pts.push([Math.cos(a1) * rRoot,  Math.sin(a1) * rRoot]);
+      pts.push([Math.cos(a2) * rRoot,  Math.sin(a2) * rRoot]);
+      pts.push([Math.cos(a3) * rOuter, Math.sin(a3) * rOuter]);
+      pts.push([Math.cos(a4) * rOuter, Math.sin(a4) * rOuter]);
+      pts.push([Math.cos(a5) * rRoot,  Math.sin(a5) * rRoot]);
+      pts.push([Math.cos(a6) * rRoot,  Math.sin(a6) * rRoot]);
+      pts.push([Math.cos(a7) * rRoot,  Math.sin(a7) * rRoot]);
+    }
+    var d = "";
+    for (var j = 0; j < pts.length; j++) {
+      d += (j === 0 ? "M" : "L") + pts[j][0].toFixed(2) + " " + pts[j][1].toFixed(2) + " ";
+    }
+    return d + "Z";
+  }
+
+  /* ---------- build gear train ---------- */
+  var gearList = [];
+  (function buildGears(){
+    var NS = SVG_NS, frag = document.createDocumentFragment();
+    /* [centerX, centerY, teeth, outerR, ratio(relative speed), phaseDeg, color] */
+    var defs = [
+      [400, 400, 40, 96, 1,    0,   "url(#brass)"],
+      [214, 246, 24, 62, -3,   7,   "url(#brassDark)"],
+      [596, 258, 22, 56, 3,    14,  "url(#steel)"],
+      [646, 566, 18, 46, -4,   5,   "url(#brass)"],
+      [178, 574, 20, 50, 4,    11,  "url(#steelDark)"],
+      [400, 128, 16, 42, -2,   3,   "url(#brassDark)"]
+    ];
+    defs.forEach(function(g){
+      var cx = g[0], cy = g[1], teeth = g[2], r = g[3], ratio = g[4], phase = g[5], fill = g[6];
+      var grp = document.createElementNS(NS, "g");
+      grp.setAttribute("transform", "translate(" + cx + " " + cy + ")");
+      var spin = document.createElementNS(NS, "g");
+      spin.setAttribute("transform", "rotate(" + phase + ")");
+
+      var body = document.createElementNS(NS, "path");
+      body.setAttribute("d", gearPath(teeth, r, r * 0.80));
+      body.setAttribute("fill", fill);
+      body.setAttribute("stroke", "rgba(20,16,8,0.55)");
+      body.setAttribute("stroke-width", "1.2");
+
+      var hub = document.createElementNS(NS, "circle");
+      hub.setAttribute("r", (r * 0.30).toFixed(2));
+      hub.setAttribute("fill", "none");
+      hub.setAttribute("stroke", "rgba(255,255,255,0.35)");
+      hub.setAttribute("stroke-width", "3");
+
+      var hole = document.createElementNS(NS, "circle");
+      hole.setAttribute("r", (r * 0.16).toFixed(2));
+      hole.setAttribute("fill", "rgba(10,10,12,0.85)");
+      hole.setAttribute("stroke", "rgba(226,183,96,0.55)");
+      hole.setAttribute("stroke-width", "1.6");
+
+      /* spokes */
+      var spokes = document.createElementNS(NS, "g");
+      var n = 5;
+      for (var s = 0; s < n; s++) {
+        var a = (s / n) * Math.PI * 2;
+        var ln = document.createElementNS(NS, "line");
+        ln.setAttribute("x1", Math.cos(a) * r * 0.18);
+        ln.setAttribute("y1", Math.sin(a) * r * 0.18);
+        ln.setAttribute("x2", Math.cos(a) * r * 0.72);
+        ln.setAttribute("y2", Math.sin(a) * r * 0.72);
+        ln.setAttribute("stroke", "rgba(255,255,255,0.16)");
+        ln.setAttribute("stroke-width", "2.4");
+        spokes.appendChild(ln);
+      }
+
+      spin.appendChild(body);
+      spin.appendChild(spokes);
+      spin.appendChild(hub);
+      spin.appendChild(hole);
+      grp.appendChild(spin);
+      frag.appendChild(grp);
+
+      gearList.push({ el: spin, ratio: ratio, base: ratio });
+    });
+    els.gears.appendChild(frag);
+  })();
+
+  /* ---------- time state ---------- */
+  var useDemo = (load("skewMode") === "demo");
+  var nightMode = (load("skewTheme") === "night");
+
+  var lastNow = performance.now();
+  var accumSeconds = 0;
+
+  function paintTheme(){
+    var dark = nightMode;
+    els.dialFace.setAttribute("fill", dark ? "url(#dialGradNight)" : "url(#dialGrad)");
+    els.ticks.setAttribute("color", dark ? "#e8d7a8" : "#12161b");
+    els.numerals.setAttribute("color", dark ? "#e8d7a8" : "#12161b");
+    els.themeBtn.textContent = dark ? "Day Dial" : "Night Dial";
+    els.themeBtn.setAttribute("aria-pressed", dark ? "true" : "false");
+  }
+
+  function paintMode(){
+    els.modeBtn.textContent = useDemo ? "Live Time" : "10:10 Demo";
+    els.modeBtn.setAttribute("aria-pressed", useDemo ? "true" : "false");
+  }
+
+  els.modeBtn.addEventListener("click", function(){
+    useDemo = !useDemo;
+    accumSeconds = 0;
+    save("skewMode", useDemo ? "demo" : "live");
+    paintMode();
+  });
+  els.themeBtn.addEventListener("click", function(){
+    nightMode = !nightMode;
+    save("skewTheme", nightMode ? "night" : "day");
+    paintTheme();
+  });
+
+  paintTheme();
+  paintMode();
+
+  /* ---------- helpers ---------- */
+  function rot(el, deg){
+    el.setAttribute("transform", "rotate(" + deg.toFixed(3) + " " + CX + " " + CY + ")");
+  }
+
+  function setHands(secOfDay){
+    var totalSec = secOfDay;                       // 0..86400
+    var secs = totalSec % 60;
+    var mins = (totalSec / 60) % 60;
+    var hours = (totalSec / 3600) % 12;
+
+    var secDeg  = secs * 6;
+    var minDeg  = mins * 6 + secs * 0.1;
+    var hourDeg = hours * 30 + mins * 0.5;
+
+    rot(els.handSec, secDeg);
+    rot(els.handMin, minDeg);
+    rot(els.handHour, hourDeg);
+  }
+
+  function spinGears(secOfDay){
+    /* main spring drives the train; base 1 = one rev / 60s */
+    var main = (secOfDay * 6);
+    gearList.forEach(function(g){
+      g.el.setAttribute("transform", "rotate(" + (main * g.ratio).toFixed(3) + ")");
+    });
+  }
+
+  /* ---------- main loop ---------- */
+  function frame(now){
+    var dt = (now - lastNow) / 1000;
+    if (!isFinite(dt) || dt < 0) dt = 0;
+    dt = Math.min(dt, 0.25);
+    lastNow = now;
+    accumSeconds += dt;
+
+    var secOfDay;
+    if (useDemo) {
+      /* 10:10:00 + advancing smoothly */
+      secOfDay = (10 * 3600 + 10 * 60) + accumSeconds;
+      if (secOfDay >= 86400) secOfDay -= 86400;
+    } else {
+      var d = new Date();
+      secOfDay = d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds() + d.getMilliseconds() / 1000;
+    }
+
+    setHands(secOfDay);
+    spinGears(secOfDay);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

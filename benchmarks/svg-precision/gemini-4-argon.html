@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiss Mechanical Skeleton Wall Clock</title>
+  <style>
+    :root {
+      --bg-outer: #0f1115;
+      --bg-inner: #1d212a;
+      --plate-main: #13161c;
+      --plate-ring: #252b37;
+      --bridge-top: #374051;
+      --bridge-bot: #1e232d;
+      --numeral: #f4f1ea;
+      --tick-major: #e5c17c;
+      --tick-minor: #7f8a9f;
+      --hand-main: #f5f7fa;
+      --hand-lume: #c8f7dc;
+      --ui-bg: rgba(20, 24, 32, 0.78);
+      --ui-border: rgba(255, 255, 255, 0.14);
+      --ui-text: #e6e9f0;
+      --accent: #d4af37;
+    }
+
+    [data-theme="day"] {
+      --bg-outer: #d7d3c8;
+      --bg-inner: #f2efe9;
+      --plate-main: #e2dfd7;
+      --plate-ring: #cfcac0;
+      --bridge-top: #fcfbf9;
+      --bridge-bot: #c7c2b8;
+      --numeral: #1c2026;
+      --tick-major: #8c6d23;
+      --tick-minor: #5a6270;
+      --hand-main: #1b2432;
+      --hand-lume: #e8f5ee;
+      --ui-bg: rgba(248, 246, 240, 0.85);
+      --ui-border: rgba(25, 30, 40, 0.15);
+      --ui-text: #1c2026;
+      --accent: #9a7418;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 42%, var(--bg-inner) 0%, var(--bg-outer) 100%);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ui-text);
+      transition: background 0.4s ease;
+    }
+
+    .viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    svg#clock-svg {
+      width: 100%;
+      height: 100%;
+      max-width: 92vmin;
+      max-height: 92vmin;
+      display: block;
+      filter: drop-shadow(0 22px 44px rgba(0, 0, 0, 0.48));
+    }
+
+    .hud {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--ui-bg);
+      border: 1px solid var(--ui-border);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .hud-readout {
+      font-family: "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 0 8px;
+      opacity: 0.9;
+      border-right: 1px solid var(--ui-border);
+    }
+
+    .btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ui-text);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--ui-border);
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #0e1014;
+      border-color: transparent;
+    }
+
+    .roman-numeral {
+      font-family: Georgia, "Times New Roman", Times, serif;
+      font-weight: 700;
+      fill: var(--numeral);
+      letter-spacing: 0.03em;
+      transition: fill 0.35s ease;
+    }
+
+    .dial-caption {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 8.5px;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      fill: var(--tick-Minor, #8d97a8);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body data-theme="night">
+  <div class="viewport">
+    <svg id="clock-svg" viewBox="-320 -320 640 640" aria-label="Swiss Mechanical Skeleton Wall Clock">
+      <defs>
+        <!-- Soft architectural drop shadows -->
+        <filter id="elevation" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="0" dy="4" stdDeviation="4.5" flood-color="#000" flood-opacity="0.45" />
+        </filter>
+        <filter id="hand-shadow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="5" stdDeviation="3.5" flood-color="#000" flood-opacity="0.55" />
+        </filter>
+
+        <!-- Brushed Titanium Bezel Gradient -->
+        <linearGradient id="bezel-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#687282" />
+          <stop offset="28%" stop-color="#3a414d" />
+          <stop offset="50%" stop-color="#8b95a6" />
+          <stop offset="75%" stop-color="#262b34" />
+          <stop offset="100%" stop-color="#525b69" />
+        </linearGradient>
+
+        <linearGradient id="inner-bezel" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#191c22" />
+          <stop offset="50%" stop-color="#4e5666" />
+          <stop offset="100%" stop-color="#1d2128" />
+        </linearGradient>
+
+        <!-- Swiss CuZn37 Brass Gradients -->
+        <linearGradient id="brass-wheel" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f7e3a1" />
+          <stop offset="35%" stop-color="#d4af37" />
+          <stop offset="55%" stop-color="#9c7a1c" />
+          <stop offset="80%" stop-color="#e5c453" />
+          <stop offset="100%" stop-color="#7c5e10" />
+        </linearGradient>
+
+        <linearGradient id="brass-dark" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#c9a236" />
+          <stop offset="50%" stop-color="#7d6014" />
+          <stop offset="100%" stop-color="#b89028" />
+        </linearGradient>
+
+        <!-- Rhodium / Steel Bridge Gradient -->
+        <linearGradient id="steel-bridge" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="var(--bridge-top)" />
+          <stop offset="100%" stop-color="var(--bridge-bot)" />
+        </linearGradient>
+
+        <!-- Synthetic Ruby Bearing -->
+        <radialGradient id="ruby-jewel" cx="35%" cy="35%" r="65%">
+          <stop offset="0%" stop-color="#ff8da8" />
+          <stop offset="40%" stop-color="#d41442" />
+          <stop offset="85%" stop-color="#6e051f" />
+          <stop offset="100%" stop-color="#3b000e" />
+        </radialGradient>
+
+        <!-- Sapphire Crystal Glare -->
+        <linearGradient id="crystal-glare" x1="0%" y1="0%" x2="75%" y2="75%">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.11" />
+          <stop offset="42%" stop-color="#ffffff" stop-opacity="0.02" />
+          <stop offset="48%" stop-color="#ffffff" stop-opacity="0" />
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+        </linearGradient>
+
+        <!-- Reusable Screw & Jewel Bearing -->
+        <g id="bezel-screw">
+          <circle r="7.5" fill="url(#inner-bezel)" stroke="#14171c" stroke-width="1" />
+          <circle r="5.5" fill="url(#bezel-metal)" />
+          <line x1="-4" y1="-2" x2="4" y2="2" stroke="#1b1f26" stroke-width="1.4" />
+        </g>
+
+        <g id="jewel-chaton">
+          <circle r="11" fill="url(#brass-wheel)" stroke="#3d2e07" stroke-width="0.8" />
+          <circle r="7.5" fill="url(#ruby-jewel)" />
+          <circle cx="-2.2" cy="-2.2" r="2" fill="#ffffff" fill-opacity="0.55" />
+        </g>
+      </defs>
+
+      <!-- Architectural Outer Frame & Bezel -->
+      <circle r="304" fill="#0d0f13" />
+      <circle r="300" fill="url(#bezel-metal)" stroke="#232830" stroke-width="2" />
+      <circle r="272" fill="url(#inner-bezel)" />
+      <circle r="260" fill="var(--plate-main)" style="transition: fill 0.4s ease;" />
+
+      <!-- 8 Architectural Bezel Screws -->
+      <g id="bezel-screws">
+        <use href="#bezel-screw" transform="rotate(22.5) translate(286, 0)" />
+        <use href="#bezel-screw" transform="rotate(67.5) translate(286, 0)" />
+        <use href="#bezel-screw" transform="rotate(112.5) translate(286, 0)" />
+        <use href="#bezel-screw" transform="rotate(157.5) translate(286, 0)" />
+        <use href="#bezel-screw" transform="rotate(202.5) translate(286, 0)" />
+        <use href="#bezel-screw" transform="rotate(247.5) translate(286, 0)" />
+        <use href="#bezel-screw" transform="rotate(292.5) translate(286, 0)" />
+        <use href="#bezel-screw" transform="rotate(337.5) translate(286, 0)" />
+      </g>
+
+      <!-- Recessed Skeleton Cutout & Côtes de Genève Grid Texture -->
+      <circle r="218" fill="#0b0d11" fill-opacity="0.55" stroke="url(#bezel-metal)" stroke-width="2" />
+      <g stroke="#ffffff" stroke-opacity="0.03" stroke-width="1">
+        <circle r="185" fill="none" />
+        <circle r="150" fill="none" />
+        <circle r="115" fill="none" />
+        <circle r="80" fill="none" />
+        <line x1="-218" y1="0" x2="218" y2="0" />
+        <line x1="0" y1="-218" x2="0" y2="218" />
+      </g>
+
+      <!-- Lower Architectural Movement Bridges -->
+      <g filter="url(#elevation)">
+        <path d="M -185 -75 L -65 -115 L 65 -115 L 185 -75 L 155 -25 L -155 -25 Z"
+              fill="url(#steel-bridge)" stroke="#58647a" stroke-width="1" />
+        <path d="M -165 65 L -55 25 L 55 25 L 165 65 L 125 155 L -125 155 Z"
+              fill="url(#steel-bridge)" stroke="#58647a" stroke-width="1" />
+      </g>
+
+      <!-- Exposed Interlocking Brass Gear Train (Populated Mathematically via JS) -->
+      <g id="gear-train" filter="url(#elevation)"></g>
+
+      <!-- Upper Skeleton Tourbillon-Style Bridge & Jewels -->
+      <g filter="url(#elevation)">
+        <!-- Upper Balance Bridge -->
+        <path d="M -95 -125 Q 0 -152 95 -125 L 78 -105 Q 0 -126 -78 -105 Z"
+              fill="url(#steel-bridge)" stroke="#707d94" stroke-width="1.1" />
+        <!-- Central A-Frame Skeleton Bridge -->
+        <path d="M -140 28 L -28 -28 L 28 -28 L 140 28 L 118 48 L 20 0 L -20 0 L -118 48 Z"
+              fill="url(#steel-bridge)" stroke="#707d94" stroke-width="1.2" />
+
+        <!-- Bridge Pivot Jewels -->
+        <use href="#jewel-chaton" x="0" y="-122" />
+        <use href="#jewel-chaton" x="-92" y="-50" />
+        <use href="#jewel-chaton" x="92" y="-50" />
+        <use href="#jewel-chaton" x="-82" y="78" />
+        <use href="#jewel-chaton" x="78" y="72" />
+      </g>
+
+      <!-- Outer Chapter Ring & Skeleton Numeral Track -->
+      <path d="M 0 -258 A 258 258 0 1 1 0 258 A 258 258 0 1 1 0 -258 Z
+               M 0 -204 A 204 204 0 1 0 0 204 A 204 204 0 1 0 0 -204 Z"
+            fill="var(--plate-ring)" fill-opacity="0.82" stroke="url(#bezel-metal)" stroke-width="1.5"
+            style="transition: fill 0.4s ease;" />
+
+      <!-- Inner Minute Track Ring -->
+      <circle r="168" fill="none" stroke="url(#brass-wheel)" stroke-width="1.2" stroke-opacity="0.7" />
+      <circle r="160" fill="none" stroke="url(#brass-wheel)" stroke-width="0.75" stroke-opacity="0.45" />
+
+      <!-- 60 Precision Minute/Second Ticks & 12 Roman Numerals (Populated via JS) -->
+      <g id="dial-ticks"></g>
+      <g id="dial-numerals"></g>
+
+      <!-- Swiss Chronometer Inscription Plate -->
+      <g transform="translate(0, 128)" filter="url(#elevation)">
+        <rect x="-74" y="-13" width="148" height="24" rx="4" fill="url(#steel-bridge)" stroke="url(#brass-wheel)" stroke-width="1" />
+        <circle cx="-64" cy="-1" r="2" fill="url(#brass-wheel)" />
+        <circle cx="64" cy="-1" r="2" fill="url(#brass-wheel)" />
+        <text y="3" text-anchor="middle" class="dial-caption">GENÈVE • 27 JEWELS</text>
+      </g>
+
+      <!-- Working Clock Hands (Hour, Minute, Sweeping Second) -->
+      <g id="clock-hands" filter="url(#hand-shadow)">
+        <!-- Hour Hand (Openworked Dauphine) -->
+        <g id="hand-hour">
+          <path d="M 0 34 L -10 8 L -5 -95 L 0 -142 L 5 -95 L 10 8 Z
+                   M 0 -22 L -4 -82 L 0 -106 L 4 -82 Z"
+                fill="var(--hand-main)" stroke="url(#brass-wheel)" stroke-width="1.2" fill-rule="evenodd" />
+          <polygon points="0,-112 -2.2,-126 0,-136 2.2,-126" fill="var(--hand-lume)" />
+        </g>
+
+        <!-- Minute Hand (Openworked Dauphine) -->
+        <g id="hand-minute">
+          <path d="M 0 42 L -8 10 L -3.8 -148 L 0 -212 L 3.8 -148 L 8 10 Z
+                   M 0 -28 L -2.6 -132 L 0 -162 L 2.6 -132 Z"
+                fill="var(--hand-main)" stroke="url(#brass-wheel)" stroke-width="1.1" fill-rule="evenodd" />
+          <polygon points="0,-168 -1.8,-192 0,-204 1.8,-192" fill="var(--hand-lume)" />
+        </g>
+
+        <!-- Sweeping Second Hand with Counterweight Ring -->
+        <g id="hand-second">
+          <line x1="0" y1="56" x2="0" y2="-228" stroke="#d9383a" stroke-width="2" stroke-linecap="round" />
+          <circle cx="0" cy="38" r="6.5" fill="none" stroke="#d9383a" stroke-width="2" />
+          <circle cx="0" cy="-182" r="2.8" fill="var(--hand-lume)" stroke="#d9383a" stroke-width="1.2" />
+          <circle cx="0" cy="0" r="5" fill="#d9383a" />
+        </g>
+
+        <!-- Center Cap Jewel -->
+        <use href="#jewel-chaton" x="0" y="0" transform="scale(0.85)" />
+      </g>
+
+      <!-- Subtle Domed Sapphire Crystal Glare -->
+      <circle r="260" fill="url(#crystal-glare)" pointer-events="none" />
+    </svg>
+
+    <!-- Minimalist Floating Control Bar -->
+    <div class="hud" role="region" aria-label="Clock Controls">
+      <div class="hud-readout" id="digital-readout">00:00:00</div>
+      <button type="button" class="btn" id="btn-mode" aria-pressed="false" title="Toggle between Live Local Time and 10:10 Showcase">
+        10:10 Pose
+      </button>
+      <button type="button" class="btn" id="btn-theme" aria-pressed="false" title="Switch Day / Night Dial Theme">
+        Day Dial
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      // Safe localStorage wrapper
+      function loadPref(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? val : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function savePref(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (_) {}
+      }
+
+      // Generate involute-style gear path with spokes
+      function createGearElement(cfg) {
+        const g = document.createElementNS(SVG_NS, "g");
+        g.setAttribute("transform", `translate(${cfg.x}, ${cfg.y})`);
+
+        const rotor = document.createElementNS(SVG_NS, "g");
+        const teeth = cfg.teeth;
+        const rOuter = cfg.r;
+        const rRoot = rOuter - cfg.toothDepth;
+        const rPitch = (rOuter + rRoot) / 2;
+        const step = (Math.PI * 2) / teeth;
+
+        let d = "";
+        for (let i = 0; i < teeth; i++) {
+          const a0 = i * step;
+          const a1 = a0 + step * 0.22;
+          const a2 = a0 + step * 0.34;
+          const a3 = a0 + step * 0.66;
+          const a4 = a0 + step * 0.78;
+
+          const p0x = (rRoot * Math.cos(a0)).toFixed(2);
+          const p0y = (rRoot * Math.sin(a0)).toFixed(2);
+          const p1x = (rRoot * Math.cos(a1)).toFixed(2);
+          const p1y = (rRoot * Math.sin(a1)).toFixed(2);
+          const p2x = (rOuter * Math.cos(a2)).toFixed(2);
+          const p2y = (rOuter * Math.sin(a2)).toFixed(2);
+          const p3x = (rOuter * Math.cos(a3)).toFixed(2);
+          const p3y = (rOuter * Math.sin(a3)).toFixed(2);
+          const p4x = (rRoot * Math.cos(a4)).toFixed(2);
+          const p4y = (rRoot * Math.sin(a4)).toFixed(2);
+
+          d += (i === 0 ? `M ${p0x} ${p0y} ` : `L ${p0x} ${p0y} `) +
+               `L ${p1x} ${p1y} L ${p2x} ${p2y} L ${p3x} ${p3y} L ${p4x} ${p4y} `;
+        }
+        d += "Z";
+
+        // Cut out skeleton windows between spokes
+        const spokes = cfg.spokes || 5;
+        const rInnerRim = rRoot * 0.78;
+        const rHub = Math.max(12, rRoot * 0.26);
+        const spokeAngle = (Math.PI * 2) / spokes;
+        const halfSpoke = cfg.spokeWidth || 0.14;
+
+        for (let s = 0; s < spokes; s++) {
+          const sa1 = s * spokeAngle + halfSpoke;
+          const sa2 = (s + 1) * spokeAngle - halfSpoke;
+          if (sa2 <= sa1) continue;
+
+          const x1 = (rHub * Math.cos(sa1)).toFixed(2);
+          const y1 = (rHub * Math.sin(sa1)).toFixed(2);
+          const x2 = (rInnerRim * Math.cos(sa1)).toFixed(2);
+          const y2 = (rInnerRim * Math.sin(sa1)).toFixed(2);
+          const x3 = (rInnerRim * Math.cos(sa2)).toFixed(2);
+          const y3 = (rInnerRim * Math.sin(sa2)).toFixed(2);
+          const x4 = (rHub * Math.cos(sa2)).toFixed(2);
+          const y4 = (rHub * Math.sin(sa2)).toFixed(2);
+
+          d += ` M ${x1} ${y1} L ${x2} ${y2} A ${rInnerRim.toFixed(2)} ${rInnerRim.toFixed(2)} 0 0 1 ${x3} ${y3} L ${x4} ${y4} A ${rHub.toFixed(2)} ${rHub.toFixed(2)} 0 0 0 ${x1} ${y1} Z`;
+        }
+
+        const gearPath = document.createElementNS(SVG_NS, "path");
+        gearPath.setAttribute("d", d);
+        gearPath.setAttribute("fill", cfg.fill || "url(#brass-wheel)");
+        gearPath.setAttribute("fill-rule", "evenodd");
+        gearPath.setAttribute("stroke", "#4a380b");
+        gearPath.setAttribute("stroke-width", "0.95");
+        rotor.appendChild(gearPath);
+
+        // Decorative concentric collet ring
+        const collet = document.createElementNS(SVG_NS, "circle");
+        collet.setAttribute("r", rPitch.toFixed(1));
+        collet.setAttribute("fill", "none");
+        collet.setAttribute("stroke", "#fff3c4");
+        collet.setAttribute("stroke-opacity", "0.28");
+        collet.setAttribute("stroke-width", "0.8");
+         collet.setAttribute("stroke-dasharray", "3 3");
+        rotor.appendChild(collet);
+
+        // Inner pinion gear
+        if (cfg.pinionRadius) {
+          const pin = document.createElementNS(SVG_NS, "circle");
+          pin.setAttribute("r", cfg.pinionRadius);
+          pin.setAttribute("fill", "url(#bezel-metal)");
+          pin.setAttribute("stroke", "#181c24");
+          pin.setAttribute("stroke-width", "1.2");
+          rotor.appendChild(pin);
+        }
+
+        g.appendChild(rotor);
+        return { group: g, rotor, cfg };
+      }
+
+      // Build precision 60 dial ticks and 12 Roman numerals
+      function buildDial() {
+        const ticksGroup = document.getElementById("dial-ticks");
+        const numeralsGroup = document.getElementById("dial-numerals");
+        const romans = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+
+        for (let i = 0; i < 60; i++) {
+          const deg = i * 6;
+          const isHour = i % 5 === 0;
+
+          // Outer Bezel Track Tick
+          const outerTick = document.createElementNS(SVG_NS, "line");
+          outerTick.setAttribute("x1", "0");
+          outerTick.setAttribute("y1", isHour ? "-256" : "-256");
+          outerTick.setAttribute("x2", "0");
+          outerTick.setAttribute("y2", isHour ? "-242" : "-248");
+          outerTick.setAttribute("stroke", isHour ? "var(--tick-major)" : "var(--tick-minor)");
+          outerTick.setAttribute("stroke-width", isHour ? "2.6" : "1.1");
+          outerTick.setAttribute("stroke-linecap", "round");
+          outerTick.setAttribute("transform", `rotate(${deg})`);
+          ticksGroup.appendChild(outerTick);
+
+          // Inner Skeleton Minute Track Tick
+          const innerTick = document.createElementNS(SVG_NS, "line");
+          innerTick.setAttribute("x1", "0");
+          innerTick.setAttribute("y1", "-168");
+          innerTick.setAttribute("x2", "0");
+          innerTick.setAttribute("y2", isHour ? "-156" : "-160");
+          innerTick.setAttribute("stroke", isHour ? "url(#brass-wheel)" : "var(--tick-minor)");
+          innerTick.setAttribute("stroke-width", isHour ? "2" : "0.9");
+          innerTick.setAttribute("transform", `rotate(${deg})`);
+          ticksGroup.appendChild(innerTick);
+        }
+
+        // 12 radially-aligned Roman numerals
+        for (let h = 0; h < 12; h++) {
+          const deg = h * 30;
+          const rad = (deg - 90) * (Math.PI / 180);
+          const rNum = 224;
+          const x = (rNum * Math.cos(rad)).toFixed(2);
+          const y = (rNum * Math.sin(rad)).toFixed(2);
+
+          const txt = document.createElementNS(SVG_NS, "text");
+          txt.setAttribute("x", x);
+          txt.setAttribute("y", y);
+          txt.setAttribute("text-anchor", "middle");
+          txt.setAttribute("dominant-baseline", "central");
+          txt.setAttribute("class", "roman-numeral");
+          txt.setAttribute("font-size", h % 3 === 0 ? "23" : "18");
+
+          // Keep upright readability while following radial chapter ring
+          const uprightRot = (deg > 90 && deg < 270) ? deg + 180 : deg;
+          txt.setAttribute("transform", `rotate(${uprightRot}, ${x}, ${y})`);
+          txt.textContent = romans[h];
+          numeralsGroup.appendChild(txt);
+        }
+      }
+
+      // Configure interlocking mechanical gear train
+      const gearConfigs = [
+        // Mainspring Barrel (Bottom Left)
+        { x: -82, y: 78, r: 74, teeth: 40, toothDepth: 6.5, spokes: 6, speed: 6, dir: 1, fill: "url(#brass-dark)", pinionRadius: 18 },
+        // Escape / Third Wheel (Bottom Right, meshes with Center & Barrel)
+        { x: 78, y: 72, r: 64, teeth: 34, toothDepth: 6, spokes: 5, speed: -14, dir: -1, fill: "url(#brass-wheel)", pinionRadius: 15 },
+        // Upper Left Intermediate Wheel
+        { x: -92, y: -50, r: 54, teeth: 28, toothDepth: 5.5, spokes: 5, speed: -22, dir: -1, fill: "url(#brass-wheel)", pinionRadius: 13 },
+        // Upper Right Fourth Wheel
+        { x: 92, y: -50, r: 54, teeth: 28, toothDepth: 5.5, spokes: 5, speed: 22, dir: 1, fill: "url(#brass-dark)", pinionRadius: 13 },
+        // Top High-Beat Balance / Escapement Wheel (12 o'clock)
+        { x: 0, y: -122, r: 44, teeth: 24, toothDepth: 5, spokes: 4, speed: -48, dir: -1, fill: "url(#brass-wheel)", pinionRadius: 11, isBalance: true },
+        // Center Great Wheel (Coaxial with hands)
+        { x: 0, y: 0, r: 86, teeth: 48, toothDepth: 6.5, spokes: 6, speed: 10, dir: 1, fill: "url(#brass-wheel)", pinionRadius: 22 }
+      ];
+
+      const gearTrainEl = document.getElementById("gear-train");
+      const gears = gearConfigs.map((cfg) => {
+        const item = createGearElement(cfg);
+        gearTrainEl.appendChild(item.group);
+        return item;
+      });
+
+      buildDial();
+
+      // DOM References
+      const handHour = document.getElementById("hand-hour");
+      const handMinute = document.getElementById("hand-minute");
+      const handSecond = document.getElementById("hand-second");
+      const readoutEl = document.getElementById("digital-readout");
+      const btnMode = document.getElementById("btn-mode");
+      const btnTheme = document.getElementById("btn-theme");
+
+      // State Management
+      let isTenTenPose = loadPref("swiss_clock_mode", "live") === "pose";
+      let theme = loadPref("swiss_clock_theme", "night");
+      let gearPhase = 0;
+      let lastFrameTime = performance.now();
+
+      function applyTheme(nextTheme) {
+        theme = nextTheme;
+        document.body.setAttribute("data-theme", theme);
+        const isDay = theme === "day";
+        btnTheme.setAttribute("aria-pressed", String(isDay));
+        btnTheme.textContent = isDay ? "Night Dial" : "Day Dial";
+        savePref("swiss_clock_theme", theme);
+      }
+
+      function applyMode(poseActive) {
+        isTenTenPose = poseActive;
+        btnMode.setAttribute("aria-pressed", String(isTenTenPose));
+        btnMode.textContent = isTenTenPose ? "Live Time" : "10:10 Pose";
+        savePref("swiss_clock_mode", isTenTenPose ? "pose" : "live");
+      }
+
+      btnTheme.addEventListener("click", () => {
+        applyTheme(theme === "night" ? "day" : "night");
+      });
+
+      btnMode.addEventListener("click", () => {
+        applyMode(!isTenTenPose);
+      });
+
+      // Initialize UI state
+      applyTheme(theme);
+      applyMode(isTenTenPose);
+
+      function pad2(n) {
+        return n < 10 ? "0" + n : String(n);
+      }
+
+      // Main Animation Loop
+      function tick(now) {
+        const rawDt = (now - lastFrameTime) / 1000;
+        const dt = Math.max(0, Math.min(rawDt, 0.25)); // Clamped dt >= 0
+        lastFrameTime = now;
+
+        gearPhase += dt;
+
+        // Rotate interlocking gear train smoothly
+        for (let i = 0; i < gears.length; i++) {
+          const g = gears[i];
+          let angle;
+          if (g.cfg.isBalance) {
+            // Swiss balance wheel harmonic oscillation (4 Hz beat)
+            angle = Math.sin(gearPhase * Math.PI * 4) * 38;
+          } else {
+            angle = (gearPhase * g.cfg.speed) % 360;
+          }
+          g.rotor.setAttribute("transform", `rotate(${angle.toFixed(2)})`);
+        }
+
+        // Compute Hand Angles
+        let hAngle, mAngle, sAngle;
+
+        if (isTenTenPose) {
+          // Classic horological 10:09:36 showcase pose + live sweeping escapement
+          const sweepSec = (36 + gearPhase) % 60;
+          sAngle = sweepSec * 6;
+          mAngle = (9 + sweepSec / 60) * 6;
+          hAngle = (10 + 9 / 60 + sweepSec / 3600) * 30;
+          readoutEl.textContent = "10:10 POSE";
+        } else {
+          const date = new Date();
+          const hours = date.getHours();
+          const minutes = date.getMinutes();
+          const seconds = date.getSeconds();
+          const millis = date.getMilliseconds();
+
+          const exactSeconds = seconds + millis / 1000;
+          const exactMinutes = minutes + exactSeconds / 60;
+          const exactHours = (hours % 12) + exactMinutes / 60;
+
+          sAngle = exactSeconds * 6;
+          mAngle = exactMinutes * 6;
+          hAngle = exactHours * 30;
+
+          readoutEl.textContent = `${pad2(hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+        }
+
+        handHour.setAttribute("transform", `rotate(${hAngle.toFixed(3)})`);
+        handMinute.setAttribute("transform", `rotate(${mAngle.toFixed(3)})`);
+        handSecond.setAttribute("transform", `rotate(${sAngle.toFixed(3)})`);
+
+        requestAnimationFrame(tick);
+      }
+
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

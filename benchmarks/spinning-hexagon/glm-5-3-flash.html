@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Rotating Hexagon · Ball Pit</title>
+<style>
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #07090d; }
+  canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
+  #hud {
+    position: fixed; top: 16px; left: 18px; pointer-events: none; user-select: none;
+    font: 11px/1.7 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    letter-spacing: .12em; text-transform: uppercase; color: #79839a;
+  }
+  #hud .title { font-size: 12px; letter-spacing: .34em; color: #e9edf5; }
+  #hud .title b { color: #f5b04c; font-weight: 400; }
+  #hint {
+    position: fixed; bottom: 14px; left: 0; width: 100%; text-align: center;
+    pointer-events: none; user-select: none;
+    font: 10px/1 ui-monospace, Menlo, Consolas, monospace;
+    letter-spacing: .22em; text-transform: uppercase; color: rgba(160,170,190,.42);
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="title">HEXAGON <b>/</b> ROTATING BOUNCE</div>
+  <div id="stats">balls 0 · ω 0.80 rad/s · fps --</div>
+</div>
+<div id="hint">click — spawn ball &nbsp;·&nbsp; space — pause &nbsp;·&nbsp; r — reset</div>
+<script>
+"use strict";
+(() => {
+  const canvas  = document.getElementById('c');
+  const ctx     = canvas.getContext('2d');
+  const statsEl = document.getElementById('stats');
+
+  // ---------- tuning ----------
+  const GRAVITY   = 1050;   // px/s^2
+  const OMEGA     = 0.8;    // hexagon angular velocity (rad/s)
+  const WALL_E    = 0.84;   // wall restitution
+  const WALL_MU   = 0.38;   // wall Coulomb friction coefficient
+  const BALL_E    = 0.88;   // ball-ball restitution
+  const SUBSTEPS  = 3;      // physics substeps per frame
+  const MAX_SPEED = 2400;   // px/s safety clamp
+  const MAX_BALLS = 80;
+  const TRAIL_LEN = 14;
+
+  let W = 0, H = 0, CX = 0, CY = 0, HEX_R = 0;
+  let bgGrad = null;
+  let theta  = 0;
+  let paused = false;
+  let balls  = [];
+  let frame  = 0, avgDt = 1 / 60;
+
+  // ---------- viewport ----------
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width  = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    CX = W / 2; CY = H / 2;
+    HEX_R = Math.min(W, H) * 0.42;
+    bgGrad = ctx.createRadialGradient(CX, CY, 0, CX, CY, Math.max(W, H) * 0.75);
+    bgGrad.addColorStop(0, '#10141d');
+    bgGrad.addColorStop(1, '#06080c');
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- geometry ----------
+  function hexVerts() {
+    const v = [];
+    for (let k = 0; k < 6; k++) {
+      const a = theta + k * Math.PI / 3;
+      v.push({ x: CX + HEX_R * Math.cos(a), y: CY + HEX_R * Math.sin(a) });
+    }
+    return v;
+  }
+
+  // edges with inward unit normals (normal chosen to face the center)
+  function buildEdges(verts) {
+    const edges = [];
+    for (let k = 0; k < 6; k++) {
+      const A = verts[k], B = verts[(k + 1) % 6];
+      let ex = B.x - A.x, ey = B.y - A.y;
+      const el = Math.hypot(ex, ey);
+      ex /= el; ey /= el;
+      let nx = ey, ny = -ex;
+      if (nx * (CX - A.x) + ny * (CY - A.y) < 0) { nx = -nx; ny = -ny; }
+      edges.push({ ax: A.x, ay: A.y, bx: B.x, by: B.y, nx, ny });
+    }
+    return edges;
+  }
+
+  // ---------- collision: ball vs rotating wall segment ----------
+  function collideWalls(b, edges) {
+    for (const e of edges) {
+      const abx = e.bx - e.ax, aby = e.by - e.ay;
+      const t = Math.max(0, Math.min(1, ((b.x - e.ax) * abx + (b.y - e.ay) * aby) / (abx * abx + aby * aby)));
+      const qx = e.ax + abx * t, qy = e.ay + aby * t;   // closest point on wall
+      const dx = b.x - qx, dy = b.y - qy;
+      const d  = Math.hypot(dx, dy);
+      if (d >= b.r) continue;
+
+      let nx, ny;
+      if (d > 1e-6) { nx = dx / d; ny = dy / d; } else { nx = e.nx; ny = e.ny; }
+      if (nx * e.nx + ny * e.ny < 0) { nx = e.nx; ny = e.ny; }  // never point outward
+
+      // velocity of the wall material at the contact point (rotation about center)
+      const rx = qx - CX, ry = qy - CY;
+      const wvx = -OMEGA * ry, wvy = OMEGA * rx;
+
+      const rvx = b.vx - wvx, rvy = b.vy - wvy;        // relative velocity
+      const vn  = rvx * nx + rvy * ny;
+      if (vn < 0) {
+        const tx = -ny, ty = nx;
+        const vt = rvx * tx + rvy * ty;
+        const bounce = Math.min(1, -vn / 120) * WALL_E; // damp micro-bounce jitter
+        const vn2 = bounce * -vn;
+        // Coulomb friction: tangential change limited by mu * normal impulse
+        const maxD = WALL_MU * (1 + WALL_E) * -vn;
+        let dvt = -vt;
+        if (dvt >  maxD) dvt =  maxD;
+        if (dvt < -maxD) dvt = -maxD;
+        b.vx = wvx + nx * vn2 + (-ny) * (vt + dvt);
+        b.vy = wvy + ny * vn2 + ( nx) * (vt + dvt);
+      }
+      b.x = qx + nx * b.r;                                // positional correction
+      b.y = qy + ny * b.r;
+    }
+  }
+
+  // tunneling safety net: pull deep escapees back to the nearest wall
+  function keepInside(b, edges) {
+    let minSd = Infinity, sx = 0, sy = 0;
+    for (const e of edges) {
+      const sd = (b.x - e.ax) * e.nx + (b.y - e.ay) * e.ny;
+      if (sd < minSd) { minSd = sd; sx = e.nx; sy = e.ny; }
+    }
+    if (minSd < -b.r) {
+      b.x += sx * (b.r - minSd);
+      b.y += sy * (b.r - minSd);
+      const vn = b.vx * sx + b.vy * sy;
+      if (vn < 0) { b.vx -= sx * vn * (1 + WALL_E); b.vy -= sy * vn * (1 + WALL_E); }
+    }
+  }
+
+  // ---------- collision: ball vs ball ----------
+  function collideBalls() {
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i];
+      for (let j = i + 1; j < balls.length; j++) {
+        const b  = balls[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const rr = a.r + b.r;
+        const d2 = dx * dx + dy * dy;
+        if (d2 >= rr * rr || d2 === 0) continue;
+        const d  = Math.sqrt(d2);
+        const nx = dx / d, ny = dy / d;
+        const ma = a.r * a.r, mb = b.r * b.r, mt = ma + mb;   // mass ∝ area
+        const overlap = rr - d;
+        a.x -= nx * overlap * (mb / mt); a.y -= ny * overlap * (mb / mt);
+        b.x += nx * overlap * (ma / mt); b.y += ny * overlap * (ma / mt);
+        const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+        if (vn < 0) {
+          const e   = Math.min(1, -vn / 90) * BALL_E;
+          const imp = -(1 + e) * vn / (1 / ma + 1 / mb);
+          a.vx -= nx * imp / ma; a.vy -= ny * imp / ma;
+          b.vx += nx * imp / mb; b.vy += ny * imp / mb;
+        }
+      }
+    }
+  }
+
+  // ---------- physics step ----------
+  function step(h) {
+    theta += OMEGA * h;
+    const edges = buildEdges(hexVerts());
+    for (const b of balls) {
+      b.vy += GRAVITY * h;
+      const drag = Math.exp(-0.05 * h);          // whisper of air resistance
+      b.vx *= drag; b.vy *= drag;
+      const sp = Math.hypot(b.vx, b.vy);
+      if (sp > MAX_SPEED) { const s = MAX_SPEED / sp; b.vx *= s; b.vy *= s; }
+      b.x += b.vx * h;
+      b.y += b.vy * h;
+    }
+    collideBalls();
+    for (const b of balls) { collideWalls(b, edges); keepInside(b, edges); }
+  }
+
+  // ---------- spawning ----------
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function clampInside(p, margin) {
+    for (let pass = 0; pass < 2; pass++) {
+      for (const e of buildEdges(hexVerts())) {
+        const sd = (p.x - e.ax) * e.nx + (p.y - e.ay) * e.ny;
+        if (sd < margin) { p.x += e.nx * (margin - sd); p.y += e.ny * (margin - sd); }
+      }
+    }
+  }
+
+  function spawnBall(x, y) {
+    const p = { x, y };
+    clampInside(p, 16);
+    balls.push({
+      x: p.x, y: p.y,
+      vx: rand(-160, 160), vy: rand(-120, 120),
+      r: rand(7, 15),
+      hue: Math.floor(rand(0, 360)),
+      trail: []
+    });
+    if (balls.length > MAX_BALLS) balls.shift();
+  }
+
+  function reset(n) {
+    balls = [];
+    for (let i = 0; i < n; i++) {
+      spawnBall(CX + rand(-HEX_R, HEX_R) * 0.5, CY + rand(-HEX_R, HEX_R) * 0.5);
+    }
+  }
+
+  // ---------- input ----------
+  canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    spawnBall(e.clientX - rect.left, e.clientY - rect.top);
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space') { paused = !paused; e.preventDefault(); }
+    else if (e.key === 'r' || e.key === 'R') { reset(16); }
+  });
+
+  // ---------- rendering ----------
+  function draw() {
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+    const verts = hexVerts();
+
+    // rotating dial ticks — quiet instrument detail tied to the hexagon
+    ctx.save();
+    ctx.translate(CX, CY);
+    ctx.rotate(theta);
+    ctx.strokeStyle = 'rgba(150,165,195,0.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    const tickR = HEX_R * 0.58;
+    for (let k = 0; k < 24; k++) {
+      const a = k * Math.PI / 12;
+      const r2 = tickR + (k % 6 === 0 ? 10 : 5);
+      ctx.moveTo(Math.cos(a) * tickR, Math.sin(a) * tickR);
+      ctx.lineTo(Math.cos(a) * r2,    Math.sin(a) * r2);
+    }
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.2, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(200,210,230,0.35)';
+    ctx.fill();
+    ctx.restore();
+
+    // subtle motion trails (fading, tapering)
+    for (const b of balls) {
+      const t = b.trail, n = t.length;
+      if (n < 2) continue;
+      for (let i = 1; i < n; i++) {
+        const f = i / n;
+        ctx.strokeStyle = 'hsla(' + b.hue + ',85%,62%,' + (f * f * 0.22).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.5, b.r * 0.55 * f);
+        ctx.beginPath();
+        ctx.moveTo(t[i - 1].x, t[i - 1].y);
+        ctx.lineTo(t[i].x, t[i].y);
+        ctx.stroke();
+      }
+    }
+
+    // hexagon container: faint fill + soft outer glow stroke + crisp inner stroke
+    ctx.beginPath();
+    ctx.moveTo(verts[0].x, verts[0].y);
+    for (let k = 1; k < 6; k++) ctx.lineTo(verts[k].x, verts[k].y);
+    ctx.closePath();
+    ctx.lineJoin = 'round';
+    ctx.fillStyle = 'rgba(148,170,220,0.045)';
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(190,205,235,0.10)';
+    ctx.lineWidth = 7;
+    ctx.stroke();
+    ctx.strokeStyle = 'rgba(225,232,248,0.85)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // vertex markers
+    ctx.fillStyle = 'rgba(235,240,250,0.9)';
+    for (const v of verts) {
+      ctx.beginPath();
+      ctx.arc(v.x, v.y, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // balls: offset radial gradient gives a cheap lit-sphere look
+    for (const b of balls) {
+      const g = ctx.createRadialGradient(
+        b.x - b.r * 0.35, b.y - b.r * 0.4, b.r * 0.15, b.x, b.y, b.r
+      );
+      g.addColorStop(0,    'hsl(' + b.hue + ',95%,74%)');
+      g.addColorStop(0.55, 'hsl(' + b.hue + ',88%,56%)');
+      g.addColorStop(1,    'hsl(' + b.hue + ',82%,40%)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function updateStats() {
+    const fps = Math.round(1 / avgDt);
+    statsEl.textContent = 'balls ' + balls.length + ' · ω ' + OMEGA.toFixed(2) +
+                          ' rad/s · ' + (paused ? 'paused' : fps + ' fps');
+  }
+
+  // ---------- main loop ----------
+  let last = performance.now();
+  function loop(now) {
+    let dt = (now - last) / 1000;
+    last = now;
+    if (dt > 0) avgDt += (dt - avgDt) * 0.05;
+    dt = Math.max(0, Math.min(dt, 1 / 30));   // clamp dt for stability
+    if (!paused) {
+      const h = dt / SUBSTEPS;
+      for (let s = 0; s < SUBSTEPS; s++) step(h);
+      for (const b of balls) {
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > TRAIL_LEN) b.trail.shift();
+      }
+    }
+    draw();
+    if (++frame % 20 === 0) updateStats();
+    requestAnimationFrame(loop);
+  }
+
+  reset(16);
+  updateStats();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

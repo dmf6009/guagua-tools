@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helvetia Skeleton — Mechanical Wall Clock</title>
+<style>
+  :root{color-scheme:light dark}
+  *{box-sizing:border-box}
+  html,body{width:100%;height:100%;margin:0;overflow:hidden}
+  body{background:#d8d8d3;font-family:Arial,Helvetica,sans-serif}
+  svg{display:block;width:100%;height:100%;touch-action:manipulation}
+  text{font-family:Arial,Helvetica,sans-serif;user-select:none}
+  .control{cursor:pointer;outline:none}
+  .control .hit{fill:#fff;fill-opacity:0;stroke:none}
+  .control .plate{fill:#f7f7f3;stroke:#b8b8b0;stroke-width:1}
+  .control .label{fill:#292b2c;font-size:11px;font-weight:700;letter-spacing:1.5px;text-anchor:middle}
+  .control .sub{fill:#777872;font-size:8px;font-weight:700;letter-spacing:1.2px;text-anchor:middle}
+  .control:hover .plate,.control:focus .plate{stroke:#8c6e36;stroke-width:1.6}
+  .control:focus .focus{stroke:#b28a43;stroke-width:2;fill:none}
+  .control:active .plate{fill:#e8e8e2}
+  .night-ui .control .plate{fill:#272b2d;stroke:#4e5455}
+  .night-ui .control .label{fill:#e8e5dc}
+  .night-ui .control .sub{fill:#9ca3a1}
+  .night-ui .control:active .plate{fill:#343a3c}
+  .numeral{font-size:31px;font-weight:500;text-anchor:middle;dominant-baseline:middle;fill:#242628}
+  .micro{font-size:8px;font-weight:700;letter-spacing:2.2px;text-anchor:middle}
+  .gear-line{stroke-linejoin:round;stroke-linecap:round}
+  @media (prefers-reduced-motion:reduce){.control{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="svgTitle svgDesc">
+  <title id="svgTitle">Helvetia mechanical skeleton wall clock</title>
+  <desc id="svgDesc">A Swiss-inspired skeleton clock with Roman numerals, sixty precision ticks, rotating brass gears, live local time, a ten past ten display mode, and day and night themes.</desc>
+  <defs>
+    <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop id="wall0" offset="0" stop-color="#f2f1ec"/>
+      <stop id="wall1" offset="0.55" stop-color="#deded8"/>
+      <stop id="wall2" offset="1" stop-color="#c9cbc6"/>
+    </linearGradient>
+    <linearGradient id="frameGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fafaf7"/><stop offset="0.45" stop-color="#e8e8e2"/><stop offset="1" stop-color="#c8cac5"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fafafa"/><stop offset="0.18" stop-color="#aeb3b4"/><stop offset="0.42" stop-color="#f1f2ef"/><stop offset="0.7" stop-color="#777e80"/><stop offset="1" stop-color="#d9dcda"/>
+    </linearGradient>
+    <linearGradient id="darkSteel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#697072"/><stop offset="0.35" stop-color="#24292b"/><stop offset="0.7" stop-color="#4b5152"/><stop offset="1" stop-color="#171b1d"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff0a6"/><stop offset="0.18" stop-color="#c49a45"/><stop offset="0.42" stop-color="#f4d77a"/><stop offset="0.68" stop-color="#9a6d28"/><stop offset="0.86" stop-color="#e6c66d"/><stop offset="1" stop-color="#76501e"/>
+    </linearGradient>
+    <radialGradient id="brassHub" cx="32%" cy="25%" r="75%">
+      <stop offset="0" stop-color="#fff4b7"/><stop offset="0.4" stop-color="#d1a64f"/><stop offset="0.78" stop-color="#8b6024"/><stop offset="1" stop-color="#4e3417"/>
+    </radialGradient>
+    <radialGradient id="dialDay" cx="38%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#fcfbf6"/><stop offset="0.7" stop-color="#ecebe4"/><stop offset="1" stop-color="#d1d2cb"/>
+    </radialGradient>
+    <radialGradient id="dialNight" cx="38%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#343a3c"/><stop offset="0.7" stop-color="#202527"/><stop offset="1" stop-color="#101416"/>
+    </radialGradient>
+    <linearGradient id="handSteel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#111516"/><stop offset="0.45" stop-color="#5b6263"/><stop offset="0.52" stop-color="#8b9292"/><stop offset="1" stop-color="#15191a"/>
+    </linearGradient>
+    <linearGradient id="glass" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".09"/>
+    </linearGradient>
+    <filter id="caseShadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#111" flood-opacity=".25"/>
+    </filter>
+    <filter id="softShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="2" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".38"/>
+    </filter>
+    <filter id="handShadow" x="-60%" y="-30%" width="220%" height="170%">
+      <feDropShadow dx="3" dy="5" stdDeviation="2" flood-color="#000" flood-opacity=".42"/>
+    </filter>
+    <clipPath id="movementClip"><circle cx="600" cy="423" r="247"/></clipPath>
+    <path id="topArc" d="M 398 423 A 202 202 0 0 1 802 423"/>
+    <path id="bottomArc" d="M 421 489 A 202 202 0 0 0 779 489"/>
+  </defs>
+
+  <!-- Architectural setting -->
+  <rect width="1200" height="900" fill="url(#wallGrad)"/>
+  <path d="M0 94H1200 M0 806H1200" stroke="#fff" stroke-opacity=".36"/>
+  <path d="M102 0V900 M1098 0V900" stroke="#8d918c" stroke-opacity=".13"/>
+  <path d="M0 807H1200V900H0Z" fill="#8e918b" opacity=".08"/>
+  <rect x="145" y="28" width="910" height="804" rx="3" fill="url(#frameGrad)" filter="url(#caseShadow)"/>
+  <rect x="157" y="40" width="886" height="780" rx="1" fill="none" stroke="#fff" stroke-opacity=".72"/>
+  <path d="M145 28H1055L1043 40H157Z" fill="#fff" opacity=".55"/>
+  <path d="M1055 28V832L1043 820V40Z" fill="#777c78" opacity=".18"/>
+  <rect x="180" y="62" width="840" height="736" fill="none" stroke="#a9aca6" stroke-opacity=".32"/>
+
+  <!-- Case and dial -->
+  <circle cx="600" cy="423" r="337" fill="#1b1e1f" opacity=".16" filter="url(#softShadow)"/>
+  <circle cx="600" cy="423" r="329" fill="url(#steel)" stroke="#f8f8f5" stroke-width="2"/>
+  <circle cx="600" cy="423" r="319" fill="url(#darkSteel)" stroke="#5e6464" stroke-width="1"/>
+  <circle cx="600" cy="423" r="310" fill="url(#dialDay)" id="dialFace" stroke="#0d1112" stroke-width="2"/>
+  <circle cx="600" cy="423" r="302" fill="none" stroke="#fff" stroke-opacity=".55"/>
+  <circle cx="600" cy="423" r="247" fill="#161b1c" stroke="url(#steel)" stroke-width="5"/>
+  <circle cx="600" cy="423" r="239" fill="none" stroke="#7e8583" stroke-opacity=".45" stroke-width="1"/>
+
+  <!-- Skeleton movement plate -->
+  <g clip-path="url(#movementClip)">
+    <path d="M355 423H845M600 178V668" stroke="#78807e" stroke-opacity=".12"/>
+    <path d="M390 300L810 546M390 546L810 300" stroke="#78807e" stroke-opacity=".08"/>
+    <g id="plateHoles" fill="#090c0d" stroke="#626967" stroke-width="1"></g>
+    <path d="M407 390C455 272 527 237 600 236C690 236 753 286 794 375L774 390C728 312 679 280 600 280C523 280 470 316 432 405Z" fill="url(#darkSteel)" stroke="#8b918e" stroke-width="1.2"/>
+    <path d="M407 493C465 584 526 616 600 616C679 616 747 575 790 497L770 482C724 548 673 574 600 574C530 574 475 545 432 478Z" fill="url(#darkSteel)" stroke="#8b918e" stroke-width="1.2"/>
+    <g id="gearsBack"></g>
+    <g id="gearsFront"></g>
+    <!-- Ruby bearings and bridge screws -->
+    <g id="jewels"></g>
+    <path d="M480 423H720" stroke="url(#steel)" stroke-width="13" opacity=".7"/>
+    <path d="M600 303V543" stroke="url(#steel)" stroke-width="11" opacity=".55"/>
+  </g>
+
+  <!-- Precision chapter ring -->
+  <circle cx="600" cy="423" r="281" fill="none" stroke="#8d908a" stroke-opacity=".35"/>
+  <g id="minuteTicks"></g>
+  <g id="numerals"></g>
+  <text class="micro" id="brand" x="600" y="270" fill="#4b4e4c" style="font-size:12px;letter-spacing:4px">HELVETIA</text>
+  <text class="micro" id="brandSub" x="600" y="287" fill="#777a75" style="font-size:7px;letter-spacing:2.6px">SKELETON · MANUFACTURE</text>
+  <text class="micro" id="swiss" x="600" y="633" fill="#555955" style="font-size:7px;letter-spacing:2px">SWISS MECHANICAL · 21 JEWELS</text>
+  <text font-size="7" letter-spacing="2" fill="#8a8d87"><textPath href="#topArc" startOffset="50%" text-anchor="middle">PRECISION · CHRONOMÉTRIE · PRECISION</textPath></text>
+
+  <!-- Hands -->
+  <g id="hourHand" filter="url(#handShadow)">
+    <path d="M594 438L590 399L594 302L600 278L606 302L610 399L606 438Z" fill="url(#handSteel)" stroke="#0b0e0f" stroke-width="1"/>
+    <path d="M598 390L598 315L600 302L602 315L602 390Z" fill="#d9d9d1" opacity=".7"/>
+  </g>
+  <g id="minuteHand" filter="url(#handShadow)">
+    <path d="M595 443L591 398L595 240L600 211L605 240L609 398L605 443Z" fill="url(#handSteel)" stroke="#0b0e0f" stroke-width="1"/>
+    <path d="M598 382L598 253L600 235L602 253L602 382Z" fill="#e4e4dc" opacity=".72"/>
+  </g>
+  <g id="secondHand" filter="url(#handShadow)">
+    <path d="M598.7 466L598.7 398L599.2 207L600 190L600.8 207L601.3 398L601.3 466Z" fill="#a33b2e"/>
+    <circle cx="600" cy="466" r="10" fill="none" stroke="#a33b2e" stroke-width="3"/>
+    <circle cx="600" cy="423" r="6" fill="#b54534"/>
+  </g>
+  <circle cx="600" cy="423" r="15" fill="url(#brassHub)" stroke="#f3d77c" stroke-width="1" filter="url(#softShadow)"/>
+  <circle cx="600" cy="423" r="5" fill="url(#steel)" stroke="#343a3b"/>
+  <path d="M597 423H603M600 420V426" stroke="#343a3b" stroke-width="1"/>
+
+  <!-- Glass reflections -->
+  <path d="M370 265A292 292 0 0 1 757 173C633 193 504 260 402 379Z" fill="url(#glass)" pointer-events="none"/>
+  <path d="M829 543A278 278 0 0 1 705 681" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="9" stroke-linecap="round" pointer-events="none"/>
+
+  <!-- Footer and controls -->
+  <text id="modeReadout" x="600" y="758" text-anchor="middle" fill="#4c504d" font-size="10" font-weight="700" letter-spacing="2.4">LOCAL TIME · AUTOMATIC</text>
+  <text id="timeReadout" x="600" y="779" text-anchor="middle" fill="#777b76" font-size="9" letter-spacing="1.8">--:--:--</text>
+  <g id="timeToggle" class="control" transform="translate(224 746)" role="button" tabindex="0" aria-label="Switch to ten past ten display" aria-pressed="false">
+    <rect class="focus" x="-4" y="-4" width="198" height="52" rx="7" opacity="0"/>
+    <rect class="plate" width="190" height="44" rx="4"/>
+    <rect class="hit" width="190" height="44" rx="4"/>
+    <circle id="liveDot" cx="18" cy="16" r="3.5" fill="#a33b2e"/>
+    <text id="timeButtonLabel" class="label" x="99" y="19">10:10 DISPLAY</text>
+    <text id="timeButtonSub" class="sub" x="95" y="33">LIVE TIME ACTIVE</text>
+  </g>
+  <g id="themeToggle" class="control" transform="translate(786 746)" role="button" tabindex="0" aria-label="Switch to night dial" aria-pressed="false">
+    <rect class="focus" x="-4" y="-4" width="198" height="52" rx="7" opacity="0"/>
+    <rect class="plate" width="190" height="44" rx="4"/>
+    <rect class="hit" width="190" height="44" rx="4"/>
+    <g id="themeIcon" transform="translate(20 22)" fill="none" stroke="#8c6e36" stroke-width="1.4">
+      <circle r="5"/><path d="M0-9V-7M0 7V9M-9 0H-7M7 0H9M-6.4-6.4L-5-5M5 5L6.4 6.4M6.4-6.4L5-5M-5 5L-6.4 6.4"/>
+    </g>
+    <text id="themeButtonLabel" class="label" x="101" y="19">NIGHT DIAL</text>
+    <text id="themeButtonSub" class="sub" x="95" y="33">DAY THEME</text>
+  </g>
+  <path d="M510 790H690" stroke="#9fa29c" stroke-opacity=".45"/>
+</svg>
+
+<script>
+(function(){
+  'use strict';
+  const NS='http://www.w3.org/2000/svg', TAU=Math.PI*2, CX=600, CY=423;
+  const $=id=>document.getElementById(id);
+  function el(tag,attrs,parent){
+    const n=document.createElementNS(NS,tag);
+    Object.keys(attrs||{}).forEach(k=>n.setAttribute(k,attrs[k]));
+    if(parent) parent.appendChild(n);
+    return n;
+  }
+  function storeGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+  function storeSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+  function polar(cx,cy,r,a){return [cx+Math.sin(a)*r,cy-Math.cos(a)*r];}
+  function fmt(n){return Number(n.toFixed(3));}
+
+  // Exact sixty-part chapter ring and mathematically placed Roman numerals.
+  const romans=['XII','I','II','III','IV','V','VI','VII','VIII','IX','X','XI'];
+  for(let i=0;i<60;i++){
+    const a=i*TAU/60, major=i%5===0;
+    const p1=polar(CX,CY,major?267:273,a), p2=polar(CX,CY,288,a);
+    el('line',{x1:fmt(p1[0]),y1:fmt(p1[1]),x2:fmt(p2[0]),y2:fmt(p2[1]),
+      stroke:major?'#25292a':'#555a58','stroke-width':major?3.2:1.15,'class':'tick'},$('minuteTicks'));
+    if(major){
+      const d=el('circle',{cx:fmt(polar(CX,CY,296,a)[0]),cy:fmt(polar(CX,CY,296,a)[1]),r:1.8,fill:'#9b7738'},$('minuteTicks'));
+      d.setAttribute('class','hourDot');
+    }
+  }
+  romans.forEach((txt,i)=>{
+    const p=polar(CX,CY,244,i*TAU/12);
+    const t=el('text',{x:fmt(p[0]),y:fmt(p[1]+1),class:'numeral'},$('numerals'));
+    t.textContent=txt;
+  });
+
+  // Recessed plate perforations.
+  for(let i=0;i<18;i++){
+    const a=i*TAU/18, p=polar(CX,CY,224,a);
+    el('circle',{cx:fmt(p[0]),cy:fmt(p[1]),r:i%3===0?5:3},$('plateHoles'));
+  }
+
+  const gears=[];
+  function makeGear(parent,id,cx,cy,r,teeth,spokes,speed,phase){
+    const mount=el('g',{transform:`translate(${cx} ${cy})`},parent);
+    const rotor=el('g',{id:id,class:'gear-line'},mount);
+    const root=r*.88, tooth=r;
+    let d='';
+    for(let i=0;i<teeth;i++){
+      const a=i*TAU/teeth, step=TAU/teeth;
+      const pts=[[root,a],[root,a+step*.16],[tooth,a+step*.25],[tooth,a+step*.63],[root,a+step*.75],[root,a+step]];
+      pts.forEach((p,j)=>{
+        const x=fmt(Math.sin(p[1])*p[0]), y=fmt(-Math.cos(p[1])*p[0]);
+        d+=(i===0&&j===0?'M':'L')+x+' '+y;
+      });
+    }
+    d+='Z';
+    el('path',{d:d,fill:'url(#brass)',stroke:'#6e4c1e','stroke-width':1.1},rotor);
+    el('circle',{r:r*.73,fill:'#202526',stroke:'#edcf72','stroke-width':1.4},rotor);
+    for(let j=0;j<spokes;j++){
+      const a=j*TAU/spokes;
+      const p1=polar(0,0,r*.19,a-.09),p2=polar(0,0,r*.7,a-.035),p3=polar(0,0,r*.7,a+.035),p4=polar(0,0,r*.19,a+.09);
+      el('path',{d:`M${fmt(p1[0])} ${fmt(p1[1])}L${fmt(p2[0])} ${fmt(p2[1])}L${fmt(p3[0])} ${fmt(p3[1])}L${fmt(p4[0])} ${fmt(p4[1])}Z`,fill:'url(#brass)',stroke:'#8b6428','stroke-width':.7},rotor);
+    }
+    el('circle',{r:r*.18,fill:'url(#brassHub)',stroke:'#f0d47c','stroke-width':1},rotor);
+    el('circle',{r:r*.075,fill:'#252a2b',stroke:'#d9bd6b','stroke-width':1},rotor);
+    el('path',{d:`M${-r*.055} 0H${r*.055}M0 ${-r*.055}V${r*.055}`,stroke:'#c4c7c2','stroke-width':1.2},rotor);
+    gears.push({node:rotor,speed:speed,phase:phase||0});
+    return mount;
+  }
+  makeGear($('gearsBack'),'gearA',600,423,105,60,6,1,0);
+  makeGear($('gearsBack'),'gearB',474,385,61,36,5,-60/36,8);
+  makeGear($('gearsBack'),'gearC',704,347,70,42,6,-60/42,3);
+  makeGear($('gearsFront'),'gearD',704,505,57,34,5,60/34,12);
+  makeGear($('gearsFront'),'gearE',491,526,49,30,5,-2,5);
+  makeGear($('gearsFront'),'gearF',600,568,34,20,4,3,0);
+  makeGear($('gearsFront'),'gearG',600,286,39,24,4,-2.5,4);
+
+  [[474,385],[704,347],[704,505],[491,526],[600,568],[600,286]].forEach((p,i)=>{
+    const g=el('g',{transform:`translate(${p[0]} ${p[1]})`},$('jewels'));
+    el('circle',{r:i<2?8:6,fill:'url(#steel)',stroke:'#171b1c','stroke-width':1},g);
+    el('circle',{r:i<2?4.5:3.5,fill:'#7f2029',stroke:'#e68b86','stroke-width':.8},g);
+    el('circle',{cx:-1.2,cy:-1.4,r:1,fill:'#ffd5ce',opacity:.7},g);
+  });
+
+  let demo=storeGet('helvetia-demo')==='1';
+  let night=storeGet('helvetia-night')==='1';
+  let frozenMs=0, last=performance.now(), lastSecond=-1;
+  function setDemoBase(){
+    const d=new Date(); d.setHours(10,10,30,0); frozenMs=d.getTime();
+  }
+  if(demo) setDemoBase();
+
+  function applyTheme(){
+    $('scene').classList.toggle('night-ui',night);
+    $('dialFace').setAttribute('fill',night?'url(#dialNight)':'url(#dialDay)');
+    $('wall0').setAttribute('stop-color',night?'#343a3b':'#f2f1ec');
+    $('wall1').setAttribute('stop-color',night?'#252b2d':'#deded8');
+    $('wall2').setAttribute('stop-color',night?'#171c1e':'#c9cbc6');
+    document.body.style.background=night?'#171c1e':'#d8d8d3';
+    document.querySelectorAll('.numeral').forEach(n=>n.setAttribute('fill',night?'#e8e4d9':'#242628'));
+    document.querySelectorAll('.tick').forEach(n=>n.setAttribute('stroke',night?(n.getAttribute('stroke-width')==='3.2'?'#e2ded2':'#969c96'):(n.getAttribute('stroke-width')==='3.2'?'#25292a':'#555a58')));
+    ['brand','brandSub','swiss'].forEach(id=>$(id).setAttribute('fill',night?'#b9b9ae':'#555955'));
+    $('modeReadout').setAttribute('fill',night?'#d4d4ca':'#4c504d');
+    $('timeReadout').setAttribute('fill',night?'#9ca39e':'#777b76');
+    $('themeButtonLabel').textContent=night?'DAY DIAL':'NIGHT DIAL';
+    $('themeButtonSub').textContent=night?'NIGHT THEME':'DAY THEME';
+    $('themeToggle').setAttribute('aria-pressed',String(night));
+    $('themeToggle').setAttribute('aria-label',night?'Switch to day dial':'Switch to night dial');
+    $('themeIcon').innerHTML=night?'<path d="M3-7A8 8 0 1 0 7 4A7 7 0 0 1 3-7Z" fill="#c9ab61" stroke="none"/>':'<circle r="5"/><path d="M0-9V-7M0 7V9M-9 0H-7M7 0H9M-6.4-6.4L-5-5M5 5L6.4 6.4M6.4-6.4L5-5M-5 5L-6.4 6.4"/>';
+    storeSet('helvetia-night',night?'1':'0');
+  }
+  function applyMode(){
+    $('timeButtonLabel').textContent=demo?'LIVE TIME':'10:10 DISPLAY';
+    $('timeButtonSub').textContent=demo?'10:10 DISPLAY ACTIVE':'LIVE TIME ACTIVE';
+    $('liveDot').setAttribute('fill',demo?'#b28a43':'#a33b2e');
+    $('modeReadout').textContent=demo?'DESIGN DISPLAY · 10:10':'LOCAL TIME · AUTOMATIC';
+    $('timeToggle').setAttribute('aria-pressed',String(demo));
+    $('timeToggle').setAttribute('aria-label',demo?'Switch to live local time':'Switch to ten past ten display');
+    storeSet('helvetia-demo',demo?'1':'0');
+  }
+  function bindButton(id,fn){
+    const n=$(id);
+    n.addEventListener('click',fn);
+    n.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();fn();}
+    });
+    n.addEventListener('focus',()=>n.querySelector('.focus').setAttribute('opacity','1'));
+    n.addEventListener('blur',()=>n.querySelector('.focus').setAttribute('opacity','0'));
+  }
+  bindButton('timeToggle',()=>{demo=!demo;if(demo)setDemoBase();lastSecond=-1;applyMode();});
+  bindButton('themeToggle',()=>{night=!night;applyTheme();});
+  applyTheme(); applyMode();
+
+  function render(now){
+    // dt is explicitly clamped to a non-negative, finite interval.
+    const dt=Math.max(0,Math.min(100,now-last)); last=now;
+    const ms=demo?frozenMs:Date.now();
+    const d=new Date(ms);
+    const seconds=d.getSeconds()+d.getMilliseconds()/1000;
+    const minutes=d.getMinutes()+seconds/60;
+    const hours=(d.getHours()%12)+minutes/60;
+    $('secondHand').setAttribute('transform',`rotate(${fmt(seconds*6)} ${CX} ${CY})`);
+    $('minuteHand').setAttribute('transform',`rotate(${fmt(minutes*6)} ${CX} ${CY})`);
+    $('hourHand').setAttribute('transform',`rotate(${fmt(hours*30)} ${CX} ${CY})`);
+    const t=ms/1000;
+    gears.forEach(g=>g.node.setAttribute('transform',`rotate(${fmt(g.phase+t*g.speed*2)})`));
+    const whole=d.getSeconds();
+    if(whole!==lastSecond){
+      lastSecond=whole;
+      const pad=n=>String(n).padStart(2,'0');
+      $('timeReadout').textContent=(demo?'DISPLAY ':'LOCAL ')+pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(whole);
+    }
+    requestAnimationFrame(render);
+  }
+  requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

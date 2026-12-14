@@ -1,9 +1,14 @@
 # Guagua Bench
 
-> Independent visual AI model benchmarks comparing 14 frontier LLMs side by side via 38 real, unedited 1-shot HTML/SVG/Canvas captures.
+> Independent visual AI coding & LLM benchmarks comparing 16 frontier models side by side via 53 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
 
 Canonical URL: https://guagua-alvin.top/
-Last updated: 2026-12-13
+Last updated: 2026-12-14
+
+## Featured Landing Pages
+
+- [Best Open-Source LLM for Coding Benchmark](https://guagua-alvin.top/best-open-source-coding-llm): Live visual coding comparison of Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4.
+- [Guagua AI Arcade](https://games.guagua-alvin.top/): Playable AI-built mini-games including Pixel Brick Breaker (Gemini 4 Neon, GPT-6.3 Astra, Qwen4-Max) and Pixel Ore Spirits (Claude Opus 5.5).
 
 ## Benchmark Suites
 
@@ -14,41 +19,50 @@ Last updated: 2026-12-13
 
 ### 02. [Bouncing Balls in a Spinning Hexagon (2D Physics)](https://guagua-alvin.top/spinning-hexagon)
 - Category: 2D Physics · Collision Math
-- Compared models (8): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai)
+- Compared models (11): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M4 (MiniMax), GLM-5.3 Flash (Z.ai)
 - Exact shared prompt: Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.
 
 ### 03. [One-Shot Playable Arcade Game (Interactive Gameplay)](https://guagua-alvin.top/one-shot-arcade)
 - Category: Interactive · Playable Games
-- Compared models (8): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek)
+- Compared models (10): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI)
 - Exact shared prompt: Build a complete, playable retro arcade mini-game in a single HTML file with HTML5 Canvas. Include crisp controls (mouse/touch or keyboard), score tracking, particle effects, game-over/restart flow, and an automatic attract-mode demo until the player clicks inside the canvas. Zero external assets.
 
 ### 04. [Interactive UI Reconstruction (Frontend Design & Craft)](https://guagua-alvin.top/ui-dashboard)
 - Category: Frontend Craft · Micro-UI
-- Compared models (8): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai)
+- Compared models (10): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI)
 - Exact shared prompt: Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.
+
+### 05. [Pure SVG Mechanical Clock Benchmark (Zero Canvas)](https://guagua-alvin.top/svg-precision)
+- Category: Pure SVG · Vector Geometry & Analog Clock
+- Compared models (8): GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google)
+- Exact shared prompt: Create a single self-contained HTML file featuring an intricate, pure-SVG (zero <canvas>, zero external libraries or image URLs) Swiss-inspired mechanical skeleton wall clock set in a minimalist architectural frame. Requirements: exact 12-hour Roman or crisp numeral dial with 60 precision minute/second ticks computed mathematically, exposed interlocking brass gears that visibly rotate via SVG transforms, working hour, minute, and sweeping second hands synced to the user's real local time (plus a clean 10:10 / Live Time toggle button and day/night dial theme switch), subtle metallic SVG gradients, drop shadows, and a crisp responsive viewBox that fits cleanly inside any iframe (width: 100%; height: 100%; overflow: hidden). Clamp any requestAnimationFrame dt >= 0 and guard localStorage with try/catch.
 
 ## Head-to-Head 1v1 Comparisons
 
-- [Claude Opus 5.5 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/claude-opus-5-5-vs-gpt-6-3-astra): Anthropic vs OpenAI flagship showdown across all 4 visual benchmarks.
-- [Claude Opus 5.5 vs Gemini 4 Neon](https://guagua-alvin.top/compare/claude-opus-5-5-vs-gemini-4-neon): Anthropic Claude Opus 5.5 vs Google Gemini 4 Neon across 3 shared suites.
-- [GPT-6.3 Astra vs Gemini 4 Neon](https://guagua-alvin.top/compare/gpt-6-3-astra-vs-gemini-4-neon): OpenAI GPT-6.3 Astra vs Google Gemini 4 Neon side by side in live sandboxes.
-- [GPT-6.3 Astra vs GPT-6.2 Astra](https://guagua-alvin.top/compare/gpt-6-3-astra-vs-gpt-6-2-astra): Generational OpenAI comparison: GPT-6.3 Astra vs GPT-6.2 Astra across 4 suites.
-- [Claude Opus 5.5 vs Qwen4-Max](https://guagua-alvin.top/compare/claude-opus-5-5-vs-qwen4-max): Claude Opus 5.5 vs Alibaba Qwen4-Max across animation, physics, arcade, and UI.
-- [Qwen4-Max vs DeepSeek-V4.1-Flash](https://guagua-alvin.top/compare/qwen4-max-vs-deepseek-v4-1-flash): Alibaba Qwen4-Max vs DeepSeek-V4.1-Flash across all 4 coding suites.
-- [Gemini 4 Argon vs Claude Opus 5.5](https://guagua-alvin.top/compare/gemini-4-argon-vs-claude-opus-5-5): Google Gemini 4 Argon vs Claude Opus 5.5 across all 4 visual coding challenges.
-- [GLM-5.4 vs Qwen4-Max](https://guagua-alvin.top/compare/glm-5-4-vs-qwen4-max): Z.ai GLM-5.4 Loop Transformer vs Alibaba Qwen4-Max across 3 shared suites.
+- [Claude Opus 5.5 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/claude-opus-5-5-vs-gpt-6-3-astra): Anthropic Claude Opus 5.5 vs OpenAI GPT-6.3 Astra (Astra 6.3 benchmark) across all shared visual coding suites.
+- [Claude Opus 5.5 vs Gemini 4 Neon](https://guagua-alvin.top/compare/claude-opus-5-5-vs-gemini-4-neon): Gemini 4 Neon vs Claude Opus 5.5 (Gemini Neon vs Opus 5.5 benchmark) across animation, physics, arcade, and UI.
+- [GPT-6.3 Astra vs Gemini 4 Neon](https://guagua-alvin.top/compare/gpt-6-3-astra-vs-gemini-4-neon): OpenAI GPT-6.3 Astra vs Google Gemini 4 Neon across all 5 visual & SVG coding benchmarks.
+- [GPT-6.3 Astra vs GPT-6.2 Astra](https://guagua-alvin.top/compare/gpt-6-3-astra-vs-gpt-6-2-astra): Generational OpenAI comparison: GPT-6.3 Astra vs GPT-6.2 Astra across 5 live suites.
+- [Claude Opus 5.5 vs Qwen4-Max](https://guagua-alvin.top/compare/claude-opus-5-5-vs-qwen4-max): Claude Opus 5.5 vs Alibaba Qwen4-Max across animation, physics, arcade, and interactive UI.
+- [Qwen4-Max vs DeepSeek-V4.1-Flash](https://guagua-alvin.top/compare/qwen4-max-vs-deepseek-v4-1-flash): Alibaba Qwen4-Max vs DeepSeek-V4.1-Flash across all 5 live visual & SVG coding suites.
+- [GLM-5.4 vs Gemini 4 Neon](https://guagua-alvin.top/compare/glm-5-4-vs-gemini-4-neon): Z.ai GLM-5.4 benchmark vs Google Gemini 4 Neon across 5 live HTML, SVG, and Canvas tests.
+- [GLM-5.4 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/glm-5-4-vs-gpt-6-3-astra): Z.ai GLM-5.4 benchmark vs OpenAI GPT-6.3 Astra across all 5 visual coding suites.
+- [GLM-5.4 vs Qwen4-Max](https://guagua-alvin.top/compare/glm-5-4-vs-qwen4-max): Z.ai GLM-5.4 vs Alibaba Qwen4-Max — open-weights flagship coding & SVG showdown across 5 suites.
+- [Kimi K3.1 Pro vs Qwen4-Max](https://guagua-alvin.top/compare/kimi-k3-1-pro-vs-qwen4-max): Moonshot Kimi K3.1 Pro vs Alibaba Qwen4-Max across all 5 live visual & SVG suites.
+- [Gemini 4 Argon vs Claude Opus 5.5](https://guagua-alvin.top/compare/gemini-4-argon-vs-claude-opus-5-5): Google Gemini 4 Argon benchmark vs Claude Opus 5.5 across 4 visual coding challenges.
 
 ## Model Portfolios
 
 - [Claude Opus 5.5 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-5): 4 real 1-shot captures
-- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 4 real 1-shot captures
-- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 3 real 1-shot captures
-- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 4 real 1-shot captures
+- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 5 real 1-shot captures
+- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 5 real 1-shot captures
+- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 5 real 1-shot captures
 - [GPT-6.2 Sol (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-sol): 3 real 1-shot captures
-- [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 4 real 1-shot captures
-- [Qwen4-Max (Alibaba)](https://guagua-alvin.top/models/qwen4-max): 4 real 1-shot captures
-- [DeepSeek-V4.1-Flash (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash): 4 real 1-shot captures
-- [GLM-5.4 (Z.ai)](https://guagua-alvin.top/models/glm-5-4): 3 real 1-shot captures
+- [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 5 real 1-shot captures
+- [Qwen4-Max (Alibaba)](https://guagua-alvin.top/models/qwen4-max): 5 real 1-shot captures
+- [DeepSeek-V4.1-Flash (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash): 5 real 1-shot captures
+- [GLM-5.4 (Z.ai)](https://guagua-alvin.top/models/glm-5-4): 5 real 1-shot captures
+- [Kimi K3.1 Pro (Moonshot AI)](https://guagua-alvin.top/models/kimi-k3-1-pro): 5 real 1-shot captures
 
 ## Reference & Policies
 

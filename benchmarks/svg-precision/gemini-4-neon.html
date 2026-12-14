@@ -1,0 +1,400 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Calibre Neon-04 Skeleton Clock — Gemini 4 Neon</title>
+<style>
+  :root {
+    --bg: #f3efe4;
+    --card: #faf7ef;
+    --ink: #1a1b18;
+    --muted: #6c6a61;
+    --line: #d6cfc0;
+    --dial: #fbf9f3;
+    --bezel-a: #3a3f46;
+    --bezel-b: #17191d;
+    --tick: #26292e;
+    --hand: #181c24;
+    --sec: #c93b2b;
+  }
+  body.night {
+    --bg: #0e1116;
+    --card: #141820;
+    --ink: #f0ede5;
+    --muted: #8c96a6;
+    --line: #28303d;
+    --dial: #131720;
+    --bezel-a: #535c6b;
+    --bezel-b: #101318;
+    --tick: #d5dce8;
+    --hand: #eef2fa;
+    --sec: #ff5b45;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    transition: background 0.25s ease, color 0.25s ease;
+  }
+  .frame {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    justify-items: center;
+    padding: 10px 12px 12px;
+    gap: 8px;
+  }
+  svg#clock {
+    width: 100%;
+    height: 100%;
+    max-width: 440px;
+    max-height: 440px;
+    display: block;
+    overflow: visible;
+  }
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .pill {
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 5px 10px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, color 0.16s;
+  }
+  .pill:hover { border-color: var(--ink); }
+  .pill.active {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: var(--ink);
+  }
+  .digital {
+    font-size: 11px;
+    color: var(--muted);
+    padding: 4px 8px;
+  }
+</style>
+</head>
+<body>
+<div class="frame">
+  <svg id="clock" viewBox="0 0 420 420" role="img" aria-label="Swiss Mechanical Skeleton Wall Clock">
+    <defs>
+      <linearGradient id="archFrame" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#3c424b" />
+        <stop offset="50%" stop-color="#1c2026" />
+        <stop offset="100%" stop-color="#2c3138" />
+      </linearGradient>
+      <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#f7df99" />
+        <stop offset="45%" stop-color="#c99a3e" />
+        <stop offset="100%" stop-color="#7c5617" />
+      </linearGradient>
+      <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#e5ebf4" />
+        <stop offset="50%" stop-color="#9aa5b5" />
+        <stop offset="100%" stop-color="#555e6b" />
+      </linearGradient>
+      <linearGradient id="copper" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#f0b088" />
+        <stop offset="55%" stop-color="#b86b3e" />
+        <stop offset="100%" stop-color="#693419" />
+      </linearGradient>
+      <radialGradient id="glassGlint" cx="32%" cy="24%" r="72%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity="0.22" />
+        <stop offset="45%" stop-color="#ffffff" stop-opacity="0.03" />
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.14" />
+      </radialGradient>
+      <filter id="dropShadow" x="-16%" y="-16%" width="132%" height="132%">
+        <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#000000" flood-opacity="0.28" />
+      </filter>
+      <filter id="handShadow" x="-25%" y="-25%" width="150%" height="150%">
+        <feDropShadow dx="0" dy="2.5" stdDeviation="2" flood-color="#000000" flood-opacity="0.34" />
+      </filter>
+    </defs>
+
+    <!-- Minimalist architectural outer casing -->
+    <g filter="url(#dropShadow)">
+      <rect x="20" y="20" width="380" height="380" rx="34" fill="url(#archFrame)" />
+      <rect x="28" y="28" width="364" height="364" rx="28" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1.2" />
+      <!-- Corner architectural screws -->
+      <g fill="url(#steel)" opacity="0.82">
+        <circle cx="48" cy="48" r="5" /><circle cx="372" cy="48" r="5" />
+        <circle cx="48" cy="372" r="5" /><circle cx="372" cy="372" r="5" />
+      </g>
+    </g>
+
+    <!-- Bezel & dial recess -->
+    <circle cx="210" cy="210" r="172" fill="url(#steel)" />
+    <circle cx="210" cy="210" r="164" fill="var(--dial)" />
+    <circle cx="210" cy="210" r="160" fill="none" stroke="var(--line)" stroke-width="1.2" />
+
+    <!-- Skeleton movement aperture -->
+    <circle cx="210" cy="210" r="102" fill="#0d1016" stroke="url(#brass)" stroke-width="2.5" />
+    <circle cx="210" cy="210" r="97" fill="none" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1" />
+
+    <!-- Exposed interlocking mechanical brass & steel gears -->
+    <g id="gear-layer"></g>
+
+    <!-- Skeleton movement bridges & ruby jewels -->
+    <g stroke="#2a2f38" stroke-width="0.9">
+      <path d="M126 172 Q210 156 294 172 L288 184 Q210 170 132 184 Z" fill="url(#steel)" opacity="0.92" />
+      <path d="M150 264 Q210 248 270 264 L264 275 Q210 262 156 275 Z" fill="url(#steel)" opacity="0.88" />
+      <circle cx="176" cy="176" r="5" fill="#d92b4b" stroke="#f5d388" stroke-width="1.5" />
+      <circle cx="246" cy="244" r="4.5" fill="#d92b4b" stroke="#f5d388" stroke-width="1.5" />
+      <circle cx="210" cy="210" r="6" fill="#d92b4b" stroke="#f5d388" stroke-width="1.5" />
+    </g>
+
+    <!-- Dial typography & Swiss chapter ring -->
+    <g id="ticks-layer"></g>
+    <g id="numerals-layer"></g>
+
+    <text x="210" y="135" text-anchor="middle" font-size="8.5" font-weight="700" letter-spacing="2.8" fill="var(--muted)">GENÈVE · CALIBRE 04</text>
+    <text x="210" y="295" text-anchor="middle" font-size="7.5" font-weight="700" letter-spacing="2.2" fill="var(--muted)">PURE SVG CHRONOMETER</text>
+
+    <!-- Clock Hands -->
+    <g id="hands-layer" filter="url(#handShadow)">
+      <!-- Hour hand -->
+      <g id="hour-hand">
+        <path d="M206 226 L207.5 130 L210 116 L212.5 130 L214 226 Z" fill="var(--hand)" />
+        <rect x="209" y="136" width="2" height="44" rx="1" fill="url(#brass)" />
+      </g>
+      <!-- Minute hand -->
+      <g id="minute-hand">
+        <path d="M207 232 L208.3 84 L210 68 L211.7 84 L213 232 Z" fill="var(--hand)" />
+        <rect x="209.2" y="92" width="1.6" height="62" rx="0.8" fill="url(#brass)" />
+      </g>
+      <!-- Sweeping second hand -->
+      <g id="second-hand">
+        <line x1="210" y1="248" x2="210" y2="62" stroke="var(--sec)" stroke-width="1.8" stroke-linecap="round" />
+        <circle cx="210" cy="238" r="5" fill="none" stroke="var(--sec)" stroke-width="2" />
+        <circle cx="210" cy="210" r="3.6" fill="var(--sec)" />
+      </g>
+      <!-- Center pinion cap -->
+      <circle cx="210" cy="210" r="6.5" fill="url(#brass)" stroke="#1b1d20" stroke-width="1" />
+      <circle cx="210" cy="210" r="2.2" fill="#1b1d20" />
+    </g>
+
+    <!-- Subtle sapphire crystal reflection -->
+    <circle cx="210" cy="210" r="164" fill="url(#glassGlint)" pointer-events="none" />
+  </svg>
+
+  <div class="controls">
+    <button class="pill active" id="mode-btn" type="button">Mode: Live Time</button>
+    <button class="pill" id="theme-btn" type="button">Theme: Day</button>
+    <span class="digital" id="digital-readout">10:10:00</span>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  const NS = "http://www.w3.org/2000/svg";
+  const CX = 210, CY = 210;
+
+  function el(tag, attrs = {}, parent = null) {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  // Generate precise involute-style SVG gear path
+  function buildGearPath(teeth, outerR, innerR, holeR) {
+    const step = (Math.PI * 2) / teeth;
+    let d = "";
+    for (let i = 0; i < teeth; i++) {
+      const a0 = i * step;
+      const a1 = a0 + step * 0.18;
+      const a2 = a0 + step * 0.34;
+      const a3 = a0 + step * 0.56;
+      const a4 = a0 + step * 0.72;
+      const pts = [
+        [Math.cos(a0) * innerR, Math.sin(a0) * innerR],
+        [Math.cos(a1) * innerR, Math.sin(a1) * innerR],
+        [Math.cos(a2) * outerR, Math.sin(a2) * outerR],
+        [Math.cos(a3) * outerR, Math.sin(a3) * outerR],
+        [Math.cos(a4) * innerR, Math.sin(a4) * innerR]
+      ];
+      pts.forEach(([x, y], idx) => {
+        d += (i === 0 && idx === 0 ? "M" : "L") + x.toFixed(2) + " " + y.toFixed(2) + " ";
+      });
+    }
+    d += "Z ";
+    // Inner cutout ring via evenodd fill-rule
+    d += `M ${holeR} 0 A ${holeR} ${holeR} 0 1 0 ${-holeR} 0 A ${holeR} ${holeR} 0 1 0 ${holeR} 0 Z`;
+    return d;
+  }
+
+  // Build 4 interlocking exposed gears
+  const gearLayer = document.getElementById("gear-layer");
+  const gearSpecs = [
+    { x: 176, y: 176, teeth: 24, outer: 42, inner: 36, hole: 22, fill: "url(#brass)", speed: 12, spokes: 5 },
+    { x: 246, y: 186, teeth: 16, outer: 31, inner: 25, hole: 14, fill: "url(#steel)", speed: -18, spokes: 4 },
+    { x: 246, y: 244, teeth: 20, outer: 34, inner: 28, hole: 16, fill: "url(#copper)", speed: 14.4, spokes: 5 },
+    { x: 182, y: 248, teeth: 14, outer: 24, inner: 19, hole: 9, fill: "url(#brass)", speed: -20.5, spokes: 3 }
+  ];
+
+  const gearGroups = gearSpecs.map((g) => {
+    const outer = el("g", { transform: `translate(${g.x} ${g.y})` }, gearLayer);
+    const spin = el("g", {}, outer);
+    el("path", {
+      d: buildGearPath(g.teeth, g.outer, g.inner, g.hole),
+      fill: g.fill,
+      "fill-rule": "evenodd",
+      stroke: "#1c1914",
+      "stroke-width": "0.8"
+    }, spin);
+    for (let s = 0; s < g.spokes; s++) {
+      const ang = (s / g.spokes) * Math.PI * 2;
+      el("line", {
+        x1: (Math.cos(ang) * 4).toFixed(1),
+        y1: (Math.sin(ang) * 4).toFixed(1),
+        x2: (Math.cos(ang) * (g.hole + 2)).toFixed(1),
+        y2: (Math.sin(ang) * (g.hole + 2)).toFixed(1),
+        stroke: g.fill,
+        "stroke-width": "3.2",
+        "stroke-linecap": "round"
+      }, spin);
+    }
+    el("circle", { cx: 0, cy: 0, r: 6.2, fill: g.fill, stroke: "#1c1914", "stroke-width": "0.9" }, spin);
+    return { node: spin, speed: g.speed, angle: 0 };
+  });
+
+  // 60 mathematically computed ticks + 12 Roman numerals
+  const ticksLayer = document.getElementById("ticks-layer");
+  const numeralsLayer = document.getElementById("numerals-layer");
+  const ROMANS = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+
+  for (let i = 0; i < 60; i++) {
+    const deg = i * 6;
+    const rad = ((deg - 90) * Math.PI) / 180;
+    const isHour = i % 5 === 0;
+    const rOuter = 155;
+    const rInner = isHour ? 142 : 149;
+    el("line", {
+      x1: (CX + Math.cos(rad) * rInner).toFixed(2),
+      y1: (CY + Math.sin(rad) * rInner).toFixed(2),
+      x2: (CX + Math.cos(rad) * rOuter).toFixed(2),
+      y2: (CY + Math.sin(rad) * rOuter).toFixed(2),
+      stroke: isHour ? "var(--tick)" : "var(--muted)",
+      "stroke-width": isHour ? "2.6" : "1.1",
+      "stroke-linecap": "round"
+    }, ticksLayer);
+  }
+
+  ROMANS.forEach((label, idx) => {
+    const deg = idx * 30;
+    const rad = ((deg - 90) * Math.PI) / 180;
+    const rText = 124;
+    const x = CX + Math.cos(rad) * rText;
+    const y = CY + Math.sin(rad) * rText;
+    const t = el("text", {
+      x: x.toFixed(2),
+      y: y.toFixed(2),
+      "text-anchor": "middle",
+      "dominant-baseline": "central",
+      "font-family": "Georgia, 'Times New Roman', serif",
+      "font-size": idx % 3 === 0 ? "18" : "14.5",
+      "font-weight": "700",
+      fill: "var(--ink)"
+    }, numeralsLayer);
+    t.textContent = label;
+  });
+
+  // State & controls (with guarded localStorage)
+  let showcaseMode = false; // false = Live Time, true = 10:10:35 Showcase
+  let nightTheme = false;
+  let paused = false;
+
+  try {
+    nightTheme = localStorage.getItem("neon_clock_theme") === "night";
+  } catch (_) {}
+
+  const hourHand = document.getElementById("hour-hand");
+  const minuteHand = document.getElementById("minute-hand");
+  const secondHand = document.getElementById("second-hand");
+  const modeBtn = document.getElementById("mode-btn");
+  const themeBtn = document.getElementById("theme-btn");
+  const digitalReadout = document.getElementById("digital-readout");
+
+  function syncTheme() {
+    document.body.classList.toggle("night", nightTheme);
+    themeBtn.textContent = nightTheme ? "Theme: Night" : "Theme: Day";
+    themeBtn.classList.toggle("active", nightTheme);
+  }
+  syncTheme();
+
+  modeBtn.addEventListener("click", () => {
+    showcaseMode = !showcaseMode;
+    modeBtn.textContent = showcaseMode ? "Mode: 10:10 Display" : "Mode: Live Time";
+    modeBtn.classList.toggle("active", !showcaseMode);
+  });
+
+  themeBtn.addEventListener("click", () => {
+    nightTheme = !nightTheme;
+    try { localStorage.setItem("neon_clock_theme", nightTheme ? "night" : "day"); } catch (_) {}
+    syncTheme();
+  });
+
+  window.addEventListener("message", (ev) => {
+    if (!ev.data || typeof ev.data !== "object") return;
+    if (ev.data.type === "guagua:pause") paused = true;
+    if (ev.data.type === "guagua:play") paused = false;
+  });
+
+  let lastTs = performance.now();
+  function animate(now) {
+    const dt = Math.max(0, Math.min(0.05, (now - lastTs) / 1000));
+    lastTs = now;
+
+    if (!paused) {
+      gearGroups.forEach((g) => {
+        g.angle = (g.angle + g.speed * dt) % 360;
+        g.node.setAttribute("transform", `rotate(${g.angle.toFixed(2)})`);
+      });
+
+      let h, m, s, ms;
+      if (showcaseMode) {
+        h = 10; m = 10; s = 35; ms = 0;
+      } else {
+        const d = new Date();
+        h = d.getHours();
+        m = d.getMinutes();
+        s = d.getSeconds();
+        ms = d.getMilliseconds();
+      }
+      const exactSec = s + ms / 1000;
+      const exactMin = m + exactSec / 60;
+      const exactHr = (h % 12) + exactMin / 60;
+
+      hourHand.setAttribute("transform", `rotate(${(exactHr * 30).toFixed(2)} ${CX} ${CY})`);
+      minuteHand.setAttribute("transform", `rotate(${(exactMin * 6).toFixed(2)} ${CX} ${CY})`);
+      secondHand.setAttribute("transform", `rotate(${(exactSec * 6).toFixed(2)} ${CX} ${CY})`);
+
+      const pad = (n) => String(Math.floor(n)).padStart(2, "0");
+      digitalReadout.textContent = showcaseMode ? "10:10:35" : `${pad(h)}:${pad(m)}:${pad(s)}`;
+    }
+    requestAnimationFrame(animate);
+  }
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>

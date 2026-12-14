@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier 04 — Skeleton Regulator</title>
+<style>
+*{box-sizing:border-box}
+html,body,main{margin:0;width:100%;height:100%;overflow:hidden}
+body{--wall:#d9d8d1;--ink:#282b27;--sub:#65675f;--face:#eeeae0;--line:#aaa99f;background:var(--wall);font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+body.night{--wall:#414741;--ink:#eee9db;--sub:#c3c4b8;--face:#333932;--line:#747b70}
+svg{width:100%;height:100%;display:block}
+text{fill:var(--ink)}
+.micro{font-size:9px;letter-spacing:2px;font-weight:700}
+.note{font:10px monospace;letter-spacing:1px;fill:var(--sub)}
+.rule{stroke:var(--line);fill:none}
+.btn{cursor:pointer;outline:none}
+.btn rect{fill:transparent;stroke:var(--line)}
+.btn text{font-size:11px;font-weight:bold;letter-spacing:.6px}
+.btn:hover rect,.btn:focus rect{stroke:var(--ink);stroke-width:2}
+.btn.active rect{fill:var(--ink);stroke:var(--ink)}
+.btn.active text{fill:var(--wall)}
+</style>
+</head>
+<body>
+<main>
+<svg id="scene" viewBox="0 0 1100 700" xmlns="http://www.w3.org/2000/svg" aria-label="Atelier 04 mechanical skeleton wall clock">
+<defs>
+ <linearGradient id="steel" x2=".85" y2="1" gradientUnits="objectBoundingBox">
+  <stop stop-color="#777a76"/><stop offset=".18" stop-color="#f4f3e9"/><stop offset=".36" stop-color="#929690"/><stop offset=".52" stop-color="#e4e4d9"/><stop offset=".77" stop-color="#60645f"/><stop offset="1" stop-color="#ced0c5"/>
+ </linearGradient>
+ <linearGradient id="brass" x2=".9" y2=".8">
+  <stop stop-color="#76552c"/><stop offset=".23" stop-color="#ddbb76"/><stop offset=".48" stop-color="#aa8046"/><stop offset=".68" stop-color="#e2c794"/><stop offset="1" stop-color="#896732"/>
+ </linearGradient>
+ <radialGradient id="well" cx=".42" cy=".35" r=".8">
+  <stop stop-color="#53584e"/><stop offset=".65" stop-color="#343931"/><stop offset="1" stop-color="#171c18"/>
+ </radialGradient>
+ <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+  <path d="M0 5L5 0" stroke="#fff" stroke-width=".45" opacity=".16"/>
+ </pattern>
+ <filter id="shadow" x="-30%" y="-30%" width="170%" height="175%">
+  <feDropShadow dx="5" dy="10" stdDeviation="9" flood-color="#24271f" flood-opacity=".27"/>
+ </filter>
+ <filter id="lift"><feDropShadow dx="1" dy="3" stdDeviation="2" flood-opacity=".55"/></filter>
+ <g id="screw">
+  <circle r="4.4" fill="#474a42"/><circle r="3.6" fill="url(#steel)"/><path d="M-2.5 1.4l5-2.8" stroke="#555851" stroke-width="1.2"/>
+ </g>
+ <clipPath id="window"><circle r="155"/></clipPath>
+</defs>
+<!-- Drawing sheet -->
+<path class="rule" d="M42 67H1058M42 640H1058M764 94V614"/>
+<g fill="#bd402e"><rect x="43" y="29" width="23" height="23"/><path d="M52 33h5v5h5v5h-5v5h-5v-5h-5v-5h5z" fill="#fff"/></g>
+<text x="78" y="46" font-size="16" font-weight="bold" letter-spacing="1.3">ATELIER HORLOGER</text>
+<text x="1058" y="45" text-anchor="end" class="micro">INSTRUMENT COLLECTION  /  SERIES 01</text>
+<text x="43" y="669" class="note">FIG. 04  —  FRONT ELEVATION</text>
+<text x="1058" y="669" text-anchor="end" class="note">PRECISION INSTRUMENTS   /   AH—004</text>
+<!-- Architectural mounting plate -->
+<g transform="translate(397 354)">
+ <rect x="-278" y="-266" width="556" height="532" rx="4" fill="url(#steel)" filter="url(#shadow)"/>
+ <rect x="-274" y="-262" width="548" height="524" rx="2" fill="#c4c6bb" stroke="#ebede3"/>
+ <rect x="-266" y="-254" width="532" height="508" rx="1" fill="none" stroke="#a8aca1"/>
+ <g><use href="#screw" x="-260" y="-248"/><use href="#screw" x="260" y="-248"/><use href="#screw" x="-260" y="248"/><use href="#screw" x="260" y="248"/></g>
+ <circle r="248" fill="#484c44" filter="url(#shadow)"/>
+ <circle r="246" fill="url(#steel)" stroke="#74796f"/>
+ <circle r="239" fill="#50534a"/><circle r="236" fill="var(--face)" stroke="#edece3" stroke-width="2"/>
+ <g id="ticks"></g><g id="numbers"></g>
+ <circle r="169" fill="none" stroke="var(--line)" stroke-width=".8"/>
+ <circle r="161" fill="url(#steel)" stroke="#7c7d71"/>
+ <circle r="156" fill="url(#well)" stroke="#272c25" stroke-width="3"/>
+ <g clip-path="url(#window)">
+  <circle r="155" fill="url(#hatch)"/>
+  <g stroke="#9d9f8e" stroke-width="1" fill="none" opacity=".5">
+   <circle r="147"/><circle cx="-58" cy="-34" r="73"/><circle cx="47" cy="59" r="75"/>
+  </g>
+  <path d="M-153 -78L-44 -105 98 -135 116 -122 -39 -87 -149 -53ZM-89 150L14 42 148 1 154 14 30 58 -64 154Z" fill="url(#steel)" stroke="#565b51" stroke-width="2"/>
+  <g id="gears"></g>
+  <path d="M-139 83Q-132 67 -119 68L-7 93Q7 96 8 106Q8 116 -4 118L-125 92Q-141 96 -139 83Z" fill="url(#steel)" stroke="#454a40" filter="url(#lift)"/>
+  <use href="#screw" x="-128" y="81"/><use href="#screw" x="-3" y="106"/>
+ </g>
+ <g id="pins"></g>
+ <g filter="url(#lift)">
+  <g id="hours"><path d="M-6 17L-7 -84 -4 -119 0 -134 4 -119 7 -84 6 17Z" fill="#212820" stroke="#dbdcd0" stroke-width="1.4"/><path d="M0 -119V-35" stroke="#babcb1" stroke-width="2"/></g>
+  <g id="minutes"><path d="M-4 20L-4.7 -145 0 -193 4.7 -145 4 20Z" fill="#292f28" stroke="#ddded4" stroke-width="1.2"/><path d="M0 -168V-56" stroke="#babcb1" stroke-width="1.5"/></g>
+  <g id="seconds" fill="#c3402c"><path d="M-2 48L-1 -211 0 -221 1 -211 2 48Z"/><circle cy="40" r="5.5"/></g>
+  <circle r="9" fill="url(#steel)" stroke="#41463e"/><circle r="5" fill="#bb422e"/><circle r="1.8" fill="#ecb3a1"/>
+ </g>
+</g>
+<!-- Catalogue / control column -->
+<g transform="translate(795 109)">
+ <rect y="0" width="22" height="3" fill="#bf422d"/>
+ <text x="32" y="5" class="micro">OBJECT Nº 004</text>
+ <text y="75" font-size="51" font-weight="700" letter-spacing="-3">Skeleton</text>
+ <text y="124" font-size="51" font-weight="700" letter-spacing="-3">Regulator<tspan fill="#bf422d">.</tspan></text>
+ <text y="158" font-size="13" fill="var(--sub)">Open-work mechanical wall clock</text>
+ <path class="rule" d="M0 186H263M0 303H263"/>
+ <text y="212" class="micro">LOCAL INDICATION</text>
+ <text id="readout" y="266" font-family="monospace" font-size="43" letter-spacing="-2">00:00:00</text>
+ <circle cy="284" cx="4" r="3.4" fill="#be432f"/><text id="status" x="15" y="287" class="note">LIVE MOVEMENT</text>
+ <text y="335" class="micro">01   /   TIME MODE</text>
+ <g id="liveBtn" class="btn" tabindex="0" role="button" transform="translate(0 350)"><rect width="128" height="36" rx="2"/><text x="64" y="22" text-anchor="middle">Live Time</text></g>
+ <g id="demoBtn" class="btn" tabindex="0" role="button" transform="translate(135 350)"><rect width="128" height="36" rx="2"/><text x="64" y="22" text-anchor="middle">10:10</text></g>
+ <text y="425" class="micro">02   /   DIAL FINISH</text>
+ <g id="dayBtn" class="btn" tabindex="0" role="button" transform="translate(0 440)"><rect width="128" height="36" rx="2"/><text x="64" y="22" text-anchor="middle">☼  Day</text></g>
+ <g id="nightBtn" class="btn" tabindex="0" role="button" transform="translate(135 440)"><rect width="128" height="36" rx="2"/><text x="64" y="22" text-anchor="middle">☾  Night</text></g>
+</g>
+</svg>
+</main>
+<script>
+const $=id=>document.getElementById(id), tau=Math.PI*2;
+function svg(parent,tag,attrs){
+ const el=document.createElementNS('http://www.w3.org/2000/svg',tag);
+ for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+ parent.append(el);return el;
+}
+for(let i=0;i<60;i++){
+ const major=i%5===0;
+ svg($('ticks'),'line',{x1:0,y1:-229,x2:0,y2:major?-211:-222,stroke:'var(--ink)','stroke-width':major?3.4:1.3,transform:`rotate(${i*6})`});
+ if(major){
+  const a=i*tau/60;
+  svg($('numbers'),'text',{x:193*Math.sin(a),y:-193*Math.cos(a)+8,'text-anchor':'middle','font-size':26,'font-weight':600}).textContent=i/5||12;
+ }
+}
+for(let i=0;i<8;i++){
+ const a=(i+.5)*tau/8;
+ svg($('pins'),'circle',{cx:158.4*Math.cos(a),cy:158.4*Math.sin(a),r:1.5,fill:'#464b40'});
+}
+const train=[];
+function gear(x,y,n,sign,phase){
+ const r=n*1.6;
+ const mount=svg($('gears'),'g',{transform:`translate(${x} ${y})`});
+ const g=svg(mount,'g',{});train.push({g,n,sign,phase});
+ let d='';
+ for(let i=0;i<n;i++)for(const [p,h] of [[0,-2.2],[.21,-2.2],[.34,2.2],[.66,2.2],[.79,-2.2]]){
+  const a=tau*(i+p)/n;
+  d+=`${d?'L':'M'}${((r+h)*Math.cos(a)).toFixed(2)} ${((r+h)*Math.sin(a)).toFixed(2)}`;
+ }
+ const ri=r-7;
+ d+=`ZM${ri} 0a${ri} ${ri} 0 1 0 ${-2*ri} 0a${ri} ${ri} 0 1 0 ${2*ri} 0Z`;
+ svg(g,'path',{d,fill:'url(#brass)','fill-rule':'evenodd',stroke:'#624e32','stroke-width':1});
+ svg(g,'circle',{r:r-4,fill:'none',stroke:'#ecd096','stroke-width':.9});
+ for(let j=0;j<6;j++)svg(g,'path',{d:`M-5 -5L-3 ${-ri-1}H3L5 -5Z`,fill:'url(#brass)',stroke:'#866a42','stroke-width':.6,transform:`rotate(${60*j})`});
+ svg(g,'circle',{r:10,fill:'url(#brass)',stroke:'#695331'});
+ svg(g,'use',{href:'#screw'});
+}
+gear(-57,-33,40,1,0);
+gear(51.8,-33,28,-1,0);
+gear(51.8,63,32,1,5.625);
+gear(-37.8,63,24,-1,0);
+gear(-57,-135.4,24,-1,7.5);
+gear(119,-76,22,1,4);
+let demo=false,night=false;
+try{night=localStorage.getItem('ah04.finish')==='night'}catch{}
+function refresh(){
+ document.body.classList.toggle('night',night);
+ for(const [id,on] of [['liveBtn',!demo],['demoBtn',demo],['dayBtn',!night],['nightBtn',night]]){
+  $(id).classList.toggle('active',on);$(id).setAttribute('aria-pressed',on);
+ }
+ $('status').textContent=demo?'STUDY POSITION':'LIVE MOVEMENT';
+}
+for(const id of ['liveBtn','demoBtn','dayBtn','nightBtn']){
+ function act(){
+  if(id==='liveBtn'||id==='demoBtn')demo=id==='demoBtn';
+  else {night=id==='nightBtn';try{localStorage.setItem('ah04.finish',night?'night':'day')}catch{}}
+  refresh();
+ }
+ $(id).onclick=act;
+ $(id).onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}};
+}
+refresh();
+let previous=null,elapsed=0,last='';
+function frame(t){
+ const dt=Math.max(0,(t-(previous??t))/1000);previous=t;elapsed+=dt;
+ const now=new Date(),s=demo?0:now.getSeconds()+now.getMilliseconds()/1000;
+ const m=(demo?10:now.getMinutes())+s/60,h=(demo?10:now.getHours())+m/60;
+ for(const [id,a] of [['seconds',s*6],['minutes',m*6],['hours',h*30]])$(id).setAttribute('transform',`rotate(${a})`);
+ for(const {g,n,sign,phase} of train)g.setAttribute('transform',`rotate(${phase+sign*elapsed*180/n})`);
+ const str=[h,m,s].map(v=>String(Math.floor(v)).padStart(2,'0')).join(':');
+ if(str!==last){$('readout').textContent=str;last=str}
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

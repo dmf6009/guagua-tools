@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atelier 01 — Skeleton Clock</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{
+  --wall:#e9e7e1;--light:#f7f6f2;--ink:#292e2d;--muted:#797b74;
+  --face:#f5f3eb;--rim:#d3d0c5;--marks:#343a37;--hair:#b9b7ac;
+  --hand:#202d32;--edge:#536268;--accent:#b93f2d;--panel:#ffffff60;
+  background:radial-gradient(ellipse at 43% 30%,var(--light),var(--wall) 80%);
+  color:var(--ink);font-family:"Helvetica Neue",Arial,sans-serif;
+  transition:background .4s,color .4s
+}
+body.night{
+  --wall:#161b1e;--light:#30383b;--ink:#e8e4d9;--muted:#a2a8a4;
+  --face:#263034;--rim:#424b4c;--marks:#e1dfd5;--hair:#596364;
+  --hand:#e9e6d9;--edge:#a8b2b0;--accent:#ef6650;--panel:#10161766
+}
+main{height:100%;width:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  padding:clamp(12px,3.2vmin,38px) clamp(16px,4.5vmin,58px);gap:8px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-bottom:clamp(8px,1.8vmin,20px);border-bottom:1px solid var(--hair)}
+.brand{display:flex;align-items:center;gap:12px}
+.cross{width:23px;height:23px;background:#bc4434;display:grid;place-items:center}
+.cross svg{width:15px;height:15px}
+h1{font-size:clamp(12px,1.9vmin,18px);letter-spacing:.29em;margin:0;font-weight:600}
+.small{font-size:clamp(8px,1.2vmin,11px);letter-spacing:.22em;text-transform:uppercase}
+.muted{color:var(--muted)}
+.model{display:flex;align-items:center;gap:14px}
+.model i{height:1px;width:30px;background:var(--hair)}
+.stage{min-height:0;min-width:0;display:grid;place-items:center}
+#clock{display:block;width:100%;height:100%;overflow:visible}
+footer{border-top:1px solid var(--hair);padding-top:clamp(8px,1.8vmin,20px)}
+.controls{display:flex;align-items:center;gap:9px}
+button{font:inherit;color:inherit;cursor:pointer;background:var(--panel);border:1px solid var(--hair);
+  height:36px;border-radius:20px;display:flex;align-items:center;justify-content:center;
+  gap:9px;padding:0 16px;font-size:11px;letter-spacing:.08em;white-space:nowrap}
+button:hover{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.5}
+#theme{width:36px;padding:0}
+#moon,.night #sun{display:none}
+.night #moon{display:block}
+#readout{font-variant-numeric:tabular-nums;letter-spacing:.15em;font-size:13px}
+.status{display:flex;align-items:center;gap:10px}
+.dot{width:6px;height:6px;background:var(--accent);border-radius:50%}
+.dialtext{fill:var(--marks);font-family:"Helvetica Neue",Arial,sans-serif}
+@media(max-width:470px){.model i,.model span:first-child,.status .small{display:none}.brand{gap:8px}}
+@media(max-height:360px){main{padding:8px 14px;gap:2px}header,footer{padding:3px 0;border:0}
+button,#theme{height:28px}.cross{width:18px;height:18px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand">
+    <span class="cross"><svg viewBox="0 0 20 20"><path fill="white" d="M7 1h6v6h6v6h-6v6H7v-6H1V7h6Z"/></svg></span>
+    <h1>ATELIER</h1>
+  </div>
+  <div class="model small muted"><span>Mechanical collection</span><i></i><span>Nº 01</span></div>
+</header>
+<div class="stage">
+<svg id="clock" viewBox="-365 -358 730 730" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Skeleton wall clock showing local time">
+<defs>
+  <linearGradient id="steel" x1="0" y1="0" x2=".85" y2="1">
+    <stop stop-color="#faf9f2"/><stop offset=".18" stop-color="#a3a59f"/>
+    <stop offset=".36" stop-color="#e9e9e2"/><stop offset=".58" stop-color="#777e7a"/>
+    <stop offset=".8" stop-color="#d7d8d1"/><stop offset="1" stop-color="#747b79"/>
+  </linearGradient>
+  <linearGradient id="blackSteel" x2=".75" y2="1">
+    <stop stop-color="#636e70"/><stop offset=".25" stop-color="#263135"/>
+    <stop offset=".48" stop-color="#495356"/><stop offset=".75" stop-color="#182125"/>
+    <stop offset="1" stop-color="#465154"/>
+  </linearGradient>
+  <linearGradient id="brass" x1=".1" y1="0" x2=".85" y2="1">
+    <stop stop-color="#8e612b"/><stop offset=".18" stop-color="#e2bd75"/>
+    <stop offset=".34" stop-color="#f5d895"/><stop offset=".53" stop-color="#b58440"/>
+    <stop offset=".74" stop-color="#e8c37c"/><stop offset="1" stop-color="#94622b"/>
+  </linearGradient>
+  <linearGradient id="paleGold" x2="1" y2=".65">
+    <stop stop-color="#b58645"/><stop offset=".32" stop-color="#ffe5a6"/>
+    <stop offset=".56" stop-color="#c69b57"/><stop offset=".85" stop-color="#f1d399"/>
+    <stop offset="1" stop-color="#a87635"/>
+  </linearGradient>
+  <radialGradient id="cavity" cx=".43" cy=".37" r=".65">
+    <stop stop-color="#41494a"/><stop offset=".7" stop-color="#222b2e"/><stop offset="1" stop-color="#101719"/>
+  </radialGradient>
+  <radialGradient id="ruby" cx=".32" cy=".25">
+    <stop stop-color="#ffb6a6"/><stop offset=".3" stop-color="#b73e36"/><stop offset="1" stop-color="#561c20"/>
+  </radialGradient>
+  <pattern id="grain" width="4" height="4" patternUnits="userSpaceOnUse">
+    <path d="M0 1h4" stroke="#fff" stroke-opacity=".035" stroke-width=".7"/>
+  </pattern>
+  <filter id="wallShadow" x="-35%" y="-35%" width="180%" height="190%">
+    <feDropShadow dx="8" dy="17" stdDeviation="14" flood-color="#101616" flood-opacity=".25"/>
+  </filter>
+  <filter id="lift" x="-30%" y="-30%" width="160%" height="170%">
+    <feDropShadow dx="1.5" dy="3" stdDeviation="2.1" flood-color="#000" flood-opacity=".55"/>
+  </filter>
+  <filter id="handShadow" x="-80%" y="-50%" width="260%" height="220%">
+    <feDropShadow dx="3" dy="5" stdDeviation="3" flood-color="#000" flood-opacity=".35"/>
+  </filter>
+  <clipPath id="window"><circle r="184"/></clipPath>
+  <g id="screw">
+    <circle r="6" fill="#12191b"/><circle r="5.2" fill="url(#steel)" stroke="#777b74" stroke-width=".6"/>
+    <path d="M-3.7 0h7.4" stroke="#303737" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M-3.5 1h7" stroke="#fff" stroke-opacity=".6" stroke-width=".5"/>
+  </g>
+  <g id="bearing">
+    <circle r="13" fill="#11191b" stroke="#151c1e" stroke-width="2"/>
+    <circle r="11.5" fill="url(#paleGold)" stroke="#7c5529"/>
+    <circle r="8.5" fill="#303a3d" stroke="#f5d89d" stroke-width=".7"/>
+    <circle r="6.2" fill="url(#steel)"/>
+    <circle r="3.7" fill="url(#ruby)" stroke="#4a2725" stroke-width=".6"/>
+  </g>
+</defs>
+<!-- Architectural mounting frame -->
+<g filter="url(#wallShadow)">
+  <rect x="-317" y="-317" width="634" height="634" rx="13" fill="var(--rim)" stroke="url(#steel)" stroke-width="3"/>
+  <rect x="-312" y="-312" width="624" height="624" rx="10" fill="var(--face)"/>
+  <rect x="-302" y="-302" width="604" height="604" rx="5" fill="none" stroke="var(--hair)" stroke-width=".9"/>
+</g>
+<g fill="none" stroke="var(--hair)" stroke-width="1">
+  <path d="M-274-260h46M-260-274v46M274-260h-46M260-274v46M-274 260h46M-260 274v-46M274 260h-46M260 274v-46"/>
+  <circle r="290"/><circle r="284" stroke-dasharray="1 5"/>
+</g>
+<g id="cornerScrews"></g>
+<circle r="279" fill="url(#blackSteel)" filter="url(#lift)"/>
+<circle r="276" fill="url(#steel)"/>
+<circle r="271" fill="var(--face)" stroke="#555c5b" stroke-width="1.4"/>
+<circle r="264" fill="none" stroke="var(--hair)" stroke-width=".8"/>
+<g id="ticks"></g>
+<g id="numbers" class="dialtext" text-anchor="middle" font-size="30" font-weight="400"></g>
+<circle r="195" fill="none" stroke="var(--hair)" stroke-width=".8"/>
+<circle r="189" fill="url(#steel)" stroke="#60645f" stroke-width=".8"/>
+<circle r="185" fill="url(#cavity)" stroke="#11191a" stroke-width="2"/>
+<!-- Recessed movement -->
+<g clip-path="url(#window)">
+  <circle r="184" fill="url(#grain)"/>
+  <g fill="none" stroke="#9ba49f" opacity=".22">
+    <circle r="174"/><circle r="168" stroke-dasharray="2 5"/>
+    <circle cx="-55" cy="44" r="109"/><circle cx="57" cy="-42" r="103"/>
+  </g>
+  <g fill="url(#blackSteel)" stroke="#677173" stroke-width="1.2">
+    <path d="M-181-79Q-126-87-99-116L-58-177L-29-183L-56-110Q-74-73-113-64L-182-43Z"/>
+    <path d="M184 30L134 45Q102 56 90 98L66 177L105 158L121 105Q128 79 153 74L186 68Z"/>
+    <path d="M-151 113L-108 83Q-87 69-66 85L-12 138L-34 178L-89 146Z"/>
+  </g>
+  <g id="wheels"></g>
+  <!-- Balance spring and machined bridges -->
+  <g id="spring" transform="translate(-90 96)" fill="none" stroke="#d9c79e" stroke-width="1.2"></g>
+  <g filter="url(#lift)" stroke-linejoin="round">
+    <path d="M-168-54L-107-34Q-92-29-78-42L-17-107Q-8-117 3-109L10-101Q16-94 7-85L-65-15Q-86 5-111-7L-173-32Z"
+      fill="url(#blackSteel)" stroke="#788183" stroke-width="1.5"/>
+    <path d="M-161-47L-104-28Q-89-23-75-36L-10-102" fill="none" stroke="#b9c0bb" opacity=".48"/>
+    <path d="M169 46L117 31Q102 26 91 39L42 100Q35 109 44 119L53 125Q61 129 69 120L111 67Q117 60 129 63L162 72Z"
+      fill="url(#blackSteel)" stroke="#788183" stroke-width="1.5"/>
+    <path d="M164 52L117 38Q105 34 97 44L48 106" fill="none" stroke="#abb5b2" opacity=".5"/>
+    <path d="M-152 104L-97 84Q-80 79-70 94L-34 159L-53 170L-87 113Q-91 107-100 110L-138 126Z"
+      fill="url(#blackSteel)" stroke="#7d8888" stroke-width="1.5"/>
+  </g>
+  <g id="pivots"></g>
+  <use href="#screw" transform="translate(-151 -37) rotate(35)"/>
+  <use href="#screw" transform="translate(149 55) rotate(-30)"/>
+  <use href="#screw" transform="translate(-134 109) rotate(70)"/>
+  <use href="#screw" transform="translate(-48 153) rotate(15)"/>
+  <g transform="translate(0 -144)">
+    <rect x="-53" y="-15" width="106" height="30" rx="3" fill="#222c2f" stroke="#a28a59" stroke-width=".9"/>
+    <text y="4" text-anchor="middle" fill="#e5d2a8" font-size="11" letter-spacing="3.2">ATELIER</text>
+  </g>
+  <text y="161" text-anchor="middle" fill="#d4c7a7" font-size="8" letter-spacing="2.4">CAL. 01</text>
+</g>
+<circle r="184" fill="none" stroke="#0e1415" stroke-width="3" opacity=".7"/>
+<circle r="187" fill="none" stroke="url(#paleGold)" stroke-width="1.3"/>
+<g id="dialBolts"></g>
+<!-- Three independent coaxial hands -->
+<g filter="url(#handShadow)">
+  <g id="hourHand">
+    <path d="M-9 32L-12 2L-8-119L0-161L8-119L12 2L9 32Z" fill="var(--hand)" stroke="var(--edge)" stroke-width="1.4"/>
+    <path d="M0-151L5-116L6-23H0Z" fill="var(--edge)" opacity=".55"/>
+    <path d="M-2.8-119L0-138L2.8-119L3.3-49H-3.3Z" fill="#c6b788"/>
+  </g>
+  <g id="minuteHand">
+    <path d="M-6.5 39L-8 0L-4.8-196L0-237L4.8-196L8 0L6.5 39Z" fill="var(--hand)" stroke="var(--edge)" stroke-width="1.2"/>
+    <path d="M0-226L3-195L4-28H0Z" fill="var(--edge)" opacity=".6"/>
+    <path d="M-1.7-193L0-215L1.7-193L2.1-67H-2.1Z" fill="#c6b788"/>
+  </g>
+  <circle r="15" fill="url(#steel)" stroke="#202829" stroke-width="1.4"/>
+  <g id="secondHand" fill="var(--accent)">
+    <path d="M-1.25 72L-1.8 0L-.95-246L0-258L.95-246L1.8 0L1.25 72Z"/>
+    <circle cy="62" r="9" fill="none" stroke="var(--accent)" stroke-width="3.5"/>
+    <circle cy="-211" r="5.5"/>
+    <circle r="9"/>
+  </g>
+  <circle r="5.3" fill="url(#paleGold)" stroke="#6a4e2d" stroke-width=".8"/>
+  <circle r="2" fill="#3c3932"/>
+</g>
+<g class="dialtext" font-size="8" letter-spacing="1.6" opacity=".7">
+  <text x="-286" y="287">01 / 12</text>
+  <text x="286" y="287" text-anchor="end">SQUELETTE</text>
+</g>
+</svg>
+</div>
+<footer>
+  <div class="status"><span class="dot"></span><span id="readout">00:00:00</span><span class="small muted" id="mode">Local time</span></div>
+  <div class="controls">
+    <button id="toggle" type="button" aria-pressed="false">
+      <svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 4v6l4 2" stroke-linecap="round"/></svg>
+      <span id="toggleLabel">10:10</span>
+    </button>
+    <button id="theme" type="button" aria-label="Switch to night dial" aria-pressed="false">
+      <svg id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M4 20l3-3M17 7l3-3"/></svg>
+      <svg id="moon" viewBox="0 0 24 24"><path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/></svg>
+    </button>
+  </div>
+</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const NS='http://www.w3.org/2000/svg',TAU=Math.PI*2;
+function el(tag,attrs,parent){
+  const n=document.createElementNS(NS,tag);
+  for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+  parent.appendChild(n);return n;
+}
+function use(parent,id,x,y,angle=0){
+  return el('use',{href:'#'+id,transform:`translate(${x} ${y}) rotate(${angle})`},parent);
+}
+for(let i=0;i<60;i++){
+  const major=i%5===0;
+  el('line',{x1:0,y1:-259,x2:0,y2:major?-241:-250,
+    stroke:'var(--marks)','stroke-width':major?3.6:1.25,transform:`rotate(${i*6})`},$('ticks'));
+}
+for(let i=1;i<=12;i++){
+  const a=i*TAU/12;
+  el('text',{x:220*Math.sin(a),y:-220*Math.cos(a),dy:'.35em'},$('numbers')).textContent=i;
+}
+for(let i=0;i<4;i++){
+  const a=TAU*(i+.5)/4;
+  use($('cornerScrews'),'screw',Math.sin(a)*396,Math.cos(a)*396,25+i*45);
+  use($('dialBolts'),'screw',Math.sin(a)*191,Math.cos(a)*191,45+i*30).setAttribute('transform',
+    `translate(${Math.sin(a)*191} ${Math.cos(a)*191}) rotate(${45+i*30}) scale(.55)`);
+}
+const gears=[];
+function gear(x,y,teeth,spokes,speed,phase,gold='brass'){
+  const r=teeth*1.5,root=r-3.4,outer=r+2.7,inner=root-6;
+  const mount=el('g',{transform:`translate(${x} ${y})`,filter:'url(#lift)'},$('wheels'));
+  const rotor=el('g',{},mount);
+  let d='';
+  for(let i=0;i<teeth;i++){
+    for(const [f,rad] of [[0,root],[.17,root],[.29,outer],[.65,outer],[.79,root]]){
+      const a=(i+f)*TAU/teeth;
+      d+=`${d?'L':'M'}${(Math.cos(a)*rad).toFixed(3)} ${(Math.sin(a)*rad).toFixed(3)}`;
+    }
+  }
+  d+=`Z M${inner} 0A${inner} ${inner} 0 1 0 ${-inner} 0A${inner} ${inner} 0 1 0 ${inner} 0Z`;
+  const metal=`url(#${gold})`;
+  el('path',{d,fill:metal,'fill-rule':'evenodd',stroke:'#76532c','stroke-width':.7},rotor);
+  for(let i=0;i<spokes;i++){
+    const w=Math.max(2.1,r*.055);
+    el('path',{d:`M${-w*1.6} -7 Q${-w*.7} ${-inner*.65} ${-w*1.5} ${-inner-1}
+      L${w*1.5} ${-inner-1} Q${w*.7} ${-inner*.65} ${w*1.6} -7Z`,
+      fill:metal,stroke:'#8e6735','stroke-width':.55,transform:`rotate(${360*i/spokes})`},rotor);
+  }
+  for(const radius of [inner+.9,root-1.1]){
+    el('circle',{r:radius,fill:'none',stroke:'#ffdf9b','stroke-opacity':.65,'stroke-width':.65},rotor);
+  }
+  el('circle',{r:Math.max(10,r*.24),fill:metal,stroke:'#795427','stroke-width':1},rotor);
+  el('circle',{r:Math.max(8,r*.24-2),fill:'none',stroke:'#ffdfa0','stroke-width':.8},rotor);
+  gears.push({rotor,speed,phase});
+}
+gear(-90,96,32,6,-.75,7,'paleGold');
+gear(-99,-18,44,6,24/44,2);
+gear(0,-91,34,5,24/34,5,'paleGold');
+gear(99,0,40,6,24/40,3);
+gear(51,104,36,6,24/36,8,'paleGold');
+gear(-3,4,28,5,-24/28,0);
+gear(-43,53,14,4,24/14,9,'paleGold');
+gear(54,-49,18,5,-24/18,4);
+gear(-48,-58,16,4,-24/16,8,'paleGold');
+gear(116,-86,20,5,-24/20,7);
+gear(116,88,14,4,-24/14,12);
+let spiral='';
+for(let i=0;i<=500;i++){
+  const a=i*.075,r=5+i*.049;
+  spiral+=`${i?'L':'M'}${Math.cos(a)*r} ${Math.sin(a)*r}`;
+}
+el('path',{d:spiral},$('spring'));
+for(const [x,y,s] of [[-90,96,1],[-99,-18,1],[0,-91,.92],[99,0,1],[51,104,.9],
+  [-43,53,.65],[54,-49,.7],[-48,-58,.65],[116,-86,.7],[116,88,.55]]){
+  use($('pivots'),'bearing',x,y).setAttribute('transform',`translate(${x} ${y}) scale(${s})`);
+}
+let night=false,preview=false,elapsed=0,last=null,previousText='';
+try{night=localStorage.getItem('atelier-dial')==='night'}catch(e){}
+function applyTheme(){
+  document.body.classList.toggle('night',night);
+  $('theme').setAttribute('aria-pressed',String(night));
+  $('theme').setAttribute('aria-label',`Switch to ${night?'day':'night'} dial`);
+}
+applyTheme();
+$('theme').onclick=()=>{
+  night=!night;applyTheme();
+  try{localStorage.setItem('atelier-dial',night?'night':'day')}catch(e){}
+};
+$('toggle').onclick=()=>{
+  preview=!preview;
+  $('toggle').setAttribute('aria-pressed',String(preview));
+  $('toggleLabel').textContent=preview?'Live Time':'10:10';
+  $('mode').textContent=preview?'Display mode':'Local time';
+  previousText='';
+};
+const pad=n=>String(Math.floor(n)).padStart(2,'0');
+function frame(timestamp){
+  const dt=last===null?0:Math.max(0,Math.min(.1,(timestamp-last)/1000));
+  last=timestamp;elapsed+=dt;
+  const now=new Date();
+  const s=preview?30:now.getSeconds()+now.getMilliseconds()/1000;
+  const m=preview?10:now.getMinutes();
+  const h=preview?10:now.getHours();
+  $('hourHand').setAttribute('transform',`rotate(${(h%12+m/60+s/3600)*30})`);
+  $('minuteHand').setAttribute('transform',`rotate(${(m+s/60)*6})`);
+  $('secondHand').setAttribute('transform',`rotate(${s*6})`);
+  for(const g of gears)g.rotor.setAttribute('transform',`rotate(${(g.phase+elapsed*g.speed*6)%360})`);
+  const time=`${pad(h)}:${pad(m)}:${pad(s)}`;
+  if(time!==previousText){
+    $('readout').textContent=time;
+    $('clock').setAttribute('aria-label',`${preview?'Display time':'Local time'} ${time}`);
+    previousText=time;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
