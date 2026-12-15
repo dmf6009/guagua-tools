@@ -1,6 +1,6 @@
 {
   "site": "Guagua AI Arcade",
-  "updatedAt": "2026-12-13",
+  "updatedAt": "2026-12-15",
   "upcoming": [
     "03 · Pixel Snake (Next)"
   ],
@@ -52,6 +52,19 @@
           "capturedAt": "2026-12-13",
           "artifactTitle": "Pixel Brick Breaker • 240×320 NES Scale",
           "styleNote": "240×320 NES-scale pixel buffer · CRT scanlines & vignette · power-up drops",
+          "status": "captured"
+        },
+        {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1-Flash-1214",
+          "provider": "DeepSeek",
+          "badge": "1-Shot Capture",
+          "file": "./builds/pixel-brick-breaker/deepseek-v4-1-flash-1214.html",
+          "codeLines": 950,
+          "latencySec": 59.4,
+          "capturedAt": "2026-12-15",
+          "artifactTitle": "PIXEL BRICK BREAKER · Dec 14 Release",
+          "styleNote": "950-line 1-shot retro pixel Brick Breaker from DeepSeek V4.1-Flash-1214 (Dec 14 release) with power-ups & 8-bit Web Audio",
           "status": "captured"
         }
       ]

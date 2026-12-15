@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiss Skeleton Wall Clock</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #ecece7; }
+  body { display: flex; align-items: center; justify-content: center; }
+  #stage { width: 100%; height: 100%; display: block; }
+  text { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; user-select: none; }
+  .ui { cursor: pointer; }
+</style>
+</head>
+<body>
+<svg id="stage" viewBox="0 0 800 800" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <radialGradient id="wallBg" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#f6f6f2"/>
+      <stop offset="0.65" stop-color="#e6e6df"/>
+      <stop offset="1" stop-color="#cfcfc7"/>
+    </radialGradient>
+    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbfbfb"/>
+      <stop offset="0.35" stop-color="#c8c8c2"/>
+      <stop offset="0.55" stop-color="#8f8f8a"/>
+      <stop offset="0.8" stop-color="#d5d5cf"/>
+      <stop offset="1" stop-color="#9a9a94"/>
+    </linearGradient>
+    <linearGradient id="brass" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe9a6"/>
+      <stop offset="0.3" stop-color="#caa040"/>
+      <stop offset="0.55" stop-color="#8f6a1c"/>
+      <stop offset="0.8" stop-color="#e6c25c"/>
+      <stop offset="1" stop-color="#a37d22"/>
+    </linearGradient>
+    <radialGradient id="dial" cx="50%" cy="45%" r="65%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.75" stop-color="#f2f1ea"/>
+      <stop offset="1" stop-color="#d8d6cc"/>
+    </radialGradient>
+    <radialGradient id="nightDial" cx="50%" cy="45%" r="65%">
+      <stop offset="0" stop-color="#3d4658"/>
+      <stop offset="0.7" stop-color="#222a38"/>
+      <stop offset="1" stop-color="#11161f"/>
+    </radialGradient>
+    <radialGradient id="well" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#fbfbf7"/>
+      <stop offset="0.75" stop-color="#e2e1d8"/>
+      <stop offset="1" stop-color="#b9b8ae"/>
+    </radialGradient>
+    <radialGradient id="nightWell" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#2b3341"/>
+      <stop offset="0.8" stop-color="#161c26"/>
+      <stop offset="1" stop-color="#0a0e14"/>
+    </radialGradient>
+    <filter id="drop" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="7" stdDeviation="9" flood-color="#000" flood-opacity="0.38"/>
+    </filter>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#000" flood-opacity="0.42"/>
+    </filter>
+    <filter id="gearShadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="1.5" dy="3" stdDeviation="2.5" flood-color="#000" flood-opacity="0.35"/>
+    </filter>
+    <filter id="smallShadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="1.5" stdDeviation="1.5" flood-color="#000" flood-opacity="0.4"/>
+    </filter>
+    <g id="gear"></g>
+  </defs>
+
+  <!-- Wall -->
+  <rect x="0" y="0" width="800" height="800" fill="url(#wallBg)"/>
+  <rect x="0" y="0" width="800" height="800" fill="none" stroke="#bdbdb3" stroke-width="2"/>
+  <rect x="55" y="55" width="690" height="690" fill="none" stroke="#c9c9bf" stroke-width="1.5"/>
+  <rect x="70" y="70" width="660" height="660" rx="6" fill="none" stroke="#dcdcd3" stroke-width="3"/>
+
+  <!-- Main architectural frame -->
+  <rect x="92" y="92" width="616" height="616" rx="10" fill="url(#steel)" stroke="#77766f" stroke-width="3" filter="url(#drop)"/>
+  <rect x="112" y="112" width="576" height="576" rx="6" fill="#faf9f4" stroke="#b9b8ae" stroke-width="2"/>
+
+  <!-- Mechanical well -->
+  <circle id="well" cx="400" cy="400" r="272" fill="url(#well)" stroke="#b7b6ab" stroke-width="2"/>
+  <circle cx="400" cy="400" r="255" fill="none" stroke="#d2d1c6" stroke-width="1"/>
+
+  <!-- Gears -->
+  <g id="gears" filter="url(#gearShadow)">
+    <g id="gA" transform="translate(400,400)"><use href="#gear" transform="scale(0.86)"/></g>
+    <g id="gB" transform="translate(540,300)"><use href="#gear" transform="scale(0.48)"/></g>
+    <g id="gC" transform="translate(270,515)"><use href="#gear" transform="scale(0.55)"/></g>
+    <g id="gD" transform="translate(400,400)"><use href="#gear" transform="scale(0.30)"/></g>
+  </g>
+
+  <!-- Center hub -->
+  <circle cx="400" cy="400" r="23" fill="url(#steel)" stroke="#6f6e68" stroke-width="2" filter="url(#soft)"/>
+  <circle cx="400" cy="400" r="12" fill="#2e2e2b"/>
+  <circle cx="394" cy="394" r="3.5" fill="#8e8d86"/>
+
+  <!-- Dial face -->
+  <g id="dialGroup">
+    <circle cx="400" cy="400" r="196" fill="url(#dial)" stroke="#8f8e86" stroke-width="4" filter="url(#drop)"/>
+    <circle cx="400" cy="400" r="188" fill="none" stroke="#c6c5ba" stroke-width="1.5"/>
+    <g id="ticks"></g>
+    <g id="numerals" fill="#22221f" text-anchor="middle" font-weight="500" font-size="25"></g>
+    <text x="400" y="330" text-anchor="middle" font-size="7.5" letter-spacing="3" fill="#8a8980" id="brandTop">HELVETICA</text>
+    <text x="400" y="486" text-anchor="middle" font-size="6.8" letter-spacing="2.4" fill="#8a8980">SWISS MADE</text>
+    <circle cx="400" cy="400" r="8" fill="none" stroke="#b9b8ae" stroke-width="1.2"/>
+  </g>
+
+  <!-- Hands -->
+  <g id="handGroup" filter="url(#soft)">
+    <g id="hourHand" transform="translate(400,400)">
+      <path d="M -5.5 12 L -4.5 -92 L 0 -108 L 4.5 -92 L 5.5 12 Z" fill="#181816"/>
+      <circle cx="0" cy="-88" r="8" fill="none" stroke="#6b6a64" stroke-width="1.5"/>
+    </g>
+    <g id="minuteHand" transform="translate(400,400)">
+      <path d="M -4 16 L -3 -154 L 0 -168 L 3 -154 L 4 16 Z" fill="#181816"/>
+      <circle cx="0" cy="-138" r="5.2" fill="none" stroke="#6b6a64" stroke-width="1.5"/>
+    </g>
+    <g id="secondHand" transform="translate(400,400)">
+      <line x1="0" y1="34" x2="0" y2="-172" stroke="#c02f28" stroke-width="2"/>
+      <circle cx="0" cy="34" r="4.5" fill="#c02f28"/>
+      <circle cx="0" cy="0" r="5" fill="#c02f28"/>
+      <circle cx="0" cy="0" r="2" fill="#e8e6dc"/>
+    </g>
+  </g>
+
+  <!-- UI -->
+  <g id="ui" font-size="12.5" letter-spacing="1.4" font-weight="600">
+    <g id="toggleTime" class="ui" transform="translate(300,718)">
+      <rect x="0" y="0" width="200" height="36" rx="18" fill="#22221f" opacity="0.88"/>
+      <text x="100" y="23.5" text-anchor="middle" fill="#e8e5d8" id="timeLabel">LIVE TIME</text>
+    </g>
+    <g id="toggleTheme" class="ui" transform="translate(512,718)">
+      <rect x="0" y="0" width="112" height="36" rx="18" fill="#22221f" opacity="0.88"/>
+      <text x="56" y="23.5" text-anchor="middle" fill="#e8e5d8" id="themeLabel">DAY</text>
+    </g>
+  </g>
+</svg>
+
+<script>
+(function () {
+  const svgNS = "http://www.w3.org/2000/svg";
+  const $ = id => document.getElementById(id);
+  const mk = (name, attrs) => {
+    const el = document.createElementNS(svgNS, name);
+    for (const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  };
+
+  /* ---------- Build gear symbol ---------- */
+  function buildGear() {
+    const g = $("gear");
+    const teeth = 18, rTip = 64, rRoot = 54;
+    let d = "";
+    for (let i = 0; i < teeth; i++) {
+      const a0 = (i / teeth) * Math.PI * 2;
+      const a1 = a0 + Math.PI / teeth * 0.55;
+      const a2 = a0 + Math.PI / teeth * 0.95;
+      const a3 = a0 + Math.PI * 2 / teeth;
+      const p = (r, a) => `${(r * Math.cos(a)).toFixed(2)},${(r * Math.sin(a)).toFixed(2)}`;
+      d += (i === 0 ? "M" : "L") + p(rRoot, a0);
+      d += "L" + p(rTip, a1) + "L" + p(rTip, a2) + "L" + p(rRoot, a3);
+    }
+    d += "Z";
+    g.appendChild(mk("path", { d, fill: "url(#brass)", stroke: "#7a5a16", "stroke-width": 1.4 }));
+    g.appendChild(mk("circle", { cx: 0, cy: 0, r: 48, fill: "none", stroke: "#fff0b8", "stroke-opacity": 0.45, "stroke-width": 1.5 }));
+    g.appendChild(mk("circle", { cx: 0, cy: 0, r: 40, fill: "none", stroke: "#8a6a22", "stroke-width": 1.2, "stroke-dasharray": "4 3" }));
+    for (let i = 0; i < 5; i++) {
+      const a = i / 5 * Math.PI * 2 - Math.PI / 2;
+      const cx = 28 * Math.cos(a), cy = 28 * Math.sin(a);
+      g.appendChild(mk("circle", { cx: cx, cy: cy, r: 9, fill: "#1c1c1a" }));
+      g.appendChild(mk("circle", { cx, cy, r: 9, fill: "none", stroke: "#c9a94e", "stroke-width": 1.2 }));
+    }
+    g.appendChild(mk("circle", { cx: 0, cy: 0, r: 11, fill: "url(#steel)", stroke: "#5f5e59", "stroke-width": 1.5 }));
+  }
+
+  /* ---------- Build dial ticks and numerals ---------- */
+  const numerals = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  function buildDial() {
+    const ticks = $("ticks");
+    for (let i = 0; i < 60; i++) {
+      const a = (i / 60) * Math.PI * 2;
+      const major = i % 5 === 0;
+      const r1 = major ? 154 : 162;
+      const r2 = 186;
+      ticks.appendChild(mk("line", {
+        x1: 400 + r1 * Math.sin(a), y1: 400 - r1 * Math.cos(a),
+        x2: 400 + r2 * Math.sin(a), y2: 400 - r2 * Math.cos(a),
+        stroke: major ? "#1d1d1a" : "#6f6e66",
+        "stroke-width": major ? 3.2 : 1.2,
+        "stroke-linecap": "butt"
+      }));
+    }
+    // Minute track ring
+    ticks.appendChild(mk("circle", { cx: 400, cy: 400, r: 186, fill: "none", stroke: "#8b8a82", "stroke-width": 1.4 }));
+    ticks.appendChild(mk("circle", { cx: 400, cy: 400, r: 154, fill: "none", stroke: "#c6c5ba", "stroke-width": 1 }));
+    // Numerals
+    const num = $("numerals");
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      const r = 128;
+      const t = mk("text", {
+        x: 400 + r * Math.sin(a),
+        y: 400 - r * Math.cos(a) + 8.5
+      });
+      t.textContent = numerals[i];
+      t.setAttribute("data-i", i);
+      num.appendChild(t);
+    }
+  }
+
+  /* ---------- State ---------- */
+  let live = true, night = false, mode10 = 0;
+  let last = 0, phase = 0;
+
+  function loadState() {
+    try {
+      const s = JSON.parse(localStorage.getItem("swissClock") || "{}");
+      if (typeof s.live === "boolean") live = s.live;
+      if (typeof s.night === "boolean") night = s.night;
+    } catch (e) {}
+  }
+  function saveState() {
+    try { localStorage.setItem("swissClock", JSON.stringify({ live, night })); } catch (e) {}
+  }
+
+  /* ---------- Theme ---------- */
+  function applyTheme() {
+    const dial = $("dialGroup").querySelector("circle");
+    const well = $("well");
+    dial.setAttribute("fill", night ? "url(#nightDial)" : "url(#dial)");
+    well.setAttribute("fill", night ? "url(#nightWell)" : "url(#well)");
+    const num = $("numerals");
+    num.setAttribute("fill", night ? "#e9e6d8" : "#22221f");
+    num.querySelectorAll("text").forEach(t => {
+      t.setAttribute("fill", night ? "#e9e6d8" : "#22221f");
+    });
+    $("ticks").querySelectorAll("line").forEach((l, i) => {
+      const major = i % 5 === 0;
+      l.setAttribute("stroke", night ? (major ? "#e9e6d8" : "#9fa7b5") : (major ? "#1d1d1a" : "#6f6e66"));
+    });
+    $("themeLabel").textContent = night ? "NIGHT" : "DAY";
+  }
+
+  /* ---------- Time ---------- */
+  function getTime() {
+    if (live) {
+      const d = new Date();
+      const h = d.getHours() % 12;
+      const m = d.getMinutes();
+      const s = d.getSeconds() + d.getMilliseconds() / 1000;
+      return { h, m, s };
+    } else {
+      return { h: 10 + mode10 * 0.016, m: 8 + mode10 * 0.016, s: 35 + mode10 * 0.016 };
+    }
+  }
+
+  function rotate(el, angle, cx, cy) {
+    el.setAttribute("transform", `translate(${cx},${cy}) rotate(${angle})`);
+  }
+
+  function render() {
+    last = performance.now();
+    const t = getTime();
+    const hours = t.h + t.m / 60 + t.s / 3600;
+    const minutes = t.m + t.s / 60;
+    rotate($("hourHand"), hours * 30, 400, 400);
+    rotate($("minuteHand"), minutes * 6, 400, 400);
+    rotate($("secondHand"), t.s * 6, 400, 400);
+
+    const total = t.h * 3600 + t.m * 60 + t.s;
+    const base = total * 6;
+    rotate($("gA"), base, 400, 400);
+    rotate($("gB"), -base * 1.46 + 30, 540, 300);
+    rotate($("gC"), base * 0.72 - 15, 270, 515);
+    rotate($("gD"), -base * 2.8, 400, 400);
+  }
+
+  function frame(now) {
+    if (!last) last = now;
+    const dt = Math.max(0, now - last); // clamp dt >= 0
+    last = now;
+    if (!live) mode10 += dt;
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- UI ---------- */
+  $("toggleTime").addEventListener("click", function () {
+    live = !live;
+    $("timeLabel").textContent = live ? "LIVE TIME" : "10:10";
+    saveState();
+  });
+  $("toggleTheme").addEventListener("click", function () {
+    night = !night;
+    applyTheme();
+    saveState();
+  });
+
+  buildGear();
+  buildDial();
+  loadState();
+  applyTheme();
+  $("timeLabel").textContent = live ? "LIVE TIME" : "10:10";
+  render();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

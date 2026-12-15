@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Focus Timer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body { height: 100%; }
+
+  body {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    padding: clamp(12px, 3vh, 24px);
+    overflow: hidden;
+    background:
+      radial-gradient(900px 620px at 50% -15%, rgba(88, 132, 196, .18), transparent 62%),
+      radial-gradient(760px 520px at 88% 112%, rgba(128, 110, 200, .14), transparent 60%),
+      #08090c;
+    color: #e9ebf0;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* ---------- Card ---------- */
+  .card {
+    --accent: #7dd3fc;
+    --accent-rgb: 125 211 252;
+    --line: rgba(255, 255, 255, .07);
+    --muted: #7c8493;
+    --dial: min(260px, 38vh, 58vw);
+
+    width: min(392px, 100%);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px 22px 18px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .008) 46%),
+      #0f1116;
+    box-shadow:
+      0 34px 70px -24px rgba(0, 0, 0, .9),
+      0 2px 0 rgba(255, 255, 255, .04) inset;
+    transition: border-color .5s ease;
+  }
+  .card[data-mode="short"] { --accent: #86efac; --accent-rgb: 134 239 172; }
+  .card[data-mode="long"]  { --accent: #c4b5fd; --accent-rgb: 196 181 253; }
+
+  /* ---------- Header ---------- */
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .brand .pip {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px rgb(var(--accent-rgb) / .85);
+    transition: background-color .5s ease, box-shadow .5s ease;
+  }
+  .pips { display: flex; gap: 6px; }
+  .pips span {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .1);
+    transition: background-color .4s ease, box-shadow .4s ease, transform .4s cubic-bezier(.34,1.3,.4,1);
+  }
+  .pips span.on {
+    background: var(--accent);
+    box-shadow: 0 0 9px rgb(var(--accent-rgb) / .7);
+    transform: scale(1.15);
+  }
+
+  /* ---------- Dial ---------- */
+  .dial {
+    position: relative;
+    width: var(--dial);
+    aspect-ratio: 1;
+    margin: 0 auto;
+  }
+  .dial svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .track {
+    fill: none;
+    stroke: rgba(255, 255, 255, .07);
+    stroke-width: 7;
+  }
+  .prog {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 7;
+    stroke-linecap: round;
+    transition: stroke .5s ease;
+    filter: drop-shadow(0 0 9px rgb(var(--accent-rgb) / .45));
+  }
+  .dot {
+    fill: var(--accent);
+    transition: fill .5s ease;
+    filter: drop-shadow(0 0 7px rgb(var(--accent-rgb) / .9));
+  }
+  .readout {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    pointer-events: none;
+  }
+  .time {
+    font-size: max(28px, calc(var(--dial) * .21));
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -.015em;
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+  .status {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transition: color .3s ease;
+  }
+
+  /* ---------- Segmented control ---------- */
+  .seg {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, .035);
+    --i: 0;
+  }
+  .seg-ind {
+    position: absolute;
+    top: 4px; bottom: 4px; left: 4px;
+    width: calc((100% - 8px) / 3);
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .09);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, .07) inset;
+    transform: translateX(calc(var(--i) * 100%));
+    transition: transform .38s cubic-bezier(.34, 1.14, .38, 1);
+  }
+  .seg button {
+    position: relative;
+    z-index: 1;
+    padding: 9px 4px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .01em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color .3s ease;
+  }
+  .seg button[aria-pressed="true"] { color: #fff; }
+  .seg button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+  /* ---------- Actions ---------- */
+  .actions { display: flex; gap: 10px; }
+  .btn {
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid var(--line);
+    border-radius: 15px;
+    background: rgba(255, 255, 255, .045);
+    color: inherit;
+    font: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color .25s ease, border-color .25s ease,
+                box-shadow .3s ease, transform .12s ease, color .4s ease;
+  }
+  .btn:hover { background: rgba(255, 255, 255, .085); }
+  .btn:active { transform: scale(.97); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .icon-btn { width: 52px; flex: none; color: var(--muted); }
+  .icon-btn:hover { color: #fff; }
+  .icon-btn svg { width: 17px; height: 17px; }
+
+  .primary {
+    flex: 1;
+    border-color: transparent;
+    background: var(--accent);
+    color: #06070a;
+    font-weight: 700;
+    letter-spacing: .01em;
+    box-shadow: 0 10px 26px -10px rgb(var(--accent-rgb) / .85);
+  }
+  .primary:hover { background: var(--accent); filter: brightness(1.09); }
+  .primary .ic { width: 15px; height: 15px; fill: currentColor; }
+  .primary[data-state="running"] .ic-play { display: none; }
+  .primary[data-state="idle"] .ic-pause { display: none; }
+
+  /* ---------- Hint ---------- */
+  .hint {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    font-size: 10.5px;
+    letter-spacing: .02em;
+    color: #5d6472;
+  }
+  .hint kbd {
+    padding: 2px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: rgba(255, 255, 255, .05);
+    font: inherit;
+    font-size: 10px;
+    color: #9aa1b0;
+  }
+  .hint .sep { opacity: .45; }
+
+  /* ---------- Completion pulse ---------- */
+  @keyframes pop {
+    0%   { transform: scale(1); }
+    35%  { transform: scale(1.045); }
+    100% { transform: scale(1); }
+  }
+  .card.done .dial { animation: pop .85s cubic-bezier(.34, 1.1, .36, 1); }
+  .card.done .status { color: var(--accent); }
+
+  /* ---------- Short viewports ---------- */
+  @media (max-height: 520px) {
+    .card {
+      --dial: min(190px, 34vh, 56vw);
+      gap: 12px;
+      padding: 16px 18px 14px;
+      border-radius: 20px;
+    }
+    .hint { display: none; }
+    .btn { height: 46px; }
+    .icon-btn { width: 46px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card" id="card" data-mode="focus">
+
+  <header class="head">
+    <div class="brand"><span class="pip"></span>Flow</div>
+    <div class="pips" id="pips" role="img" aria-label="Sessions completed"></div>
+  </header>
+
+  <div class="dial">
+    <svg viewBox="0 0 300 300" aria-hidden="true">
+      <circle class="track" cx="150" cy="150" r="130"></circle>
+      <circle class="prog" id="prog" cx="150" cy="150" r="130" transform="rotate(-90 150 150)"></circle>
+      <circle class="dot" id="dot" cx="150" cy="20" r="5"></circle>
+    </svg>
+    <div class="readout">
+      <div class="time" id="time">25:00</div>
+      <div class="status" id="status">Ready</div>
+    </div>
+  </div>
+
+  <div class="seg" id="seg" role="group" aria-label="Timer mode">
+    <span class="seg-ind" aria-hidden="true"></span>
+    <button type="button" data-mode="focus" aria-pressed="true">Focus</button>
+    <button type="button" data-mode="short" aria-pressed="false">Short</button>
+    <button type="button" data-mode="long" aria-pressed="false">Long</button>
+  </div>
+
+  <div class="actions">
+    <button type="button" class="btn icon-btn" id="reset" aria-label="Reset timer" title="Reset (R)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="1 4 1 10 7 10"></polyline>
+        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+      </svg>
+    </button>
+    <button type="button" class="btn primary" id="toggle" data-state="idle" aria-label="Start timer">
+      <svg class="ic ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+      <svg class="ic ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h4v14H6zm8 0h4v14h-4z"></path></svg>
+      <span id="toggleLabel">Start</span>
+    </button>
+  </div>
+
+  <div class="hint">
+    <kbd>Space</kbd> start / pause <span class="sep">·</span> <kbd>R</kbd> reset
+  </div>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Config ---------- */
+  const MODES = {
+    focus: { secs: 25 * 60, name: 'Focus' },
+    short: { secs: 5 * 60,  name: 'Short break' },
+    long:  { secs: 15 * 60, name: 'Long break' }
+  };
+  const ORDER = ['focus', 'short', 'long'];
+  const R = 130;
+  const C = 2 * Math.PI * R;
+
+  /* ---------- DOM ---------- */
+  const card        = document.getElementById('card');
+  const prog        = document.getElementById('prog');
+  const dot         = document.getElementById('dot');
+  const timeEl      = document.getElementById('time');
+  const statusEl    = document.getElementById('status');
+  const toggleBtn   = document.getElementById('toggle');
+  const toggleLabel = document.getElementById('toggleLabel');
+  const resetBtn    = document.getElementById('reset');
+  const seg         = document.getElementById('seg');
+  const segBtns     = Array.prototype.slice.call(seg.querySelectorAll('button'));
+  const pipsEl      = document.getElementById('pips');
+
+  prog.setAttribute('stroke-dasharray', C.toFixed(2));
+
+  for (let i = 0; i < 4; i++) pipsEl.appendChild(document.createElement('span'));
+  const pips = Array.prototype.slice.call(pipsEl.children);
+
+  /* ---------- State ---------- */
+  let mode      = 'focus';
+  let total     = MODES.focus.secs;
+  let remaining = total;
+  let running   = false;
+  let last      = 0;
+
+  /* ---------- Persistence ---------- */
+  function loadSessions() {
+    try {
+      const v = parseInt(localStorage.getItem('flow.sessions'), 10);
+      return Number.isFinite(v) && v >= 0 ? Math.min(v, 9999) : 0;
+    } catch (e) { return 0; }
+  }
+  function saveSessions() {
+    try { localStorage.setItem('flow.sessions', String(sessions)); } catch (e) {}
+  }
+
+  let sessions = loadSessions();
+
+  /* ---------- Helpers ---------- */
+  function fmt(s) {
+    s = Math.max(0, Math.ceil(s));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function renderPips() {
+    const n = sessions > 0 && sessions % 4 === 0 ? 4 : sessions % 4;
+    pips.forEach(function (p, i) { p.classList.toggle('on', i < n); });
+    pipsEl.setAttribute('aria-label',
+      sessions + (sessions === 1 ? ' session completed' : ' sessions completed'));
+  }
+
+  function syncToggle() {
+    toggleBtn.dataset.state = running ? 'running' : 'idle';
+    let label = 'Start';
+    if (running) label = 'Pause';
+    else if (remaining > 0 && remaining < total) label = 'Resume';
+    toggleLabel.textContent = label;
+    toggleBtn.setAttribute('aria-label', label + ' timer');
+  }
+
+  function render() {
+    const p = total > 0 ? Math.min(1, Math.max(0, 1 - remaining / total)) : 0;
+
+    prog.setAttribute('stroke-dashoffset', (C * p).toFixed(2));
+
+    const a = p * Math.PI * 2 - Math.PI / 2;
+    dot.setAttribute('cx', (150 + R * Math.cos(a)).toFixed(2));
+    dot.setAttribute('cy', (150 + R * Math.sin(a)).toFixed(2));
+
+    const t = fmt(remaining);
+    if (timeEl.textContent !== t) timeEl.textContent = t;
+
+    let st;
+    if (remaining <= 0) st = 'Complete';
+    else if (running) st = 'In progress';
+    else if (remaining < total) st = 'Paused';
+    else st = 'Ready';
+    if (statusEl.textContent !== st) statusEl.textContent = st;
+  }
+
+  /* ---------- Mode ---------- */
+  function setMode(next, start) {
+    mode = next;
+    total = MODES[next].secs;
+    remaining = total;
+    running = !!start;
+    card.dataset.mode = next;
+    seg.style.setProperty('--i', String(ORDER.indexOf(next)));
+    segBtns.forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.mode === next));
+    });
+    last = 0;
+    syncToggle();
+    render();
+  }
+
+  /* ---------- Completion ---------- */
+  function complete() {
+    running = false;
+    remaining = 0;
+    syncToggle();
+
+    card.classList.remove('done');
+    void card.offsetWidth;
+    card.classList.add('done');
+    window.setTimeout(function () { card.classList.remove('done'); }, 900);
+
+    if (mode === 'focus') {
+      sessions++;
+      saveSessions();
+      renderPips();
+    }
+
+    const next = mode === 'focus'
+      ? (sessions > 0 && sessions % 4 === 0 ? 'long' : 'short')
+      : 'focus';
+
+    window.setTimeout(function () {
+      if (!running) setMode(next, false);
+    }, 680);
+  }
+
+  /* ---------- Loop ---------- */
+  function frame(ts) {
+    if (!last) last = ts;
+    let dt = (ts - last) / 1000;
+    last = ts;
+    if (!(dt > 0)) dt = 0;
+    if (dt > 0.25) dt = 0.25;
+
+    if (running) {
+      remaining -= dt;
+      if (remaining <= 0) {
+        remaining = 0;
+        complete();
+      }
+    }
+    render();
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- Controls ---------- */
+  toggleBtn.addEventListener('click', function () {
+    if (!running && remaining <= 0) remaining = total;
+    running = !running;
+    last = 0;
+    syncToggle();
+    render();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    setMode(mode, false);
+  });
+
+  segBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.dataset.mode !== mode) setMode(b.dataset.mode, false);
+    });
+  });
+
+  window.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.code === 'Space') {
+      e.preventDefault();
+      toggleBtn.click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      e.preventDefault();
+      resetBtn.click();
+    } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+      segBtns[parseInt(e.key, 10) - 1].click();
+    }
+  });
+
+  /* ---------- Boot ---------- */
+  renderPips();
+  setMode('focus', false);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

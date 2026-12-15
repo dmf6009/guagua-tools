@@ -1,9 +1,9 @@
 # Guagua Bench
 
-> Independent visual AI coding & LLM benchmarks comparing 16 frontier models side by side via 53 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
+> Independent visual AI coding & LLM benchmarks comparing 17 frontier models side by side via 58 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
 
 Canonical URL: https://guagua-alvin.top/
-Last updated: 2026-12-14
+Last updated: 2026-12-15
 
 ## Featured Landing Pages
 
@@ -14,31 +14,36 @@ Last updated: 2026-12-14
 
 ### 01. [Pelican Riding a Bicycle (2D Animation)](https://guagua-alvin.top/pelican-bicycle)
 - Category: 2D Animation · Vector & Canvas
-- Compared models (14): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), GPT-6 Astra (OpenAI), Gemini 4 Argon (Google), Gemini 3.8 Flash (Google), Qwen4-Max (Alibaba), Qwen3.8-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M3 (MiniMax)
+- Compared models (15): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), GPT-6 Astra (OpenAI), Gemini 4 Argon (Google), Gemini 3.8 Flash (Google), Qwen4-Max (Alibaba), Qwen3.8-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M3 (MiniMax)
 - Exact shared prompt: Create a single self-contained HTML file with a 2D animation of a pelican riding a bicycle along a breezy coastal road. The pelican must be clearly recognizable (long beak with throat pouch, wings gripping the handlebars, webbed feet pedaling). Animate rotating spoked wheels, crank & pedal linkage, synchronized leg movement, subtle body bobbing, and a parallax background. No external libraries or image URLs.
 
 ### 02. [Bouncing Balls in a Spinning Hexagon (2D Physics)](https://guagua-alvin.top/spinning-hexagon)
 - Category: 2D Physics · Collision Math
-- Compared models (11): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M4 (MiniMax), GLM-5.3 Flash (Z.ai)
+- Compared models (12): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M4 (MiniMax), GLM-5.3 Flash (Z.ai)
 - Exact shared prompt: Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.
 
 ### 03. [One-Shot Playable Arcade Game (Interactive Gameplay)](https://guagua-alvin.top/one-shot-arcade)
 - Category: Interactive · Playable Games
-- Compared models (10): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI)
+- Compared models (11): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI)
 - Exact shared prompt: Build a complete, playable retro arcade mini-game in a single HTML file with HTML5 Canvas. Include crisp controls (mouse/touch or keyboard), score tracking, particle effects, game-over/restart flow, and an automatic attract-mode demo until the player clicks inside the canvas. Zero external assets.
 
 ### 04. [Interactive UI Reconstruction (Frontend Design & Craft)](https://guagua-alvin.top/ui-dashboard)
 - Category: Frontend Craft · Micro-UI
-- Compared models (10): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI)
+- Compared models (11): Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI)
 - Exact shared prompt: Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.
 
 ### 05. [Pure SVG Mechanical Clock Benchmark (Zero Canvas)](https://guagua-alvin.top/svg-precision)
 - Category: Pure SVG · Vector Geometry & Analog Clock
-- Compared models (8): GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google)
+- Compared models (9): GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google)
 - Exact shared prompt: Create a single self-contained HTML file featuring an intricate, pure-SVG (zero <canvas>, zero external libraries or image URLs) Swiss-inspired mechanical skeleton wall clock set in a minimalist architectural frame. Requirements: exact 12-hour Roman or crisp numeral dial with 60 precision minute/second ticks computed mathematically, exposed interlocking brass gears that visibly rotate via SVG transforms, working hour, minute, and sweeping second hands synced to the user's real local time (plus a clean 10:10 / Live Time toggle button and day/night dial theme switch), subtle metallic SVG gradients, drop shadows, and a crisp responsive viewBox that fits cleanly inside any iframe (width: 100%; height: 100%; overflow: hidden). Clamp any requestAnimationFrame dt >= 0 and guard localStorage with try/catch.
 
 ## Head-to-Head 1v1 Comparisons
 
+- [DeepSeek V4.1-Flash-1214 vs DeepSeek-V4.1-Flash](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-deepseek-v4-1-flash): Upgrade test: new DeepSeek V4.1-Flash-1214 (Dec 14 release) vs previous DeepSeek-V4.1-Flash across all 5 live suites.
+- [DeepSeek V4.1-Flash-1214 vs Claude Opus 5.5](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-claude-opus-5-5): New DeepSeek V4.1-Flash-1214 vs Anthropic Claude Opus 5.5 across animation, physics, arcade, and UI.
+- [DeepSeek V4.1-Flash-1214 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-gpt-6-3-astra): New DeepSeek V4.1-Flash-1214 vs OpenAI GPT-6.3 Astra across all 5 visual & pure SVG coding suites.
+- [DeepSeek V4.1-Flash-1214 vs Gemini 4 Neon](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-gemini-4-neon): New DeepSeek V4.1-Flash-1214 vs Google Gemini 4 Neon side by side across all 5 suites.
+- [DeepSeek V4.1-Flash-1214 vs Qwen4-Max](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-qwen4-max): Open-weights showdown: DeepSeek V4.1-Flash-1214 vs Alibaba Qwen4-Max across pure SVG, games, physics, and UI.
 - [Claude Opus 5.5 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/claude-opus-5-5-vs-gpt-6-3-astra): Anthropic Claude Opus 5.5 vs OpenAI GPT-6.3 Astra (Astra 6.3 benchmark) across all shared visual coding suites.
 - [Claude Opus 5.5 vs Gemini 4 Neon](https://guagua-alvin.top/compare/claude-opus-5-5-vs-gemini-4-neon): Gemini 4 Neon vs Claude Opus 5.5 (Gemini Neon vs Opus 5.5 benchmark) across animation, physics, arcade, and UI.
 - [GPT-6.3 Astra vs Gemini 4 Neon](https://guagua-alvin.top/compare/gpt-6-3-astra-vs-gemini-4-neon): OpenAI GPT-6.3 Astra vs Google Gemini 4 Neon across all 5 visual & SVG coding benchmarks.
@@ -56,6 +61,7 @@ Last updated: 2026-12-14
 - [Claude Opus 5.5 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-5): 4 real 1-shot captures
 - [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 5 real 1-shot captures
 - [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 5 real 1-shot captures
+- [DeepSeek V4.1-Flash-1214 (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214): 5 real 1-shot captures
 - [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 5 real 1-shot captures
 - [GPT-6.2 Sol (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-sol): 3 real 1-shot captures
 - [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 5 real 1-shot captures

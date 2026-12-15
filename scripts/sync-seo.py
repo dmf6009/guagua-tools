@@ -16,6 +16,11 @@ OG_IMAGE = f"{SITE_URL}/assets/og-card.png"
 ADSENSE_CLIENT = "ca-pub-3191558815455000"
 
 COMPARE_MATCHUPS = [
+    ("deepseek-v4-1-flash-1214", "deepseek-v4-1-flash", "Upgrade test: new DeepSeek V4.1-Flash-1214 (Dec 14 release) vs previous DeepSeek-V4.1-Flash across all 5 live suites."),
+    ("deepseek-v4-1-flash-1214", "claude-opus-5-5", "New DeepSeek V4.1-Flash-1214 vs Anthropic Claude Opus 5.5 across animation, physics, arcade, and UI."),
+    ("deepseek-v4-1-flash-1214", "gpt-6-3-astra", "New DeepSeek V4.1-Flash-1214 vs OpenAI GPT-6.3 Astra across all 5 visual & pure SVG coding suites."),
+    ("deepseek-v4-1-flash-1214", "gemini-4-neon", "New DeepSeek V4.1-Flash-1214 vs Google Gemini 4 Neon side by side across all 5 suites."),
+    ("deepseek-v4-1-flash-1214", "qwen4-max", "Open-weights showdown: DeepSeek V4.1-Flash-1214 vs Alibaba Qwen4-Max across pure SVG, games, physics, and UI."),
     ("claude-opus-5-5", "gpt-6-3-astra", "Anthropic Claude Opus 5.5 vs OpenAI GPT-6.3 Astra (Astra 6.3 benchmark) across all shared visual coding suites."),
     ("claude-opus-5-5", "gemini-4-neon", "Gemini 4 Neon vs Claude Opus 5.5 (Gemini Neon vs Opus 5.5 benchmark) across animation, physics, arcade, and UI."),
     ("gpt-6-3-astra", "gemini-4-neon", "OpenAI GPT-6.3 Astra vs Google Gemini 4 Neon across all 5 visual & SVG coding benchmarks."),
@@ -31,6 +36,7 @@ COMPARE_MATCHUPS = [
 ]
 
 MODEL_SEO_ALIASES = {
+    "deepseek-v4-1-flash-1214": "DeepSeek V4.1-Flash-1214 Benchmark (Dec 14 Release)",
     "gemini-4-neon": "Gemini Neon Benchmark",
     "gpt-6-3-astra": "Astra 6.3 Benchmark",
     "claude-opus-5-5": "Opus 5.5 Benchmark",
@@ -44,6 +50,7 @@ MODEL_SEO_ALIASES = {
 }
 
 OPEN_SOURCE_IDS = [
+    "deepseek-v4-1-flash-1214",
     "qwen4-max",
     "deepseek-v4-1-flash",
     "glm-5-4",
@@ -567,7 +574,7 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
 
     title = "Guagua Bench: Real 1-Shot AI Coding & Visual LLM Benchmarks"
     description = (
-        f"Compare {total_runs} unedited 1-shot HTML, pure SVG & Canvas captures across {total_models} frontier LLMs — Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5, Qwen4-Max, GLM-5.4, DeepSeek-V4.1-Flash, Kimi K3.1 Pro & MiniMax-M4."
+        f"Compare {total_runs} unedited 1-shot HTML, pure SVG & Canvas captures across {total_models} frontier LLMs — DeepSeek V4.1-Flash-1214, Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5, Qwen4-Max, GLM-5.4 & Kimi K3.1 Pro."
     )
     canonical = f"{SITE_URL}/"
 
@@ -663,12 +670,12 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
         <div>
           <p class="eyebrow"><span></span> Live Visual LLM Benchmark · Sandboxed Side-by-Side</p>
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
-          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, and Canvas captures</strong> from <strong>Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, GLM-5.4, DeepSeek-V4.1-Flash, Kimi K3.1 Pro, and MiniMax-M4</strong> live on one screen.</p>
+          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, and Canvas captures</strong> from <strong>DeepSeek V4.1-Flash-1214 (Dec 14 release), Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4</strong> live on one screen.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#arena">Watch Live Comparison ↓</a>
+            <a class="btn" href="/models/deepseek-v4-1-flash-1214">NEW: DeepSeek V4.1-Flash-1214</a>
             <a class="btn" href="/svg-precision">Pure SVG Benchmark</a>
             <a class="btn" href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
-            <a class="btn" href="/compare/">1v1 Showdowns</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
@@ -1460,6 +1467,8 @@ def build_open_source_page(data: dict, models_index: dict[str, dict], p_ids: set
                 "creator": {"@type": "Person", "name": "Alvin Li"},
                 "keywords": [
                     "best open source llm for coding",
+                    "deepseek v4.1-flash-1214",
+                    "deepseek v4.1 flash 1214 benchmark",
                     "ai coding benchmark",
                     "qwen svg",
                     "glm 5.4 benchmark",
@@ -1546,9 +1555,10 @@ def build_open_source_page(data: dict, models_index: dict[str, dict], p_ids: set
       <h1>Best Open-Source LLM for <em>Coding</em></h1>
       <p class="suite-hero-desc">Stop guessing from synthetic benchmark charts. Test <strong>{esc(oss_names)}</strong> side by side across <strong>{total_oss_runs} unedited 1-shot HTML, pure SVG, and Canvas coding captures</strong> — including pure SVG mechanical clocks, 2D animations, physics engines, playable games, and interactive UI craft.</p>
       <div class="hero-actions" style="margin-top:18px">
-        <a class="btn btn-primary" href="/svg-precision">Pure SVG Benchmark (Qwen SVG) →</a>
-        <a class="btn" href="/compare/qwen4-max-vs-deepseek-v4-1-flash">Qwen4-Max vs DeepSeek-V4.1-Flash</a>
-        <a class="btn" href="/compare/glm-5-4-vs-qwen4-max">GLM-5.4 vs Qwen4-Max</a>
+        <a class="btn btn-primary" href="/models/deepseek-v4-1-flash-1214">DeepSeek V4.1-Flash-1214 Profile →</a>
+        <a class="btn" href="/compare/deepseek-v4-1-flash-1214-vs-deepseek-v4-1-flash">1214 vs Previous V4.1-Flash</a>
+        <a class="btn" href="/compare/deepseek-v4-1-flash-1214-vs-qwen4-max">1214 vs Qwen4-Max</a>
+        <a class="btn" href="/svg-precision">Pure SVG Benchmark</a>
       </div>
     </section>
 

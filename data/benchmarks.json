@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Guagua Bench",
-    "updated": "2026-12-14"
+    "updated": "2026-12-15"
   },
   "providers": {
     "Anthropic": {
@@ -108,6 +108,20 @@
           "latencySec": null,
           "artifactTitle": "Mid-Century Geometric Pelican SVG",
           "note": "Direct 1-shot inline SVG animation with mid-century palette, fluttering neck scarf, and synchronized IK pedaling."
+        },
+        {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1-Flash-1214",
+          "provider": "DeepSeek",
+          "release": "Dec 14, 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-15",
+          "file": "/benchmarks/pelican-bicycle/deepseek-v4-1-flash-1214.html",
+          "codeLines": 488,
+          "latencySec": 24.6,
+          "artifactTitle": "Pelican Cyclist on a Coastal Road",
+          "note": "Unedited 1-shot HTML5 Canvas animation from the Dec 14 DeepSeek V4.1-Flash-1214 release via api.deepseek.com (488 lines, 24.6s)."
         },
         {
           "id": "gpt-6-2-astra",
@@ -345,6 +359,20 @@
           "note": "Direct 1-shot sub-stepped physics canvas with comet trails and expanding edge-impact ripples."
         },
         {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1-Flash-1214",
+          "provider": "DeepSeek",
+          "release": "Dec 14, 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-15",
+          "file": "/benchmarks/spinning-hexagon/deepseek-v4-1-flash-1214.html",
+          "codeLines": 386,
+          "latencySec": 87.8,
+          "artifactTitle": "Balls in a Rotating Hexagon",
+          "note": "Unedited 1-shot HTML5 Canvas physics capture from the Dec 14 DeepSeek V4.1-Flash-1214 release (386 lines, 87.8s)."
+        },
+        {
           "id": "gpt-6-2-astra",
           "name": "GPT-6.2 Astra",
           "provider": "OpenAI",
@@ -538,6 +566,20 @@
           "note": "Direct 1-shot radial survival arcade with one-click orbit reversal and auto-dodge attract mode."
         },
         {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1-Flash-1214",
+          "provider": "DeepSeek",
+          "release": "Dec 14, 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-15",
+          "file": "/benchmarks/one-shot-arcade/deepseek-v4-1-flash-1214.html",
+          "codeLines": 722,
+          "latencySec": 71.3,
+          "artifactTitle": "STARFALL — Neon Arcade",
+          "note": "Unedited 1-shot 722-line HTML5 Canvas arcade game from the Dec 14 DeepSeek V4.1-Flash-1214 release titled \"STARFALL — Neon Arcade\"."
+        },
+        {
           "id": "gpt-6-2-astra",
           "name": "GPT-6.2 Astra",
           "provider": "OpenAI",
@@ -717,6 +759,20 @@
           "note": "Direct 1-shot zero-framework mastering EQ console with live 24-band spectrum meter, presets, and bypass toggle."
         },
         {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1-Flash-1214",
+          "provider": "DeepSeek",
+          "release": "Dec 14, 2026",
+          "tech": "Vanilla HTML/CSS/JS",
+          "status": "captured",
+          "capturedAt": "2026-12-15",
+          "file": "/benchmarks/ui-dashboard/deepseek-v4-1-flash-1214.html",
+          "codeLines": 524,
+          "latencySec": 96.9,
+          "artifactTitle": "Focus Timer",
+          "note": "Unedited 1-shot 524-line zero-framework Focus Timer widget from the Dec 14 DeepSeek V4.1-Flash-1214 release."
+        },
+        {
           "id": "gpt-6-2-astra",
           "name": "GPT-6.2 Astra",
           "provider": "OpenAI",
@@ -880,6 +936,20 @@
           "latencySec": null,
           "artifactTitle": "Calibre Neon-04 Skeleton Clock",
           "note": "Direct 1-shot pure-SVG skeleton wall clock with 4 interlocking brass/steel/copper gears, ruby bridges, and Day/Night toggle."
+        },
+        {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1-Flash-1214",
+          "provider": "DeepSeek",
+          "release": "Dec 14, 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-15",
+          "file": "/benchmarks/svg-precision/deepseek-v4-1-flash-1214.html",
+          "codeLines": 311,
+          "latencySec": 21.0,
+          "artifactTitle": "Swiss Skeleton Wall Clock",
+          "note": "Unedited 1-shot pure-SVG mechanical skeleton clock from the Dec 14 DeepSeek V4.1-Flash-1214 release (311 lines, 21.0s)."
         },
         {
           "id": "qwen4-max",
