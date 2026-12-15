@@ -118,10 +118,10 @@
           "status": "captured",
           "capturedAt": "2026-12-15",
           "file": "/benchmarks/pelican-bicycle/deepseek-v4-1-flash-1214.html",
-          "codeLines": 488,
-          "latencySec": 24.6,
-          "artifactTitle": "Pelican Cyclist on a Coastal Road",
-          "note": "Unedited 1-shot HTML5 Canvas animation from the Dec 14 DeepSeek V4.1-Flash-1214 release via api.deepseek.com (488 lines, 24.6s)."
+          "codeLines": 921,
+          "latencySec": 151.4,
+          "artifactTitle": "Pelican on a Bicycle — Coastal Road",
+          "note": "Unedited 1-shot HTML5 Canvas animation from DeepSeek V4.1-Flash-1214 with full reasoning enabled (921 lines, 151.4s)."
         },
         {
           "id": "gpt-6-2-astra",
