@@ -46,6 +46,11 @@ python3 scripts/sync-seo.py
 
 5. Optional: To support the parent toolbar's **Pause All / Resume All** buttons inside a custom capture, listen for `window.addEventListener("message", e => ...)` with `e.data.type === "guagua:pause"` and `"guagua:play"`. (**Replay All** and per-card **Restart** work automatically on any raw HTML file!)
 6. Commit and push to `main` — Cloudflare Pages deploys automatically.
+7. Push updated URLs immediately to Bing / Yandex / IndexNow search engines:
+
+```bash
+python3 scripts/push-indexnow.py
+```
 
 ## Guagua AI Arcade (`games.guagua-alvin.top`)
 
