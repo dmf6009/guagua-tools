@@ -1,52 +1,46 @@
-# Guagua Bench
+# Guagua Bench — Live 1-Shot Visual AI Coding Benchmarks
 
-Side-by-side visual AI model benchmarks for `guagua-alvin.top`.
+Side-by-side visual AI model evaluations for **<https://guagua-alvin.top>** and **<https://games.guagua-alvin.top>**.
 
-- **Production:** <https://guagua-alvin.top>
+- **Production Bench:** <https://guagua-alvin.top/> (5 suites · 58 real unedited 1-shot captures · 17 frontier models)
+- **NEW — DeepSeek V4.1-Flash-1214 (Dec 14 Release):**
+  - [DeepSeek V4.1-Flash-1214 Benchmark Profile (5/5 Suites)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214)
+  - [DeepSeek V4.1-Flash-1214 vs Previous V4.1-Flash (1v1 Upgrade Test)](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-deepseek-v4-1-flash)
+  - [DeepSeek V4.1-Flash-1214 vs Claude Opus 5.5](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-claude-opus-5-5)
+  - [DeepSeek V4.1-Flash-1214 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-gpt-6-3-astra)
+  - [DeepSeek V4.1-Flash-1214 vs Gemini 4 Neon](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-gemini-4-neon)
+  - [DeepSeek V4.1-Flash-1214 vs Qwen4-Max](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-qwen4-max)
+- **Featured Guides & Showdowns:**
+  - [Best Open-Source LLM for Coding Benchmark](https://guagua-alvin.top/best-open-source-coding-llm)
+  - [Pure SVG Precision & Qwen SVG Mechanical Clock Benchmark](https://guagua-alvin.top/svg-precision)
+  - [Guagua AI Arcade (Playable AI-Built Mini-Games)](https://games.guagua-alvin.top/)
 - **Cloudflare Pages project:** `guagua-tools` (production branch `main`, build output `.`)
-- **Games subdomain:** <https://games.guagua-alvin.top> (served from `/games/` via `ops/worker-proxy.js`)
 
 The site is pure static HTML, CSS, and vanilla JavaScript. Every model output lives as an isolated single-file HTML document rendered inside a restricted `<iframe sandbox="allow-scripts">`.
 
 ## Benchmark Suites
 
-| Suite | Route | Directory |
+| Suite | Live URL | Directory |
 |---|---|---|
-| Pelican Riding a Bicycle (2D Animation) | `/pelican-bicycle` | `benchmarks/pelican-bicycle/` |
-| Bouncing Balls in a Spinning Hexagon (2D Physics) | `/spinning-hexagon` | `benchmarks/spinning-hexagon/` |
-| One-Shot Playable Arcade Games | `/one-shot-arcade` | `benchmarks/one-shot-arcade/` |
-| Interactive UI Craft | `/ui-dashboard` | `benchmarks/ui-dashboard/` |
+| 01 · Pelican Riding a Bicycle (2D Animation) | <https://guagua-alvin.top/pelican-bicycle> | `benchmarks/pelican-bicycle/` |
+| 02 · Bouncing Balls in a Spinning Hexagon (2D Physics) | <https://guagua-alvin.top/spinning-hexagon> | `benchmarks/spinning-hexagon/` |
+| 03 · One-Shot Playable Arcade Games | <https://guagua-alvin.top/one-shot-arcade> | `benchmarks/one-shot-arcade/` |
+| 04 · Interactive UI Craft (Zero-Framework) | <https://guagua-alvin.top/ui-dashboard> | `benchmarks/ui-dashboard/` |
+| 05 · Pure SVG Precision Mechanical Clock (Zero Canvas) | <https://guagua-alvin.top/svg-precision> | `benchmarks/svg-precision/` |
 
-## How to Add a Real Model Output (30 Seconds)
+## How to Add a Real Model Output
 
-1. Run the exact prompt shown in `data/benchmarks.json` against your target LLM.
-2. Save the model's single-file HTML output directly into `benchmarks/<suite-id>/<model-id>.html` (for example, `benchmarks/pelican-bicycle/claude-opus-5-5.html`).
-3. Add or update the entry in `data/benchmarks.json` and set `"status": "captured"` so the card displays the **1-Shot Capture** badge:
-
-```json
-{
-  "id": "claude-opus-5-5",
-  "name": "Claude Opus 5.5",
-  "provider": "Anthropic",
-  "release": "2026",
-  "tech": "SVG + JS",
-  "status": "captured",
-  "file": "/benchmarks/pelican-bicycle/claude-opus-5-5.html",
-  "codeLines": 195,
-  "note": "First-try capture at default temperature.",
-  "scores": { "anatomy": 9.5, "kinematics": 9.3, "craft": 9.6, "adherence": 9.7 }
-}
-```
-
-4. Run the zero-dependency SEO sync script to refresh pre-rendered comparison tables, JSON-LD structured data, `sitemap.xml`, and `llms.txt`:
+1. Run the exact frozen prompt from `data/benchmarks.json` against your target LLM.
+2. Save the model's single-file HTML output directly into `benchmarks/<suite-id>/<model-id>.html`.
+3. Register the run in `data/benchmarks.json` with `"status": "captured"` and objective telemetry (`codeLines`, `latencySec`, `tech`, `artifactTitle`).
+4. Sync all pre-rendered HTML pages, model portfolios, 1v1 comparisons, `sitemap.xml`, and `llms.txt`:
 
 ```bash
 python3 scripts/sync-seo.py
 ```
 
-5. Optional: To support the parent toolbar's **Pause All / Resume All** buttons inside a custom capture, listen for `window.addEventListener("message", e => ...)` with `e.data.type === "guagua:pause"` and `"guagua:play"`. (**Replay All** and per-card **Restart** work automatically on any raw HTML file!)
-6. Commit and push to `main` — Cloudflare Pages deploys automatically.
-7. Push updated URLs immediately to Bing / Yandex / IndexNow search engines:
+5. Commit and push to `main` — Cloudflare Pages deploys automatically.
+6. Push updated URLs immediately via IndexNow (Bing, Yandex, Naver, Seznam, Yep):
 
 ```bash
 python3 scripts/push-indexnow.py
@@ -54,8 +48,7 @@ python3 scripts/push-indexnow.py
 
 ## Guagua AI Arcade (`games.guagua-alvin.top`)
 
-The `/games/` directory powers **Guagua AI Arcade** (<https://games.guagua-alvin.top/>), served via `ops/worker-proxy.js`. Every game is a playable, single-file HTML5 Canvas mini-game built 1-shot by frontier AI models from the exact same prompt (starting with **Pixel Brick Breaker**).
+The `/games/` directory powers **Guagua AI Arcade** (<https://games.guagua-alvin.top/>), served via `ops/worker-proxy.js`:
 
-- Game catalog & metadata: `games/data/games.json`
-- Sandboxed single-file model builds: `games/builds/<game-id>/<model-id>.html`
-- Deploy worker updates (if `ops/worker-proxy.js` changes): `cd ops && npx wrangler deploy`
+- **Game 01 · Pixel Brick Breaker**: 4 real 1-shot builds from the exact same prompt — **Gemini 4 Neon**, **GPT-6.3 Astra**, **Qwen4-Max**, and **DeepSeek V4.1-Flash-1214** (with Arcade Cabinet switcher, Side-by-Side mode, Blind Play, and View Source).
+- **Game 02 · Pixel Ore Spirits**: Falling-sand swarm digger built by **Claude Opus 5.5** (<https://games.guagua-alvin.top/?game=pixel-ore-spirits>).
