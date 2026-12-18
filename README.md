@@ -2,9 +2,11 @@
 
 Side-by-side visual AI model evaluations for **<https://guagua-alvin.top>** and **<https://games.guagua-alvin.top>**.
 
-- **Production Bench:** <https://guagua-alvin.top/> (5 suites · 58 real unedited 1-shot captures · 17 frontier models)
-- **NEW — DeepSeek V4.1-Flash-1214 (Dec 14 Release):**
-  - [DeepSeek V4.1-Flash-1214 Benchmark Profile (5/5 Suites)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214)
+- **Production Bench:** <https://guagua-alvin.top/> (6 suites · 65 real unedited 1-shot captures · 17 frontier models)
+- **NEW — Suite 06: Christmas Night Red Supercar (3D & Native WebGL):**
+  - [Red Supercar Driving Home on Christmas Night (7 Frontier Models Live)](https://guagua-alvin.top/christmas-supercar)
+- **DeepSeek V4.1-Flash-1214 (Dec 14 Release):**
+  - [DeepSeek V4.1-Flash-1214 Benchmark Profile (6/6 Suites)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214)
   - [DeepSeek V4.1-Flash-1214 vs Previous V4.1-Flash (1v1 Upgrade Test)](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-deepseek-v4-1-flash)
   - [DeepSeek V4.1-Flash-1214 vs Claude Opus 5.5](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-claude-opus-5-5)
   - [DeepSeek V4.1-Flash-1214 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-gpt-6-3-astra)
@@ -27,6 +29,7 @@ The site is pure static HTML, CSS, and vanilla JavaScript. Every model output li
 | 03 · One-Shot Playable Arcade Games | <https://guagua-alvin.top/one-shot-arcade> | `benchmarks/one-shot-arcade/` |
 | 04 · Interactive UI Craft (Zero-Framework) | <https://guagua-alvin.top/ui-dashboard> | `benchmarks/ui-dashboard/` |
 | 05 · Pure SVG Precision Mechanical Clock (Zero Canvas) | <https://guagua-alvin.top/svg-precision> | `benchmarks/svg-precision/` |
+| 06 · Red Supercar on Christmas Night (3D & Native WebGL) | <https://guagua-alvin.top/christmas-supercar> | `benchmarks/christmas-supercar/` |
 
 ## How to Add a Real Model Output
 
