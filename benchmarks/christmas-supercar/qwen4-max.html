@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Christmas Night Drive</title>
+<style>
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#02040a;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:white}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#hud{position:absolute;left:12px;bottom:12px;z-index:5;padding:9px 11px;border:1px solid rgba(160,205,255,.22);border-radius:12px;background:rgba(3,8,18,.45);backdrop-filter:blur(7px);box-shadow:0 8px 28px rgba(0,0,0,.35);font-size:12px;line-height:1.35;user-select:none}
+#speed{font-weight:700;font-size:18px;letter-spacing:.04em;color:#fff;text-shadow:0 0 12px rgba(130,190,255,.8)}
+button{margin-top:6px;margin-right:5px;border:1px solid rgba(180,220,255,.28);border-radius:999px;background:rgba(255,255,255,.08);color:#eaf6ff;font:inherit;font-size:11px;padding:4px 8px;cursor:pointer}
+button:hover{background:rgba(255,255,255,.16)}
+#vignette{pointer-events:none;position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 50% 55%,transparent 35%,rgba(0,0,0,.18) 68%,rgba(0,0,0,.58) 100%),linear-gradient(to bottom,rgba(0,0,0,.2),transparent 24%,transparent 72%,rgba(0,0,0,.28))}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="vignette"></div>
+<div id="hud">
+  <div><span id="speed">168</span> km/h</div>
+  <button id="camBtn">Camera: Chase</button><button id="snowBtn">Snow: On</button>
+</div>
+<script>
+"use strict";
+(function(){
+const canvas=document.getElementById("gl");
+const gl=canvas.getContext("webgl",{antialias:true,alpha:false,depth:true,powerPreference:"high-performance"});
+if(!gl){document.body.innerHTML="<div style='padding:24px'>WebGL is required for this scene.</div>";return;}
+
+let snowOn=true,camMode=0,lastT=0,time=0,distance=0,speedKmh=168;
+try{
+  const s=localStorage.getItem("xmasDriveSnow"); if(s!==null) snowOn=s==="1";
+  const c=localStorage.getItem("xmasDriveCam"); if(c!==null) camMode=(+c||0)%3;
+}catch(e){}
+function savePref(k,v){try{localStorage.setItem(k,String(v));}catch(e){}}
+
+const VS=`
+attribute vec3 aPos;
+attribute vec3 aNormal;
+attribute vec3 aColor;
+uniform mat4 uModel,uViewProj;
+varying vec3 vWorld,vNormal,vColor;
+void main(){
+  vec4 w=uModel*vec4(aPos,1.0);
+  vWorld=w.xyz;
+  vNormal=normalize(mat3(uModel)*aNormal);
+  vColor=aColor;
+  gl_Position=uViewProj*w;
+}`;
+const FS=`
+precision mediump float;
+varying vec3 vWorld,vNormal,vColor;
+uniform vec3 uCam,uLightDir,uEmissive,uFogColor,uCarPos;
+uniform float uAlpha,uShiny,uGlow,uWet,uTime;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){
+  vec3 N=normalize(vNormal);
+  vec3 V=normalize(uCam-vWorld);
+  vec3 L=normalize(-uLightDir);
+  float diff=max(dot(N,L),0.0);
+  float spec=pow(max(dot(reflect(-L,N),V),0.0),mix(18.0,100.0,uShiny))*uShiny;
+  vec3 base=vColor;
+  if(uWet>0.5){
+    float grain=hash(floor(vWorld.xz*vec2(9.0,3.0)));
+    float streak=smoothstep(.92,1.0,fract(vWorld.z*.17+sin(vWorld.x*4.0)*.03));
+    float lane=exp(-pow((abs(vWorld.x)-1.7)/.10,2.0));
+    float redTrail=exp(-pow((abs(vWorld.x-uCarPos.x)-.72)/.24,2.0))*exp(-max(vWorld.z-uCarPos.z,0.0)*.08)*step(uCarPos.z,vWorld.z);
+    float headPool=exp(-length(vec2(vWorld.x-uCarPos.x,(vWorld.z-uCarPos.z-18.0)*.055))*1.7);
+    base*=.72+.35*grain;
+    base+=vec3(.025,.045,.075)*streak;
+    base+=vec3(.35,.42,.48)*lane*(.12+.18*grain);
+    base+=vec3(1.0,.015,.01)*redTrail*.55;
+    base+=vec3(.65,.78,1.0)*headPool*.16;
+    spec+=.12*grain;
+  }
+  vec3 col=base*(vec3(.13,.16,.24)+diff*vec3(.38,.45,.58))+spec*vec3(.75,.88,1.0);
+  col+=uEmissive*(1.0+uGlow*(.65+.35*sin(uTime*3.0+vWorld.x*.7+vWorld.z*.11)));
+  float fog=smoothstep(70.0,360.0,length(vWorld-uCam));
+  col=mix(col,uFogColor,fog*.86);
+  gl_FragColor=vec4(col,uAlpha);
+}`;
+const BVS=`
+attribute vec3 aPos;
+attribute vec4 aColor;
+uniform mat4 uModel,uViewProj;
+varying vec4 vColor;
+varying vec3 vWorld;
+void main(){vec4 w=uModel*vec4(aPos,1.0);vWorld=w.xyz;vColor=aColor;gl_Position=uViewProj*w;}`;
+const BFS=`
+precision mediump float;
+varying vec4 vColor;
+varying vec3 vWorld;
+uniform vec3 uCam,uFogColor;
+void main(){
+  float f=smoothstep(100.0,360.0,length(vWorld-uCam));
+  vec3 c=mix(vColor.rgb,uFogColor,f*.55);
+  gl_FragColor=vec4(c,vColor.a*(1.0-f*.55));
+}`;
+const PVS=`
+attribute vec3 aPos;
+attribute float aSize;
+attribute vec4 aColor;
+uniform mat4 uViewProj;
+uniform float uPixelRatio;
+varying vec4 vColor;
+void main(){
+  vec4 p=uViewProj*vec4(aPos,1.0);
+  gl_Position=p;
+  gl_PointSize=clamp(aSize*uPixelRatio*(135.0/max(1.0,p.w)),1.0,16.0);
+  vColor=aColor;
+}`;
+const PFS=`
+precision mediump float;
+varying vec4 vColor;
+void main(){
+  vec2 q=gl_PointCoord-.5;
+  float d=length(q);
+  float a=smoothstep(.5,.05,d)*vColor.a;
+  gl_FragColor=vec4(vColor.rgb,a);
+}`;
+
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+function program(vs,fs){const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,vs));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));return p;}
+const prog=program(VS,FS),bprog=program(BVS,BFS),pprog=program(PVS,PFS);
+function locs(p,names){const o={};names.forEach(n=>o[n]=n[0]==="a"?gl.getAttribLocation(p,n):gl.getUniformLocation(p,n));return o;}
+const L=locs(prog,["aPos","aNormal","aColor","uModel","uViewProj","uCam","uLightDir","uEmissive","uFogColor","uCarPos","uAlpha","uShiny","uGlow","uWet","uTime"]);
+const BL=locs(bprog,["aPos","aColor","uModel","uViewProj","uCam","uFogColor"]);
+const PL=locs(pprog,["aPos","aSize","aColor","uViewProj","uPixelRatio"]);
+
+function createMesh(data){
+  const m={count:data.length/9,buf:gl.createBuffer()};
+  gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);return m;
+}
+function pushTri(a,p1,p2,p3,n,c){for(const p of [p1,p2,p3])a.push(p[0],p[1],p[2],n[0],n[1],n[2],c[0],c[1],c[2]);}
+function norm(a,b,c){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=c[0]-a[0],vy=c[1]-a[1],vz=c[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l];}
+function quad(a,p1,p2,p3,p4,c){const n=norm(p1,p2,p3);pushTri(a,p1,p2,p3,n,c);pushTri(a,p1,p3,p4,n,c);}
+function boxMesh(w,h,d,c){const x=w/2,y=h/2,z=d/2,a=[];quad(a,[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z],c);quad(a,[x,-y,-z],[-x,-y,-z],[-x,y,-z],[x,y,-z],c);quad(a,[x,-y,z],[x,-y,-z],[x,y,-z],[x,y,z],c);quad(a,[-x,-y,-z],[-x,-y,z],[-x,y,z],[-x,y,-z],c);quad(a,[-x,y,z],[x,y,z],[x,y,-z],[-x,y,-z],c);quad(a,[-x,-y,-z],[x,-y,-z],[x,-y,z],[-x,-y,z],c);return createMesh(a);}
+function frustumMesh(bw,bd,tw,td,y0,y1,c){const a=[],bx=bw/2,bz=bd/2,tx=tw/2,tz=td/2;let b=[[-bx,y0,-bz],[bx,y0,-bz],[bx,y0,bz],[-bx,y0,bz]],t=[[-tx,y1,-tz],[tx,y1,-tz],[tx,y1,tz],[-tx,y1,tz]];quad(a,b[0],b[1],t[1],t[0],c);quad(a,b[1],b[2],t[2],t[1],c);quad(a,b[2],b[3],t[3],t[2],c);quad(a,b[3],b[0],t[0],t[3],c);quad(a,t[0],t[1],t[2],t[3],c);return createMesh(a);}
+function coneMesh(r,h,seg,c){const a=[];for(let i=0;i<seg;i++){const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2,p0=[Math.cos(a0)*r,0,Math.sin(a0)*r],p1=[Math.cos(a1)*r,0,Math.sin(a1)*r],tip=[0,h,0],n=norm(p0,p1,tip);pushTri(a,p0,p1,tip,n,c);}} 
+function cone(r,h,seg,c){const a=[];for(let i=0;i<seg;i++){const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2,p0=[Math.cos(a0)*r,0,Math.sin(a0)*r],p1=[Math.cos(a1)*r,0,Math.sin(a1)*r],tip=[0,h,0],n=norm(p0,p1,tip);pushTri(a,p0,p1,tip,n,c);}return createMesh(a);}
+function cylMesh(r,h,seg,c){const a=[];for(let i=0;i<seg;i++){const a0=i/seg*Math.PI*2,a1=(i+1)/seg*Math.PI*2,x0=Math.cos(a0)*r,z0=Math.sin(a0)*r,x1=Math.cos(a1)*r,z1=Math.sin(a1)*r;quad(a,[x0,0,z0],[x1,0,z1],[x1,h,z1],[x0,h,z0],c);pushTri(a,[0,h,0],[x0,h,z0],[x1,h,z1],[0,1,0],c);pushTri(a,[0,0,0],[x1,0,z1],[x0,0,z0],[0,-1,0],c);}return createMesh(a);}
+function sphereMesh(r,lat,lon,c){const a=[];for(let y=0;y<lat;y++){const v0=y/lat*Math.PI-Math.PI/2,v1=(y+1)/lat*Math.PI-Math.PI/2;for(let x=0;x<lon;x++){const u0=x/lon*Math.PI*2,u1=(x+1)/lon*Math.PI*2;function p(u,v){return[Math.cos(v)*Math.cos(u)*r,Math.sin(v)*r,Math.cos(v)*Math.sin(u)*r];}const p1=p(u0,v0),p2=p(u1,v0),p3=p(u1,v1),p4=p(u0,v1);pushTri(a,p1,p2,p3,norm(p1,p2,p3),c);pushTri(a,p1,p3,p4,norm(p1,p3,p4),c);}}return createMesh(a);}
+function torusZMesh(R,r,seg,tube,c){const a=[];function p(u,v){return[(R+r*Math.cos(v))*Math.cos(u),(R+r*Math.cos(v))*Math.sin(u),r*Math.sin(v)];}for(let i=0;i<seg;i++)for(let j=0;j<tube;j++){const u0=i/seg*Math.PI*2,u1=(i+1)/seg*Math.PI*2,v0=j/tube*Math.PI*2,v1=(j+1)/tube*Math.PI*2,p1=p(u0,v0),p2=p(u1,v0),p3=p(u1,v1),p4=p(u0,v1);pushTri(a,p1,p2,p3,norm(p1,p2,p3),c);pushTri(a,p1,p3,p4,norm(p1,p3,p4),c);}return createMesh(a);}
+
+const M={
+ road:boxMesh(8.8,.08,520,[.025,.033,.05]),
+ shoulder:boxMesh(2.6,.10,520,[.72,.79,.86]),
+ snowfield:boxMesh(260,.08,520,[.55,.64,.74]),
+ line:boxMesh(.10,.025,4.2,[.75,.82,.86]),
+ edgeLine:boxMesh(.08,.025,520,[.45,.52,.58]),
+ trunk:cylMesh(.13,1.2,7,[.18,.105,.055]),
+ pine1:cone(1.25,2.1,9,[.025,.16,.095]),
+ pine2:cone(1.0,1.8,9,[.035,.20,.12]),
+ pine3:cone(.72,1.55,9,[.04,.24,.14]),
+ snowCone1:cone(1.12,.48,9,[.82,.88,.92]),
+ snowCone2:cone(.88,.42,9,[.86,.91,.95]),
+ snowCone3:cone(.60,.36,9,[.90,.94,.97]),
+ pole:cylMesh(.055,4.2,8,[.07,.075,.08]),
+ arm:boxMesh(1.2,.06,.06,[.07,.075,.08]),
+ lamp:sphereMesh(.18,6,10,[1,.62,.22]),
+ building:boxMesh(1,1,1,[.055,.065,.095]),
+ window:boxMesh(.16,.12,.03,[1,.62,.22]),
+ carBody:frustumMesh(2.18,4.35,1.75,3.55,.32,.78,[.82,.018,.025]),
+ hood:frustumMesh(1.72,1.65,1.45,1.25,.70,.86,[.95,.02,.025]),
+ cabin:frustumMesh(1.48,1.65,1.08,1.05,.78,1.28,[.035,.055,.085]),
+ rearGlass:boxMesh(1.25,.04,.72,[.025,.04,.065]),
+ spoiler:boxMesh(2.05,.08,.28,[.55,.01,.015]),
+ bumper:boxMesh(2.05,.18,.16,[.35,.006,.01]),
+ tail:boxMesh(.62,.105,.055,[1,.015,.01]),
+ head:boxMesh(.45,.08,.055,[.8,.92,1]),
+ tire:torusZMesh(.31,.105,16,7,[.006,.007,.009]),
+ rim:cylMesh(.19,.07,14,[.42,.46,.50]),
+ exhaust:cylMesh(.075,.18,10,[.05,.052,.055])
+};
+
+function ident(){return new Float32Array([1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]);}
+function mul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o;}
+function T(x,y,z){const m=ident();m[12]=x;m[13]=y;m[14]=z;return m;}
+function S(x,y,z){const m=ident();m[0]=x;m[5]=y;m[10]=z;return m;}
+function RX(a){const m=ident(),c=Math.cos(a),s=Math.sin(a);m[5]=c;m[6]=s;m[9]=-s;m[10]=c;return m;}
+function RY(a){const m=ident(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[2]=-s;m[8]=s;m[10]=c;return m;}
+function RZ(a){const m=ident(),c=Math.cos(a),s=Math.sin(a);m[0]=c;m[1]=s;m[4]=-s;m[5]=c;return m;}
+function compose(x,y,z,rx,ry,rz,sx,sy,sz){return mul(T(x,y,z),mul(RY(ry),mul(RX(rx),mul(RZ(rz),S(sx||1,sy||1,sz||1)))));}
+function perspective(fovy,asp,n,f){const t=1/Math.tan(fovy/2),m=new Float32Array(16);m[0]=t/asp;m[5]=t;m[10]=(f+n)/(n-f);m[11]=-1;m[14]=2*f*n/(n-f);return m;}
+function lookAt(e,c,u){let zx=e[0]-c[0],zy=e[1]-c[1],zz=e[2]-c[2],zl=Math.hypot(zx,zy,zz)||1;zx/=zl;zy/=zl;zz/=zl;let xx=u[1]*zz-u[2]*zy,xy=u[2]*zx-u[0]*zz,xz=u[0]*zy-u[1]*zx,xl=Math.hypot(xx,xy,xz)||1;xx/=xl;xy/=xl;xz/=xl;const yx=zy*xz-zz*xy,yy=zz*xx-zx*xz,yz=zx*xy-zy*xx;return new Float32Array([xx,yx,zx,0,xy,yy,zy,0,xz,yz,zz,0,-(xx*e[0]+xy*e[1]+xz*e[2]),-(yx*e[0]+yy*e[1]+yz*e[2]),-(zx*e[0]+zy*e[1]+zz*e[2]),1]);}
+
+function bindMesh(m){
+ gl.bindBuffer(gl.ARRAY_BUFFER,m.buf);
+ gl.enableVertexAttribArray(L.aPos);gl.vertexAttribPointer(L.aPos,3,gl.FLOAT,false,36,0);
+ gl.enableVertexAttribArray(L.aNormal);gl.vertexAttribPointer(L.aNormal,3,gl.FLOAT,false,36,12);
+ gl.enableVertexAttribArray(L.aColor);gl.vertexAttribPointer(L.aColor,3,gl.FLOAT,false,36,24);
+}
+function draw(mesh,model,opt){
+ opt=opt||{};bindMesh(mesh);
+ gl.uniformMatrix4fv(L.uModel,false,model);
+ gl.uniform3fv(L.uEmissive,opt.em||[0,0,0]);
+ gl.uniform1f(L.uAlpha,opt.alpha==null?1:opt.alpha);
+ gl.uniform1f(L.uShiny,opt.shiny||0);
+ gl.uniform1f(L.uGlow,opt.glow||0);
+ gl.uniform1f(L.uWet,opt.wet||0);
+ gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+}
+
+function blendCreate(arr){const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(arr),gl.STATIC_DRAW);return{buf:b,count:arr.length/7};}
+function addQuadB(a,p1,p2,p3,p4,c1,c2,c3,c4){for(const pc of [[p1,c1],[p2,c2],[p3,c3],[p1,c1],[p3,c3],[p4,c4]])a.push(pc[0][0],pc[0][1],pc[0][2],pc[1][0],pc[1][1],pc[1][2],pc[1][3]);}
+function beamMesh(){const a=[],cx=.62,cy=.62,z0=2.1,z1=48,w0=.13,w1=4.0,h1=2.2;
+ const topL=[cx-w0,cy,z0],topR=[cx+w0,cy,z0],farTL=[cx-w1,h1,z1],farTR=[cx+w1,h1,z1],farBL=[cx-w1,.03,z1],farBR=[cx+w1,.03,z1];
+ addQuadB(a,topL,topR,farTR,farTL,[.75,.88,1,.18],[.75,.88,1,.18],[.55,.72,1,0],[.55,.72,1,0]);
+ addQuadB(a,topR,topL,farBL,farBR,[.75,.88,1,.13],[.75,.88,1,.13],[.55,.72,1,0],[.55,.72,1,0]);
+ addQuadB(a,topL,farTL,farBL,topL,[.7,.85,1,.09],[.55,.72,1,0],[.55,.72,1,0],[.7,.85,1,.09]);
+ addQuadB(a,topR,topR,farBR,farTR,[.7,.85,1,.09],[.7,.85,1,.09],[.55,.72,1,0],[.55,.72,1,0]);
+ return blendCreate(a);
+}
+const beams=[beamMesh(),beamMesh()];
+function glowQuadMesh(){const a=[];addQuadB(a,[-.5,-.5,0],[.5,-.5,0],[.5,.5,0],[-.5,.5,0],[1,1,1,0],[1,1,1,0],[1,1,1,0],[1,1,1,0]);return blendCreate(a);}
+const glowQ=glowQuadMesh();
+function drawBlend(mesh,model){
+ gl.bindBuffer(gl.ARRAY_BUFFER,mesh.buf);
+ gl.enableVertexAttribArray(BL.aPos);gl.vertexAttribPointer(BL.aPos,3,gl.FLOAT,false,28,0);
+ gl.enableVertexAttribArray(BL.aColor);gl.vertexAttribPointer(BL.aColor,4,gl.FLOAT,false,28,12);
+ gl.uniformMatrix4fv(BL.uModel,false,model);gl.drawArrays(gl.TRIANGLES,0,mesh.count);
+}
+
+const rnd=(()=>{let s=1234567;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};})();
+const trees=[],lamps=[],buildings=[],stars=[];
+for(let i=0;i<130;i++){const side=rnd()<.5?-1:1;trees.push({x:side*(7+rnd()*35),z:rnd()*360,s:.7+rnd()*1.3,r:rnd()*6.28});}
+for(let i=0;i<36;i++){lamps.push({side:i%2?-1:1,z:i*11+rnd()*3});}
+for(let i=0;i<70;i++){buildings.push({x:(rnd()-.5)*150,z:250+rnd()*80,w:2+rnd()*7,h:3+rnd()*22,d:2+rnd()*7,warm:rnd()});}
+for(let i=0;i<260;i++)stars.push([(rnd()-.5)*420,28+rnd()*130,120+rnd()*260,.5+rnd()*1.8,.45+rnd()*.55]);
+
+const snowBuf=gl.createBuffer(),starBuf=gl.createBuffer();
+const snow=[];for(let i=0;i<950;i++)snow.push({x:(rnd()-.5)*55,y:rnd()*22,z:rnd()*120-8,v:.8+rnd()*2.5,ph:rnd()*6.28,s:.7+rnd()*1.8});
+function wrapZ(z,min,max){const r=max-min;return ((z-min)%r+r)%r+min;}
+let carX=0,carYaw=0,carRoll=0,carPitch=0,carY=0,eye=[0,3,-8],target=[0,1,8];
+
+function resize(){
+ const dpr=Math.min(2,window.devicePixelRatio||1),w=Math.max(1,Math.floor(canvas.clientWidth*dpr)),h=Math.max(1,Math.floor(canvas.clientHeight*dpr));
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
+}
+function update(dt){
+ time+=dt;speedKmh=166+Math.sin(time*.43)*10+Math.sin(time*1.7)*3;
+ const units=speedKmh/3.6*.43;distance+=units*dt;
+ carX=Math.sin(distance*.018)*.42+Math.sin(time*.7)*.08;
+ carYaw=Math.sin(distance*.018+1.2)*.045+Math.sin(time*.9)*.012;
+ carRoll=-Math.sin(distance*.018+1.2)*.035+Math.sin(time*5.2)*.006;
+ carPitch=Math.sin(time*6.3)*.008;
+ carY=.025*Math.sin(time*8.0)+.012*Math.sin(distance*.7);
+ let desiredEye,desiredTarget;
+ if(camMode===0){desiredEye=[carX*.45+Math.sin(time*.37)*.22,2.65+Math.sin(time*.9)*.06,-7.2];desiredTarget=[carX*.75,1.0+carY,8.5];}
+ else if(camMode===1){desiredEye=[carX+2.9,1.35,-4.0];desiredTarget=[carX,0.85,8.0];}
+ else{desiredEye=[carX*.2,7.5,-12.5];desiredTarget=[carX*.7,.45,16];}
+ const k=1-Math.exp(-dt*3.5);for(let i=0;i<3;i++){eye[i]+= (desiredEye[i]-eye[i])*k;target[i]+=(desiredTarget[i]-target[i])*k;}
+ if(snowOn)for(const p of snow){p.z-=units*dt*.82;p.y-=p.v*dt;p.x+=Math.sin(time*1.3+p.ph)*dt*.55;if(p.y<-.2||p.z<-12){p.z=110+rnd()*25;p.y=12+rnd()*14;p.x=(rnd()-.5)*55;}}
+ document.getElementById("speed").textContent=Math.round(speedKmh);
+}
+function render(){
+ resize();
+ const aspect=canvas.width/canvas.height,proj=perspective(Math.PI/3.15,aspect,.08,520),view=lookAt(eye,target,[0,1,0]),vp=mul(proj,view);
+ gl.clearColor(.006,.011,.028,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.disable(gl.CULL_FACE);gl.disable(gl.BLEND);gl.depthMask(true);
+
+ gl.useProgram(prog);
+ gl.uniformMatrix4fv(L.uViewProj,false,vp);gl.uniform3fv(L.uCam,eye);gl.uniform3fv(L.uLightDir,[-.35,-.85,.25]);
+ gl.uniform3fv(L.uFogColor,[.012,.022,.05]);gl.uniform3fv(L.uCarPos,[carX,carY,0]);gl.uniform1f(L.uTime,time);
+
+ draw(M.snowfield,T(0,-.12,170),{shiny:.05});
+ draw(M.shoulder,T(-5.65,-.035,170),{shiny:.1});draw(M.shoulder,T(5.65,-.035,170),{shiny:.1});
+ draw(M.road,T(0,-.02,170),{wet:1,shiny:.95});
+ draw(M.edgeLine,T(-4.18,.035,170),{em:[.04,.05,.06]});draw(M.edgeLine,T(4.18,.035,170),{em:[.04,.05,.06]});
+ for(let lane of [-1.7,1.7])for(let i=0;i<55;i++){let z=wrapZ(i*8-distance, -18,422);draw(M.line,T(lane,.045,z),{em:[.05,.06,.065],shiny:.4});}
+
+ for(const b of buildings){
+   draw(M.building,compose(b.x,b.h/2-.05,b.z,0,0,0,b.w,b.h,b.d),{shiny:.05});
+   const rows=Math.min(5,Math.floor(b.h/3));
+   for(let r=0;r<rows;r++)if(((r+b.warm*10)|0)%2===0)draw(M.window,T(b.x+(r%2?.4:-.35),2+r*3,b.z-b.d/2-.03),{em:[1.0,.46,.12],glow:.5});
+ }
+ for(const t of trees){
+   const z=wrapZ(t.z-distance,-25,345),s=t.s,x=t.x;
+   draw(M.trunk,compose(x,0,z,0,t.r,0,s,s,s));
+   draw(M.pine1,compose(x,.55*s,z,0,t.r,0,s,s,s));
+   draw(M.pine2,compose(x,1.45*s,z,0,t.r+.4,0,s,s,s));
+   draw(M.pine3,compose(x,2.25*s,z,0,t.r+.8,0,s,s,s));
+   draw(M.snowCone1,compose(x,2.10*s,z,0,t.r,0,s,s,s),{shiny:.15});
+   draw(M.snowCone2,compose(x,2.86*s,z,0,t.r+.4,0,s,s,s),{shiny:.15});
+   draw(M.snowCone3,compose(x,3.50*s,z,0,t.r+.8,0,s,s,s),{shiny:.15});
+ }
+ for(const l of lamps){
+   const z=wrapZ(l.z-distance,-20,376),x=l.side*5.2,dir=-l.side;
+   draw(M.pole,T(x,0,z),{shiny:.3});
+   draw(M.arm,T(x+dir*.55,4.05,z),{shiny:.3});
+   draw(M.lamp,T(x+dir*1.1,3.95,z),{em:[1,.48,.12],glow:1.2,shiny:.2});
+   for(let j=0;j<6;j++){const bx=x+dir*(.15+j*.18),by=4.18-Math.sin(j/5*Math.PI)*.25;draw(M.lamp,compose(bx,by,z,0,0,0,.22,.22,.22),{em:j%3===0?[1,.05,.03]:j%3===1?[.05,1,.22]:[1,.65,.08],glow:1.8});}
+ }
+
+ const carBase=mul(T(carX,carY,0),mul(RY(carYaw),mul(RZ(carRoll),RX(carPitch))));
+ function carPart(mesh,local,opt){draw(mesh,mul(carBase,local),opt);}
+ carPart(M.carBody,T(0,0,0),{shiny:.95});
+ carPart(M.hood,T(0,0,1.08),{shiny:.9});
+ carPart(M.cabin,T(0,0,-.28),{shiny:1});
+ carPart(M.rearGlass,mul(T(0,1.02,-.95),RX(.45)),{shiny:1});
+ carPart(M.spoiler,T(0,1.02,-1.92),{shiny:.7});
+ carPart(M.bumper,T(0,.43,-2.13),{shiny:.6});
+ carPart(M.tail,T(-.62,.67,-2.205),{em:[1.0,.005,.003],glow:2.4,shiny:.4});
+ carPart(M.tail,T(.62,.67,-2.205),{em:[1.0,.005,.003],glow:2.4,shiny:.4});
+ carPart(M.head,T(-.58,.64,2.17),{em:[.75,.9,1],glow:1.4});
+ carPart(M.head,T(.58,.64,2.17),{em:[.75,.9,1],glow:1.4});
+ for(const sx of [-1,1])for(const zz of [-1.35,1.28]){
+   carPart(M.tire,mul(T(sx*1.04,.38,zz),RY(Math.PI/2)),{shiny:.2});
+   carPart(M.rim,mul(T(sx*1.09,.38,zz),mul(RY(Math.PI/2),RX(time*8))),{shiny:.8});
+ }
+ carPart(M.exhaust,mul(T(-.38,.31,-2.24),RX(Math.PI/2)),{shiny:.8});
+ carPart(M.exhaust,mul(T(.38,.31,-2.24),RX(Math.PI/2)),{shiny:.8});
+
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.depthMask(false);
+ gl.useProgram(bprog);gl.uniformMatrix4fv(BL.uViewProj,false,vp);gl.uniform3fv(BL.uCam,eye);gl.uniform3fv(BL.uFogColor,[.012,.022,.05]);
+ drawBlend(beams[0],mul(carBase,T(-.62,0,0)));drawBlend(beams[1],mul(carBase,T(.62,0,0)));
+ function billboard(x,y,z,sx,sy,color){const m=ident();m[0]=view[0]*sx;m[1]=view[4]*sx;m[2]=view[8]*sx;m[4]=view[1]*sy;m[5]=view[5]*sy;m[6]=view[9]*sy;m[8]=view[2];m[9]=view[6];m[10]=view[10];m[12]=x;m[13]=y;m[14]=z;drawBlend(glowQ,m);}
+ for(const l of lamps){const z=wrapZ(l.z-distance,-20,376),x=l.side*5.2-l.side*1.1;billboard(x,3.95,z,2.5,2.5);}
+ const tw=mul(carBase,T(-.62,.67,-2.24));billboard(tw[12],tw[13],tw[14],1.1,.55);const tw2=mul(carBase,T(.62,.67,-2.24));billboard(tw2[12],tw2[13],tw2[14],1.1,.55);
+
+ gl.useProgram(pprog);gl.uniformMatrix4fv(PL.uViewProj,false,vp);gl.uniform1f(PL.uPixelRatio,Math.min(2,window.devicePixelRatio||1));
+ const sd=[];for(const st of stars){const tw=.7+.3*Math.sin(time*1.5+st[0]);sd.push(st[0],st[1],st[2],st[3],.75,.85,1,st[4]*tw);}
+ gl.bindBuffer(gl.ARRAY_BUFFER,starBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(sd),gl.DYNAMIC_DRAW);
+ gl.enableVertexAttribArray(PL.aPos);gl.vertexAttribPointer(PL.aPos,3,gl.FLOAT,false,32,0);
+ gl.enableVertexAttribArray(PL.aSize);gl.vertexAttribPointer(PL.aSize,1,gl.FLOAT,false,32,12);
+ gl.enableVertexAttribArray(PL.aColor);gl.vertexAttribPointer(PL.aColor,4,gl.FLOAT,false,32,16);
+ gl.drawArrays(gl.POINTS,0,stars.length);
+ if(snowOn){
+   const pd=[];for(const p of snow){const a=Math.max(0,Math.min(.85,1-p.z/135));pd.push(p.x,p.y,p.z,p.s,.88,.94,1,a);}
+   gl.bindBuffer(gl.ARRAY_BUFFER,snowBuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pd),gl.DYNAMIC_DRAW);
+   gl.vertexAttribPointer(PL.aPos,3,gl.FLOAT,false,32,0);gl.vertexAttribPointer(PL.aSize,1,gl.FLOAT,false,32,12);gl.vertexAttribPointer(PL.aColor,4,gl.FLOAT,false,32,16);
+   gl.drawArrays(gl.POINTS,0,snow.length);
+ }
+ gl.depthMask(true);gl.disable(gl.BLEND);
+}
+function frame(t){
+ if(!lastT)lastT=t;
+ let dt=Math.max(0,(t-lastT)/1000);lastT=t;dt=Math.min(dt,.05);
+ update(dt);render();requestAnimationFrame(frame);
+}
+const camNames=["Chase","Low","Cinematic"];
+function labels(){document.getElementById("camBtn").textContent="Camera: "+camNames[camMode];document.getElementById("snowBtn").textContent="Snow: "+(snowOn?"On":"Off");}
+document.getElementById("camBtn").onclick=()=>{camMode=(camMode+1)%3;savePref("xmasDriveCam",camMode);labels();};
+document.getElementById("snowBtn").onclick=()=>{snowOn=!snowOn;savePref("xmasDriveSnow",snowOn?1:0);labels();};
+labels();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

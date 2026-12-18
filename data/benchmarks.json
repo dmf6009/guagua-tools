@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Guagua Bench",
-    "updated": "2026-12-15"
+    "updated": "2026-12-18"
   },
   "providers": {
     "Anthropic": {
@@ -1034,6 +1034,143 @@
           "latencySec": 114.1,
           "artifactTitle": "Swiss Mechanical Skeleton Wall Clock",
           "note": "Detailed 657-line unedited 1-shot pure-SVG skeleton clock from Google Gemini 4 Argon."
+        }
+      ]
+    },
+    {
+      "id": "christmas-supercar",
+      "number": "06",
+      "category": "3D & WebGL · Night Driving",
+      "shortTitle": "Christmas Supercar",
+      "title": "Red Supercar Driving Home on Christmas Night (3D & WebGL)",
+      "permalink": "/christmas-supercar",
+      "featured": true,
+      "subtitle": "Inspired by the viral X holiday 1-shot driving benchmark: 7 frontier models render a red supercar speeding home down a snowy pine-lined highway on Christmas night — zero external libraries, zero CDNs, pure native WebGL/GLSL or HTML5 Canvas.",
+      "prompt": "Create a single self-contained HTML file rendering a cinematic, real-time 3D/2.5D driving scene of a sleek red supercar speeding home along a snow-lined highway on Christmas night. Requirements: zero external libraries, zero CDN scripts, zero external images or fonts (use pure native WebGL/GLSL or HTML5 Canvas 2D/3D math). Show the red supercar from a dynamic chase camera with glowing red LED taillights, twin volumetric headlight beams illuminating a wet reflective winter road, drifting 3D snow particles, snow-dusted pine trees and warm festive Christmas streetlamps / string lights rushing past in perspective, a starry winter night sky with distant glowing holiday village or city skyline, and subtle suspension/steering motion. Start animating immediately at 60fps with no blocking splash screen, optionally include a tiny unobtrusive corner HUD (speed or camera/snow toggle), fit cleanly inside any responsive iframe (width: 100%; height: 100%; overflow: hidden), clamp requestAnimationFrame dt >= 0, and guard any localStorage with try/catch.",
+      "rubric": [
+        {
+          "key": "lighting",
+          "label": "Lighting",
+          "title": "Headlights, Taillights & Wet Reflections",
+          "desc": "Volumetric twin headlight beams, glowing crimson LED taillights, and believable warm lamp reflections on wet winter asphalt."
+        },
+        {
+          "key": "perspective",
+          "label": "3D Depth",
+          "title": "Road Geometry & Forward Speed",
+          "desc": "Smooth 60fps perspective projection, curved or receding highway markings, roadside snowbanks, and rushing pine/lamp parallax."
+        },
+        {
+          "key": "car",
+          "label": "Silhouette",
+          "title": "Supercar Design & Motion",
+          "desc": "Recognizable low-slung red supercar silhouette with subtle chase-camera suspension bounce, steering sway, and exhaust/diffuser detail."
+        },
+        {
+          "key": "atmosphere",
+          "label": "Atmosphere",
+          "title": "Christmas Night & Zero-CDN Craft",
+          "desc": "Drifting 3D snow particles, festive string lights, starry sky or holiday skyline — all in one zero-dependency HTML file."
+        }
+      ],
+      "models": [
+        {
+          "id": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-18",
+          "file": "/benchmarks/christmas-supercar/gpt-6-3-astra.html",
+          "codeLines": 443,
+          "latencySec": 332.9,
+          "artifactTitle": "Christmas Eve — The Road Home",
+          "note": "Unedited 1-shot HTML5 Canvas night drive from OpenAI GPT-6.3 Astra featuring curved wet asphalt, draped festive string lights, snow-laden pines, village steeple, and a sculpted HOME 25 supercar."
+        },
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-18",
+          "file": "/benchmarks/christmas-supercar/gemini-4-neon.html",
+          "codeLines": 755,
+          "latencySec": null,
+          "artifactTitle": "Noel Velocity — Christmas Night Red Supercar",
+          "note": "Direct 1-shot HTML5 Canvas night drive with aurora sky, wreath-accented festive streetlamps, fairy-lit pines, glowing skyline, and Chase/Low Cam + Snow controls."
+        },
+        {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1-Flash-1214",
+          "provider": "DeepSeek",
+          "release": "Dec 14, 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-18",
+          "file": "/benchmarks/christmas-supercar/deepseek-v4-1-flash-1214.html",
+          "codeLines": 862,
+          "latencySec": 21.8,
+          "artifactTitle": "Christmas Night Drive",
+          "note": "Ultra-fast 21.8s unedited 1-shot capture (thinking disabled; full reasoning exhausted the 65K token cap on this 3D scene) with dense snowstorm, colorful Christmas string lights, and XMAS plate."
+        },
+        {
+          "id": "qwen4-max",
+          "name": "Qwen4-Max",
+          "provider": "Alibaba",
+          "release": "Dec 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-18",
+          "file": "/benchmarks/christmas-supercar/qwen4-max.html",
+          "codeLines": 350,
+          "latencySec": 94.6,
+          "artifactTitle": "Christmas Night Drive",
+          "note": "Unedited 1-shot zero-library native WebGL / GLSL 3D engine from Alibaba Qwen4-Max with true 3D perspective meshes, retro PS2 aesthetic, snow particles, and camera/snow toggles."
+        },
+        {
+          "id": "glm-5-4",
+          "name": "GLM-5.4",
+          "provider": "Z.ai",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-18",
+          "file": "/benchmarks/christmas-supercar/glm-5-4.html",
+          "codeLines": 356,
+          "latencySec": 196.0,
+          "artifactTitle": "Red Sleigh Run — Christmas Night Drive",
+          "note": "Unedited 1-shot letterboxed widescreen night drive from Z.ai GLM-5.4 with wet road specular reflections, weaving NOEL-25 supercar, and keyboard camera/snow toggles."
+        },
+        {
+          "id": "gpt-6-2-astra",
+          "name": "GPT-6.2 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-18",
+          "file": "/benchmarks/christmas-supercar/gpt-6-2-astra.html",
+          "codeLines": 40,
+          "latencySec": 54.2,
+          "artifactTitle": "Noël Run — Alpine Night Drive",
+          "note": "Compact unedited 1-shot editorial-style alpine night drive titled 'Noël Run' from OpenAI GPT-6.2 Astra with faceted mountain ridges and NOEL 24 supercar."
+        },
+        {
+          "id": "gemini-4-argon",
+          "name": "Gemini 4 Argon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-18",
+          "file": "/benchmarks/christmas-supercar/gemini-4-argon.html",
+          "codeLines": 612,
+          "latencySec": 171.1,
+          "artifactTitle": "Driving Home for Christmas",
+          "note": "Unedited 1-shot OutRun-inspired snowy highway drive from Google Gemini 4 Argon featuring XMAS V12 plate, mini cabin tree, glowing village hills, and Turbo + Camera HUD."
         }
       ]
     }

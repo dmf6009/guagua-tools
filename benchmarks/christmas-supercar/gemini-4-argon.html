@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Driving Home for Christmas</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #030712; font-family: system-ui, -apple-system, sans-serif; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud {
+    position: fixed; bottom: 16px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-end;
+    pointer-events: none; color: #f8fafc; text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+  }
+  .panel {
+    background: rgba(8, 15, 30, 0.65); border: 1px solid rgba(255, 255, 255, 0.14);
+     backdrop-filter: blur(6px); border-radius: 10px; padding: 10px 14px;
+    pointer-events: auto; display: flex; align-items: center; gap: 14px;
+  }
+  .speed-box { line-height: 1; }
+  .speed-val { font-size: 28px; font-weight: 800; letter-spacing: -1px; color: #ff3b4b; font-variant-numeric: tabular-nums; }
+  .speed-unit { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.75; }
+  .title-tag { font-size: 12px; opacity: 0.85; letter-spacing: 0.4px; }
+  .title-tag b { color: #fde047; }
+  button {
+    background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 6px; padding: 6px 10px; font-size: 11px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s, transform 0.1s;
+  }
+  button:hover { background: rgba(255,255,255,0.22); }
+  button:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="panel">
+    <div class="speed-box">
+      <div class="speed-val" id="spd">184</div>
+      <div class="speed-unit">KM/H • V12 AWD</div>
+    </div>
+    <div class="title-tag"><b>24 DEC • 23:48</b><br>12 KM TO HOME</div>
+  </div>
+  <div class="panel">
+    <button id="btnTurbo">TURBO: OFF</button>
+    <button id="btnCam">CAM: CHASE</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const spdEl = document.getElementById('spd');
+  const btnTurbo = document.getElementById('btnTurbo');
+  const btnCam = document.getElementById('btnCam');
+
+  let W = 1280, H = 720;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+    H = canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let turbo = false, camMode = 0;
+  try {
+    turbo = localStorage.getItem('xmas_turbo') === '1';
+    btnTurbo.textContent = `TURBO: ${turbo ? 'ON' : 'OFF'}`;
+  } catch (e) {}
+
+  btnTurbo.onclick = () => {
+    turbo = !turbo;
+    btnTurbo.textContent = `TURBO: ${turbo ? 'ON' : 'OFF'}`;
+    try { localStorage.setItem('xmas_turbo', turbo ? '1' : '0'); } catch (e) {}
+  };
+  btnCam.onclick = () => {
+    camMode = (camMode + 1) % 2;
+    btnCam.textContent = `CAM: ${camMode === 0 ? 'CHASE' : 'LOW CINEMA'}`;
+  };
+
+  let pointerX = 0, hasPointer = false;
+  window.addEventListener('pointermove', e => {
+    pointerX = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+    hasPointer = true;
+  });
+  window.addEventListener('pointerleave', () => { hasPointer = false; });
+
+  // Stars & Distant Village Lights
+  const stars = Array.from({ length: 140 }, () => ({
+    x: Math.random(), y: Math.random() * 0.44,
+    r: Math.random() * 1.4 + 0.4, p: Math.random() * 6.28
+  }));
+  const townLights = Array.from({ length: 55 }, (_, i) => ({
+    x: 0.15 + (i / 55) * 0.7 + (Math.random() - 0.5) * 0.02,
+    y: Math.random() * 0.035,
+    c: ['#fde047', '#fb923c', '#f87171', '#4ade80', '#38bdf8'][i % 5],
+    s: Math.random() * 2.5 + 1.2
+  }));
+
+  // 3D Snow Particles
+  const SNOW_COUNT = 320;
+  const snow = Array.from({ length: SNOW_COUNT }, () => ({
+    x: (Math.random() - 0.5) * 28,
+    y: Math.random() * 12 - 1,
+    z: Math.random() * 90 + 1,
+    r: Math.random() * 1.6 + 0.8
+  }));
+
+  // Road geometry parameters
+  const SEGMENTS = 95;
+  const SEG_LEN = 1.6;
+  let dist = 0, speed = 52, steer = 0, targetSteer = 0, lastT = performance.now();
+
+  function roadCurve(zWorld) {
+    return Math.sin(zWorld * 0.018) * 6.5 + Math.cos(zWorld * 0.007) * 8.0;
+  }
+  function roadHill(zWorld) {
+    return Math.sin(zWorld * 0.022) * 1.2;
+  }
+
+  function drawPine(x, y, scale, side) {
+    const h = 115 * scale, w = 48 * scale;
+    if (h < 2) return;
+    // Trunk
+    ctx.fillStyle = '#1e130c';
+    ctx.fillRect(x - w * 0.1, y - h * 0.18, w * 0.2, h * 0.18);
+    // 3 Tiers of branches + snow cap
+    for (let t = 0; t < 3; t++) {
+      const ty = y - h * (0.15 + t * 0.25);
+      const tw = w * (1 - t * 0.22);
+      const th = h * 0.42;
+      ctx.fillStyle = '#071f18';
+      ctx.beginPath();
+      ctx.moveTo(x, ty - th);
+      ctx.lineTo(x - tw, ty);
+      ctx.lineTo(x + tw, ty);
+      ctx.closePath();
+      ctx.fill();
+      // Snow frost highlight facing road
+      ctx.fillStyle = 'rgba(215, 238, 255, 0.78)';
+      ctx.beginPath();
+      ctx.moveTo(x, ty - th);
+      ctx.lineTo(x + (side < 0 ? tw * 0.75 : -tw * 0.25), ty - th * 0.18);
+      ctx.lineTo(x + (side < 0 ? tw * 0.15 : -tw * 0.75), ty - th * 0.12);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  function drawLampAndGarland(x, y, scale, side, idx, prevLamp) {
+    const h = 155 * scale;
+    const arm = -side * 34 * scale;
+    const topX = x, topY = y - h;
+    const bulbX = x + arm, bulbY = topY + 6 * scale;
+
+    // Pole
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = Math.max(1, 4.5 * scale);
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(topX, topY);
+    ctx.lineTo(bulbX, bulbY);
+    ctx.stroke();
+
+    // Festive Wreath on Pole
+    const wy = y - h * 0.68;
+    ctx.strokeStyle = '#15803d';
+    ctx.lineWidth = Math.max(1, 4 * scale);
+    ctx.beginPath();
+    ctx.arc(x, wy, 7 * scale, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.arc(x, wy - 6 * scale, 3 * scale, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Warm Lantern Halo
+    const r = 42 * scale;
+    const g = ctx.createRadialGradient(bulbX, bulbY, 1 * scale, bulbX, bulbY, r);
+    g.addColorStop(0, 'rgba(255, 245, 200, 0.95)');
+    g.addColorStop(0.3, 'rgba(251, 191, 36, 0.45)');
+    g.addColorStop(1, 'rgba(251, 146, 60, 0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(bulbX, bulbY, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // String lights between consecutive poles
+    if (prevLamp && prevLamp.scale > 0.03) {
+      const steps = 7;
+      const colors = ['#ff3b4b', '#fde047', '#4ade80', '#38bdf8'];
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+      ctx.lineWidth = Math.max(0.6, 1.2 * scale);
+      ctx.beginPath();
+      ctx.moveTo(prevLamp.x, prevLamp.y);
+      const midX = (prevLamp.x + bulbX) * 0.5;
+      const midY = (prevLamp.y + bulbY) * 0.5 + 18 * scale;
+      ctx.quadraticCurveTo(midX, midY, bulbX, bulbY);
+      ctx.stroke();
+
+      for (let s = 1; s < steps; s++) {
+        const u = s / steps;
+        const iu = 1 - u;
+        const lx = iu * iu * prevLamp.x + 2 * iu * u * midX + u * u * bulbX;
+        const ly = iu * iu * prevLamp.y + 2 * iu * u * midY + u * u * bulbY;
+        const col = colors[(idx + s) % 4];
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.arc(lx, ly, Math.max(1.2, 3.8 * scale), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    return { x: bulbX, y: bulbY, scale };
+  }
+
+  function drawSupercar(cx, cy, sc, roll, bounce, t) {
+    ctx.save();
+    ctx.translate(cx, cy + bounce);
+    ctx.rotate(roll);
+    ctx.scale(sc, sc);
+
+    // Underglow & ground shadow
+    const ug = ctx.createRadialGradient(0, 26, 10, 0, 26, 155);
+    ug.addColorStop(0, 'rgba(255, 25, 55, 0.55)');
+    ug.addColorStop(0.55, 'rgba(15, 5, 15, 0.75)');
+    ug.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = ug;
+    ctx.beginPath();
+    ctx.ellipse(0, 28, 155, 26, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Twin Volumetric Headlight Beams (cast forward from front fenders)
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const side of [-1, 1]) {
+      const bx = side * 78;
+      const beam = ctx.createLinearGradient(bx, -18, bx + side * 190, -210);
+      beam.addColorStop(0, 'rgba(220, 242, 255, 0.45)');
+      beam.addColorStop(0.4, 'rgba(186, 230, 253, 0.16)');
+      beam.addColorStop(1, 'rgba(186, 230, 253, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(bx - side * 18, -14);
+      ctx.lineTo(bx - side * 30, -215);
+      ctx.lineTo(bx + side * 210, -195);
+      ctx.lineTo(bx + side * 28, -6);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Wide Rear Tires
+    ctx.fillStyle = '#090d16';
+    ctx.beginPath();
+    ctx.roundRect(-124, -6, 38, 36, 6);
+    ctx.roundRect(86, -6, 38, 36, 6);
+    ctx.fill();
+
+    // Lower Carbon Diffuser & Quad Exhausts
+    ctx.fillStyle = '#111827';
+    ctx.beginPath();
+    ctx.moveTo(-116, 18);
+    ctx.lineTo(116, 18);
+    ctx.lineTo(104, 29);
+    ctx.lineTo(-104, 29);
+    ctx.closePath();
+    ctx.fill();
+
+    // Diffuser fins
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    for (const fx of [-45, -18, 18, 45]) {
+      ctx.beginPath(); ctx.moveTo(fx, 18); ctx.lineTo(fx, 29); ctx.stroke();
+    }
+
+    // Glowing Exhaust Pipes + Turbo Flame
+    for (const ex of [-74, -58, 58, 74]) {
+      ctx.fillStyle = turbo ? '#38bdf8' : '#fb923c';
+      ctx.beginPath();
+      ctx.arc(ex, 22, 4.5 + (turbo ? Math.sin(t * 45) * 1.5 : 0), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Main Widebody Rear Haunches (Metallic Crimson Gradient)
+    const bodyGrad = ctx.createLinearGradient(0, -54, 0, 20);
+    bodyGrad.addColorStop(0, '#ff2a3c');
+    bodyGrad.addColorStop(0.45, '#d90429');
+    bodyGrad.addColorStop(0.8, '#780016');
+    bodyGrad.addColorStop(1, '#3b000b');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(-76, -38);
+    ctx.lineTo(76, -38);
+    ctx.lineTo(124, -10);
+    ctx.lineTo(118, 18);
+    ctx.lineTo(-118, 18);
+    ctx.lineTo(-124, -10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Sculpted Rear Deck & Canopy Glasshouse
+    const roofGrad = ctx.createLinearGradient(0, -68, 0, -28);
+    roofGrad.addColorStop(0, '#1e293b');
+    roofGrad.addColorStop(0.5, '#090d16');
+    roofGrad.addColorStop(1, '#111827');
+    ctx.fillStyle = roofGrad;
+    ctx.beginPath();
+    ctx.moveTo(-44, -64);
+    ctx.lineTo(44, -64);
+    ctx.lineTo(74, -36);
+    ctx.lineTo(-74, -36);
+    ctx.closePath();
+    ctx.fill();
+
+    // Engine Louvers on Rear Glass
+    ctx.strokeStyle = 'rgba(255,255,255,0.16)';
+    ctx.lineWidth = 2;
+    for (let ly = -57; ly <= -41; ly += 5) {
+      const w = 22 + (ly + 57) * 1.1;
+      ctx.beginPath(); ctx.moveTo(-w, ly); ctx.lineTo(w, ly); ctx.stroke();
+    }
+
+    // Festive Mini Christmas Tree Silhouette on Parcel Shelf
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(0, -58); ctx.lineTo(-7, -45); ctx.lineTo(7, -45); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#fde047';
+    ctx.beginPath(); ctx.arc(0, -59, 2, 0, Math.PI * 2); ctx.fill();
+
+    // Active Aero Carbon Wing
+    const wingY = turbo ? -47 : -42;
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(-52, wingY, 4, 14);
+    ctx.fillRect(48, wingY, 4, 14);
+    ctx.beginPath();
+    ctx.moveTo(-114, wingY - 3);
+    ctx.lineTo(114, wingY - 3);
+    ctx.lineTo(108, wingY + 3);
+    ctx.lineTo(-108, wingY + 3);
+    ctx.closePath();
+    ctx.fill();
+
+    // Signature Full-Width LED Taillight Blade + Afterburner Glow
+    ctx.save();
+    ctx.shadowColor = '#ff0a2b';
+    ctx.shadowBlur = 24;
+    ctx.strokeStyle = '#ff1e38';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-112, -12);
+    ctx.lineTo(-74, -18);
+    ctx.lineTo(74, -18);
+    ctx.lineTo(112, -12);
+    ctx.stroke();
+
+    // Inner White-Hot LED Core
+    ctx.strokeStyle = '#ffe4e6';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-110, -12);
+    ctx.lineTo(-74, -18);
+    ctx.lineTo(74, -18);
+    ctx.lineTo(110, -12);
+    ctx.stroke();
+    ctx.restore();
+
+    // License Plate ("XMAS V12")
+    ctx.fillStyle = '#fef08a';
+    ctx.fillRect(-24, -4, 48, 12);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 8px monospace';
+    ctx.textAlign = 'center';
+    ctx.fillText('XMAS V12', 0, 5);
+
+    ctx.restore();
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastT) * 0.001));
+    lastT = now;
+    const t = now * 0.001;
+
+    const targetSpd = turbo ? 78 : 52;
+    speed += (targetSpd - speed) * Math.min(1, dt * 4);
+    dist += speed * dt;
+    spdEl.textContent = Math.round(speed * 3.55 + Math.sin(t * 7) * 1.5);
+
+    const baseCurveNow = roadCurve(dist);
+    const baseCurveAhead = roadCurve(dist + 18);
+    const curveDelta = (baseCurveAhead - baseCurveNow) * 0.08;
+    targetSteer = hasPointer ? pointerX * 0.85 : Math.sin(t * 0.75) * 0.35 - curveDelta * 0.3;
+    steer += (targetSteer - steer) * Math.min(1, dt * 5);
+
+    const horizonY = H * (camMode === 0 ? 0.47 : 0.54);
+    const camCenterX = W * 0.5;
+
+    // 1. Night Sky & Aurora Gradient
+    const sky = ctx.createLinearGradient(0, 0, 0, horizonY);
+    sky.addColorStop(0, '#02040a');
+    sky.addColorStop(0.55, '#071226');
+    sky.addColorStop(1, '#10233f');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, horizonY + 2);
+
+    // Subtle Northern Lights (Aurora Ribbon)
+    const aur = ctx.createLinearGradient(W * 0.2, horizonY * 0.2, W * 0.8, horizonY * 0.85);
+    aur.addColorStop(0, 'rgba(16, 185, 129, 0)');
+    aur.addColorStop(0.5, `rgba(16, 185, 129, ${0.11 + Math.sin(t * 0.8) * 0.04})`);
+    aur.addColorStop(1, 'rgba(56, 189, 248, 0)');
+    ctx.fillStyle = aur;
+    ctx.fillRect(0, 0, W, horizonY);
+
+    // Stars
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
+      const a = 0.35 + 0.65 * Math.sin(t * 2.2 + s.p);
+      ctx.fillStyle = `rgba(255,255,255,${a.toFixed(2)})`;
+      ctx.fillRect(s.x * W, s.y * horizonY, s.r, s.r);
+    }
+
+    // Full Winter Moon
+    const moonX = W * 0.78 - curveDelta * 28, moonY = horizonY * 0.32;
+    const mg = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, Math.min(W, H) * 0.14);
+    mg.addColorStop(0, 'rgba(255, 252, 235, 0.95)');
+    mg.addColorStop(0.25, 'rgba(224, 242, 254, 0.35)');
+    mg.addColorStop(1, 'rgba(224, 242, 254, 0)');
+    ctx.fillStyle = mg;
+    ctx.beginPath(); ctx.arc(moonX, moonY, Math.min(W, H) * 0.14, 0, Math.PI * 2); ctx.fill();
+
+    // Distant Snowy Mountain Silhouette
+    ctx.fillStyle = '#091526';
+    ctx.beginPath();
+    ctx.moveTo(0, horizonY);
+    for (let i = 0; i <= 24; i++) {
+      const mx = (i / 24) * W;
+      const mh = Math.sin(i * 1.3) * 26 + Math.cos(i * 2.7) * 14 + 28;
+      ctx.lineTo(mx, horizonY - mh * (H / 720));
+    }
+    ctx.lineTo(W, horizonY);
+    ctx.closePath();
+    ctx.fill();
+
+    // Distant Glowing Holiday Village on Horizon
+    for (let i = 0; i < townLights.length; i++) {
+      const tl = townLights[i];
+      ctx.fillStyle = tl.c;
+      const lx = ((tl.x - baseCurveNow * 0.002 + 1) % 1) * W;
+      const ly = horizonY - tl.y * H - 2;
+      ctx.beginPath();
+      ctx.arc(lx, ly, tl.s * (H / 720), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ground Snowfield Base
+    const snowG = ctx.createLinearGradient(0, horizonY, 0, H);
+    snowG.addColorStop(0, '#0a1628');
+    snowG.addColorStop(1, '#12243d');
+    ctx.fillStyle = snowG;
+    ctx.fillRect(0, horizonY, W, H - horizonY);
+
+    // 2. Project 3D Highway Segments
+    const baseIdx = Math.floor(dist / SEG_LEN);
+    const camZ = dist;
+    const camX = roadCurve(camZ) + steer * 2.6;
+    const camY = roadHill(camZ) + (camMode === 0 ? 1.85 : 1.25);
+    const fov = H * 0.88;
+
+    const proj = [];
+    for (let n = 1; n <= SEGMENTS; n++) {
+      const segIdx = baseIdx + n;
+      const zWorld = segIdx * SEG_LEN;
+      const dz = zWorld - camZ;
+      if (dz <= 0.2) continue;
+
+      const xWorld = roadCurve(zWorld);
+      const yWorld = roadHill(zWorld);
+      const scale = fov / dz;
+
+      const sx = camCenterX + (xWorld - camX) * scale;
+      const sy = horizonY - (yWorld - camY) * scale;
+      const rw = 6.2 * scale;
+      proj.push({ segIdx, dz, sx, sy, rw, scale });
+    }
+
+    // Draw Road from back to front
+    let prevLeftLamp = null, prevRightLamp = null;
+    for (let i = proj.length - 1; i > 0; i--) {
+      const p1 = proj[i];
+      const p2 = proj[i - 1];
+      const alt = p1.segIdx % 2 === 0;
+
+      // Snowbank shoulders
+      ctx.fillStyle = alt ? '#1d324d' : '#162840';
+      ctx.beginPath();
+      ctx.moveTo(0, p1.sy); ctx.lineTo(W, p1.sy);
+      ctx.lineTo(W, p2.sy); ctx.lineTo(0, p2.sy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Wet Dark Asphalt
+      ctx.fillStyle = alt ? '#0b111e' : '#0e1525';
+      ctx.beginPath();
+      ctx.moveTo(p1.sx - p1.rw, p1.sy);
+      ctx.lineTo(p1.sx + p1.rw, p1.sy);
+      ctx.lineTo(p2.sx + p2.rw, p2.sy);
+      ctx.lineTo(p2.sx - p2.rw, p2.sy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Specular Wet Center Sheen (Warm + Red Taillight reflection)
+      ctx.fillStyle = alt ? 'rgba(255, 65, 85, 0.08)' : 'rgba(253, 224, 71, 0.06)';
+      ctx.beginPath();
+      ctx.moveTo(p1.sx - p1.rw * 0.45, p1.sy);
+      ctx.lineTo(p1.sx + p1.rw * 0.45, p1.sy);
+      ctx.lineTo(p2.sx + p2.rw * 0.45, p2.sy);
+      ctx.lineTo(p2.sx - p2.rw * 0.45, p2.sy);
+      ctx.closePath();
+      ctx.fill();
+
+      // Festive Red & White Curbs
+      const cw1 = p1.rw * 0.09, cw2 = p2.rw * 0.09;
+      ctx.fillStyle = alt ? '#dc2626' : '#f1f5f9';
+      ctx.beginPath();
+      ctx.moveTo(p1.sx - p1.rw - cw1, p1.sy); ctx.lineTo(p1.sx - p1.rw, p1.sy);
+      ctx.lineTo(p2.sx - p2.rw, p2.sy); ctx.lineTo(p2.sx - p2.rw - cw2, p2.sy);
+      ctx.moveTo(p1.sx + p1.rw, p1.sy); ctx.lineTo(p1.sx + p1.rw + cw1, p1.sy);
+      ctx.lineTo(p2.sx + p2.rw + cw2, p2.sy); ctx.lineTo(p2.sx + p2.rw, p2.sy);
+      ctx.fill();
+
+      // Dashed Lane Divider
+      if (p1.segIdx % 4 < 2) {
+        const lw1 = Math.max(1, p1.rw * 0.025), lw2 = Math.max(1, p2.rw * 0.025);
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.7)';
+        ctx.beginPath();
+        ctx.moveTo(p1.sx - lw1, p1.sy); ctx.lineTo(p1.sx + lw1, p1.sy);
+        ctx.lineTo(p2.sx + lw2, p2.sy); ctx.lineTo(p2.sx - lw2, p2.sy);
+        ctx.fill();
+      }
+
+      // Roadside Pine Trees & Christmas Lamps
+      const sc = p1.scale * 0.011;
+      if (p1.segIdx % 3 === 0) {
+        const off = 1.45 + ((p1.segIdx * 17) % 10) * 0.14;
+        drawPine(p1.sx - p1.rw * off, p1.sy, sc, -1);
+        drawPine(p1.sx + p1.rw * off, p1.sy, sc, 1);
+      }
+      if (p1.segIdx % 8 === 0) {
+        prevLeftLamp = drawLampAndGarland(p1.sx - p1.rw * 1.14, p1.sy, sc, -1, p1.segIdx, prevLeftLamp);
+        prevRightLamp = drawLampAndGarland(p1.sx + p1.rw * 1.14, p1.sy, sc, 1, p1.segIdx + 2, prevRightLamp);
+      }
+    }
+
+    // 3. Draw Sleek Red Supercar with Dynamic Suspension & Steering
+    const carScale = Math.min(W, H) / 680 * (camMode === 0 ? 1.02 : 1.24);
+    const carX = W * 0.5 + steer * (W * 0.09);
+    const carY = H * (camMode === 0 ? 0.81 : 0.85);
+    const bounce = Math.sin(dist * 1.7) * 1.8;
+    const roll = (steer - targetSteer) * 0.14 + steer * 0.04;
+
+    // Wet Road Taillight Reflection Pool behind car
+    const rg = ctx.createRadialGradient(carX, carY + 32 * carScale, 8, carX, carY + 55 * carScale, 210 * carScale);
+    rg.addColorStop(0, 'rgba(255, 15, 45, 0.52)');
+    rg.addColorStop(0.5, 'rgba(255, 30, 60, 0.16)');
+    rg.addColorStop(1, 'rgba(255, 30, 60, 0)');
+    ctx.fillStyle = rg;
+    ctx.fillRect(carX - 240 * carScale, carY + 10 * carScale, 480 * carScale, 140 * carScale);
+
+    drawSupercar(carX, carY, carScale, roll, bounce, t);
+
+    // 4. 3D Falling & Rushing Snow Particles
+    ctx.fillStyle = 'rgba(240, 249, 255, 0.85)';
+    ctx.strokeStyle = 'rgba(224, 242, 254, 0.55)';
+    for (let i = 0; i < SNOW_COUNT; i++) {
+      const sp = snow[i];
+      const prevZ = sp.z;
+      sp.z -= speed * dt * 1.15;
+      sp.y -= dt * 1.6;
+      sp.x += Math.sin(t + i) * dt * 1.2 - steer * dt * 6;
+
+      if (sp.z <= 0.6 || sp.y < -3) {
+        sp.z = 85 + Math.random() * 10;
+        sp.x = (Math.random() - 0.5) * 32;
+        sp.y = Math.random() * 12;
+        continue;
+      }
+
+      const sx1 = camCenterX + (sp.x / sp.z) * fov;
+      const sy1 = horizonY - ((sp.y - 2.2) / sp.z) * fov;
+      const sx2 = camCenterX + (sp.x / prevZ) * fov;
+      const sy2 = horizonY - ((sp.y - 2.2) / prevZ) * fov;
+      const sr = Math.min(4.5, (sp.r / sp.z) * (H * 0.04));
+
+      if (turbo) {
+        ctx.lineWidth = Math.max(0.8, sr);
+        ctx.beginPath(); ctx.moveTo(sx1, sy1); ctx.lineTo(sx2, sy2); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(sx1, sy1, Math.max(0.8, sr), 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

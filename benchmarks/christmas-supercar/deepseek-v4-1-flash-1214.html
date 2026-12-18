@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Christmas Night Drive</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #050510;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      cursor: none;
+    }
+    #hud {
+      position: fixed;
+      bottom: 12px;
+      right: 16px;
+      color: rgba(255, 230, 180, 0.7);
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-shadow: 0 0 12px #ff6600, 0 0 30px #ff3300;
+      background: rgba(0, 0, 0, 0.3);
+      padding: 6px 16px;
+      border-radius: 24px;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 180, 80, 0.25);
+      pointer-events: none;
+      user-select: none;
+      z-index: 10;
+      transition: opacity 0.3s;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    #hud span {
+      color: #ffb347;
+    }
+    #hud .separator {
+      color: rgba(255, 200, 100, 0.4);
+    }
+    @media (max-width: 600px) {
+      #hud {
+        font-size: 11px;
+        padding: 4px 12px;
+        bottom: 8px;
+        right: 10px;
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="canvas"></canvas>
+  <div id="hud">
+    <span id="speedHud">✦ 88</span>
+    <span class="separator">|</span>
+    <span id="snowToggle">❄❄</span>
+  </div>
+  <script>
+    (function() {
+      'use strict';
+
+      // --- Canvas setup ---
+      const canvas = document.getElementById('canvas');
+      const ctx = canvas.getContext('2d', { alpha: false, desynchronized: true });
+      let w, h;
+
+      function resize() {
+        const rect = canvas.parentElement ? canvas.parentElement.getBoundingClientRect() : { width: window.innerWidth, height: window.innerHeight };
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        w = Math.floor(rect.width * dpr);
+        h = Math.floor(rect.height * dpr);
+        canvas.width = w;
+        canvas.height = h;
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // --- Guards for localStorage (though not used, just in case) ---
+      const storage = {
+        get: function(key, fallback) {
+          try {
+            return localStorage.getItem(key) || fallback;
+          } catch (e) {
+            return fallback;
+          }
+        },
+        set: function(key, value) {
+          try {
+            localStorage.setItem(key, value);
+          } catch (e) {}
+        }
+      };
+
+      // --- Variables ---
+      let time = 0;
+      let lastTime = performance.now();
+      let dt = 0.016;
+      let snowDensity = 1.0; // can be toggled
+      let speed = 80 + Math.random() * 20; // km/h for HUD
+      let roadOffset = 0;
+      let carBounce = 0;
+      let carSteer = 0;
+      let carShiftX = 0;
+
+      // Pre-generate snow particles
+      const MAX_SNOW = 600;
+      const snowParticles = [];
+      for (let i = 0; i < MAX_SNOW; i++) {
+        snowParticles.push({
+          x: Math.random() * 2 - 1,
+          y: Math.random() * 2 - 1,
+          z: Math.random(),
+          size: 1.5 + Math.random() * 3,
+          speed: 0.3 + Math.random() * 0.8,
+          drift: Math.random() * 0.02 - 0.01
+        });
+      }
+
+      // Starfield
+      const stars = [];
+      for (let i = 0; i < 180; i++) {
+        stars.push({
+          x: Math.random(),
+          y: Math.random() * 0.6,
+          brightness: 0.3 + Math.random() * 0.7,
+          twinkle: Math.random() * Math.PI * 2
+        });
+      }
+
+      // --- Helper: Draw gradient sky ---
+      function drawSky(w, h) {
+        const grad = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+        grad.addColorStop(0, '#060a1a');
+        grad.addColorStop(0.35, '#0f1630');
+        grad.addColorStop(0.7, '#1a1f3a');
+        grad.addColorStop(1, '#2a2540');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, w, h * 0.75);
+
+        // Stars
+        ctx.save();
+        for (const s of stars) {
+          const sx = s.x * w;
+          const sy = s.y * h * 0.65;
+          const twinkle = 0.6 + 0.4 * Math.sin(time * 2.5 + s.twinkle);
+          const alpha = s.brightness * twinkle * 0.9;
+          ctx.fillStyle = `rgba(255, 255, 240, ${alpha})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.0 + (s.brightness * 0.8), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // A few brighter stars with glow
+        for (let i = 0; i < 12; i++) {
+          const sx = (0.1 + (i * 0.073)) * w;
+          const sy = (0.1 + (i % 4) * 0.09) * h * 0.6;
+          const glow = 0.7 + 0.3 * Math.sin(time * 1.8 + i * 1.3);
+          ctx.fillStyle = `rgba(255, 240, 200, ${0.5 * glow})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 3 + glow * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Moon
+        const moonX = w * 0.82;
+        const moonY = h * 0.15;
+        const moonR = Math.min(w, h) * 0.03;
+        ctx.save();
+        ctx.shadowColor = '#ffeebb';
+        ctx.shadowBlur = 30;
+        ctx.fillStyle = '#fffbe6';
+        ctx.beginPath();
+        ctx.arc(moonX, moonY, moonR, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#e8dcc0';
+        ctx.beginPath();
+        ctx.arc(moonX - moonR * 0.15, moonY - moonR * 0.1, moonR * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(moonX + moonR * 0.2, moonY + moonR * 0.15, moonR * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // --- Draw distant skyline / village ---
+      function drawSkyline(w, h) {
+        const baseY = h * 0.68;
+        ctx.save();
+
+        // Distant village silhouette
+        const villageX = w * 0.5;
+        const villageScale = Math.min(w, h) * 0.0015;
+
+        // Distant mountains
+        ctx.fillStyle = '#1a1f2e';
+        ctx.beginPath();
+        ctx.moveTo(0, baseY);
+        for (let i = 0; i <= 20; i++) {
+          const x = (i / 20) * w;
+          const y = baseY - 20 - Math.sin(i * 0.8) * 15 - (i % 3) * 8;
+          ctx.lineTo(x, y);
+        }
+        ctx.lineTo(w, baseY);
+        ctx.closePath();
+        ctx.fill();
+
+        // Distant city lights glow
+        const glowGrad = ctx.createRadialGradient(w * 0.5, baseY - 10, 0, w * 0.5, baseY - 10, w * 0.45);
+        glowGrad.addColorStop(0, 'rgba(255, 180, 80, 0.15)');
+        glowGrad.addColorStop(0.6, 'rgba(255, 140, 50, 0.06)');
+        glowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glowGrad;
+        ctx.fillRect(0, baseY - 60, w, 120);
+
+        // Small village houses with warm windows
+        const houseCount = 24;
+        for (let i = 0; i < houseCount; i++) {
+          const hx = (i / houseCount) * w + Math.sin(i * 12.3) * 20 + w * 0.1;
+          const hy = baseY - 10 - Math.sin(i * 5.7) * 6;
+          const hs = 6 + (i % 4) * 3;
+          // House body
+          ctx.fillStyle = '#2a2530';
+          ctx.fillRect(hx, hy - hs, hs * 0.8, hs);
+          // Roof
+          ctx.fillStyle = '#3a2a20';
+          ctx.beginPath();
+          ctx.moveTo(hx - 2, hy - hs);
+          ctx.lineTo(hx + hs * 0.4, hy - hs - hs * 0.5);
+          ctx.lineTo(hx + hs * 0.8 + 2, hy - hs);
+          ctx.closePath();
+          ctx.fill();
+          // Windows (warm glow)
+          if (i % 2 === 0) {
+            ctx.fillStyle = `rgba(255, 200, 80, ${0.6 + 0.4 * Math.sin(time * 2 + i)})`;
+            ctx.fillRect(hx + 2, hy - hs + 2, 3, 3);
+            ctx.fillRect(hx + hs * 0.5 - 1, hy - hs + 2, 3, 3);
+          }
+          // String lights on some houses
+          if (i % 5 === 0) {
+            for (let l = 0; l < 4; l++) {
+              const lx = hx + l * (hs * 0.8 / 4);
+              ctx.fillStyle = `rgba(255, ${100 + l * 30}, ${50 + l * 20}, 0.8)`;
+              ctx.beginPath();
+              ctx.arc(lx, hy - hs - 2, 1.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Warm horizon glow
+        const horizonGrad = ctx.createLinearGradient(0, baseY - 20, 0, baseY + 30);
+        horizonGrad.addColorStop(0, 'rgba(255, 150, 50, 0)');
+        horizonGrad.addColorStop(0.5, 'rgba(255, 160, 70, 0.25)');
+        horizonGrad.addColorStop(1, 'rgba(255, 100, 30, 0)');
+        ctx.fillStyle = horizonGrad;
+        ctx.fillRect(0, baseY - 30, w, 60);
+
+        ctx.restore();
+      }
+
+      // --- Draw snowy pine trees (side of road) ---
+      function drawTrees(w, h) {
+        const roadTop = h * 0.62;
+        const roadBottom = h * 0.95;
+        ctx.save();
+
+        // Left side trees
+        for (let i = 0; i < 14; i++) {
+          const t = (i / 14 + 0.03) % 1;
+          const x = w * 0.05 + t * w * 0.18 + Math.sin(i * 3.7) * 12;
+          const baseY = roadTop + (i % 3) * h * 0.02 - 10;
+          const treeH = h * 0.08 + (i % 4) * h * 0.02;
+          const treeW = treeH * 0.45;
+          const alpha = 0.75 + 0.25 * Math.sin(i * 2.1);
+
+          // Trunk
+          ctx.fillStyle = '#2a1e18';
+          ctx.fillRect(x - 3, baseY - treeH * 0.3, 6, treeH * 0.3);
+
+          // Pine layers with snow
+          for (let layer = 0; layer < 4; layer++) {
+            const ly = baseY - treeH * 0.25 - layer * treeH * 0.18;
+            const lw = treeW * (1 - layer * 0.2);
+            const lh = treeH * 0.28;
+            // Green pine
+            ctx.fillStyle = `rgba(20, 60, 30, ${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(x, ly - lh);
+            ctx.lineTo(x - lw, ly);
+            ctx.lineTo(x + lw, ly);
+            ctx.closePath();
+            ctx.fill();
+            // Snow dusting on top edges
+            ctx.fillStyle = `rgba(240, 248, 255, ${alpha * 0.85})`;
+            ctx.beginPath();
+            ctx.moveTo(x, ly - lh);
+            ctx.lineTo(x - lw * 0.7, ly - lh * 0.2);
+            ctx.lineTo(x + lw * 0.7, ly - lh * 0.2);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        // Right side trees
+        for (let i = 0; i < 14; i++) {
+          const t = (i / 14 + 0.03) % 1;
+          const x = w * 0.77 + t * w * 0.18 + Math.sin(i * 3.7 + 5) * 12;
+          const baseY = roadTop + (i % 3) * h * 0.02 - 10;
+          const treeH = h * 0.08 + (i % 4) * h * 0.02;
+          const treeW = treeH * 0.45;
+          const alpha = 0.75 + 0.25 * Math.sin(i * 2.1 + 3);
+
+          ctx.fillStyle = '#2a1e18';
+          ctx.fillRect(x - 3, baseY - treeH * 0.3, 6, treeH * 0.3);
+
+          for (let layer = 0; layer < 4; layer++) {
+            const ly = baseY - treeH * 0.25 - layer * treeH * 0.18;
+            const lw = treeW * (1 - layer * 0.2);
+            const lh = treeH * 0.28;
+            ctx.fillStyle = `rgba(20, 60, 30, ${alpha})`;
+            ctx.beginPath();
+            ctx.moveTo(x, ly - lh);
+            ctx.lineTo(x - lw, ly);
+            ctx.lineTo(x + lw, ly);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = `rgba(240, 248, 255, ${alpha * 0.85})`;
+            ctx.beginPath();
+            ctx.moveTo(x, ly - lh);
+            ctx.lineTo(x - lw * 0.7, ly - lh * 0.2);
+            ctx.lineTo(x + lw * 0.7, ly - lh * 0.2);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // --- Draw road with perspective, wet reflection, and snow-lined edges ---
+      function drawRoad(w, h) {
+        const roadTop = h * 0.62;
+        const roadBottom = h * 0.98;
+        const horizonY = roadTop;
+
+        ctx.save();
+
+        // Road surface gradient (wet asphalt)
+        const asphaltGrad = ctx.createLinearGradient(0, horizonY, 0, roadBottom);
+        asphaltGrad.addColorStop(0, '#1a1a2a');
+        asphaltGrad.addColorStop(0.4, '#1e1e2e');
+        asphaltGrad.addColorStop(0.8, '#141422');
+        asphaltGrad.addColorStop(1, '#0a0a14');
+        ctx.fillStyle = asphaltGrad;
+
+        // Perspective road trapezoid
+        ctx.beginPath();
+        ctx.moveTo(w * 0.44, horizonY);
+        ctx.lineTo(w * 0.56, horizonY);
+        ctx.lineTo(w * 0.85, roadBottom);
+        ctx.lineTo(w * 0.15, roadBottom);
+        ctx.closePath();
+        ctx.fill();
+
+        // Wet reflection streaks (moving)
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(w * 0.44, horizonY);
+        ctx.lineTo(w * 0.56, horizonY);
+        ctx.lineTo(w * 0.85, roadBottom);
+        ctx.lineTo(w * 0.15, roadBottom);
+        ctx.closePath();
+        ctx.clip();
+
+        // Moving reflective streaks
+        for (let i = 0; i < 12; i++) {
+          const t = (i / 12 + roadOffset * 0.05) % 1;
+          const y = horizonY + t * (roadBottom - horizonY);
+          const alpha = 0.08 + 0.12 * Math.sin(time * 3 + i);
+          ctx.fillStyle = `rgba(180, 200, 255, ${alpha})`;
+          const spread = 0.42 * t + 0.14;
+          ctx.fillRect(w * (0.5 - spread * 0.8), y, w * spread * 1.6, 2 + t * 6);
+        }
+
+        // Warm reflections from headlights (twin streaks)
+        const beamOffset = Math.sin(time * 4) * 0.01;
+        ctx.fillStyle = 'rgba(255, 180, 80, 0.12)';
+        ctx.beginPath();
+        ctx.moveTo(w * 0.45 + beamOffset, horizonY + 5);
+        ctx.lineTo(w * 0.47 + beamOffset, horizonY + 5);
+        ctx.lineTo(w * 0.42, roadBottom);
+        ctx.lineTo(w * 0.25, roadBottom);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(w * 0.53 + beamOffset, horizonY + 5);
+        ctx.lineTo(w * 0.55 + beamOffset, horizonY + 5);
+        ctx.lineTo(w * 0.75, roadBottom);
+        ctx.lineTo(w * 0.58, roadBottom);
+        ctx.fill();
+
+        // Center dashed line (perspective)
+        ctx.strokeStyle = 'rgba(255, 230, 180, 0.7)';
+        ctx.lineWidth = Math.max(1, h * 0.004);
+        ctx.setLineDash([h * 0.02, h * 0.03]);
+        ctx.lineDashOffset = -roadOffset * 20;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.5, horizonY);
+        ctx.lineTo(w * 0.5, roadBottom);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Snow banks along edges
+        // Left snow bank
+        const leftSnowGrad = ctx.createLinearGradient(w * 0.15, roadBottom, w * 0.02, roadBottom);
+        leftSnowGrad.addColorStop(0, 'rgba(220, 235, 255, 0.9)');
+        leftSnowGrad.addColorStop(0.6, 'rgba(200, 220, 245, 0.7)');
+        leftSnowGrad.addColorStop(1, 'rgba(180, 200, 230, 0.1)');
+        ctx.fillStyle = leftSnowGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.15, roadBottom);
+        ctx.lineTo(w * 0.44, horizonY);
+        ctx.lineTo(w * 0.4, horizonY);
+        ctx.lineTo(w * 0.02, roadBottom);
+        ctx.closePath();
+        ctx.fill();
+
+        // Right snow bank
+        const rightSnowGrad = ctx.createLinearGradient(w * 0.85, roadBottom, w * 0.98, roadBottom);
+        rightSnowGrad.addColorStop(0, 'rgba(220, 235, 255, 0.9)');
+        rightSnowGrad.addColorStop(0.6, 'rgba(200, 220, 245, 0.7)');
+        rightSnowGrad.addColorStop(1, 'rgba(180, 200, 230, 0.1)');
+        ctx.fillStyle = rightSnowGrad;
+        ctx.beginPath();
+        ctx.moveTo(w * 0.85, roadBottom);
+        ctx.lineTo(w * 0.56, horizonY);
+        ctx.lineTo(w * 0.6, horizonY);
+        ctx.lineTo(w * 0.98, roadBottom);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.restore();
+        ctx.restore();
+      }
+
+      // --- Draw streetlamps with warm glow (perspective) ---
+      function drawStreetLamps(w, h) {
+        const roadTop = h * 0.62;
+        ctx.save();
+
+        // Left streetlamps
+        for (let i = 0; i < 6; i++) {
+          const t = (i / 6 + roadOffset * 0.08) % 1;
+          const x = w * 0.08 + t * w * 0.28;
+          const baseY = roadTop - 5 + t * (h * 0.25);
+          const lampH = 18 + t * 30;
+          const glowR = 8 + t * 22;
+
+          // Pole
+          ctx.fillStyle = '#3a3a4a';
+          ctx.fillRect(x - 1 - t * 2, baseY - lampH, 2 + t * 4, lampH);
+
+          // Lamp head
+          const headY = baseY - lampH;
+          ctx.fillStyle = '#ffcc66';
+          ctx.beginPath();
+          ctx.arc(x + (t * 4), headY, 3 + t * 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Warm glow
+          const glow = ctx.createRadialGradient(x + (t * 4), headY, 0, x + (t * 4), headY, glowR * 2);
+          glow.addColorStop(0, 'rgba(255, 180, 60, 0.5)');
+          glow.addColorStop(0.5, 'rgba(255, 140, 40, 0.15)');
+          glow.addColorStop(1, 'rgba(255, 100, 20, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(x + (t * 4), headY, glowR * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Right streetlamps
+        for (let i = 0; i < 6; i++) {
+          const t = (i / 6 + roadOffset * 0.08 + 0.05) % 1;
+          const x = w * 0.92 - t * w * 0.28;
+          const baseY = roadTop - 5 + t * (h * 0.25);
+          const lampH = 18 + t * 30;
+          const glowR = 8 + t * 22;
+
+          ctx.fillStyle = '#3a3a4a';
+          ctx.fillRect(x - 1 - t * 2, baseY - lampH, 2 + t * 4, lampH);
+
+          const headY = baseY - lampH;
+          ctx.fillStyle = '#ffcc66';
+          ctx.beginPath();
+          ctx.arc(x - (t * 4), headY, 3 + t * 5, 0, Math.PI * 2);
+          ctx.fill();
+
+          const glow = ctx.createRadialGradient(x - (t * 4), headY, 0, x - (t * 4), headY, glowR * 2);
+          glow.addColorStop(0, 'rgba(255, 180, 60, 0.5)');
+          glow.addColorStop(0.5, 'rgba(255, 140, 40, 0.15)');
+          glow.addColorStop(1, 'rgba(255, 100, 20, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(x - (t * 4), headY, glowR * 2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // String lights across the road (festive)
+        for (let i = 0; i < 5; i++) {
+          const t = (i / 5 + roadOffset * 0.12 + 0.1) % 1;
+          const baseY = roadTop - 8 + t * (h * 0.28);
+          const yOffset = -18 - t * 40;
+          const wireY = baseY + yOffset;
+          const leftX = w * 0.08 + t * w * 0.28;
+          const rightX = w * 0.92 - t * w * 0.28;
+
+          // Wire curve
+          ctx.strokeStyle = 'rgba(100, 100, 120, 0.4)';
+          ctx.lineWidth = 1 + t * 2;
+          ctx.beginPath();
+          ctx.moveTo(leftX, wireY);
+          ctx.quadraticCurveTo(w * 0.5, wireY + 12 + t * 20, rightX, wireY);
+          ctx.stroke();
+
+          // Bulbs
+          const bulbCount = 7;
+          for (let b = 1; b < bulbCount; b++) {
+            const bt = b / bulbCount;
+            const bx = leftX + (rightX - leftX) * bt;
+            const by = wireY + Math.sin(bt * Math.PI) * (12 + t * 20);
+            const bulbIndex = (i * 7 + b) % 4;
+            const colors = [
+              'rgba(255, 80, 80, 0.9)',
+              'rgba(100, 255, 100, 0.9)',
+              'rgba(255, 255, 100, 0.9)',
+              'rgba(100, 180, 255, 0.9)'
+            ];
+            const pulse = 0.6 + 0.4 * Math.sin(time * 4 + b * 2 + i);
+            ctx.fillStyle = colors[bulbIndex];
+            ctx.shadowColor = colors[bulbIndex];
+            ctx.shadowBlur = 15 + t * 15;
+            ctx.beginPath();
+            ctx.arc(bx, by, 3 + t * 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.restore();
+      }
+
+      // --- Draw the red supercar from behind (chase camera) ---
+      function drawCar(w, h) {
+        const cx = w * 0.5 + carShiftX * w * 0.02;
+        const carCenterY = h * 0.74 + carBounce * 2;
+        const carScale = Math.min(w, h) * 0.0018;
+        const baseW = 180 * carScale;
+        const baseH = 65 * carScale;
+
+        ctx.save();
+        ctx.translate(cx, carCenterY);
+        ctx.rotate(carSteer * 0.015);
+
+        // Shadow / ground contact
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+        ctx.beginPath();
+        ctx.ellipse(0, baseH * 0.35, baseW * 0.55, baseH * 0.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Car body (red supercar silhouette from rear)
+        // Main body
+        const bodyGrad = ctx.createLinearGradient(0, -baseH, 0, baseH);
+        bodyGrad.addColorStop(0, '#cc1122');
+        bodyGrad.addColorStop(0.4, '#aa0a1a');
+        bodyGrad.addColorStop(0.8, '#880010');
+        bodyGrad.addColorStop(1, '#440008');
+        ctx.fillStyle = bodyGrad;
+
+        // Rear diffuser shape
+        ctx.beginPath();
+        ctx.moveTo(-baseW * 0.45, -baseH * 0.1);
+        ctx.lineTo(-baseW * 0.38, -baseH * 0.45);
+        ctx.lineTo(-baseW * 0.2, -baseH * 0.55);
+        ctx.lineTo(baseW * 0.2, -baseH * 0.55);
+        ctx.lineTo(baseW * 0.38, -baseH * 0.45);
+        ctx.lineTo(baseW * 0.45, -baseH * 0.1);
+        ctx.lineTo(baseW * 0.5, baseH * 0.15);
+        ctx.lineTo(baseW * 0.35, baseH * 0.3);
+        ctx.lineTo(baseW * 0.15, baseH * 0.4);
+        ctx.lineTo(-baseW * 0.15, baseH * 0.4);
+        ctx.lineTo(-baseW * 0.35, baseH * 0.3);
+        ctx.lineTo(-baseW * 0.5, baseH * 0.15);
+        ctx.closePath();
+        ctx.fill();
+
+        // Highlight on rear
+        const highlightGrad = ctx.createLinearGradient(0, -baseH * 0.5, 0, baseH * 0.1);
+        highlightGrad.addColorStop(0, 'rgba(255, 100, 100, 0.25)');
+        highlightGrad.addColorStop(0.5, 'rgba(255, 80, 80, 0.08)');
+        highlightGrad.addColorStop(1, 'rgba(255, 0, 0, 0)');
+        ctx.fillStyle = highlightGrad;
+        ctx.beginPath();
+        ctx.moveTo(-baseW * 0.4, -baseH * 0.35);
+        ctx.lineTo(baseW * 0.4, -baseH * 0.35);
+        ctx.lineTo(baseW * 0.42, -baseH * 0.1);
+        ctx.lineTo(-baseW * 0.42, -baseH * 0.1);
+        ctx.closePath();
+        ctx.fill();
+
+        // Rear spoiler
+        ctx.fillStyle = '#220008';
+        ctx.fillRect(-baseW * 0.32, -baseH * 0.62, baseW * 0.64, baseH * 0.1);
+        ctx.fillStyle = '#cc1122';
+        ctx.fillRect(-baseW * 0.34, -baseH * 0.64, baseW * 0.68, baseH * 0.06);
+
+        // Taillights (glowing red LEDs)
+        const tailY = -baseH * 0.18;
+        // Left taillight
+        const leftTailX = -baseW * 0.28;
+        const rightTailX = baseW * 0.28;
+
+        // Glow behind car (red)
+        ctx.save();
+        ctx.shadowColor = '#ff0000';
+        ctx.shadowBlur = 40 + Math.sin(time * 6) * 15;
+        ctx.fillStyle = '#ff2200';
+        ctx.beginPath();
+        ctx.ellipse(leftTailX, tailY, baseW * 0.09, baseH * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(rightTailX, tailY, baseW * 0.09, baseH * 0.12, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // Bright LED centers
+        ctx.fillStyle = '#ff6644';
+        ctx.beginPath();
+        ctx.ellipse(leftTailX, tailY, baseW * 0.05, baseH * 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(rightTailX, tailY, baseW * 0.05, baseH * 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // White-hot core
+        ctx.fillStyle = '#ffaa88';
+        ctx.beginPath();
+        ctx.ellipse(leftTailX, tailY, baseW * 0.02, baseH * 0.03, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(rightTailX, tailY, baseW * 0.02, baseH * 0.03, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Rear license plate area
+        ctx.fillStyle = '#222233';
+        ctx.fillRect(-baseW * 0.08, baseH * 0.05, baseW * 0.16, baseH * 0.12);
+        ctx.fillStyle = '#ffdd88';
+        ctx.font = `${Math.floor(baseH * 0.15)}px monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillText('XMAS', 0, baseH * 0.14);
+
+        // Exhaust pipes
+        ctx.fillStyle = '#555566';
+        ctx.beginPath();
+        ctx.ellipse(-baseW * 0.15, baseH * 0.38, baseW * 0.05, baseH * 0.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(baseW * 0.15, baseH * 0.38, baseW * 0.05, baseH * 0.05, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Headlight beams (drawn from front perspective, extending forward)
+        // We fake forward beams by drawing translucent cones from the front
+        ctx.save();
+        ctx.globalCompositeOperation = 'screen';
+        const beamGrad = ctx.createLinearGradient(0, -baseH * 0.4, 0, -baseH * 2.5);
+        beamGrad.addColorStop(0, 'rgba(255, 240, 200, 0.35)');
+        beamGrad.addColorStop(0.4, 'rgba(255, 220, 160, 0.15)');
+        beamGrad.addColorStop(1, 'rgba(255, 200, 100, 0)');
+        ctx.fillStyle = beamGrad;
+        // Left beam
+        ctx.beginPath();
+        ctx.moveTo(-baseW * 0.35, -baseH * 0.35);
+        ctx.lineTo(-baseW * 0.1, -baseH * 0.35);
+        ctx.lineTo(-baseW * 0.6, -baseH * 2.0);
+        ctx.lineTo(-baseW * 1.2, -baseH * 2.0);
+        ctx.closePath();
+        ctx.fill();
+        // Right beam
+        ctx.beginPath();
+        ctx.moveTo(baseW * 0.35, -baseH * 0.35);
+        ctx.lineTo(baseW * 0.1, -baseH * 0.35);
+        ctx.lineTo(baseW * 0.6, -baseH * 2.0);
+        ctx.lineTo(baseW * 1.2, -baseH * 2.0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.restore();
+      }
+
+      // --- Snow particles (3D-ish falling) ---
+      function drawSnow(w, h) {
+        if (snowDensity <= 0) return;
+        const count = Math.floor(MAX_SNOW * snowDensity);
+        ctx.save();
+        for (let i = 0; i < count; i++) {
+          const p = snowParticles[i];
+          // Project 3D-ish particle to 2D
+          const perspective = 0.5 + p.z * 0.8;
+          const px = w * 0.5 + (p.x * w * 0.6) * perspective + Math.sin(time * 0.5 + i) * 8;
+          const py = (h * 0.15 + p.y * h * 0.75) * perspective + Math.cos(time * 0.4 + i * 2) * 6;
+          const alpha = 0.3 + 0.7 * p.z * (0.6 + 0.4 * Math.sin(time * 3 + i));
+          const radius = p.size * (0.6 + p.z * 0.8) * Math.min(w, h) * 0.0012;
+
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+          ctx.shadowColor = '#aaccff';
+          ctx.shadowBlur = 8 + p.z * 12;
+          ctx.beginPath();
+          ctx.arc(px, py, Math.max(1, radius), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.shadowBlur = 0;
+        ctx.restore();
+      }
+
+      // --- HUD update ---
+      const speedHud = document.getElementById('speedHud');
+      const snowToggleEl = document.getElementById('snowToggle');
+
+      function updateHUD() {
+        speedHud.textContent = `✦ ${Math.floor(speed)}`;
+      }
+
+      // Toggle snow on click
+      canvas.addEventListener('click', function() {
+        snowDensity = snowDensity > 0.5 ? 0.2 : (snowDensity > 0.5 ? 1.0 : 1.0);
+        snowDensity = snowDensity <= 0.3 ? 1.0 : 0.2;
+        snowToggleEl.textContent = snowDensity > 0.5 ? '❄❄' : '❄';
+      });
+
+      // --- Animation loop ---
+      function animate(now) {
+        const rawDt = (now - lastTime) / 1000;
+        // Clamp requestAnimationFrame dt >= 0
+        dt = Math.max(0, Math.min(rawDt, 0.1));
+        lastTime = now;
+        time += dt;
+
+        // Advance road
+        roadOffset += dt * 0.5;
+        if (roadOffset > 1) roadOffset -= 1;
+
+        // Speed variation / HUD
+        speed = 80 + Math.sin(time * 0.7) * 15 + Math.sin(time * 1.3) * 5;
+        updateHUD();
+
+        // Suspension / steering motion
+        carBounce = Math.sin(time * 7) * 1.5 + Math.sin(time * 13) * 0.8;
+        carSteer = Math.sin(time * 2.3) * 0.3 + Math.sin(time * 3.7) * 0.15;
+        carShiftX = Math.sin(time * 1.1) * 0.4 + Math.sin(time * 2.9) * 0.2;
+
+        // Update snow particles
+        for (let i = 0; i < MAX_SNOW; i++) {
+          const p = snowParticles[i];
+          p.y += dt * (0.2 + p.speed * 0.8);
+          p.x += dt * p.drift + Math.sin(time * 2 + i) * 0.005;
+          if (p.y > 1.2) {
+            p.y = -0.2;
+            p.x = Math.random() * 2 - 1;
+            p.z = Math.random();
+            p.size = 1.5 + Math.random() * 3;
+            p.speed = 0.3 + Math.random() * 0.8;
+          }
+          if (p.x > 1.5) p.x = -1.5;
+          if (p.x < -1.5) p.x = 1.5;
+        }
+
+        // --- RENDER ---
+        // Clear
+        ctx.clearRect(0, 0, w, h);
+
+        // Sky + stars + moon
+        drawSky(w, h);
+
+        // Distant skyline / village
+        drawSkyline(w, h);
+
+        // Trees
+        drawTrees(w, h);
+
+        // Road
+        drawRoad(w, h);
+
+        // Street lamps + string lights
+        drawStreetLamps(w, h);
+
+        // Snow (behind car, foreground)
+        drawSnow(w, h);
+
+        // Car (chase camera)
+        drawCar(w, h);
+
+        // Foreground snow (some larger flakes in front)
+        ctx.save();
+        for (let i = 0; i < 15; i++) {
+          const p = snowParticles[i * 40 % MAX_SNOW];
+          const fx = (p.x * 0.5 + 0.5) * w + Math.sin(time * 3 + i) * 20;
+          const fy = (p.y * 0.4 + 0.4) * h + Math.cos(time * 2.5 + i * 3) * 15;
+          const r = (2 + p.size) * Math.min(w, h) * 0.0015;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.15 + 0.2 * Math.sin(time * 2 + i)})`;
+          ctx.shadowColor = '#aaccff';
+          ctx.shadowBlur = 20;
+          ctx.beginPath();
+          ctx.arc(fx, fy, r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+
+        // Subtle vignette
+        const vignette = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.3, w * 0.5, h * 0.5, Math.max(w, h) * 0.8);
+        vignette.addColorStop(0, 'rgba(0, 0, 0, 0)');
+        vignette.addColorStop(1, 'rgba(0, 0, 0, 0.65)');
+        ctx.fillStyle = vignette;
+        ctx.fillRect(0, 0, w, h);
+
+        // Slight blue night tint overlay
+        ctx.fillStyle = 'rgba(10, 15, 40, 0.08)';
+        ctx.fillRect(0, 0, w, h);
+
+        requestAnimationFrame(animate);
+      }
+
+      // Start immediately
+      requestAnimationFrame(animate);
+
+      // Prevent context menu for cleaner look
+      canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      // Resize listener already added; also handle orientation change
+      window.addEventListener('orientationchange', () => {
+        setTimeout(resize, 100);
+      });
+    })();
+  </script>
+</body>
+</html>

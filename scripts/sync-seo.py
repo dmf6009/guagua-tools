@@ -170,8 +170,8 @@ SUITE_SEO = {
         "h1_html": "Pure SVG Precision <em>(Mechanical Skeleton Clock)</em>",
         "rubric_heading": "Why pure SVG analog clocks expose spatial math bugs.",
         "rubric_copy": "Drawing a skeleton mechanical clock in pure SVG (zero <canvas>) forces an LLM to compute exact radial coordinates for 12 Roman numerals and 60 minute ticks, construct interlocking gear teeth, align live local-time hands, and layer metallic SVG gradients cleanly.",
-        "next_href": "/pelican-bicycle",
-        "next_label": "Back to Flagship: Pelican 2D →",
+        "next_href": "/christmas-supercar",
+        "next_label": "Next Suite: Christmas Supercar 3D →",
         "table_heading": "Pure SVG Precision Real 1-Shot Capture Log",
         "table_intro": "Unedited first-try pure-SVG outputs (zero Canvas, zero external assets) captured in December 2026—benchmarking Qwen SVG, Gemini 4 Neon, GPT-6.3 Astra, GLM-5.4, DeepSeek-V4.1-Flash, and Kimi K3.1 Pro side by side.",
         "faqs": [
@@ -186,6 +186,31 @@ SUITE_SEO = {
             (
                 "Why ban HTML5 Canvas on this SVG benchmark?",
                 "Banning Canvas isolates declarative vector geometry: models must author valid SVG paths, transforms, gradients, and filters rather than falling back to imperative 2D drawing loops.",
+            ),
+        ],
+    },
+    "christmas-supercar": {
+        "title": "Christmas Night Red Supercar 3D & WebGL LLM Benchmark | Guagua Bench",
+        "description": "Watch 7 frontier LLMs — GPT-6.3 Astra, Gemini 4 Neon, DeepSeek V4.1-Flash-1214, Qwen4-Max (native WebGL), GLM-5.4, GPT-6.2 Astra & Gemini 4 Argon — render a red supercar driving home on Christmas night in one shot.",
+        "h1_html": "Red Supercar on <em>Christmas Night (3D &amp; WebGL)</em>",
+        "rubric_heading": "Why a snowy Christmas night highway exposes 3D lighting & shader gaps.",
+        "rubric_copy": "Inspired by viral X 1-shot driving comparisons, rendering a speeding red supercar on a wet winter highway without external libraries tests perspective math, volumetric headlights, taillight road reflections, falling snow depth, and cohesive holiday atmosphere all at once.",
+        "next_href": "/pelican-bicycle",
+        "next_label": "Back to Flagship: Pelican 2D →",
+        "table_heading": "7-Model Christmas Night Supercar Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try single-file HTML outputs (zero external libraries or CDNs) captured on December 18, 2026 — comparing native WebGL/GLSL and HTML5 Canvas 3D engines side by side.",
+        "faqs": [
+            (
+                "What is the Christmas Night Red Supercar LLM benchmark?",
+                "Inspired by popular side-by-side holiday driving tests on X, this suite gives every model the exact same zero-dependency 1-shot prompt: render a sleek red supercar driving home down a snowy pine-lined highway on Christmas night with glowing taillights, headlights, wet road reflections, drifting snow, and festive streetlamps.",
+            ),
+            (
+                "Which model wrote a native WebGL 3D engine without Three.js?",
+                "Alibaba Qwen4-Max wrote a complete 350-line zero-library native WebGL / GLSL 3D engine from scratch, creating a striking retro 3D contrast against the stylized high-detail HTML5 Canvas engines from GPT-6.3 Astra, Gemini 4 Neon, DeepSeek V4.1-Flash-1214, GLM-5.4, GPT-6.2 Astra, and Gemini 4 Argon.",
+            ),
+            (
+                "Why did DeepSeek V4.1-Flash-1214 run with thinking disabled on this suite?",
+                "On our full-reasoning test (max_tokens=65536), DeepSeek V4.1-Flash-1214 spent over 207,000 characters in internal reasoning and hit the token cap before emitting HTML. With thinking disabled, it returned a complete 862-line animated Christmas Night Drive in 21.8 seconds.",
             ),
         ],
     },
@@ -298,6 +323,7 @@ def render_header(active_path: str) -> str:
         ("/one-shot-arcade", "Arcade"),
         ("/ui-dashboard", "UI Craft"),
         ("/svg-precision", "SVG Bench"),
+        ("/christmas-supercar", "Supercar 3D"),
         ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
@@ -365,6 +391,7 @@ def render_footer() -> str:
         <a href="/one-shot-arcade">Arcade Games</a>
         <a href="/ui-dashboard">UI Craft</a>
         <a href="/svg-precision">SVG Benchmark</a>
+        <a href="/christmas-supercar">Christmas Supercar 3D</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
@@ -673,9 +700,9 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, and Canvas captures</strong> from <strong>DeepSeek V4.1-Flash-1214 (Dec 14 release), Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4</strong> live on one screen.</p>
           <div class="hero-actions">
             <a class="btn btn-primary" href="#arena">Watch Live Comparison ↓</a>
-            <a class="btn" href="/models/deepseek-v4-1-flash-1214">NEW: DeepSeek V4.1-Flash-1214</a>
+            <a class="btn" href="/christmas-supercar">NEW: Christmas Supercar 3D</a>
+            <a class="btn" href="/models/deepseek-v4-1-flash-1214">DeepSeek V4.1-Flash-1214</a>
             <a class="btn" href="/svg-precision">Pure SVG Benchmark</a>
-            <a class="btn" href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
@@ -1495,8 +1522,8 @@ def build_open_source_page(data: dict, models_index: dict[str, dict], p_ids: set
         ],
     }
 
-    # Showcase live sandboxes grouped by our top coding suites (SVG Precision, Pelican 2D, Arcade, UI Craft)
-    featured_suite_ids = ["svg-precision", "pelican-bicycle", "one-shot-arcade", "ui-dashboard"]
+    # Showcase live sandboxes grouped by our top coding suites (Christmas Supercar, SVG Precision, Pelican 2D, Arcade)
+    featured_suite_ids = ["christmas-supercar", "svg-precision", "pelican-bicycle", "one-shot-arcade"]
     suite_map = {s["id"]: s for s in data["suites"]}
     oss_set = set(OPEN_SOURCE_IDS)
     sections_html = []

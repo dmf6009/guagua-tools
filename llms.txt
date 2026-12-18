@@ -1,9 +1,9 @@
 # Guagua Bench
 
-> Independent visual AI coding & LLM benchmarks comparing 17 frontier models side by side via 58 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
+> Independent visual AI coding & LLM benchmarks comparing 17 frontier models side by side via 65 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
 
 Canonical URL: https://guagua-alvin.top/
-Last updated: 2026-12-15
+Last updated: 2026-12-18
 
 ## Featured Landing Pages
 
@@ -37,6 +37,11 @@ Last updated: 2026-12-15
 - Compared models (9): GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google)
 - Exact shared prompt: Create a single self-contained HTML file featuring an intricate, pure-SVG (zero <canvas>, zero external libraries or image URLs) Swiss-inspired mechanical skeleton wall clock set in a minimalist architectural frame. Requirements: exact 12-hour Roman or crisp numeral dial with 60 precision minute/second ticks computed mathematically, exposed interlocking brass gears that visibly rotate via SVG transforms, working hour, minute, and sweeping second hands synced to the user's real local time (plus a clean 10:10 / Live Time toggle button and day/night dial theme switch), subtle metallic SVG gradients, drop shadows, and a crisp responsive viewBox that fits cleanly inside any iframe (width: 100%; height: 100%; overflow: hidden). Clamp any requestAnimationFrame dt >= 0 and guard localStorage with try/catch.
 
+### 06. [Red Supercar Driving Home on Christmas Night (3D & WebGL)](https://guagua-alvin.top/christmas-supercar)
+- Category: 3D & WebGL · Night Driving
+- Compared models (7): GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), Qwen4-Max (Alibaba), GLM-5.4 (Z.ai), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google)
+- Exact shared prompt: Create a single self-contained HTML file rendering a cinematic, real-time 3D/2.5D driving scene of a sleek red supercar speeding home along a snow-lined highway on Christmas night. Requirements: zero external libraries, zero CDN scripts, zero external images or fonts (use pure native WebGL/GLSL or HTML5 Canvas 2D/3D math). Show the red supercar from a dynamic chase camera with glowing red LED taillights, twin volumetric headlight beams illuminating a wet reflective winter road, drifting 3D snow particles, snow-dusted pine trees and warm festive Christmas streetlamps / string lights rushing past in perspective, a starry winter night sky with distant glowing holiday village or city skyline, and subtle suspension/steering motion. Start animating immediately at 60fps with no blocking splash screen, optionally include a tiny unobtrusive corner HUD (speed or camera/snow toggle), fit cleanly inside any responsive iframe (width: 100%; height: 100%; overflow: hidden), clamp requestAnimationFrame dt >= 0, and guard any localStorage with try/catch.
+
 ## Head-to-Head 1v1 Comparisons
 
 - [DeepSeek V4.1-Flash-1214 vs DeepSeek-V4.1-Flash](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-deepseek-v4-1-flash): Upgrade test: new DeepSeek V4.1-Flash-1214 (Dec 14 release) vs previous DeepSeek-V4.1-Flash across all 5 live suites.
@@ -59,15 +64,15 @@ Last updated: 2026-12-15
 ## Model Portfolios
 
 - [Claude Opus 5.5 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-5): 4 real 1-shot captures
-- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 5 real 1-shot captures
-- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 5 real 1-shot captures
-- [DeepSeek V4.1-Flash-1214 (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214): 5 real 1-shot captures
-- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 5 real 1-shot captures
+- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 6 real 1-shot captures
+- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 6 real 1-shot captures
+- [DeepSeek V4.1-Flash-1214 (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214): 6 real 1-shot captures
+- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 6 real 1-shot captures
 - [GPT-6.2 Sol (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-sol): 3 real 1-shot captures
-- [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 5 real 1-shot captures
-- [Qwen4-Max (Alibaba)](https://guagua-alvin.top/models/qwen4-max): 5 real 1-shot captures
+- [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 6 real 1-shot captures
+- [Qwen4-Max (Alibaba)](https://guagua-alvin.top/models/qwen4-max): 6 real 1-shot captures
 - [DeepSeek-V4.1-Flash (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash): 5 real 1-shot captures
-- [GLM-5.4 (Z.ai)](https://guagua-alvin.top/models/glm-5-4): 5 real 1-shot captures
+- [GLM-5.4 (Z.ai)](https://guagua-alvin.top/models/glm-5-4): 6 real 1-shot captures
 - [Kimi K3.1 Pro (Moonshot AI)](https://guagua-alvin.top/models/kimi-k3-1-pro): 5 real 1-shot captures
 
 ## Reference & Policies
