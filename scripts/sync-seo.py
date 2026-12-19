@@ -16,6 +16,10 @@ OG_IMAGE = f"{SITE_URL}/assets/og-card.png"
 ADSENSE_CLIENT = "ca-pub-3191558815455000"
 
 COMPARE_MATCHUPS = [
+    ("gemini-helium", "gpt-6-3-astra", "Launch showdown: brand-new Google Gemini Helium (Gemini 4 Helium) vs OpenAI GPT-6.3 Astra across all 6 live 1-shot visual, pure SVG, and 3D suites."),
+    ("gemini-helium", "deepseek-v4-1-flash-1214", "Google Gemini Helium vs DeepSeek V4.1-Flash-1214 across all 6 live 1-shot suites — Pelican 2D, Hexagon, Arcade, UI Craft, Pure SVG & Christmas Supercar."),
+    ("gemini-helium", "claude-opus-5-5", "Google Gemini Helium vs Anthropic Claude Opus 5.5 across 2D animation, spinning hexagon physics, playable arcade, and interactive UI craft."),
+    ("gemini-helium", "gemini-4-neon", "Google intra-family showdown: new Gemini Helium vs Gemini 4 Neon across all 6 live HTML, pure SVG, and Canvas suites."),
     ("deepseek-v4-1-flash-1214", "deepseek-v4-1-flash", "Upgrade test: new DeepSeek V4.1-Flash-1214 (Dec 14 release) vs previous DeepSeek-V4.1-Flash across all 5 live suites."),
     ("deepseek-v4-1-flash-1214", "claude-opus-5-5", "New DeepSeek V4.1-Flash-1214 vs Anthropic Claude Opus 5.5 across animation, physics, arcade, and UI."),
     ("deepseek-v4-1-flash-1214", "gpt-6-3-astra", "New DeepSeek V4.1-Flash-1214 vs OpenAI GPT-6.3 Astra across all 5 visual & pure SVG coding suites."),
@@ -36,6 +40,7 @@ COMPARE_MATCHUPS = [
 ]
 
 MODEL_SEO_ALIASES = {
+    "gemini-helium": "Gemini Helium Benchmark (Gemini 4 Helium · Dec 19 Launch)",
     "deepseek-v4-1-flash-1214": "DeepSeek V4.1-Flash-1214 Benchmark (Dec 14 Release)",
     "gemini-4-neon": "Gemini Neon Benchmark",
     "gpt-6-3-astra": "Astra 6.3 Benchmark",
@@ -601,7 +606,7 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
 
     title = "Guagua Bench: Real 1-Shot AI Coding & Visual LLM Benchmarks"
     description = (
-        f"Compare {total_runs} unedited 1-shot HTML, pure SVG & Canvas captures across {total_models} frontier LLMs — DeepSeek V4.1-Flash-1214, Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5, Qwen4-Max, GLM-5.4 & Kimi K3.1 Pro."
+        f"Compare {total_runs} real 1-shot HTML, SVG & WebGL captures from {total_models} LLMs — Gemini Helium, GPT-6.3 Astra, DeepSeek 1214, Opus 5.5 & Qwen4-Max."
     )
     canonical = f"{SITE_URL}/"
 
@@ -697,12 +702,12 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
         <div>
           <p class="eyebrow"><span></span> Live Visual LLM Benchmark · Sandboxed Side-by-Side</p>
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
-          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, and Canvas captures</strong> from <strong>DeepSeek V4.1-Flash-1214 (Dec 14 release), Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4</strong> live on one screen.</p>
+          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Google Gemini Helium (Dec 19 launch), GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Claude Opus 5.5, Gemini 4 Neon, Qwen4-Max, GLM-5.4, and Kimi K3.1 Pro</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#arena">Watch Live Comparison ↓</a>
-            <a class="btn" href="/christmas-supercar">NEW: Christmas Supercar 3D</a>
-            <a class="btn" href="/models/deepseek-v4-1-flash-1214">DeepSeek V4.1-Flash-1214</a>
-            <a class="btn" href="/svg-precision">Pure SVG Benchmark</a>
+            <a class="btn btn-primary" href="/models/gemini-helium">NEW: Gemini Helium (6/6 Suites) →</a>
+            <a class="btn" href="/compare/gemini-helium-vs-gpt-6-3-astra">Helium vs GPT-6.3 Astra</a>
+            <a class="btn" href="/christmas-supercar">Christmas Supercar 3D</a>
+            <a class="btn" href="/models/deepseek-v4-1-flash-1214">DeepSeek 1214</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">

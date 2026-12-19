@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Guagua Bench",
-    "updated": "2026-12-18"
+    "updated": "2026-12-19"
   },
   "providers": {
     "Anthropic": {
@@ -67,6 +67,20 @@
         }
       ],
       "models": [
+        {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "provider": "Google",
+          "release": "Dec 19, 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-19",
+          "file": "/benchmarks/pelican-bicycle/gemini-helium.html",
+          "codeLines": 2246,
+          "latencySec": null,
+          "artifactTitle": "Pelican on a Bicycle",
+          "note": "Unedited 2,246-line 1-shot HTML5 Canvas animation from Google Gemini Helium (High) with exact 2-bone IK pedaling, fluttering scarf, wicker basket with fish & towel, lighthouse, and Stroll/Cruise/Breezy controls."
+        },
         {
           "id": "claude-opus-5-5",
           "name": "Claude Opus 5.5",
@@ -317,6 +331,20 @@
       ],
       "models": [
         {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "provider": "Google",
+          "release": "Dec 19, 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-19",
+          "file": "/benchmarks/spinning-hexagon/gemini-helium.html",
+          "codeLines": 1205,
+          "latencySec": null,
+          "artifactTitle": "Spinning Hexagon Physics",
+          "note": "Unedited 1,205-line 1-shot HTML5 Canvas simulation from Google Gemini Helium (High) with 8-substep solid-disk spin friction, per-edge impact glow, sparks, and Spin/Gravity/Bounce controls."
+        },
+        {
           "id": "claude-opus-5-5",
           "name": "Claude Opus 5.5",
           "provider": "Anthropic",
@@ -524,6 +552,20 @@
       ],
       "models": [
         {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "provider": "Google",
+          "release": "Dec 19, 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-19",
+          "file": "/benchmarks/one-shot-arcade/gemini-helium.html",
+          "codeLines": 2588,
+          "latencySec": null,
+          "artifactTitle": "STARBLITZ — Retro Arcade Shooter",
+          "note": "Unedited 2,588-line 1-shot retro space shooter from Google Gemini Helium (High) featuring Web Audio synth SFX, attract-mode AI, Nova Pulse bomb, and a multi-part Prism Dreadnought boss."
+        },
+        {
           "id": "claude-opus-5-5",
           "name": "Claude Opus 5.5",
           "provider": "Anthropic",
@@ -716,6 +758,20 @@
         }
       ],
       "models": [
+        {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "provider": "Google",
+          "release": "Dec 19, 2026",
+          "tech": "HTML / CSS / SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-19",
+          "file": "/benchmarks/ui-dashboard/gemini-helium.html",
+          "codeLines": 2793,
+          "latencySec": null,
+          "artifactTitle": "Cadence — Focus & Ambient Studio",
+          "note": "Unedited 2,793-line 1-shot studio UI from Google Gemini Helium (High) featuring a draggable radial SVG timer dial, Focus Queue, 3-channel Web Audio soundscape mixer (Rain/Breeze/Tone), Light/Dark & Zen mode."
+        },
         {
           "id": "claude-opus-5-5",
           "name": "Claude Opus 5.5",
@@ -910,6 +966,20 @@
       ],
       "models": [
         {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "provider": "Google",
+          "release": "Dec 19, 2026",
+          "tech": "Pure SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-19",
+          "file": "/benchmarks/svg-precision/gemini-helium.html",
+          "codeLines": 1385,
+          "latencySec": null,
+          "artifactTitle": "Swiss Mechanical Skeleton Wall Clock",
+          "note": "Unedited 1,385-line 1-shot 100% pure-SVG Swiss skeleton clock (HELVETIA GENÈVE) from Google Gemini Helium (High) with mathematically meshed brass gears, ruby lever escapement, balance wheel, and Live/10:10 & Day/Night toggles."
+        },
+        {
           "id": "gpt-6-3-astra",
           "name": "GPT-6.3 Astra",
           "provider": "OpenAI",
@@ -1087,6 +1157,20 @@
           "latencySec": 332.9,
           "artifactTitle": "Christmas Eve — The Road Home",
           "note": "Unedited 1-shot HTML5 Canvas night drive from OpenAI GPT-6.3 Astra featuring curved wet asphalt, draped festive string lights, snow-laden pines, village steeple, and a sculpted HOME 25 supercar."
+        },
+        {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "provider": "Google",
+          "release": "Dec 19, 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-19",
+          "file": "/benchmarks/christmas-supercar/gemini-helium.html",
+          "codeLines": 2437,
+          "latencySec": null,
+          "artifactTitle": "Christmas Night Supercar — Silent Drive",
+          "note": "Unedited 2,437-line 1-shot pseudo-3D night highway drive from Google Gemini Helium (High) with aurora ribbons, shooting stars, holiday skyline, Chase/Hero/Scenic cams, and Boost/Snow controls (some roadside pines clip over hill crests)."
         },
         {
           "id": "gemini-4-neon",

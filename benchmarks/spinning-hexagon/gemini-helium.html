@@ -1,0 +1,1205 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Spinning Hexagon Physics</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #060913;
+      color: #eef2ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      user-select: none;
+    }
+
+    canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(13, 18, 36, 0.62);
+      border: 1px solid rgba(148, 179, 255, 0.16);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #48f5c7;
+      box-shadow: 0 0 10px #48f5c7;
+      flex-shrink: 0;
+    }
+
+    .title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #f1f5ff;
+      white-space: nowrap;
+    }
+
+    .divider {
+      width: 1px;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: #a5c4ff;
+      white-space: nowrap;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: rgba(214, 226, 255, 0.62);
+      white-space: nowrap;
+    }
+
+    .hud-controls {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px 12px;
+      max-width: calc(100vw - 24px);
+      padding: 8px 12px;
+      border-radius: 16px;
+      background: rgba(13, 18, 36, 0.68);
+      border: 1px solid rgba(148, 179, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 10px 34px rgba(0, 0, 0, 0.42);
+      z-index: 10;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid rgba(164, 194, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ebf2ff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      padding: 6px 11px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      background: rgba(138, 180, 255, 0.18);
+      border-color: rgba(164, 194, 255, 0.42);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.active {
+      background: rgba(72, 245, 199, 0.16);
+      border-color: rgba(72, 245, 199, 0.48);
+      color: #b7ffea;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: rgba(220, 232, 255, 0.78);
+      white-space: nowrap;
+    }
+
+    .slider-group .val {
+      min-width: 34px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      color: #e2ecff;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 72px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #88d8ff;
+      border: 2px solid #0b1024;
+      box-shadow: 0 0 8px rgba(136, 216, 255, 0.65);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #88d8ff;
+      border: 2px solid #0b1024;
+      box-shadow: 0 0 8px rgba(136, 216, 255, 0.65);
+    }
+
+    @media (max-width: 680px) {
+      .hint { display: none; }
+      .hud-top {
+        top: 10px;
+        left: 10px;
+        padding: 6px 11px;
+        gap: 8px;
+      }
+      .hud-controls {
+        bottom: 10px;
+        gap: 6px 9px;
+        padding: 7px 10px;
+      }
+      input[type="range"] {
+        width: 58px;
+      }
+    }
+
+    @media (max-height: 480px) {
+      .hud-top {
+        top: 8px;
+        left: 8px;
+        padding: 5px 10px;
+      }
+      .hud-controls {
+        bottom: 8px;
+        padding: 5px 9px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sim"></canvas>
+
+  <div class="hud-top">
+    <span class="status-dot" id="statusDot"></span>
+    <span class="title">Spinning Hexagon</span>
+    <span class="divider"></span>
+    <span class="badge" id="ballCount">0 balls</span>
+    <span class="divider hint-sep"></span>
+    <span class="hint">Click to spawn</span>
+  </div>
+
+  <div class="hud-controls" id="controls">
+    <div class="btn-group">
+      <button id="togglePause" type="button">Pause</button>
+      <button id="resetBtn" type="button">Reset</button>
+      <button id="trailsBtn" type="button" class="active">Trails</button>
+    </div>
+
+    <label class="slider-group">
+      <span>Spin</span>
+      <input id="spinSlider" type="range" min="-2.6" max="2.6" step="0.05" value="0.65" />
+      <span class="val" id="spinVal">+0.65</span>
+    </label>
+
+    <label class="slider-group">
+      <span>Gravity</span>
+      <input id="gravSlider" type="range" min="0" max="1600" step="20" value="680" />
+      <span class="val" id="gravVal">680</span>
+    </label>
+
+    <label class="slider-group">
+      <span>Bounce</span>
+      <input id="bounceSlider" type="range" min="0.4" max="0.98" step="0.02" value="0.86" />
+      <span class="val" id="bounceVal">0.86</span>
+    </label>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      // Guarded storage helper (optional safe preferences)
+      const safeStorage = {
+        get(key) {
+          try {
+            return window.localStorage ? window.localStorage.getItem(key) : null;
+          } catch (_) {
+            return null;
+          }
+        },
+        set(key, value) {
+          try {
+            if (window.localStorage) window.localStorage.setItem(key, value);
+          } catch (_) {
+            // ignore storage errors in sandboxed iframes
+          }
+        }
+      };
+
+      const canvas = document.getElementById("sim");
+      const ctx = canvas.getContext("2d");
+
+      const statusDot = document.getElementById("statusDot");
+      const ballCountEl = document.getElementById("ballCount");
+      const controlsEl = document.getElementById("controls");
+      const togglePauseBtn = document.getElementById("togglePause");
+      const resetBtn = document.getElementById("resetBtn");
+      const trailsBtn = document.getElementById("trailsBtn");
+      const spinSlider = document.getElementById("spinSlider");
+      const gravSlider = document.getElementById("gravSlider");
+      const bounceSlider = document.getElementById("bounceSlider");
+      const spinValEl = document.getElementById("spinVal");
+      const gravValEl = document.getElementById("gravVal");
+      const bounceValEl = document.getElementById("bounceVal");
+
+      // Curated luminous palette
+      const PALETTE = [
+        { hex: "#ff5f6d", r: 255, g: 95, b: 109, hi: "#ffd1d6", lo: "#8c172b" },
+        { hex: "#ff9b42", r: 255, g: 155, b: 66, hi: "#ffe3be", lo: "#8f3d08" },
+        { hex: "#ffd94a", r: 255, g: 217, b: 74, hi: "#fff6c7", lo: "#8f6900" },
+        { hex: "#4ef0a8", r: 78, g: 240, b: 168, hi: "#d2ffea", lo: "#0b6e4a" },
+        { hex: "#38e4ff", r: 56, g: 228, b: 255, hi: "#d4f8ff", lo: "#075d7d" },
+        { hex: "#549bff", r: 84, g: 155, b: 255, hi: "#d4e6ff", lo: "#123c8a" },
+        { hex: "#9b7cff", r: 155, g: 124, b: 255, hi: "#e5dcff", lo: "#3c1f91" },
+        { hex: "#f46bff", r: 244, g: 107, b: 255, hi: "#fcd9ff", lo: "#7b128f" },
+        { hex: "#ff66a6", r: 255, g: 102, b: 166, hi: "#ffd4e7", lo: "#87144b" }
+      ];
+
+      const SIDES = 6;
+      const MAX_BALLS = 80;
+      const TRAIL_LEN = 22;
+      const SUBSTEPS = 8;
+      const WALL_FRICTION = 0.42;
+      const BALL_FRICTION = 0.24;
+      const BALL_RESTITUTION_SCALE = 0.96;
+      const AIR_DRAG = 0.035;
+      const SPIN_DRAG = 0.18;
+      const MAX_SPEED = 1650;
+
+      const state = {
+        width: 0,
+        height: 0,
+        dpr: 1,
+        cx: 0,
+        cy: 0,
+        hexRadius: 200,
+        apothem: 200 * Math.cos(Math.PI / 6),
+        theta: -Math.PI / 6, // flat top & bottom initially for immediate readability
+        omega: parseFloat(spinSlider.value),
+        gravity: parseFloat(gravSlider.value),
+        restitution: parseFloat(bounceSlider.value),
+        paused: false,
+        showTrails: true,
+        paletteIdx: 0,
+        lastTime: performance.now(),
+        time: 0
+      };
+
+      // Precomputed hexagon edge geometry
+      const verts = Array.from({ length: SIDES }, () => ({ x: 0, y: 0 }));
+      const edges = Array.from({ length: SIDES }, () => ({
+        x1: 0, y1: 0, x2: 0, y2: 0,
+        tx: 0, ty: 0, nx: 0, ny: 0,
+        len: 0,
+        glow: 0,
+        r: 120, g: 196, b: 255
+      }));
+
+      // Ambient background stars/dust
+      const stars = Array.from({ length: 46 }, (_, i) => ({
+        angle: (i * 2.399963) % (Math.PI * 2),
+        dist: 0.72 + ((i * 19) % 100) / 145,
+        size: 0.7 + ((i * 7) % 10) / 8,
+        alpha: 0.08 + ((i * 13) % 100) / 380,
+        phase: i * 1.17
+      }));
+
+      let balls = [];
+      let sparks = [];
+      let ripples = [];
+      let bgGrad = null;
+
+      function updateHexGeometry() {
+        const step = (Math.PI * 2) / SIDES;
+        const R = state.hexRadius;
+        for (let i = 0; i < SIDES; i++) {
+          const a = state.theta + i * step;
+          verts[i].x = state.cx + Math.cos(a) * R;
+          verts[i].y = state.cy + Math.sin(a) * R;
+        }
+        for (let i = 0; i < SIDES; i++) {
+          const v1 = verts[i];
+          const v2 = verts[(i + 1) % SIDES];
+          const e = edges[i];
+          e.x1 = v1.x;
+          e.y1 = v1.y;
+          e.x2 = v2.x;
+          e.y2 = v2.y;
+          const dx = v2.x - v1.x;
+          const dy = v2.y - v1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          e.len = len;
+          e.tx = dx / len;
+          e.ty = dy / len;
+          // Inward unit normal (Canvas +y down, vertices ordered clockwise)
+          let nx = -e.ty;
+          let ny = e.tx;
+          const mx = (v1.x + v2.x) * 0.5 - state.cx;
+          const my = (v1.y + v2.y) * 0.5 - state.cy;
+          if (mx * nx + my * ny > 0) {
+            nx = -nx;
+            ny = -ny;
+          }
+          e.nx = nx;
+          e.ny = ny;
+        }
+      }
+
+      function computeBallRadius() {
+        const base = state.hexRadius * 0.068;
+        return Math.max(8, Math.min(20, base));
+      }
+
+      function buildBackgroundGradient() {
+        const outer = Math.max(state.width, state.height) * 0.72;
+        bgGrad = ctx.createRadialGradient(
+          state.cx, state.cy, state.hexRadius * 0.15,
+          state.cx, state.cy, outer
+        );
+        bgGrad.addColorStop(0, "#131b36");
+        bgGrad.addColorStop(0.48, "#0b1024");
+        bgGrad.addColorStop(1, "#050710");
+      }
+
+      function resize() {
+        const prevCx = state.cx;
+        const prevCy = state.cy;
+        const prevR = state.hexRadius;
+        const hadSize = state.width > 0 && state.height > 0;
+
+        const w = Math.max(1, window.innerWidth);
+        const h = Math.max(1, window.innerHeight);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        state.width = w;
+        state.height = h;
+        state.dpr = dpr;
+
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const compact = w < 640 || h < 500;
+        const verticalOffset = compact ? -10 : -8;
+        state.cx = w * 0.5;
+        state.cy = h * 0.5 + verticalOffset;
+        state.hexRadius = Math.max(76, Math.min(w * 0.44, (h - (compact ? 116 : 126)) * 0.47));
+        state.apothem = state.hexRadius * Math.cos(Math.PI / 6);
+
+        buildBackgroundGradient();
+        updateHexGeometry();
+
+        if (hadSize && prevR > 0 && balls.length > 0) {
+          const scale = state.hexRadius / prevR;
+          for (let i = 0; i < balls.length; i++) {
+            const b = balls[i];
+            b.x = state.cx + (b.x - prevCx) * scale;
+            b.y = state.cy + (b.y - prevCy) * scale;
+            b.r = Math.max(6.5, Math.min(24, b.r * scale));
+            b.mass = b.r * b.r;
+            b.invMass = 1 / b.mass;
+            for (let j = 0; j < b.trail.length; j++) {
+              b.trail[j].x = state.cx + (b.trail[j].x - prevCx) * scale;
+              b.trail[j].y = state.cy + (b.trail[j].y - prevCy) * scale;
+            }
+          }
+          // Ensure every ball stays inside after abrupt aspect-ratio resize
+          enforceContainment();
+        }
+      }
+
+      function nextColor() {
+        const c = PALETTE[state.paletteIdx % PALETTE.length];
+        state.paletteIdx = (state.paletteIdx + 1) % PALETTE.length;
+        return c;
+      }
+
+      function updateBallCount() {
+        const n = balls.length;
+        ballCountEl.textContent = n === 1 ? "1 ball" : `${n} balls`;
+      }
+
+      function clampInsideHex(x, y, r) {
+        let px = x;
+        let py = y;
+        for (let iter = 0; iter < 3; iter++) {
+          for (let k = 0; k < SIDES; k++) {
+            const e = edges[k];
+            const d = (px - e.x1) * e.nx + (py - e.y1) * e.ny;
+            const minD = r + 3;
+            if (d < minD) {
+              const push = minD - d;
+              px += push * e.nx;
+              py += push * e.ny;
+            }
+          }
+        }
+        return { x: px, y: py };
+      }
+
+      function spawnBall(x, y, vx, vy, radiusScale = 1) {
+        const r = computeBallRadius() * radiusScale;
+        const pos = clampInsideHex(x, y, r);
+        const col = nextColor();
+
+        if (balls.length >= MAX_BALLS) {
+          balls.shift();
+        }
+
+        const ball = {
+          x: pos.x,
+          y: pos.y,
+          vx: vx,
+          vy: vy,
+          r: r,
+          mass: r * r,
+          invMass: 1 / (r * r),
+          spin: (Math.random() - 0.5) * 4,
+          angle: Math.random() * Math.PI * 2,
+          color: col,
+          trail: [],
+          flash: 0.7
+        };
+
+        // Seed initial short trail position for smooth appearance
+        ball.trail.push({ x: ball.x, y: ball.y });
+        balls.push(ball);
+        updateBallCount();
+        return ball;
+      }
+
+      function emitSparks(x, y, nx, ny, tx, ty, col, intensity) {
+        const count = Math.min(6, Math.max(2, Math.round(intensity * 5)));
+        for (let i = 0; i < count; i++) {
+          if (sparks.length > 140) sparks.shift();
+          const spread = (Math.random() - 0.5) * 1.8;
+          const speed = (90 + Math.random() * 230) * (0.45 + intensity * 0.7);
+          sparks.push({
+            x,
+            y,
+            vx: (nx * (0.55 + Math.random() * 0.75) + tx * spread) * speed,
+            vy: (ny * (0.55 + Math.random() * 0.75) + ty * spread) * speed,
+            life: 0,
+            maxLife: 0.24 + Math.random() * 0.26,
+            size: 1.5 + Math.random() * 2.1,
+            r: col.r,
+            g: col.g,
+            b: col.b
+          });
+        }
+      }
+
+      function addRipple(x, y, col) {
+        ripples.push({
+          x,
+          y,
+          r: 6,
+          maxR: Math.max(38, state.hexRadius * 0.19),
+          life: 0,
+          maxLife: 0.42,
+          color: col
+        });
+      }
+
+      function resetBalls() {
+        balls = [];
+        sparks = [];
+        ripples = [];
+        state.paletteIdx = 0;
+        for (let i = 0; i < SIDES; i++) edges[i].glow = 0;
+
+        const baseR = state.hexRadius * 0.42;
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const ring = i < 5 ? 0.34 : 0.78;
+          const idx = i < 5 ? i : i - 5;
+          const total = i < 5 ? 5 : count - 5;
+          const a = (idx / total) * Math.PI * 2 + (i < 5 ? 0.3 : 0);
+          const x = state.cx + Math.cos(a) * baseR * ring;
+          const y = state.cy + Math.sin(a) * baseR * ring - state.hexRadius * 0.08;
+          const speed = 130 + (i % 4) * 55;
+          const va = a + Math.PI * 0.55 + (i % 2 === 0 ? 0.3 : -0.3);
+          const sizeFactor = 0.84 + ((i * 37) % 100) / 260; // 0.84 .. 1.22
+          spawnBall(x, y, Math.cos(va) * speed, Math.sin(va) * speed, sizeFactor);
+        }
+        // Reset spawn flash so initial view is crisp
+        for (let i = 0; i < balls.length; i++) balls[i].flash = 0;
+        updateBallCount();
+      }
+
+      function enforceContainment() {
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          const clamped = clampInsideHex(b.x, b.y, b.r);
+          b.x = clamped.x;
+          b.y = clamped.y;
+        }
+      }
+
+      function stepPhysics(dt) {
+        const subDt = dt / SUBSTEPS;
+        const omega = state.omega;
+        const grav = state.gravity;
+        const restWall = state.restitution;
+        const restBall = Math.min(0.96, restWall * BALL_RESTITUTION_SCALE);
+        const airDamp = Math.exp(-AIR_DRAG * subDt);
+        const spinDamp = Math.exp(-SPIN_DRAG * subDt);
+
+        for (let s = 0; s < SUBSTEPS; s++) {
+          // 1. Advance rotating hexagon
+          state.theta += omega * subDt;
+          updateHexGeometry();
+
+          // 2. Integrate ball motion
+          for (let i = 0; i < balls.length; i++) {
+            const b = balls[i];
+            b.vy += grav * subDt;
+            b.vx *= airDamp;
+            b.vy *= airDamp;
+            b.spin *= spinDamp;
+
+            // Speed clamp for numerical stability
+            const spSq = b.vx * b.vx + b.vy * b.vy;
+            if (spSq > MAX_SPEED * MAX_SPEED) {
+              const sc = MAX_SPEED / Math.sqrt(spSq);
+              b.vx *= sc;
+              b.vy *= sc;
+            }
+
+            b.x += b.vx * subDt;
+            b.y += b.vy * subDt;
+            b.angle += b.spin * subDt;
+          }
+
+          // 3. Ball-to-ball collisions with spin & tangential friction
+          const nBalls = balls.length;
+          for (let i = 0; i < nBalls; i++) {
+            const a = balls[i];
+            for (let j = i + 1; j < nBalls; j++) {
+              const b = balls[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const minDist = a.r + b.r;
+              const distSq = dx * dx + dy * dy;
+              if (distSq >= minDist * minDist) continue;
+
+              let dist = Math.sqrt(distSq);
+              let nx, ny;
+              if (dist < 1e-6) {
+                nx = 1;
+                ny = 0;
+                dist = 0;
+              } else {
+                nx = dx / dist;
+                ny = dy / dist;
+              }
+
+              const invSum = a.invMass + b.invMass;
+              const overlap = minDist - dist;
+              if (overlap > 0) {
+                const corr = overlap / invSum;
+                a.x -= corr * a.invMass * nx;
+                a.y -= corr * a.invMass * ny;
+                b.x += corr * b.invMass * nx;
+                b.y += corr * b.invMass * ny;
+              }
+
+              const rvx = b.vx - a.vx;
+              const rvy = b.vy - a.vy;
+              const vn = rvx * nx + rvy * ny;
+              if (vn < 0) {
+                const eEff = -vn < 32 ? 0 : restBall;
+                const jn = -(1 + eEff) * vn / invSum;
+
+                a.vx -= jn * a.invMass * nx;
+                a.vy -= jn * a.invMass * ny;
+                b.vx += jn * b.invMass * nx;
+                b.vy += jn * b.invMass * ny;
+
+                // Tangential friction with solid-disk spin coupling
+                const tx = -ny;
+                const ty = nx;
+                const vt = rvx * tx + rvy * ty;
+                const slip = vt - (a.spin * a.r + b.spin * b.r);
+                // Effective tangential inverse mass for uniform disks (I = 0.5 m r^2)
+                let jt = -slip / (3 * invSum);
+                const maxJt = BALL_FRICTION * jn;
+                if (jt > maxJt) jt = maxJt;
+                else if (jt < -maxJt) jt = -maxJt;
+
+                a.vx -= jt * a.invMass * tx;
+                a.vy -= jt * a.invMass * ty;
+                b.vx += jt * b.invMass * tx;
+                b.vy += jt * b.invMass * ty;
+
+                a.spin -= (2 * jt * a.invMass) / a.r;
+                b.spin -= (2 * jt * b.invMass) / b.r;
+
+                if (-vn > 230) {
+                  const intensity = Math.min(1, (-vn - 200) / 600);
+                  a.flash = Math.max(a.flash, intensity * 0.45);
+                  b.flash = Math.max(b.flash, intensity * 0.45);
+                  if (intensity > 0.35 && sparks.length < 110) {
+                    const cxp = a.x + nx * a.r;
+                    const cyp = a.y + ny * a.r;
+                    emitSparks(cxp, cyp, nx, ny, tx, ty, b.color, intensity * 0.65);
+                  }
+                }
+              }
+            }
+          }
+
+          // 4. Ball-to-rotating-wall collisions with exact surface velocity & friction
+          for (let i = 0; i < nBalls; i++) {
+            const b = balls[i];
+            for (let k = 0; k < SIDES; k++) {
+              const e = edges[k];
+              const d = (b.x - e.x1) * e.nx + (b.y - e.y1) * e.ny;
+              if (d >= b.r) continue;
+
+              // Push cleanly inside along inward normal
+              const pen = b.r - d;
+              b.x += pen * e.nx;
+              b.y += pen * e.ny;
+
+              // Closest point on edge segment for exact rotating-wall velocity
+              let sProj = (b.x - e.x1) * e.tx + (b.y - e.y1) * e.ty;
+              if (sProj < 0) sProj = 0;
+              else if (sProj > e.len) sProj = e.len;
+              const pcx = e.x1 + sProj * e.tx;
+              const pcy = e.y1 + sProj * e.ty;
+
+              // Wall linear velocity at contact point: v = omega x r -> (-omega*ry, omega*rx)
+              const vWallX = -omega * (pcy - state.cy);
+              const vWallY = omega * (pcx - state.cx);
+
+              // Relative velocity of ball center against moving wall
+              const rvx = b.vx - vWallX;
+              const rvy = b.vy - vWallY;
+              const vn = rvx * e.nx + rvy * e.ny;
+
+              if (vn < 0) {
+                const eEff = -vn < 36 ? 0 : restWall;
+                const jn = -(1 + eEff) * vn;
+
+                b.vx += jn * e.nx;
+                b.vy += jn * e.ny;
+
+                // Tangential friction coupling wall motion, ball translation, and ball spin
+                const vt = rvx * e.tx + rvy * e.ty;
+                const vtSlip = vt + b.spin * b.r;
+                let jt = -vtSlip / 3; // 1 + r^2/(0.5 r^2) = 3 for solid disk
+                const maxJt = WALL_FRICTION * jn;
+                if (jt > maxJt) jt = maxJt;
+                else if (jt < -maxJt) jt = -maxJt;
+
+                b.vx += jt * e.tx;
+                b.vy += jt * e.ty;
+                b.spin += (2 * jt) / b.r;
+
+                // Visual edge impact glow & subtle sparks
+                if (-vn > 110) {
+                  const impact = Math.min(1, (-vn - 90) / 560);
+                  if (impact > e.glow * 0.85) {
+                    const blend = Math.min(1, impact * 0.85);
+                    e.r = e.r + (b.color.r - e.r) * blend;
+                    e.g = e.g + (b.color.g - e.g) * blend;
+                    e.b = e.b + (b.color.b - e.b) * blend;
+                    e.glow = Math.max(e.glow, impact);
+                  }
+                  if (impact > 0.28) {
+                    b.flash = Math.max(b.flash, impact * 0.5);
+                    emitSparks(pcx, pcy, e.nx, e.ny, e.tx, e.ty, b.color, impact);
+                  }
+                }
+              } else {
+                // Resting contact friction so balls smoothly ride the turning hexagon wall
+                const vt = rvx * e.tx + rvy * e.ty;
+                const vtSlip = vt + b.spin * b.r;
+                const grip = Math.min(1, 14 * subDt);
+                const jt = (-vtSlip / 3) * grip;
+                b.vx += jt * e.tx;
+                b.vy += jt * e.ty;
+                b.spin += (2 * jt) / b.r;
+              }
+            }
+          }
+        }
+
+        // Update edge glows, ball flashes, trails, sparks, ripples once per frame
+        const glowDecay = Math.exp(-dt * 4.8);
+        for (let k = 0; k < SIDES; k++) {
+          edges[k].glow *= glowDecay;
+        }
+
+        const flashDecay = Math.exp(-dt * 6.5);
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          b.flash *= flashDecay;
+          const tr = b.trail;
+          const last = tr[tr.length - 1];
+          if (!last || Math.hypot(b.x - last.x, b.y - last.y) > 0.8) {
+            tr.push({ x: b.x, y: b.y });
+            if (tr.length > TRAIL_LEN) tr.shift();
+          } else if (tr.length > 1) {
+            tr.shift();
+          }
+        }
+
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.life += dt;
+          if (sp.life >= sp.maxLife) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          sp.vy += grav * 0.45 * dt;
+          sp.vx *= Math.exp(-2.8 * dt);
+          sp.vy *= Math.exp(-2.8 * dt);
+          sp.x += sp.vx * dt;
+          sp.y += sp.vy * dt;
+        }
+
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const rp = ripples[i];
+          rp.life += dt;
+          if (rp.life >= rp.maxLife) {
+            ripples.splice(i, 1);
+          } else {
+            const p = rp.life / rp.maxLife;
+            rp.r = 6 + (rp.maxR - 6) * (1 - Math.pow(1 - p, 3));
+          }
+        }
+      }
+
+      function traceHexPath() {
+        ctx.beginPath();
+        ctx.moveTo(verts[0].x, verts[0].y);
+        for (let i = 1; i < SIDES; i++) {
+          ctx.lineTo(verts[i].x, verts[i].y);
+        }
+        ctx.closePath();
+      }
+
+      function render() {
+        const w = state.width;
+        const h = state.height;
+        const cx = state.cx;
+        const cy = state.cy;
+        const R = state.hexRadius;
+
+        // 1. Deep atmospheric radial background
+        ctx.fillStyle = bgGrad || "#070b18";
+        ctx.fillRect(0, 0, w, h);
+
+        // Ambient distant dust points
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const tw = 0.72 + 0.28 * Math.sin(state.time * 1.4 + st.phase);
+          const dist = Math.max(R * 1.15, Math.min(w, h) * 0.52 * st.dist);
+          const sx = cx + Math.cos(st.angle) * dist;
+          const sy = cy + Math.sin(st.angle) * dist;
+          ctx.fillStyle = `rgba(182, 210, 255, ${(st.alpha * tw).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, st.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Subtle outer halo ring behind hexagon
+        ctx.save();
+        ctx.strokeStyle = "rgba(92, 148, 255, 0.08)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.13, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Outer ambient bloom behind chamber
+        const bloom = ctx.createRadialGradient(cx, cy, R * 0.4, cx, cy, R * 1.25);
+        bloom.addColorStop(0, "rgba(74, 132, 255, 0.09)");
+        bloom.addColorStop(0.65, "rgba(44, 88, 196, 0.04)");
+        bloom.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = bloom;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 1.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+
+        // 2. Chamber interior fill & rotating compass geometry
+        ctx.save();
+        traceHexPath();
+        const innerGrad = ctx.createRadialGradient(cx, cy - R * 0.16, R * 0.08, cx, cy, R);
+        innerGrad.addColorStop(0, "rgba(22, 31, 60, 0.88)");
+        innerGrad.addColorStop(0.75, "rgba(12, 17, 36, 0.94)");
+        innerGrad.addColorStop(1, "rgba(8, 12, 26, 0.98)");
+        ctx.fillStyle = innerGrad;
+        ctx.fill();
+        ctx.clip();
+
+        // Subtle rotating spokes & inner rings so wall spin feels tactile
+        ctx.strokeStyle = "rgba(130, 174, 255, 0.055)";
+        ctx.lineWidth = 1;
+        for (let i = 0; i < SIDES; i++) {
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(verts[i].x, verts[i].y);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.28, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx, cy, R * 0.58, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Subtle central pivot emblem
+        ctx.fillStyle = "rgba(154, 192, 255, 0.14)";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 3. Subtle tapered motion trails (drawn behind balls)
+        if (state.showTrails) {
+          ctx.lineCap = "round";
+          ctx.lineJoin = "round";
+          for (let i = 0; i < balls.length; i++) {
+            const b = balls[i];
+            const tr = b.trail;
+            const len = tr.length;
+            if (len < 2) continue;
+            const { r, g, b: bl } = b.color;
+            for (let j = 1; j < len; j++) {
+              const t = j / len;
+              const p0 = tr[j - 1];
+              const p1 = tr[j];
+              const dx = p1.x - p0.x;
+              const dy = p1.y - p0.y;
+              if (dx * dx + dy * dy < 0.04) continue;
+              ctx.strokeStyle = `rgba(${r}, ${g}, ${bl}, ${(t * t * 0.36).toFixed(3)})`;
+              ctx.lineWidth = b.r * (0.22 + t * 1.18);
+              ctx.beginPath();
+              ctx.moveTo(p0.x, p0.y);
+              ctx.lineTo(p1.x, p1.y);
+              ctx.stroke();
+            }
+          }
+        }
+
+        // Spawn ripple rings
+        for (let i = 0; i < ripples.length; i++) {
+          const rp = ripples[i];
+          const p = rp.life / rp.maxLife;
+          const alpha = (1 - p) * 0.55;
+          ctx.strokeStyle = `rgba(${rp.color.r}, ${rp.color.g}, ${rp.color.b}, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = 2 * (1 - p * 0.65);
+          ctx.beginPath();
+          ctx.arc(rp.x, rp.y, rp.r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // 4. Glossy colorful balls with spin indicator glint
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          const col = b.color;
+
+          // Subtle soft colored aura around each ball
+          if (b.flash > 0.04) {
+            const auraR = b.r * (1.7 + b.flash * 0.7);
+            const ag = ctx.createRadialGradient(b.x, b.y, b.r * 0.3, b.x, b.y, auraR);
+            ag.addColorStop(0, `rgba(${col.r}, ${col.g}, ${col.b}, ${(0.28 * b.flash).toFixed(3)})`);
+            ag.addColorStop(1, "rgba(0, 0, 0, 0)");
+            ctx.fillStyle = ag;
+            ctx.beginPath();
+            ctx.arc(b.x, b.y, auraR, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Sphere body gradient
+          const ox = -b.r * 0.32;
+          const oy = -b.r * 0.34;
+          const grad = ctx.createRadialGradient(b.x + ox, b.y + oy, b.r * 0.08, b.x, b.y, b.r);
+          grad.addColorStop(0, col.hi);
+          grad.addColorStop(0.32, col.hex);
+          grad.addColorStop(1, col.lo);
+
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Subtle rotating internal stripe dot so ball spin from wall friction is visible
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.angle);
+          ctx.fillStyle = "rgba(255, 255, 255, 0.28)";
+          ctx.beginPath();
+          ctx.arc(b.r * 0.48, 0, Math.max(1.2, b.r * 0.14), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "rgba(0, 0, 0, 0.18)";
+          ctx.beginPath();
+          ctx.arc(-b.r * 0.42, 0, Math.max(1.1, b.r * 0.13), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          // Crisp rim highlight
+          ctx.strokeStyle = `rgba(255, 255, 255, ${(0.22 + b.flash * 0.38).toFixed(3)})`;
+          ctx.lineWidth = 0.9;
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r - 0.5, 0, Math.PI * 2);
+          ctx.stroke();
+
+          // Specular glossy dot
+          ctx.fillStyle = "rgba(255, 255, 255, 0.7)";
+          ctx.beginPath();
+          ctx.ellipse(
+            b.x - b.r * 0.3,
+            b.y - b.r * 0.34,
+            b.r * 0.24,
+            b.r * 0.15,
+            -0.62,
+            0,
+            Math.PI * 2
+          );
+          ctx.fill();
+        }
+
+        // 5. Impact sparks
+        for (let i = 0; i < sparks.length; i++) {
+          const sp = sparks[i];
+          const a = 1 - sp.life / sp.maxLife;
+          ctx.fillStyle = `rgba(${Math.round(sp.r + (255 - sp.r) * 0.55)}, ${Math.round(sp.g + (255 - sp.g) * 0.55)}, ${Math.round(sp.b + (255 - sp.b) * 0.55)}, ${(a * 0.92).toFixed(3)})`;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.size * (0.4 + 0.6 * a), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.restore(); // end hexagon clip
+
+        // 6. Luminous rotating hexagon walls with per-edge impact glow
+        ctx.save();
+        ctx.lineCap = "round";
+        for (let k = 0; k < SIDES; k++) {
+          const e = edges[k];
+          const g = e.glow;
+          const r = Math.round(112 + (e.r - 112) * Math.min(1, g * 1.15));
+          const gr = Math.round(182 + (e.g - 182) * Math.min(1, g * 1.15));
+          const b = Math.round(255 + (e.b - 255) * Math.min(1, g * 1.15));
+
+          // Soft outer glow pass
+          ctx.strokeStyle = `rgba(${r}, ${gr}, ${b}, ${(0.18 + g * 0.52).toFixed(3)})`;
+          ctx.lineWidth = 10 + g * 10;
+          ctx.beginPath();
+          ctx.moveTo(e.x1, e.y1);
+          ctx.lineTo(e.x2, e.y2);
+          ctx.stroke();
+
+          // Crisp structural wall pass
+          ctx.strokeStyle = `rgba(${r}, ${gr}, ${b}, ${(0.76 + g * 0.24).toFixed(3)})`;
+          ctx.lineWidth = 3 + g * 1.4;
+          ctx.beginPath();
+          ctx.moveTo(e.x1, e.y1);
+          ctx.lineTo(e.x2, e.y2);
+          ctx.stroke();
+
+          // Bright thin core highlight
+          ctx.strokeStyle = `rgba(242, 249, 255, ${(0.52 + g * 0.48).toFixed(3)})`;
+          ctx.lineWidth = 1.15;
+          ctx.beginPath();
+          ctx.moveTo(e.x1, e.y1);
+          ctx.lineTo(e.x2, e.y2);
+          ctx.stroke();
+        }
+
+        // Rotating vertex caps
+        for (let i = 0; i < SIDES; i++) {
+          const v = verts[i];
+          const adjGlow = Math.max(edges[i].glow, edges[(i + SIDES - 1) % SIDES].glow);
+          ctx.fillStyle = "#0b1228";
+          ctx.strokeStyle = `rgba(218, 236, 255, ${(0.78 + adjGlow * 0.22).toFixed(3)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(v.x, v.y, 4.4 + adjGlow * 1.2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function syncControlReadouts() {
+        const s = state.omega;
+        spinValEl.textContent = (s >= 0 ? "+" : "") + s.toFixed(2);
+        gravValEl.textContent = Math.round(state.gravity).toString();
+        bounceValEl.textContent = state.restitution.toFixed(2);
+        togglePauseBtn.textContent = state.paused ? "Play" : "Pause";
+        togglePauseBtn.classList.toggle("active", state.paused);
+        statusDot.style.background = state.paused ? "#ffd94a" : "#48f5c7";
+        statusDot.style.boxShadow = state.paused ? "0 0 10px #ffd94a" : "0 0 10px #48f5c7";
+        trailsBtn.classList.toggle("active", state.showTrails);
+      }
+
+      function setPaused(next) {
+        state.paused = next;
+        state.lastTime = performance.now();
+        syncControlReadouts();
+      }
+
+      // Click/tap anywhere on canvas to spawn a lively ball
+      canvas.addEventListener("pointerdown", (ev) => {
+        if (ev.button !== 0 && ev.pointerType === "mouse") return;
+        const rect = canvas.getBoundingClientRect();
+        const px = ev.clientX - rect.left;
+        const py = ev.clientY - rect.top;
+
+        // Place strictly inside hexagon (if clicked outside, project neatly inside)
+        const r = computeBallRadius() * (0.86 + Math.random() * 0.34);
+        const pos = clampInsideHex(px, py, r + 4);
+
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 120 + Math.random() * 190;
+        const ball = spawnBall(
+          pos.x,
+          pos.y,
+          Math.cos(angle) * speed,
+          Math.sin(angle) * speed - 60,
+          r / computeBallRadius()
+        );
+        addRipple(ball.x, ball.y, ball.color);
+      });
+
+      // Prevent controls from spawning balls
+      controlsEl.addEventListener("pointerdown", (ev) => ev.stopPropagation());
+
+      togglePauseBtn.addEventListener("click", () => setPaused(!state.paused));
+      resetBtn.addEventListener("click", () => {
+        resetBalls();
+        state.lastTime = performance.now();
+      });
+      trailsBtn.addEventListener("click", () => {
+        state.showTrails = !state.showTrails;
+        if (!state.showTrails) {
+          for (let i = 0; i < balls.length; i++) balls[i].trail = [{ x: balls[i].x, y: balls[i].y }];
+        }
+        syncControlReadouts();
+      });
+
+      spinSlider.addEventListener("input", () => {
+        state.omega = parseFloat(spinSlider.value);
+        safeStorage.set("hex_omega", String(state.omega));
+        syncControlReadouts();
+      });
+
+      gravSlider.addEventListener("input", () => {
+        state.gravity = parseFloat(gravSlider.value);
+        syncControlReadouts();
+      });
+
+      bounceSlider.addEventListener("input", () => {
+        state.restitution = parseFloat(bounceSlider.value);
+        syncControlReadouts();
+      });
+
+      window.addEventListener("keydown", (ev) => {
+        if (ev.code === "Space" && ev.target.tagName !== "INPUT" && ev.target.tagName !== "BUTTON") {
+          ev.preventDefault();
+          setPaused(!state.paused);
+        } else if (ev.key === "r" || ev.key === "R") {
+          resetBalls();
+        } else if (ev.key === "t" || ev.key === "T") {
+          trailsBtn.click();
+        }
+      });
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden) {
+          state.lastTime = performance.now();
+        }
+      });
+
+      window.addEventListener("resize", resize);
+
+      // Animation loop with clamped dt >= 0
+      function loop(now) {
+        const rawDt = (now - state.lastTime) * 0.001;
+        state.lastTime = now;
+        const dt = Math.max(0, Math.min(rawDt, 0.05));
+        state.time += dt;
+
+        if (!state.paused && dt > 0) {
+          stepPhysics(dt);
+        }
+        render();
+        requestAnimationFrame(loop);
+      }
+
+      // Initialize
+      resize();
+      syncControlReadouts();
+      resetBalls();
+      state.lastTime = performance.now();
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

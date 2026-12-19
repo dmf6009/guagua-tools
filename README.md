@@ -2,9 +2,15 @@
 
 Side-by-side visual AI model evaluations for **<https://guagua-alvin.top>** and **<https://games.guagua-alvin.top>**.
 
-- **Production Bench:** <https://guagua-alvin.top/> (6 suites · 65 real unedited 1-shot captures · 17 frontier models)
-- **NEW — Suite 06: Christmas Night Red Supercar (3D & Native WebGL):**
-  - [Red Supercar Driving Home on Christmas Night (7 Frontier Models Live)](https://guagua-alvin.top/christmas-supercar)
+- **Production Bench:** <https://guagua-alvin.top/> (6 suites · 71 real unedited 1-shot captures · 18 frontier models)
+- **NEW — Google Gemini Helium (Dec 19 Launch · 6/6 Suites, 0 JS Errors):**
+  - [Gemini Helium (Gemini 4 Helium) Full 6-Suite Profile](https://guagua-alvin.top/models/gemini-helium)
+  - [Gemini Helium vs GPT-6.3 Astra (6-Suite Showdown)](https://guagua-alvin.top/compare/gemini-helium-vs-gpt-6-3-astra)
+  - [Gemini Helium vs DeepSeek V4.1-Flash-1214](https://guagua-alvin.top/compare/gemini-helium-vs-deepseek-v4-1-flash-1214)
+  - [Gemini Helium vs Claude Opus 5.5](https://guagua-alvin.top/compare/gemini-helium-vs-claude-opus-5-5)
+  - [Gemini Helium vs Gemini 4 Neon](https://guagua-alvin.top/compare/gemini-helium-vs-gemini-4-neon)
+- **Suite 06: Christmas Night Red Supercar (3D & Native WebGL):**
+  - [Red Supercar Driving Home on Christmas Night (8 Frontier Models Live)](https://guagua-alvin.top/christmas-supercar)
 - **DeepSeek V4.1-Flash-1214 (Dec 14 Release):**
   - [DeepSeek V4.1-Flash-1214 Benchmark Profile (6/6 Suites)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214)
   - [DeepSeek V4.1-Flash-1214 vs Previous V4.1-Flash (1v1 Upgrade Test)](https://guagua-alvin.top/compare/deepseek-v4-1-flash-1214-vs-deepseek-v4-1-flash)

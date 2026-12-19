@@ -9,6 +9,9 @@
 /open-source-llm /best-open-source-coding-llm 301
 /deepseek-1214 /models/deepseek-v4-1-flash-1214 301
 /deepseek-v4-1-flash-1214 /models/deepseek-v4-1-flash-1214 301
+/gemini-helium /models/gemini-helium 301
+/gemini-4-helium /models/gemini-helium 301
+/helium /models/gemini-helium 301
 /games/daily-sudoku /games/ 301
 /games/sudoku /games/ 301
 /games/easy-sudoku /games/ 301

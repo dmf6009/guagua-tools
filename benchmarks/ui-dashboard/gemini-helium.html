@@ -1,0 +1,2793 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-mode="focus">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cadence — Focus & Ambient Studio</title>
+<style>
+  :root {
+    --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+    --radius-shell: 22px;
+    --radius-card: 14px;
+    --radius-ctrl: 10px;
+    --radius-pill: 999px;
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+    /* Light surface palette (Studio Paper) */
+    --bg-outer-a: #f6f4ef;
+    --bg-outer-b: #e8e3d9;
+    --dot-color: rgba(23, 22, 20, 0.055);
+    --surface: rgba(255, 255, 255, 0.94);
+    --surface-solid: #ffffff;
+    --surface-sub: #f3f1ec;
+    --surface-hover: #ebe7df;
+    --dial-face: #faf9f6;
+
+    --ink: #171614;
+    --ink-2: #66625a;
+    --ink-3: #9e988e;
+    --line: rgba(23, 22, 20, 0.075);
+    --line-strong: rgba(23, 22, 20, 0.14);
+
+    --shadow-shell:
+      0 1px 0 rgba(255, 255, 255, 0.9) inset,
+      0 1px 2px rgba(23, 22, 20, 0.04),
+      0 14px 36px -10px rgba(23, 22, 20, 0.09),
+      0 36px 70px -28px rgba(23, 22, 20, 0.11);
+    --shadow-thumb:
+      0 1px 2px rgba(23, 22, 20, 0.12),
+      0 4px 10px -2px rgba(23, 22, 20, 0.14);
+    --shadow-pill:
+      0 1px 2px rgba(23, 22, 20, 0.08),
+      0 3px 8px -2px rgba(23, 22, 20, 0.08);
+
+    /* Mode accent (Focus default) */
+    --accent: #de5024;
+    --accent-hover: #c9431a;
+    --accent-soft: rgba(222, 80, 36, 0.11);
+    --accent-glow: rgba(222, 80, 36, 0.22);
+    --accent-ink: #ffffff;
+    --tick-inactive: #d8d3c9;
+    --tick-major: #b9b2a6;
+    --track-bg: #ebe7df;
+  }
+
+  html[data-mode="short"] {
+    --accent: #1d7a5b;
+    --accent-hover: #166349;
+    --accent-soft: rgba(29, 122, 91, 0.11);
+    --accent-glow: rgba(29, 122, 91, 0.22);
+  }
+
+  html[data-mode="long"] {
+    --accent: #2c5fa8;
+    --accent-hover: #224d8c;
+    --accent-soft: rgba(44, 95, 168, 0.11);
+    --accent-glow: rgba(44, 95, 168, 0.22);
+  }
+
+  html[data-theme="dark"] {
+    --bg-outer-a: #151519;
+    --bg-outer-b: #0b0b0d;
+    --dot-color: rgba(255, 255, 255, 0.042);
+    --surface: rgba(24, 24, 28, 0.94);
+    --surface-solid: #18181c;
+    --surface-sub: #111114;
+    --surface-hover: #222228;
+    --dial-face: #1c1c21;
+
+    --ink: #f3f1ec;
+    --ink-2: #9b978e;
+    --ink-3: #635f58;
+    --line: rgba(255, 255, 255, 0.075);
+    --line-strong: rgba(255, 255, 255, 0.14);
+
+    --shadow-shell:
+      0 1px 0 rgba(255, 255, 255, 0.06) inset,
+      0 1px 3px rgba(0, 0, 0, 0.45),
+      0 20px 44px -12px rgba(0, 0, 0, 0.62),
+      0 48px 88px -28px rgba(0, 0, 0, 0.72);
+    --shadow-thumb:
+      0 1px 3px rgba(0, 0, 0, 0.5),
+      0 5px 12px -2px rgba(0, 0, 0, 0.6);
+    --shadow-pill:
+      0 1px 2px rgba(0, 0, 0, 0.35),
+      0 4px 10px -2px rgba(0, 0, 0, 0.45);
+
+    --accent: #f26c42;
+    --accent-hover: #ff7f57;
+    --accent-soft: rgba(242, 108, 66, 0.15);
+    --accent-glow: rgba(242, 108, 66, 0.28);
+    --accent-ink: #120d0a;
+    --tick-inactive: #2e2e35;
+    --tick-major: #4a484f;
+    --track-bg: #26262c;
+  }
+
+  html[data-theme="dark"][data-mode="short"] {
+    --accent: #3fb68b;
+    --accent-hover: #52ca9e;
+    --accent-soft: rgba(63, 182, 139, 0.15);
+    --accent-glow: rgba(63, 182, 139, 0.28);
+    --accent-ink: #071610;
+  }
+
+  html[data-theme="dark"][data-mode="long"] {
+    --accent: #689be8;
+    --accent-hover: #80adf0;
+    --accent-soft: rgba(104, 155, 232, 0.15);
+    --accent-glow: rgba(104, 155, 232, 0.28);
+    --accent-ink: #091221;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background: var(--bg-outer-b);
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  [role="slider"]:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* Viewport canvas */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(10px, 2.6vw, 28px);
+    background-image:
+      radial-gradient(circle at 1px 1px, var(--dot-color) 1px, transparent 0),
+      radial-gradient(ellipse 80% 70% at 50% 35%, var(--bg-outer-a), var(--bg-outer-b));
+    background-size: 22px 22px, 100% 100%;
+    transition: background-color 360ms var(--ease-out);
+  }
+
+  /* Soft ambient corner bloom tied to active mode */
+  .stage::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 420px at 34% 46%, var(--accent-soft), transparent 72%);
+    opacity: 0.55;
+    transition: opacity 500ms var(--ease-out);
+  }
+
+  /* Main widget shell */
+  .widget {
+    position: relative;
+    z-index: 1;
+    width: min(900px, 100%);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-shell);
+    box-shadow: var(--shadow-shell);
+    overflow: hidden;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    transition:
+      width 420ms var(--ease-out),
+      background-color 320ms var(--ease-out),
+      border-color 320ms var(--ease-out),
+      box-shadow 320ms var(--ease-out);
+  }
+
+  .widget.zen {
+    width: min(468px, 100%);
+  }
+
+  /* Inline toast */
+  .toast {
+    position: absolute;
+    top: 62px;
+    left: 50%;
+    transform: translate(-50%, -10px);
+    z-index: 30;
+    padding: 7px 14px;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+    color: var(--surface-solid);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms var(--ease-out), transform 280ms var(--ease-out);
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* Header */
+  .header {
+    height: 52px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0 18px 0 20px;
+    border-bottom: 1px solid var(--line);
+    transition: border-color 320ms var(--ease-out);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+
+  .brand-mark {
+    width: 22px;
+    height: 22px;
+    color: var(--accent);
+    flex-shrink: 0;
+    transition: color 360ms var(--ease-out);
+  }
+
+  .brand-name {
+    font-size: 14px;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sub);
+    border: 1px solid var(--line);
+    font-size: 11px;
+    font-weight: 550;
+    color: var(--ink-2);
+    letter-spacing: -0.005em;
+    transition: background-color 320ms var(--ease-out), border-color 320ms var(--ease-out), color 320ms var(--ease-out);
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-3);
+    transition: background-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+  }
+
+  .widget.running .status-dot {
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(0.82); opacity: 0.7; }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .cycle-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 10px;
+    margin-right: 4px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sub);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+  }
+
+  .cycle-pips {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .pip {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink-3);
+    background: transparent;
+    transition: background-color 260ms var(--ease-out), border-color 260ms var(--ease-out), transform 260ms var(--ease-spring);
+  }
+
+  .pip.filled {
+    border-color: var(--accent);
+    background: var(--accent);
+    transform: scale(1.05);
+  }
+
+  .pip.current {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .icon-btn {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-ctrl);
+    color: var(--ink-2);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+
+  .icon-btn:hover {
+    background: var(--surface-sub);
+    color: var(--ink);
+  }
+
+  .icon-btn:active {
+    transform: scale(0.93);
+  }
+
+  .icon-btn.active {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .icon-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .audio-dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 200ms var(--ease-out), transform 220ms var(--ease-spring);
+  }
+
+  .icon-btn.has-audio .audio-dot {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  /* Mobile-only panel switcher */
+  .mobile-tabs {
+    display: none;
+    padding: 8px 14px 0;
+    flex-shrink: 0;
+  }
+
+  /* Main body grid */
+  .body {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    transition: grid-template-columns 420ms var(--ease-out);
+  }
+
+  .widget.zen .body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
+  }
+
+  /* Left: Dial stage */
+  .stage-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 20px 24px 20px;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* Segmented control with sliding thumb */
+  .segmented {
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sub);
+    border: 1px solid var(--line);
+    min-width: 248px;
+    flex-shrink: 0;
+    transition: background-color 320ms var(--ease-out), border-color 320ms var(--ease-out);
+  }
+
+  .seg-thumb {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow-pill);
+    transition: transform 280ms var(--ease-out), width 280ms var(--ease-out), background-color 320ms var(--ease-out);
+    pointer-events: none;
+  }
+
+  .seg-btn {
+    position: relative;
+    z-index: 1;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 550;
+    letter-spacing: -0.01em;
+    color: var(--ink-2);
+    border-radius: var(--radius-pill);
+    transition: color 220ms var(--ease-out);
+    white-space: nowrap;
+  }
+
+  .seg-btn:hover {
+    color: var(--ink);
+  }
+
+  .seg-btn.active {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* Precision Dial */
+  .dial-wrap {
+    position: relative;
+    width: min(296px, 43vh);
+    max-width: 100%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 1;
+    user-select: none;
+    touch-action: none;
+  }
+
+  .dial-svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    cursor: grab;
+  }
+
+  .dial-svg.dragging {
+    cursor: grabbing;
+  }
+
+  .dial-face-circle {
+    fill: var(--dial-face);
+    stroke: var(--line);
+    stroke-width: 1;
+    transition: fill 320ms var(--ease-out), stroke 320ms var(--ease-out);
+  }
+
+  .dial-track {
+    fill: none;
+    stroke: var(--track-bg);
+    stroke-width: 10;
+    transition: stroke 320ms var(--ease-out);
+  }
+
+  .dial-halo {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 0;
+    transition: opacity 400ms var(--ease-out), stroke 360ms var(--ease-out);
+  }
+
+  .dial-progress {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 10;
+    stroke-linecap: round;
+    transition: stroke 360ms var(--ease-out), opacity 180ms ease;
+  }
+
+  .dial-progress.smooth {
+    transition: stroke-dashoffset 260ms var(--ease-out), stroke 360ms var(--ease-out), opacity 180ms ease;
+  }
+
+  .dial-tick {
+    stroke: var(--tick-inactive);
+    stroke-linecap: round;
+    transition: stroke 200ms var(--ease-out);
+  }
+
+  .dial-tick.major {
+    stroke: var(--tick-major);
+  }
+
+  .dial-tick.lit {
+    stroke: var(--accent);
+  }
+
+  .dial-label {
+    fill: var(--ink-3);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 500;
+    text-anchor: middle;
+    dominant-baseline: central;
+    transition: fill 320ms var(--ease-out);
+  }
+
+  .dial-thumb-group {
+    cursor: grab;
+    transition: opacity 180ms ease;
+  }
+
+  .dial-svg.dragging .dial-thumb-group {
+    cursor: grabbing;
+  }
+
+  .dial-thumb-halo {
+    fill: var(--accent);
+    opacity: 0;
+    transition: opacity 180ms var(--ease-out), r 180ms var(--ease-spring);
+  }
+
+  .dial-svg:hover .dial-thumb-halo,
+  .dial-svg.dragging .dial-thumb-halo {
+    opacity: 0.2;
+  }
+
+  .dial-thumb {
+    fill: var(--surface-solid);
+    stroke: var(--accent);
+    stroke-width: 3;
+    filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.22));
+    transition: stroke 360ms var(--ease-out), fill 320ms var(--ease-out), r 180ms var(--ease-spring);
+  }
+
+  .dial-thumb-dot {
+    fill: var(--accent);
+    transition: fill 360ms var(--ease-out);
+  }
+
+  .dial-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    gap: 5px;
+  }
+
+  .dial-kicker {
+    font-size: 10px;
+    font-weight: 650;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+    transition: color 360ms var(--ease-out);
+  }
+
+  .dial-time {
+    font-size: clamp(38px, 5vw, 52px);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    transition: color 320ms var(--ease-out);
+  }
+
+  .dial-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    margin-top: 2px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-sub);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    transition: background-color 320ms var(--ease-out), color 320ms var(--ease-out);
+  }
+
+  /* Pinned task indicator (prominent in Zen mode, subtle otherwise) */
+  .pinned-task {
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 500;
+    opacity: 0;
+    max-height: 0;
+    overflow: hidden;
+    padding-top: 0;
+    padding-bottom: 0;
+    transition: opacity 260ms var(--ease-out), max-height 260ms var(--ease-out), padding 260ms var(--ease-out), background-color 360ms var(--ease-out);
+  }
+
+  .pinned-task.visible {
+    opacity: 1;
+    max-height: 30px;
+    padding: 4px 12px;
+  }
+
+  .pinned-task-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .pinned-task-text {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 280px;
+  }
+
+  /* Quick presets */
+  .presets {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .preset-btn {
+    min-width: 44px;
+    height: 28px;
+    padding: 0 10px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: transparent;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-2);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 140ms var(--ease-out);
+  }
+
+  .preset-btn:hover {
+    background: var(--surface-sub);
+    color: var(--ink);
+  }
+
+  .preset-btn:active {
+    transform: scale(0.95);
+  }
+
+  .preset-btn.active {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* Primary transport controls */
+  .transport {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .ctrl-circle {
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--surface-sub);
+    color: var(--ink-2);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 150ms var(--ease-out);
+  }
+
+  .ctrl-circle:hover {
+    background: var(--surface-hover);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+
+  .ctrl-circle:active {
+    transform: scale(0.92);
+  }
+
+  .ctrl-circle svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .ctrl-primary {
+    height: 44px;
+    min-width: 132px;
+    padding: 0 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-size: 13.5px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    box-shadow: 0 8px 20px -8px var(--accent-glow), 0 1px 0 rgba(255, 255, 255, 0.18) inset;
+    transition: background-color 220ms var(--ease-out), transform 140ms var(--ease-out), box-shadow 260ms var(--ease-out), color 220ms var(--ease-out);
+  }
+
+  .ctrl-primary:hover {
+    background: var(--accent-hover);
+    box-shadow: 0 10px 24px -6px var(--accent-glow), 0 1px 0 rgba(255, 255, 255, 0.22) inset;
+  }
+
+  .ctrl-primary:active {
+    transform: scale(0.96);
+  }
+
+  .ctrl-primary svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .kbd-hint {
+    font-size: 11px;
+    color: var(--ink-3);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .kbd-hint kbd {
+    display: inline-block;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-sub);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-2);
+  }
+
+  /* Right: Companion studio bay */
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 22px 18px;
+    border-left: 1px solid var(--line);
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    opacity: 1;
+    transition: opacity 260ms var(--ease-out), padding 360ms var(--ease-out), border-color 320ms var(--ease-out);
+  }
+
+  .widget.zen .side-panel {
+    opacity: 0;
+    padding-left: 0;
+    padding-right: 0;
+    border-left-color: transparent;
+    pointer-events: none;
+  }
+
+  .side-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .section-title {
+    font-size: 10.5px;
+    font-weight: 650;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+  }
+
+  .section-meta {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Task input */
+  .task-form {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 5px 4px 12px;
+    border-radius: var(--radius-ctrl);
+    background: var(--surface-sub);
+    border: 1px solid var(--line);
+    transition: border-color 200ms var(--ease-out), background-color 320ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  }
+
+  .task-form:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+    background: var(--surface-solid);
+  }
+
+  .task-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    font-size: 12.5px;
+    color: var(--ink);
+    outline: none;
+    height: 26px;
+  }
+
+  .task-input::placeholder {
+    color: var(--ink-3);
+  }
+
+  .task-add-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-2);
+    background: var(--surface-solid);
+    border: 1px solid var(--line);
+    flex-shrink: 0;
+    transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out), border-color 160ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+
+  .task-add-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  .task-add-btn:active {
+    transform: scale(0.92);
+  }
+
+  .task-add-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  /* Task list */
+  .task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    max-height: 152px;
+    overflow-y: auto;
+    padding-right: 2px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+
+  .task-list::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .task-list::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border-radius: 99px;
+  }
+
+  .task-item {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 8px 7px 9px;
+    border-radius: var(--radius-ctrl);
+    border: 1px solid transparent;
+    background: transparent;
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), opacity 220ms var(--ease-out);
+  }
+
+  .task-item:hover {
+    background: var(--surface-sub);
+  }
+
+  .task-item.pinned {
+    background: var(--accent-soft);
+    border-color: transparent;
+  }
+
+  .task-check {
+    width: 17px;
+    height: 17px;
+    border-radius: 5px;
+    border: 1.5px solid var(--ink-3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--accent-ink);
+    background: transparent;
+    transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 160ms var(--ease-spring);
+  }
+
+  .task-check:hover {
+    border-color: var(--accent);
+  }
+
+  .task-check svg {
+    width: 11px;
+    height: 11px;
+    stroke-dasharray: 18;
+    stroke-dashoffset: 18;
+    transition: stroke-dashoffset 220ms var(--ease-out);
+  }
+
+  .task-item.done .task-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .task-item.done .task-check svg {
+    stroke-dashoffset: 0;
+  }
+
+  .task-title-btn {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    padding: 1px 0;
+    transition: color 200ms var(--ease-out);
+  }
+
+  .task-item.done .task-title-btn {
+    color: var(--ink-3);
+    text-decoration: line-through;
+    text-decoration-color: var(--ink-3);
+  }
+
+  .task-pin-badge {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    flex-shrink: 0;
+    opacity: 0;
+    transition: opacity 200ms var(--ease-out);
+  }
+
+  .task-item.pinned .task-pin-badge {
+    opacity: 1;
+  }
+
+  .task-del {
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-3);
+    opacity: 0;
+    flex-shrink: 0;
+    transition: opacity 150ms ease, background-color 150ms ease, color 150ms ease;
+  }
+
+  .task-item:hover .task-del,
+  .task-del:focus-visible {
+    opacity: 1;
+  }
+
+  .task-del:hover {
+    background: var(--surface-hover);
+    color: var(--ink);
+  }
+
+  .task-del svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .task-empty {
+    padding: 14px 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--ink-3);
+    border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-ctrl);
+  }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: var(--line);
+    flex-shrink: 0;
+    transition: background-color 320ms var(--ease-out);
+  }
+
+  /* Soundscape Mixer */
+  .mix-chip {
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line);
+    background: var(--surface-sub);
+    font-size: 10.5px;
+    font-weight: 550;
+    color: var(--ink-2);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  .mix-chip:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .mix-chip.active {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+  }
+
+  .eq-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 11px;
+    width: 13px;
+  }
+
+  .eq-bar {
+    width: 2.5px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--ink-3);
+    transition: background-color 260ms ease;
+  }
+
+  .eq-bars.active .eq-bar {
+    background: var(--accent);
+  }
+
+  .mixer-list {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .mixer-row {
+    display: grid;
+    grid-template-columns: 28px 60px minmax(0, 1fr) 32px;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .ch-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface-sub);
+    border: 1px solid var(--line);
+    color: var(--ink-3);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+
+  .ch-icon-btn:hover {
+    color: var(--ink);
+    border-color: var(--line-strong);
+  }
+
+  .ch-icon-btn.on {
+    background: var(--accent-soft);
+    border-color: transparent;
+    color: var(--accent);
+  }
+
+  .ch-icon-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .ch-label {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .ch-val {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: var(--ink-3);
+  }
+
+  .ch-val.on {
+    color: var(--ink-2);
+  }
+
+  /* Custom precision range input */
+  .slider {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    cursor: pointer;
+    --val: 0%;
+  }
+
+  .slider:focus-visible {
+    outline: none;
+  }
+
+  .slider::-webkit-slider-runnable-track {
+    height: 5px;
+    border-radius: 99px;
+    background: linear-gradient(
+      to right,
+      var(--accent) 0%,
+      var(--accent) var(--val),
+      var(--track-bg) var(--val),
+      var(--track-bg) 100%
+    );
+  }
+
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 15px;
+    height: 15px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: var(--surface-solid);
+    border: 2px solid var(--accent);
+    box-shadow: var(--shadow-thumb);
+    transition: transform 160ms var(--ease-spring), border-color 320ms var(--ease-out);
+  }
+
+  .slider:hover::-webkit-slider-thumb {
+    transform: scale(1.14);
+  }
+
+  .slider:active::-webkit-slider-thumb {
+    transform: scale(1.22);
+  }
+
+  .slider::-moz-range-track {
+    height: 5px;
+    border-radius: 99px;
+    background: var(--track-bg);
+  }
+
+  .slider::-moz-range-progress {
+    height: 5px;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+
+  .slider::-moz-range-thumb {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: var(--surface-solid);
+    border: 2px solid var(--accent);
+    box-shadow: var(--shadow-thumb);
+    transition: transform 160ms var(--ease-spring);
+  }
+
+  .slider:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-thumb);
+  }
+
+  /* Bottom preferences strip */
+  .prefs-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 2px;
+  }
+
+  .toggle-group {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .toggle-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .switch {
+    position: relative;
+    width: 32px;
+    height: 18px;
+    border-radius: 99px;
+    background: var(--track-bg);
+    border: 1px solid var(--line);
+    transition: background-color 220ms var(--ease-out), border-color 220ms var(--ease-out);
+  }
+
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--surface-solid);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.18);
+    transition: transform 240ms var(--ease-spring);
+  }
+
+  .switch[aria-checked="true"] {
+    background: var(--accent);
+    border-color: transparent;
+  }
+
+  .switch[aria-checked="true"]::after {
+    transform: translateX(14px);
+  }
+
+  .today-stat {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-3);
+    white-space: nowrap;
+  }
+
+  .today-stat strong {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+
+  /* Compact height adaptation */
+  @media (max-height: 600px) {
+    .stage { padding: 10px; }
+    .header { height: 44px; padding: 0 14px; }
+    .stage-panel { padding: 12px 18px; gap: 10px; }
+    .side-panel { padding: 12px 18px; gap: 10px; }
+    .dial-wrap { width: min(230px, 42vh); }
+    .task-list { max-height: 116px; }
+    .mixer-list { gap: 8px; }
+    .kbd-hint { display: none; }
+  }
+
+  /* Narrow / mobile iframe adaptation */
+  @media (max-width: 740px) {
+    .widget, .widget.zen {
+      width: 100%;
+      height: 100%;
+      border-radius: 18px;
+    }
+
+    .cycle-badge, #zenBtn, .kbd-hint {
+      display: none;
+    }
+
+    .mobile-tabs {
+      display: flex;
+      justify-content: center;
+    }
+
+    .mobile-tabs .segmented {
+      width: 100%;
+      grid-template-columns: repeat(2, 1fr);
+      min-width: 0;
+    }
+
+    .body, .widget.zen .body {
+      grid-template-columns: 1fr;
+    }
+
+    .stage-panel {
+      padding: 14px 16px 16px;
+      gap: 12px;
+      justify-content: space-evenly;
+    }
+
+    .side-panel {
+      border-left: none;
+      padding: 14px 16px 16px;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      overflow-y: auto;
+    }
+
+    .widget[data-mobile-tab="timer"] .side-panel {
+      display: none;
+    }
+
+    .widget[data-mobile-tab="studio"] .stage-panel {
+      display: none;
+    }
+
+    .dial-wrap {
+      width: min(270px, 72vw, 40vh);
+    }
+
+    .task-list {
+      max-height: 180px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="stage">
+    <main class="widget" id="widget" data-mobile-tab="timer" aria-label="Cadence Focus and Ambient Studio">
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+      <!-- Header -->
+      <header class="header">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.6" opacity="0.24" />
+            <path d="M12 3a9 9 0 0 1 8.48 12" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+            <circle cx="12" cy="12" r="2.2" fill="currentColor" />
+          </svg>
+          <span class="brand-name">Cadence</span>
+          <span class="status-pill" id="statusPill">
+            <span class="status-dot"></span>
+            <span id="statusText">Ready</span>
+          </span>
+        </div>
+
+        <div class="header-actions">
+          <div class="cycle-badge" title="Completed focus cycles today">
+            <span class="cycle-pips" id="cyclePips" aria-hidden="true">
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+              <span class="pip"></span>
+            </span>
+            <span id="cycleText">0/4</span>
+          </div>
+
+          <button class="icon-btn" id="muteBtn" type="button" aria-label="Toggle ambient audio mute" title="Mute / Unmute ambient audio">
+            <span class="audio-dot"></span>
+            <svg id="muteIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          </button>
+
+          <button class="icon-btn" id="zenBtn" type="button" aria-label="Toggle Zen mode" aria-pressed="false" title="Zen Mode (hide side panel)">
+            <svg id="zenIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          </button>
+
+          <button class="icon-btn" id="themeBtn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">
+            <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Mobile panel switcher -->
+      <div class="mobile-tabs">
+        <div class="segmented" role="tablist" aria-label="View switcher" id="mobileTabs">
+          <div class="seg-thumb" id="mobileThumb"></div>
+          <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-tab="timer">Timer</button>
+          <button class="seg-btn" type="button" role="tab" aria-selected="false" data-tab="studio">Queue &amp; Sound</button>
+        </div>
+      </div>
+
+      <!-- Body -->
+      <div class="body">
+        <!-- Primary Timer Stage -->
+        <section class="stage-panel" aria-label="Timer">
+          <div class="segmented" role="tablist" aria-label="Session mode" id="modeTabs">
+            <div class="seg-thumb" id="modeThumb"></div>
+            <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-mode="focus">Focus</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="short">Short</button>
+            <button class="seg-btn" type="button" role="tab" aria-selected="false" data-mode="long">Long</button>
+          </div>
+
+          <div class="dial-wrap">
+            <svg
+              class="dial-svg"
+              id="dialSvg"
+              viewBox="0 0 340 340"
+              role="slider"
+              tabindex="0"
+              aria-label="Adjust session duration in minutes"
+              aria-valuemin="1"
+              aria-valuemax="60"
+              aria-valuenow="25"
+            >
+              <circle class="dial-halo" id="dialHalo" cx="170" cy="170" r="160" />
+              <g id="dialLabels"></g>
+              <g id="dialTicks"></g>
+              <circle class="dial-face-circle" cx="170" cy="170" r="92" />
+              <circle class="dial-track" cx="170" cy="170" r="112" />
+              <circle
+                class="dial-progress smooth"
+                id="dialProgress"
+                cx="170"
+                cy="170"
+                r="112"
+                transform="rotate(-90 170 170)"
+              />
+              <g class="dial-thumb-group" id="dialThumbGroup">
+                <circle class="dial-thumb-halo" id="dialThumbHalo" cx="170" cy="58" r="18" />
+                <circle class="dial-thumb" id="dialThumb" cx="170" cy="58" r="9.5" />
+                <circle class="dial-thumb-dot" id="dialThumbDot" cx="170" cy="58" r="2.6" />
+              </g>
+            </svg>
+
+            <div class="dial-center">
+              <div class="dial-kicker" id="dialKicker">Focus</div>
+              <div class="dial-time" id="dialTime">25:00</div>
+              <div class="dial-meta" id="dialMeta">Drag ring · 1–60m</div>
+            </div>
+          </div>
+
+          <div class="pinned-task" id="pinnedBanner" title="Active focus task">
+            <span class="pinned-task-dot"></span>
+            <span class="pinned-task-text" id="pinnedText"></span>
+          </div>
+
+          <div class="presets" id="presets" aria-label="Duration presets"></div>
+
+          <div class="transport">
+            <button class="ctrl-circle" id="resetBtn" type="button" aria-label="Reset timer" title="Reset (R)">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+            </button>
+
+            <button class="ctrl-primary" id="playBtn" type="button" aria-label="Start timer">
+              <svg id="playIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"></svg>
+              <span id="playLabel">Start</span>
+            </button>
+
+            <button class="ctrl-circle" id="skipBtn" type="button" aria-label="Skip to next phase" title="Next phase">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="5 4 15 12 5 20 5 4" fill="currentColor" stroke="none" />
+                <line x1="19" y1="5" x2="19" y2="19" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="kbd-hint" aria-hidden="true">
+            <span><kbd>Space</kbd> Start/Pause</span>
+            <span><kbd>R</kbd> Reset</span>
+            <span><kbd>↑↓</kbd> Adjust</span>
+          </div>
+        </section>
+
+        <!-- Companion Studio Panel -->
+        <aside class="side-panel" aria-label="Focus queue and soundscape">
+          <!-- Tasks -->
+          <div class="side-section" style="flex: 1; min-height: 0;">
+            <div class="section-head">
+              <span class="section-title">Focus Queue</span>
+              <span class="section-meta" id="taskMeta">3 remaining</span>
+            </div>
+
+            <form class="task-form" id="taskForm" autocomplete="off">
+              <input
+                class="task-input"
+                id="taskInput"
+                type="text"
+                maxlength="64"
+                placeholder="Add a focus task…"
+                aria-label="Add a focus task"
+              />
+              <button class="task-add-btn" type="submit" aria-label="Add task">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </button>
+            </form>
+
+            <div class="task-list" id="taskList" role="list"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Ambient Soundscape -->
+          <div class="side-section">
+            <div class="section-head">
+              <span class="section-title" style="display:inline-flex;align-items:center;gap:8px;">
+                Soundscape
+                <span class="eq-bars" id="eqBars" aria-hidden="true">
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                  <span class="eq-bar"></span>
+                </span>
+              </span>
+              <div style="display:inline-flex;gap:5px;">
+                <button class="mix-chip" type="button" id="presetMixBtn" title="Apply soft focus mix">Soft Focus</button>
+                <button class="mix-chip" type="button" id="clearMixBtn" title="Silence all channels">Clear</button>
+              </div>
+            </div>
+
+            <div class="mixer-list" id="mixerList">
+              <div class="mixer-row" data-ch="rain">
+                <button class="ch-icon-btn" type="button" aria-label="Toggle Rain channel" data-toggle-ch="rain">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M4 14.9A7 7 0 1 1 15.7 8h1.8a4.5 4.5 0 0 1 2.5 8.2" />
+                    <path d="M8 19v2M12 17v4M16 19v2" />
+                  </svg>
+                </button>
+                <span class="ch-label">Rain</span>
+                <input class="slider" type="range" min="0" max="100" value="0" aria-label="Rain volume" data-slider-ch="rain" />
+                <span class="ch-val" data-val-ch="rain">0%</span>
+              </div>
+
+              <div class="mixer-row" data-ch="breeze">
+                <button class="ch-icon-btn" type="button" aria-label="Toggle Breeze channel" data-toggle-ch="breeze">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2" />
+                    <path d="M9.6 4.6A2 2 0 1 1 11 8H2" />
+                    <path d="M12.6 19.4A2 2 0 1 0 14 16H2" />
+                  </svg>
+                </button>
+                <span class="ch-label">Breeze</span>
+                <input class="slider" type="range" min="0" max="100" value="0" aria-label="Breeze volume" data-slider-ch="breeze" />
+                <span class="ch-val" data-val-ch="breeze">0%</span>
+              </div>
+
+              <div class="mixer-row" data-ch="drone">
+                <button class="ch-icon-btn" type="button" aria-label="Toggle Harmonic Tone channel" data-toggle-ch="drone">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M2 12c2.5-6 5-6 7.5 0s5 6 7.5 0 3.5-4 5 0" />
+                  </svg>
+                </button>
+                <span class="ch-label">Tone</span>
+                <input class="slider" type="range" min="0" max="100" value="0" aria-label="Harmonic tone volume" data-slider-ch="drone" />
+                <span class="ch-val" data-val-ch="drone">0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- Preferences & Today Stats -->
+          <div class="prefs-row">
+            <div class="toggle-group">
+              <label class="toggle-label">
+                <button class="switch" type="button" role="switch" id="autoNextSwitch" aria-checked="true" aria-label="Auto-start next phase"></button>
+                <span>Auto-next</span>
+              </label>
+
+              <label class="toggle-label">
+                <button class="switch" type="button" role="switch" id="chimeSwitch" aria-checked="true" aria-label="Completion chime"></button>
+                <span>Chime</span>
+              </label>
+            </div>
+
+            <span class="today-stat"><strong id="focusedMins">0m</strong> today</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORAGE_KEY = 'cadence_studio_v1';
+  const DAILY_GOAL = 4;
+  const DIAL_CX = 170;
+  const DIAL_CY = 170;
+  const DIAL_R = 112;
+  const CIRC = 2 * Math.PI * DIAL_R;
+
+  const MODES = {
+    focus: {
+      label: 'Focus',
+      defaultMin: 25,
+      min: 1,
+      max: 60,
+      presets: [15, 25, 45, 60],
+      labels: [
+        { pos: 0, text: '60' },
+        { pos: 15, text: '15' },
+        { pos: 30, text: '30' },
+        { pos: 45, text: '45' }
+      ],
+      majorEvery: 5
+    },
+    short: {
+      label: 'Short Break',
+      defaultMin: 5,
+      min: 1,
+      max: 15,
+      presets: [3, 5, 10, 15],
+      labels: [
+        { pos: 0, text: '15' },
+        { pos: 20, text: '5' },
+        { pos: 40, text: '10' }
+      ],
+      majorEvery: 4
+    },
+    long: {
+      label: 'Long Break',
+      defaultMin: 15,
+      min: 5,
+      max: 30,
+      presets: [10, 15, 20, 30],
+      labels: [
+        { pos: 0, text: '30' },
+        { pos: 20, text: '10' },
+        { pos: 40, text: '20' }
+      ],
+      majorEvery: 10
+    }
+  };
+
+  const DEFAULT_TASKS = [
+    { id: 't1', title: 'Draft interface layout & spacing', done: false },
+    { id: 't2', title: 'Refine micro-interaction easing', done: false },
+    { id: 't3', title: 'Review responsive breakpoints', done: true }
+  ];
+
+  // Safe localStorage wrappers
+  function loadSaved() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveState() {
+    try {
+      const payload = {
+        theme: state.theme,
+        mode: state.mode,
+        durations: state.durations,
+        autoNext: state.autoNext,
+        chime: state.chime,
+        cyclesDone: state.cyclesDone,
+        focusedMinutes: state.focusedMinutes,
+        tasks: state.tasks,
+        activeTaskId: state.activeTaskId,
+        mixer: state.mixer,
+        zen: state.zen
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {
+      // Ignore storage quota or iframe restrictions
+    }
+  }
+
+  const saved = loadSaved();
+  const state = {
+    theme: saved?.theme === 'dark' ? 'dark' : 'light',
+    mode: MODES[saved?.mode] ? saved.mode : 'focus',
+    durations: {
+      focus: clampInt(saved?.durations?.focus ?? 25, 1, 60),
+      short: clampInt(saved?.durations?.short ?? 5, 1, 15),
+      long: clampInt(saved?.durations?.long ?? 15, 5, 30)
+    },
+    remaining: 25 * 60,
+    running: false,
+    startedOnce: false,
+    autoNext: typeof saved?.autoNext === 'boolean' ? saved.autoNext : true,
+    chime: typeof saved?.chime === 'boolean' ? saved.chime : true,
+    cyclesDone: clampInt(saved?.cyclesDone ?? 0, 0, 99),
+    focusedMinutes: clampInt(saved?.focusedMinutes ?? 0, 0, 9999),
+    tasks: Array.isArray(saved?.tasks) ? saved.tasks.slice(0, 30) : DEFAULT_TASKS.map(t => ({ ...t })),
+    activeTaskId: saved?.activeTaskId ?? 't1',
+    mixer: {
+      rain: clampInt(saved?.mixer?.rain ?? 0, 0, 100),
+      breeze: clampInt(saved?.mixer?.breeze ?? 0, 0, 100),
+      drone: clampInt(saved?.mixer?.drone ?? 0, 0, 100)
+    },
+    lastMixer: { rain: 38, breeze: 24, drone: 22 },
+    muted: false,
+    zen: Boolean(saved?.zen),
+    dragging: false,
+    breathPhase: 0,
+    eqPhase: 0,
+    mobileTab: 'timer'
+  };
+
+  state.remaining = state.durations[state.mode] * 60;
+  if (state.activeTaskId && !state.tasks.some(t => t.id === state.activeTaskId)) {
+    const firstOpen = state.tasks.find(t => !t.done);
+    state.activeTaskId = firstOpen ? firstOpen.id : null;
+  }
+
+  // DOM references
+  const root = document.documentElement;
+  const widget = document.getElementById('widget');
+  const toastEl = document.getElementById('toast');
+  const statusText = document.getElementById('statusText');
+  const cyclePips = document.getElementById('cyclePips');
+  const cycleText = document.getElementById('cycleText');
+  const muteBtn = document.getElementById('muteBtn');
+  const muteIcon = document.getElementById('muteIcon');
+  const zenBtn = document.getElementById('zenBtn');
+  const zenIcon = document.getElementById('zenIcon');
+  const themeBtn = document.getElementById('themeBtn');
+  const themeIcon = document.getElementById('themeIcon');
+
+  const mobileTabs = document.getElementById('mobileTabs');
+  const mobileThumb = document.getElementById('mobileThumb');
+  const modeTabs = document.getElementById('modeTabs');
+  const modeThumb = document.getElementById('modeThumb');
+
+  const dialSvg = document.getElementById('dialSvg');
+  const dialHalo = document.getElementById('dialHalo');
+  const dialLabels = document.getElementById('dialLabels');
+  const dialTicks = document.getElementById('dialTicks');
+  const dialProgress = document.getElementById('dialProgress');
+  const dialThumbGroup = document.getElementById('dialThumbGroup');
+  const dialThumbHalo = document.getElementById('dialThumbHalo');
+  const dialThumb = document.getElementById('dialThumb');
+  const dialThumbDot = document.getElementById('dialThumbDot');
+  const dialKicker = document.getElementById('dialKicker');
+  const dialTime = document.getElementById('dialTime');
+  const dialMeta = document.getElementById('dialMeta');
+
+  const pinnedBanner = document.getElementById('pinnedBanner');
+  const pinnedText = document.getElementById('pinnedText');
+  const presetsEl = document.getElementById('presets');
+  const resetBtn = document.getElementById('resetBtn');
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const playLabel = document.getElementById('playLabel');
+  const skipBtn = document.getElementById('skipBtn');
+
+  const taskForm = document.getElementById('taskForm');
+  const taskInput = document.getElementById('taskInput');
+  const taskList = document.getElementById('taskList');
+  const taskMeta = document.getElementById('taskMeta');
+
+  const eqBars = document.getElementById('eqBars');
+  const presetMixBtn = document.getElementById('presetMixBtn');
+  const clearMixBtn = document.getElementById('clearMixBtn');
+
+  const autoNextSwitch = document.getElementById('autoNextSwitch');
+  const chimeSwitch = document.getElementById('chimeSwitch');
+  const focusedMinsEl = document.getElementById('focusedMins');
+
+  dialProgress.setAttribute('stroke-dasharray', String(CIRC));
+
+  // Utility helpers
+  function clampInt(val, min, max) {
+    const n = Math.round(Number(val));
+    if (!Number.isFinite(n)) return min;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatMMSS(sec) {
+    const s = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+  }
+
+  function formatEndClock(sec) {
+    const end = new Date(Date.now() + Math.max(0, sec) * 1000);
+    return end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+  }
+
+  // Synthesized Web Audio Engine (zero external audio files)
+  const audio = {
+    ctx: null,
+    master: null,
+    gains: { rain: null, breeze: null, drone: null },
+    ready: false
+  };
+
+  function createNoiseBuffer(ctx, type) {
+    const len = ctx.sampleRate * 3;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    if (type === 'pink') {
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + white * 0.0555179;
+        b1 = 0.99332 * b1 + white * 0.0750759;
+        b2 = 0.96900 * b2 + white * 0.1538520;
+        b3 = 0.86650 * b3 + white * 0.3104856;
+        b4 = 0.55000 * b4 + white * 0.5329522;
+        b5 = -0.7616 * b5 - white * 0.0168980;
+        data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+        b6 = white * 0.115926;
+      }
+    } else {
+      let last = 0;
+      for (let i = 0; i < len; i++) {
+        const white = Math.random() * 2 - 1;
+        last = (last + 0.02 * white) / 1.02;
+        data[i] = last * 1.9;
+      }
+    }
+    return buf;
+  }
+
+  function ensureAudio() {
+    if (audio.ready) {
+      if (audio.ctx && audio.ctx.state === 'suspended') {
+        audio.ctx.resume().catch(() => {});
+      }
+      return true;
+    }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return false;
+      const ctx = new AC();
+      const master = ctx.createGain();
+      master.gain.value = state.muted ? 0 : 0.85;
+      master.connect(ctx.destination);
+
+      // Rain: soft pink noise band/low-pass
+      const rainSrc = ctx.createBufferSource();
+      rainSrc.buffer = createNoiseBuffer(ctx, 'pink');
+      rainSrc.loop = true;
+      const rainLp = ctx.createBiquadFilter();
+      rainLp.type = 'lowpass';
+      rainLp.frequency.value = 1850;
+      const rainHp = ctx.createBiquadFilter();
+      rainHp.type = 'highpass';
+      rainHp.frequency.value = 260;
+      const rainGain = ctx.createGain();
+      rainGain.gain.value = 0;
+      rainSrc.connect(rainHp).connect(rainLp).connect(rainGain).connect(master);
+      rainSrc.start();
+
+      // Breeze: brown noise with gentle LFO filter sweep
+      const breezeSrc = ctx.createBufferSource();
+      breezeSrc.buffer = createNoiseBuffer(ctx, 'brown');
+      breezeSrc.loop = true;
+      const breezeFilter = ctx.createBiquadFilter();
+      breezeFilter.type = 'lowpass';
+      breezeFilter.frequency.value = 340;
+      breezeFilter.Q.value = 1.4;
+      const lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.value = 0.14;
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.value = 140;
+      lfo.connect(lfoGain).connect(breezeFilter.frequency);
+      lfo.start();
+      const breezeGain = ctx.createGain();
+      breezeGain.gain.value = 0;
+      breezeSrc.connect(breezeFilter).connect(breezeGain).connect(master);
+      breezeSrc.start();
+
+      // Warm harmonic drone: C3 + G3 + subtle octave
+      const droneFilter = ctx.createBiquadFilter();
+      droneFilter.type = 'lowpass';
+      droneFilter.frequency.value = 420;
+      const droneGain = ctx.createGain();
+      droneGain.gain.value = 0;
+      droneFilter.connect(droneGain).connect(master);
+
+      const freqs = [130.81, 196.0, 261.63];
+      const oscGains = [0.22, 0.14, 0.08];
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.value = f;
+        const g = ctx.createGain();
+        g.gain.value = oscGains[idx];
+        osc.connect(g).connect(droneFilter);
+        osc.start();
+      });
+
+      audio.ctx = ctx;
+      audio.master = master;
+      audio.gains = { rain: rainGain, breeze: breezeGain, drone: droneGain };
+      audio.ready = true;
+      syncAudioLevels();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function syncAudioLevels() {
+    if (!audio.ready || !audio.ctx) return;
+    const t = audio.ctx.currentTime;
+    audio.master.gain.setTargetAtTime(state.muted ? 0 : 0.85, t, 0.08);
+    audio.gains.rain.gain.setTargetAtTime((state.mixer.rain / 100) * 0.48, t, 0.09);
+    audio.gains.breeze.gain.setTargetAtTime((state.mixer.breeze / 100) * 0.55, t, 0.09);
+    audio.gains.drone.gain.setTargetAtTime((state.mixer.drone / 100) * 0.24, t, 0.12);
+  }
+
+  function playChime() {
+    if (!state.chime) return;
+    if (!ensureAudio() || !audio.ctx) return;
+    try {
+      const ctx = audio.ctx;
+      const now = ctx.currentTime;
+      const notes = [523.25, 659.25, 783.99];
+      notes.forEach((freq, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        const start = now + i * 0.12;
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.exponentialRampToValueAtTime(0.09 / (i + 1), start + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0001, start + 1.15);
+        osc.connect(gain).connect(ctx.destination);
+        osc.start(start);
+        osc.stop(start + 1.25);
+      });
+    } catch (_) {
+      // Ignore audio errors
+    }
+  }
+
+  function hasActiveMix() {
+    return state.mixer.rain > 0 || state.mixer.breeze > 0 || state.mixer.drone > 0;
+  }
+
+  function isAudioAudible() {
+    return audio.ready && !state.muted && hasActiveMix();
+  }
+
+  // Dial SVG tick & label builder
+  const tickEls = [];
+  function initDialTicks() {
+    const NS = 'http://www.w3.org/2000/svg';
+    dialTicks.innerHTML = '';
+    tickEls.length = 0;
+    for (let i = 0; i < 60; i++) {
+      const line = document.createElementNS(NS, 'line');
+      const angle = ((i / 60) * 360 - 90) * (Math.PI / 180);
+      const rOuter = 137;
+      line.setAttribute('x1', String(DIAL_CX + rOuter * Math.cos(angle)));
+      line.setAttribute('y1', String(DIAL_CY + rOuter * Math.sin(angle)));
+      line.setAttribute('x2', String(DIAL_CX + 130 * Math.cos(angle)));
+      line.setAttribute('y2', String(DIAL_CY + 130 * Math.sin(angle)));
+      line.setAttribute('stroke-width', '1.4');
+      line.classList.add('dial-tick');
+      dialTicks.appendChild(line);
+      tickEls.push({ el: line, angle });
+    }
+  }
+
+  function updateDialGeometryForMode() {
+    const cfg = MODES[state.mode];
+    const NS = 'http://www.w3.org/2000/svg';
+    // Update major vs minor tick lengths
+    for (let i = 0; i < 60; i++) {
+      const isMajor = i % cfg.majorEvery === 0;
+      const rInner = isMajor ? 125.5 : 130.5;
+      const { el, angle } = tickEls[i];
+      el.setAttribute('x2', String(DIAL_CX + rInner * Math.cos(angle)));
+      el.setAttribute('y2', String(DIAL_CY + rInner * Math.sin(angle)));
+      el.setAttribute('stroke-width', isMajor ? '2' : '1.25');
+      el.classList.toggle('major', isMajor);
+    }
+
+    // Update numeric cardinal labels
+    dialLabels.innerHTML = '';
+    cfg.labels.forEach(item => {
+      const angle = ((item.pos / 60) * 360 - 90) * (Math.PI / 180);
+      const rLbl = 152;
+      const txt = document.createElementNS(NS, 'text');
+      txt.setAttribute('x', String(DIAL_CX + rLbl * Math.cos(angle)));
+      txt.setAttribute('y', String(DIAL_CY + rLbl * Math.sin(angle)));
+      txt.textContent = item.text;
+      txt.classList.add('dial-label');
+      dialLabels.appendChild(txt);
+    });
+
+    dialSvg.setAttribute('aria-valuemin', String(cfg.min));
+    dialSvg.setAttribute('aria-valuemax', String(cfg.max));
+  }
+
+  let lastRenderedSec = '';
+  let lastRenderedMeta = '';
+
+  function updateDialVisuals() {
+    const cfg = MODES[state.mode];
+    const maxSec = cfg.max * 60;
+    const progress = Math.max(0, Math.min(1, state.remaining / maxSec));
+
+    dialProgress.setAttribute('stroke-dashoffset', String(CIRC * (1 - progress)));
+    dialProgress.style.opacity = progress > 0.002 ? '1' : '0';
+
+    const angle = -Math.PI / 2 + progress * Math.PI * 2;
+    const kx = DIAL_CX + DIAL_R * Math.cos(angle);
+    const ky = DIAL_CY + DIAL_R * Math.sin(angle);
+    dialThumb.setAttribute('cx', String(kx));
+    dialThumb.setAttribute('cy', String(ky));
+    dialThumbDot.setAttribute('cx', String(kx));
+    dialThumbDot.setAttribute('cy', String(ky));
+    dialThumbHalo.setAttribute('cx', String(kx));
+    dialThumbHalo.setAttribute('cy', String(ky));
+
+    // Light up ticks inside active progress arc
+    const litLimit = Math.floor(progress * 60 + 0.001);
+    for (let i = 0; i < 60; i++) {
+      const shouldLit = progress > 0.005 && i <= (litLimit === 60 ? 59 : litLimit);
+      tickEls[i].el.classList.toggle('lit', shouldLit);
+    }
+
+    dialSvg.setAttribute('aria-valuenow', String(Math.round(state.remaining / 60)));
+
+    const timeStr = formatMMSS(state.remaining);
+    if (timeStr !== lastRenderedSec) {
+      dialTime.textContent = timeStr;
+      lastRenderedSec = timeStr;
+    }
+
+    const metaStr = state.running
+      ? 'Ends ' + formatEndClock(state.remaining)
+      : state.dragging
+        ? Math.round(state.remaining / 60) + ' min selected'
+        : state.startedOnce && state.remaining < state.durations[state.mode] * 60
+          ? 'Paused'
+          : 'Drag ring · ' + cfg.min + '–' + cfg.max + 'm';
+
+    if (metaStr !== lastRenderedMeta) {
+      dialMeta.textContent = metaStr;
+      lastRenderedMeta = metaStr;
+    }
+
+    dialKicker.textContent = state.dragging
+      ? 'Set Duration'
+      : state.running
+        ? cfg.label
+        : state.startedOnce && state.remaining < state.durations[state.mode] * 60
+          ? 'Paused'
+          : cfg.label;
+  }
+
+  function updateHeaderIcons() {
+    // Mute icon
+    if (state.muted) {
+      muteIcon.innerHTML =
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />' +
+        '<line x1="22" y1="9" x2="16" y2="15" />' +
+        '<line x1="16" y1="9" x2="22" y2="15" />';
+    } else {
+      muteIcon.innerHTML =
+        '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />' +
+        '<path d="M15.5 8.5a5 5 0 0 1 0 7" />' +
+        '<path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6" />';
+    }
+    muteBtn.classList.toggle('has-audio', !state.muted && hasActiveMix());
+    muteBtn.classList.toggle('active', state.muted);
+
+    // Zen icon
+    if (state.zen) {
+      zenIcon.innerHTML =
+        '<polyline points="4 14 10 14 10 20" />' +
+        '<polyline points="20 10 14 10 14 4" />' +
+        '<line x1="14" y1="10" x2="21" y2="3" />' +
+        '<line x1="3" y1="21" x2="10" y2="14" />';
+    } else {
+      zenIcon.innerHTML =
+        '<polyline points="15 3 21 3 21 9" />' +
+        '<polyline points="9 21 3 21 3 15" />' +
+        '<line x1="21" y1="3" x2="14" y2="10" />' +
+        '<line x1="3" y1="21" x2="10" y2="14" />';
+    }
+    zenBtn.classList.toggle('active', state.zen);
+    zenBtn.setAttribute('aria-pressed', String(state.zen));
+
+    // Theme icon
+    if (state.theme === 'dark') {
+      themeIcon.innerHTML =
+        '<circle cx="12" cy="12" r="4" />' +
+        '<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />';
+    } else {
+      themeIcon.innerHTML = '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />';
+    }
+  }
+
+  function updatePlayButton() {
+    if (state.running) {
+      playIcon.innerHTML = '<rect x="6" y="4" width="4" height="16" rx="1.2" /><rect x="14" y="4" width="4" height="16" rx="1.2" />';
+      playLabel.textContent = 'Pause';
+      playBtn.setAttribute('aria-label', 'Pause timer');
+      statusText.textContent = MODES[state.mode].label + ' · Active';
+    } else {
+      playIcon.innerHTML = '<polygon points="6 4 20 12 6 20 6 4" />';
+      const isPaused = state.startedOnce && state.remaining > 0 && state.remaining < state.durations[state.mode] * 60;
+      playLabel.textContent = isPaused ? 'Resume' : 'Start';
+      playBtn.setAttribute('aria-label', isPaused ? 'Resume timer' : 'Start timer');
+      statusText.textContent = isPaused ? 'Paused' : 'Ready';
+    }
+    widget.classList.toggle('running', state.running);
+  }
+
+  function updateSegmentedThumb(container, thumb, activeSelector) {
+    const active = container.querySelector(activeSelector);
+    if (!active) return;
+    thumb.style.width = active.offsetWidth + 'px';
+    thumb.style.transform = 'translateX(' + (active.offsetLeft - 3) + 'px)';
+  }
+
+  function updatePresets() {
+    const cfg = MODES[state.mode];
+    const currentMin = state.durations[state.mode];
+    presetsEl.innerHTML = '';
+    cfg.presets.forEach(min => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'preset-btn' + (min === currentMin && !state.running ? ' active' : '');
+      btn.textContent = min + 'm';
+      btn.setAttribute('aria-label', 'Set ' + min + ' minutes');
+      btn.addEventListener('click', () => {
+        setDuration(min, true);
+      });
+      presetsEl.appendChild(btn);
+    });
+  }
+
+  function updateCycles() {
+    const pips = cyclePips.querySelectorAll('.pip');
+    const mod = state.cyclesDone % DAILY_GOAL;
+    const filledCount = state.cyclesDone > 0 && mod === 0 ? DAILY_GOAL : mod;
+    pips.forEach((pip, idx) => {
+      pip.classList.toggle('filled', idx < filledCount);
+      pip.classList.toggle('current', idx === mod && state.mode === 'focus' && filledCount < DAILY_GOAL);
+    });
+    cycleText.textContent = state.cyclesDone + '/' + DAILY_GOAL;
+    focusedMinsEl.textContent = state.focusedMinutes + 'm';
+  }
+
+  function updatePinnedBanner() {
+    const activeTask = state.tasks.find(t => t.id === state.activeTaskId && !t.done);
+    if (activeTask && (state.zen || state.running)) {
+      pinnedText.textContent = activeTask.title;
+      pinnedBanner.classList.add('visible');
+    } else {
+      pinnedBanner.classList.remove('visible');
+    }
+  }
+
+  function renderTasks() {
+    const openCount = state.tasks.filter(t => !t.done).length;
+    taskMeta.textContent = openCount === 0 ? 'All clear' : openCount + ' left';
+
+    if (state.tasks.length === 0) {
+      taskList.innerHTML = '<div class="task-empty">Queue is clear — add a focus goal above.</div>';
+      updatePinnedBanner();
+      return;
+    }
+
+    taskList.innerHTML = '';
+    state.tasks.forEach(task => {
+      const row = document.createElement('div');
+      row.className = 'task-item' + (task.done ? ' done' : '') + (task.id === state.activeTaskId && !task.done ? ' pinned' : '');
+      row.setAttribute('role', 'listitem');
+
+      const check = document.createElement('button');
+      check.type = 'button';
+      check.className = 'task-check';
+      check.setAttribute('aria-label', task.done ? 'Mark task incomplete' : 'Mark task complete');
+      check.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 8.5 6.5 12 13 4.5" /></svg>';
+      check.addEventListener('click', () => toggleTask(task.id));
+
+      const title = document.createElement('button');
+      title.type = 'button';
+      title.className = 'task-title-btn';
+      title.title = task.done ? task.title : 'Click to pin as active focus task';
+      title.textContent = task.title;
+      title.addEventListener('click', () => {
+        if (task.done) return;
+        state.activeTaskId = state.activeTaskId === task.id ? null : task.id;
+        renderTasks();
+        saveState();
+      });
+
+      const pin = document.createElement('span');
+      pin.className = 'task-pin-badge';
+      pin.setAttribute('aria-hidden', 'true');
+
+      const del = document.createElement('button');
+      del.type = 'button';
+      del.className = 'task-del';
+      del.setAttribute('aria-label', 'Delete task');
+      del.innerHTML = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="4" y1="4" x2="12" y2="12" /><line x1="12" y1="4" x2="4" y2="12" /></svg>';
+      del.addEventListener('click', () => deleteTask(task.id));
+
+      row.appendChild(check);
+      row.appendChild(title);
+      row.appendChild(pin);
+      row.appendChild(del);
+      taskList.appendChild(row);
+    });
+
+    updatePinnedBanner();
+  }
+
+  function updateMixerUI() {
+    ['rain', 'breeze', 'drone'].forEach(ch => {
+      const val = state.mixer[ch];
+      const slider = document.querySelector('[data-slider-ch="' + ch + '"]');
+      const label = document.querySelector('[data-val-ch="' + ch + '"]');
+      const iconBtn = document.querySelector('[data-toggle-ch="' + ch + '"]');
+      if (slider) {
+        slider.value = String(val);
+        slider.style.setProperty('--val', val + '%');
+      }
+      if (label) {
+        label.textContent = val + '%';
+        label.classList.toggle('on', val > 0 && !state.muted);
+      }
+      if (iconBtn) {
+        iconBtn.classList.toggle('on', val > 0 && !state.muted);
+      }
+    });
+
+    const active = hasActiveMix() && !state.muted;
+    eqBars.classList.toggle('active', active);
+    presetMixBtn.classList.toggle(
+      'active',
+      state.mixer.rain === 34 && state.mixer.breeze === 18 && state.mixer.drone === 24 && !state.muted
+    );
+    updateHeaderIcons();
+    syncAudioLevels();
+  }
+
+  function updateEqBars() {
+    const bars = eqBars.children;
+    if (!bars.length) return;
+    const active = isAudioAudible();
+    for (let i = 0; i < bars.length; i++) {
+      if (active) {
+        const wave = Math.sin(state.eqPhase + i * 1.45) * 0.5 + 0.5;
+        bars[i].style.height = (3 + wave * 8).toFixed(1) + 'px';
+      } else {
+        bars[i].style.height = '3px';
+      }
+    }
+  }
+
+  function updatePrefsUI() {
+    autoNextSwitch.setAttribute('aria-checked', String(state.autoNext));
+    chimeSwitch.setAttribute('aria-checked', String(state.chime));
+  }
+
+  // Actions
+  function setTheme(theme) {
+    state.theme = theme;
+    root.setAttribute('data-theme', theme);
+    updateHeaderIcons();
+    saveState();
+  }
+
+  function setMode(mode, keepRunning = false) {
+    if (!MODES[mode]) return;
+    state.mode = mode;
+    root.setAttribute('data-mode', mode);
+    if (!keepRunning) {
+      state.running = false;
+      state.startedOnce = false;
+    }
+    state.remaining = state.durations[mode] * 60;
+
+    modeTabs.querySelectorAll('.seg-btn').forEach(btn => {
+      const isActive = btn.dataset.mode === mode;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+    updateSegmentedThumb(modeTabs, modeThumb, '.seg-btn.active');
+
+    dialProgress.classList.add('smooth');
+    updateDialGeometryForMode();
+    lastRenderedSec = '';
+    lastRenderedMeta = '';
+    updateDialVisuals();
+    updatePresets();
+    updatePlayButton();
+    updateCycles();
+    updatePinnedBanner();
+    saveState();
+  }
+
+  function setDuration(min, smooth = false) {
+    const cfg = MODES[state.mode];
+    const clamped = clampInt(min, cfg.min, cfg.max);
+    state.durations[state.mode] = clamped;
+    state.remaining = clamped * 60;
+    state.startedOnce = false;
+    dialProgress.classList.toggle('smooth', smooth);
+    lastRenderedSec = '';
+    lastRenderedMeta = '';
+    updateDialVisuals();
+    updatePresets();
+    updatePlayButton();
+    saveState();
+  }
+
+  function toggleRun() {
+    if (state.remaining <= 0) {
+      state.remaining = state.durations[state.mode] * 60;
+    }
+    state.running = !state.running;
+    if (state.running) {
+      state.startedOnce = true;
+      dialProgress.classList.remove('smooth');
+      if (hasActiveMix() && !state.muted) ensureAudio();
+    } else {
+      dialProgress.classList.add('smooth');
+    }
+    lastRenderedMeta = '';
+    updatePlayButton();
+    updateDialVisuals();
+    updatePinnedBanner();
+  }
+
+  function resetTimer() {
+    state.running = false;
+    state.startedOnce = false;
+    state.remaining = state.durations[state.mode] * 60;
+    dialProgress.classList.add('smooth');
+    lastRenderedSec = '';
+    lastRenderedMeta = '';
+    updatePlayButton();
+    updateDialVisuals();
+    updatePinnedBanner();
+  }
+
+  function completePhase(skipped = false) {
+    const prevMode = state.mode;
+    if (!skipped) {
+      playChime();
+      if (prevMode === 'focus') {
+        state.cyclesDone += 1;
+        state.focusedMinutes += state.durations.focus;
+      }
+    }
+
+    let nextMode = 'focus';
+    if (prevMode === 'focus') {
+      const doneMod = state.cyclesDone % DAILY_GOAL;
+      nextMode = !skipped && state.cyclesDone > 0 && doneMod === 0 ? 'long' : 'short';
+    }
+
+    const willAutoStart = !skipped && state.autoNext;
+    setMode(nextMode, willAutoStart);
+    state.running = willAutoStart;
+    state.startedOnce = willAutoStart;
+    if (willAutoStart) dialProgress.classList.remove('smooth');
+    updatePlayButton();
+    updateCycles();
+    updatePinnedBanner();
+
+    if (!skipped) {
+      showToast(
+        prevMode === 'focus'
+          ? 'Focus complete — ' + MODES[nextMode].label.toLowerCase() + ' ready'
+          : 'Break finished — back to focus'
+      );
+    } else {
+      showToast('Switched to ' + MODES[nextMode].label);
+    }
+    saveState();
+  }
+
+  function toggleTask(id) {
+    const task = state.tasks.find(t => t.id === id);
+    if (!task) return;
+    task.done = !task.done;
+    if (task.done && state.activeTaskId === id) {
+      const nextOpen = state.tasks.find(t => !t.done);
+      state.activeTaskId = nextOpen ? nextOpen.id : null;
+    } else if (!task.done && !state.activeTaskId) {
+      state.activeTaskId = task.id;
+    }
+    renderTasks();
+    saveState();
+  }
+
+  function deleteTask(id) {
+    state.tasks = state.tasks.filter(t => t.id !== id);
+    if (state.activeTaskId === id) {
+      const nextOpen = state.tasks.find(t => !t.done);
+      state.activeTaskId = nextOpen ? nextOpen.id : null;
+    }
+    renderTasks();
+    saveState();
+  }
+
+  // Dial pointer interaction
+  function pointerToMinutes(clientX, clientY) {
+    const rect = dialSvg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    let angle = Math.atan2(clientY - cy, clientX - cx) + Math.PI / 2;
+    if (angle < 0) angle += Math.PI * 2;
+    const frac = angle / (Math.PI * 2);
+    const cfg = MODES[state.mode];
+    let mins = Math.round(frac * cfg.max);
+    if (mins === 0) mins = frac > 0.5 ? cfg.max : cfg.min;
+    return Math.max(cfg.min, Math.min(cfg.max, mins));
+  }
+
+  function onDialPointerDown(e) {
+    if (e.button !== undefined && e.button !== 0) return;
+    const rect = dialSvg.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+    const normR = dist / (rect.width / 2);
+    // Allow dragging on outer track/ticks area (ignore dead center)
+    if (normR < 0.42 || normR > 1.15) return;
+
+    e.preventDefault();
+    state.dragging = true;
+    dialSvg.classList.add('dragging');
+    dialProgress.classList.remove('smooth');
+    dialThumb.setAttribute('r', '11');
+    dialThumbHalo.setAttribute('r', '22');
+    try { dialSvg.setPointerCapture(e.pointerId); } catch (_) {}
+
+    const mins = pointerToMinutes(e.clientX, e.clientY);
+    setDuration(mins, false);
+  }
+
+  function onDialPointerMove(e) {
+    if (!state.dragging) return;
+    const mins = pointerToMinutes(e.clientX, e.clientY);
+    if (Math.round(state.remaining / 60) !== mins || state.remaining !== mins * 60) {
+      setDuration(mins, false);
+    }
+  }
+
+  function onDialPointerUp(e) {
+    if (!state.dragging) return;
+    state.dragging = false;
+    dialSvg.classList.remove('dragging');
+    dialThumb.setAttribute('r', '9.5');
+    dialThumbHalo.setAttribute('r', '18');
+    try { dialSvg.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (!state.running) dialProgress.classList.add('smooth');
+    lastRenderedMeta = '';
+    updateDialVisuals();
+  }
+
+  dialSvg.addEventListener('pointerdown', onDialPointerDown);
+  dialSvg.addEventListener('pointermove', onDialPointerMove);
+  dialSvg.addEventListener('pointerup', onDialPointerUp);
+  dialSvg.addEventListener('pointercancel', onDialPointerUp);
+
+  dialSvg.addEventListener('keydown', e => {
+    const cfg = MODES[state.mode];
+    if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      setDuration(Math.min(cfg.max, state.durations[state.mode] + 1), true);
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      setDuration(Math.max(cfg.min, state.durations[state.mode] - 1), true);
+    }
+  });
+
+  // Event listeners
+  modeTabs.addEventListener('click', e => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    setMode(btn.dataset.mode, false);
+  });
+
+  mobileTabs.addEventListener('click', e => {
+    const btn = e.target.closest('.seg-btn');
+    if (!btn) return;
+    const tab = btn.dataset.tab;
+    state.mobileTab = tab;
+    widget.setAttribute('data-mobile-tab', tab);
+    mobileTabs.querySelectorAll('.seg-btn').forEach(b => {
+      const active = b.dataset.tab === tab;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    updateSegmentedThumb(mobileTabs, mobileThumb, '.seg-btn.active');
+  });
+
+  playBtn.addEventListener('click', toggleRun);
+  resetBtn.addEventListener('click', () => {
+    resetTimer();
+    showToast('Timer reset');
+  });
+  skipBtn.addEventListener('click', () => completePhase(true));
+
+  themeBtn.addEventListener('click', () => {
+    setTheme(state.theme === 'light' ? 'dark' : 'light');
+  });
+
+  zenBtn.addEventListener('click', () => {
+    state.zen = !state.zen;
+    widget.classList.toggle('zen', state.zen);
+    updateHeaderIcons();
+    updatePinnedBanner();
+    setTimeout(() => {
+      updateSegmentedThumb(modeTabs, modeThumb, '.seg-btn.active');
+    }, 360);
+    saveState();
+  });
+
+  muteBtn.addEventListener('click', () => {
+    state.muted = !state.muted;
+    if (!state.muted && hasActiveMix()) ensureAudio();
+    updateMixerUI();
+    showToast(state.muted ? 'Audio muted' : 'Audio unmuted');
+  });
+
+  taskForm.addEventListener('submit', e => {
+    e.preventDefault();
+    const text = taskInput.value.trim();
+    if (!text) return;
+    const id = 't' + Date.now();
+    state.tasks.unshift({ id, title: text, done: false });
+    if (!state.activeTaskId) state.activeTaskId = id;
+    taskInput.value = '';
+    renderTasks();
+    saveState();
+  });
+
+  // Mixer sliders & icon toggles
+  document.querySelectorAll('[data-slider-ch]').forEach(slider => {
+    slider.addEventListener('input', () => {
+      const ch = slider.dataset.sliderCh;
+      const val = clampInt(slider.value, 0, 100);
+      state.mixer[ch] = val;
+      if (val > 0) {
+        state.lastMixer[ch] = val;
+        state.muted = false;
+        ensureAudio();
+      }
+      updateMixerUI();
+      saveState();
+    });
+  });
+
+  document.querySelectorAll('[data-toggle-ch]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const ch = btn.dataset.toggleCh;
+      if (state.mixer[ch] > 0) {
+        state.lastMixer[ch] = state.mixer[ch];
+        state.mixer[ch] = 0;
+      } else {
+        state.mixer[ch] = state.lastMixer[ch] || 35;
+        state.muted = false;
+        ensureAudio();
+      }
+      updateMixerUI();
+      saveState();
+    });
+  });
+
+  presetMixBtn.addEventListener('click', () => {
+    state.mixer = { rain: 34, breeze: 18, drone: 24 };
+    state.lastMixer = { ...state.mixer };
+    state.muted = false;
+    ensureAudio();
+    updateMixerUI();
+    showToast('Soft Focus mix active');
+    saveState();
+  });
+
+  clearMixBtn.addEventListener('click', () => {
+    state.mixer = { rain: 0, breeze: 0, drone: 0 };
+    updateMixerUI();
+    saveState();
+  });
+
+  autoNextSwitch.addEventListener('click', () => {
+    state.autoNext = !state.autoNext;
+    updatePrefsUI();
+    saveState();
+  });
+
+  chimeSwitch.addEventListener('click', () => {
+    state.chime = !state.chime;
+    updatePrefsUI();
+    if (state.chime) playChime();
+    saveState();
+  });
+
+  // Global keyboard shortcuts
+  window.addEventListener('keydown', e => {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') {
+      e.preventDefault();
+      toggleRun();
+    } else if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey) {
+      e.preventDefault();
+      resetTimer();
+      showToast('Timer reset');
+    } else if ((e.key === 'm' || e.key === 'M') && !e.metaKey && !e.ctrlKey) {
+      state.muted = !state.muted;
+      if (!state.muted && hasActiveMix()) ensureAudio();
+      updateMixerUI();
+    }
+  });
+
+  // Keep segmented pill indicator aligned on resize
+  function syncThumbs() {
+    updateSegmentedThumb(modeTabs, modeThumb, '.seg-btn.active');
+    if (window.innerWidth <= 740) {
+      updateSegmentedThumb(mobileTabs, mobileThumb, '.seg-btn.active');
+    }
+  }
+  window.addEventListener('resize', syncThumbs);
+
+  // Main animation loop with clamped dt >= 0
+  let lastNow = null;
+  function frame(now) {
+    if (lastNow === null) lastNow = now;
+    const rawDt = (now - lastNow) / 1000;
+    const dt = Math.max(0, Math.min(rawDt, 0.5));
+    lastNow = now;
+
+    if (state.running && !state.dragging) {
+      state.remaining = Math.max(0, state.remaining - dt);
+      state.breathPhase += dt * 1.6;
+      const haloOpacity = 0.08 + (Math.sin(state.breathPhase) * 0.5 + 0.5) * 0.16;
+      dialHalo.style.opacity = haloOpacity.toFixed(3);
+      updateDialVisuals();
+      if (state.remaining <= 0) {
+        completePhase(false);
+      }
+    } else {
+      dialHalo.style.opacity = '0';
+    }
+
+    if (isAudioAudible()) {
+      state.eqPhase += dt * 4.5;
+      updateEqBars();
+    } else {
+      updateEqBars();
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // Initial render
+  root.setAttribute('data-theme', state.theme);
+  root.setAttribute('data-mode', state.mode);
+  widget.classList.toggle('zen', state.zen);
+
+  initDialTicks();
+  updateDialGeometryForMode();
+  modeTabs.querySelectorAll('.seg-btn').forEach(btn => {
+    const active = btn.dataset.mode === state.mode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-selected', String(active));
+  });
+  updatePresets();
+  updateDialVisuals();
+  updatePlayButton();
+  updateCycles();
+  renderTasks();
+  updateMixerUI();
+  updatePrefsUI();
+  updateHeaderIcons();
+
+  requestAnimationFrame(() => {
+    syncThumbs();
+    requestAnimationFrame(frame);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swiss Mechanical Skeleton Wall Clock</title>
+<style>
+  :root {
+    --wall-bg-a: #1a1e24;
+    --wall-bg-b: #0b0d11;
+    --wall-spot: rgba(212, 186, 138, 0.08);
+    --frame-edge-hi: #3a414c;
+    --frame-edge-lo: #0f1217;
+    --panel-bg: rgba(18, 22, 28, 0.72);
+    --panel-border: rgba(255, 255, 255, 0.11);
+    --panel-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    --text-primary: #ece7dc;
+    --text-muted: #98a0ac;
+    --btn-hover: rgba(255, 255, 255, 0.08);
+    --btn-active-bg: rgba(212, 173, 98, 0.22);
+    --btn-active-border: rgba(226, 190, 118, 0.55);
+    --btn-active-text: #f3d796;
+    --dial-cavity-a: #151921;
+    --dial-cavity-b: #080a0e;
+    --chapter-fill: rgba(22, 26, 33, 0.80);
+    --chapter-stroke: rgba(214, 189, 136, 0.34);
+    --numeral-color: #ece3cf;
+    --numeral-shadow: rgba(0, 0, 0, 0.75);
+    --tick-major: #e6d19e;
+    --tick-minor: rgba(226, 218, 200, 0.62);
+    --tick-sub: rgba(226, 218, 200, 0.24);
+    --bridge-stroke: rgba(255, 255, 255, 0.12);
+    --hand-fill-a: #f7f4ec;
+    --hand-fill-b: #b8c1ce;
+    --hand-edge: #38404d;
+    --hand-lume: #b8f1df;
+    --sec-color: #e45e4b;
+    --sec-dark: #9c2b1c;
+    --screw-steel-a: #d5dce6;
+    --screw-steel-b: #596373;
+    --screw-slot: #191e26;
+    --glass-alpha: 0.07;
+    --accent-dot: #d9b266;
+    --inscription: #ccb98d;
+  }
+
+  html[data-theme="day"] {
+    --wall-bg-a: #f2efe9;
+    --wall-bg-b: #d6cfc3;
+    --wall-spot: rgba(255, 252, 245, 0.75);
+    --frame-edge-hi: #fffdf9;
+    --frame-edge-lo: #b2aa9d;
+    --panel-bg: rgba(250, 247, 241, 0.84);
+    --panel-border: rgba(34, 30, 24, 0.12);
+    --panel-shadow: 0 10px 26px rgba(48, 40, 28, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    --text-primary: #22252b;
+    --text-muted: #646a73;
+    --btn-hover: rgba(32, 34, 40, 0.06);
+    --btn-active-bg: rgba(26, 62, 114, 0.12);
+    --btn-active-border: rgba(26, 62, 114, 0.42);
+    --btn-active-text: #163a70;
+    --dial-cavity-a: #eae4da;
+    --dial-cavity-b: #d2cabd;
+    --chapter-fill: rgba(249, 246, 239, 0.88);
+    --chapter-stroke: rgba(112, 92, 56, 0.34);
+    --numeral-color: #1c222d;
+    --numeral-shadow: rgba(255, 255, 255, 0.65);
+    --tick-major: #1e2838;
+    --tick-minor: rgba(30, 38, 52, 0.62);
+    --tick-sub: rgba(30, 38, 52, 0.22);
+    --bridge-stroke: rgba(34, 30, 24, 0.18);
+    --hand-fill-a: #3b74be;
+    --hand-fill-b: #0e2447;
+    --hand-edge: #0a1830;
+    --hand-lume: #f8f5ec;
+    --sec-color: #b82f24;
+    --sec-dark: #751810;
+    --screw-steel-a: #edf0f5;
+    --screw-steel-b: #6e7784;
+    --screw-slot: #28303d;
+    --glass-alpha: 0.13;
+    --accent-dot: #1e4b8c;
+    --inscription: #494235;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text-primary);
+    background:
+      radial-gradient(circle at 28% 18%, var(--wall-spot) 0%, transparent 56%),
+      radial-gradient(circle at 50% 45%, var(--wall-bg-a) 0%, var(--wall-bg-b) 100%);
+    transition: background 0.38s ease, color 0.38s ease;
+  }
+
+  .stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 14px 12px;
+    gap: 8px;
+    overflow: hidden;
+  }
+
+  .clock-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #clock-svg {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    display: block;
+    user-select: none;
+    overflow: visible;
+  }
+
+  .controls {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px 5px 12px;
+    border-radius: 999px;
+    background: var(--panel-bg);
+    border: 1px solid var(--panel-border);
+    box-shadow: var(--panel-shadow);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    max-width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .readout {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    padding-right: 8px;
+    border-right: 1px solid var(--panel-border);
+    white-space: nowrap;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent-dot);
+    box-shadow: 0 0 8px var(--accent-dot);
+    transition: background 0.3s ease, opacity 0.3s ease;
+  }
+
+  .status-dot.paused {
+    opacity: 0.45;
+    box-shadow: none;
+  }
+
+  .ctrl-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-primary);
+    font: inherit;
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 6px 11px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.12s ease;
+  }
+
+  .ctrl-btn:hover {
+    background: var(--btn-hover);
+  }
+
+  .ctrl-btn:active {
+    transform: translateY(0.5px) scale(0.98);
+  }
+
+  .ctrl-btn:focus-visible {
+    outline: 2px solid var(--btn-active-border);
+    outline-offset: 2px;
+  }
+
+  .ctrl-btn.active {
+    background: var(--btn-active-bg);
+    border-color: var(--btn-active-border);
+    color: var(--btn-active-text);
+  }
+
+  .ctrl-btn svg {
+    width: 13px;
+    height: 13px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 460px) {
+    .stage {
+      padding: 6px 8px 10px;
+    }
+    .readout {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding-right: 6px;
+    }
+    .ctrl-btn {
+      font-size: 10.5px;
+      padding: 5px 9px;
+      gap: 4px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="clock-wrap">
+    <svg id="clock-svg" viewBox="0 0 900 900" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Swiss mechanical skeleton wall clock">
+      <defs>
+        
+        <filter id="shadow-frame" x="-18%" y="-18%" width="140%" height="145%">
+          <feDropShadow dx="0" dy="26" stdDeviation="24" flood-color="#000000" flood-opacity="0.48"/>
+          <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#000000" flood-opacity="0.28"/>
+        </filter>
+        <filter id="shadow-bezel" x="-12%" y="-12%" width="124%" height="124%">
+          <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000000" flood-opacity="0.46"/>
+        </filter>
+        <filter id="shadow-gear-deep" x="-18%" y="-18%" width="136%" height="136%">
+          <feDropShadow dx="0" dy="3" stdDeviation="2.6" flood-color="#000000" flood-opacity="0.52"/>
+        </filter>
+        <filter id="shadow-gear" x="-18%" y="-18%" width="136%" height="136%">
+          <feDropShadow dx="0" dy="4" stdDeviation="3.2" flood-color="#000000" flood-opacity="0.46"/>
+        </filter>
+        <filter id="shadow-bridge" x="-15%" y="-15%" width="130%" height="130%">
+          <feDropShadow dx="0" dy="5" stdDeviation="4.5" flood-color="#000000" flood-opacity="0.42"/>
+        </filter>
+        <filter id="shadow-hand" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="0" dy="5" stdDeviation="3.4" flood-color="#000000" flood-opacity="0.42"/>
+        </filter>
+        <filter id="shadow-sec" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="0" dy="6" stdDeviation="3.0" flood-color="#000000" flood-opacity="0.38"/>
+        </filter>
+        <filter id="inner-vignette" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="0" dy="0" stdDeviation="14" flood-color="#000000" flood-opacity="0.65"/>
+        </filter>
+
+        
+        <linearGradient id="grad-frame-night" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#303640"/>
+          <stop offset="28%" stop-color="#1f242c"/>
+          <stop offset="68%" stop-color="#15191f"/>
+          <stop offset="100%" stop-color="#282d36"/>
+        </linearGradient>
+        <linearGradient id="grad-frame-day" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#fdfbf7"/>
+          <stop offset="32%" stop-color="#e7e1d6"/>
+          <stop offset="72%" stop-color="#d5cec1"/>
+          <stop offset="100%" stop-color="#ece6dc"/>
+        </linearGradient>
+
+        <linearGradient id="grad-mat-night" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#1d222b"/>
+          <stop offset="50%" stop-color="#14181e"/>
+          <stop offset="100%" stop-color="#0e1116"/>
+        </linearGradient>
+        <linearGradient id="grad-mat-day" x1="15%" y1="10%" x2="85%" y2="90%">
+          <stop offset="0%" stop-color="#f7f4ee"/>
+          <stop offset="55%" stop-color="#ebe5da"/>
+          <stop offset="100%" stop-color="#dfd7ca"/>
+        </linearGradient>
+
+        
+        <linearGradient id="grad-bezel-outer" x1="12%" y1="8%" x2="88%" y2="92%">
+          <stop offset="0%" stop-color="#f3f5f7"/>
+          <stop offset="18%" stop-color="#a6aeb8"/>
+          <stop offset="38%" stop-color="#e2e6eb"/>
+          <stop offset="56%" stop-color="#69717c"/>
+          <stop offset="76%" stop-color="#cdd3da"/>
+          <stop offset="100%" stop-color="#4e555f"/>
+        </linearGradient>
+        <linearGradient id="grad-bezel-inner" x1="88%" y1="12%" x2="12%" y2="88%">
+          <stop offset="0%" stop-color="#3c424b"/>
+          <stop offset="28%" stop-color="#b4bcc6"/>
+          <stop offset="54%" stop-color="#58606b"/>
+          <stop offset="80%" stop-color="#eceff3"/>
+          <stop offset="100%" stop-color="#474e58"/>
+        </linearGradient>
+
+        
+        <radialGradient id="grad-cavity-night" cx="46%" cy="38%" r="62%">
+          <stop offset="0%" stop-color="#202632"/>
+          <stop offset="58%" stop-color="#10141b"/>
+          <stop offset="100%" stop-color="#07090c"/>
+        </radialGradient>
+        <radialGradient id="grad-cavity-day" cx="46%" cy="38%" r="62%">
+          <stop offset="0%" stop-color="#f3eee4"/>
+          <stop offset="62%" stop-color="#dfd7c9"/>
+          <stop offset="100%" stop-color="#c4b9a6"/>
+        </radialGradient>
+
+        
+        <linearGradient id="grad-brass-gold" x1="12%" y1="10%" x2="88%" y2="90%">
+          <stop offset="0%" stop-color="#f7e2a3"/>
+          <stop offset="24%" stop-color="#d8ab4d"/>
+          <stop offset="52%" stop-color="#f1d385"/>
+          <stop offset="78%" stop-color="#9e7425"/>
+          <stop offset="100%" stop-color="#d9b057"/>
+        </linearGradient>
+        <linearGradient id="grad-brass-rose" x1="8%" y1="12%" x2="92%" y2="88%">
+          <stop offset="0%" stop-color="#f2cbb1"/>
+          <stop offset="28%" stop-color="#c68358"/>
+          <stop offset="56%" stop-color="#e4b08e"/>
+          <stop offset="82%" stop-color="#875031"/>
+          <stop offset="100%" stop-color="#c88a60"/>
+        </linearGradient>
+        <linearGradient id="grad-brass-champagne" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#faf0cb"/>
+          <stop offset="30%" stop-color="#cfb472"/>
+          <stop offset="58%" stop-color="#ede0b1"/>
+          <stop offset="85%" stop-color="#8c723c"/>
+          <stop offset="100%" stop-color="#c7ab69"/>
+        </linearGradient>
+        <linearGradient id="grad-brass-antique" x1="15%" y1="15%" x2="85%" y2="85%">
+          <stop offset="0%" stop-color="#c2a266"/>
+          <stop offset="38%" stop-color="#7c6334"/>
+          <stop offset="72%" stop-color="#a2834b"/>
+          <stop offset="100%" stop-color="#5a4522"/>
+        </linearGradient>
+
+        
+        <linearGradient id="grad-steel-gear" x1="10%" y1="10%" x2="90%" y2="90%">
+          <stop offset="0%" stop-color="#eef2f6"/>
+          <stop offset="32%" stop-color="#9ca6b3"/>
+          <stop offset="55%" stop-color="#dde3ea"/>
+          <stop offset="84%" stop-color="#606975"/>
+          <stop offset="100%" stop-color="#aeb7c4"/>
+        </linearGradient>
+
+        
+        <linearGradient id="grad-bridge-night" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#3c4450"/>
+          <stop offset="45%" stop-color="#252b34"/>
+          <stop offset="100%" stop-color="#191d24"/>
+        </linearGradient>
+        <linearGradient id="grad-bridge-day" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#f3f5f8"/>
+          <stop offset="48%" stop-color="#cfd5de"/>
+          <stop offset="100%" stop-color="#aeb5c0"/>
+        </linearGradient>
+
+        
+        <linearGradient id="grad-blued-steel" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#5f95dd"/>
+          <stop offset="38%" stop-color="#1d447f"/>
+          <stop offset="76%" stop-color="#0d2040"/>
+          <stop offset="100%" stop-color="#2c5fa6"/>
+        </linearGradient>
+
+        
+        <radialGradient id="grad-ruby" cx="38%" cy="34%" r="65%">
+          <stop offset="0%" stop-color="#ff9ab8"/>
+          <stop offset="34%" stop-color="#db1e55"/>
+          <stop offset="74%" stop-color="#7c0728"/>
+          <stop offset="100%" stop-color="#420214"/>
+        </radialGradient>
+
+        
+        <linearGradient id="grad-hand-main" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" style="stop-color: var(--hand-fill-a)"/>
+          <stop offset="50%" style="stop-color: var(--hand-fill-b)"/>
+          <stop offset="51%" style="stop-color: var(--hand-fill-a)"/>
+          <stop offset="100%" style="stop-color: var(--hand-fill-b)"/>
+        </linearGradient>
+        <linearGradient id="grad-sec-hand" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" style="stop-color: var(--sec-color)"/>
+          <stop offset="65%" style="stop-color: var(--sec-color)"/>
+          <stop offset="100%" style="stop-color: var(--sec-dark)"/>
+        </linearGradient>
+
+        
+        <linearGradient id="grad-screw" x1="15%" y1="15%" x2="85%" y2="85%">
+          <stop offset="0%" style="stop-color: var(--screw-steel-a)"/>
+          <stop offset="100%" style="stop-color: var(--screw-steel-b)"/>
+        </linearGradient>
+
+        
+        <linearGradient id="grad-glass" x1="18%" y1="4%" x2="82%" y2="96%">
+          <stop offset="0%" stop-color="#ffffff" style="stop-opacity: calc(var(--glass-alpha) * 1.9)"/>
+          <stop offset="28%" stop-color="#ffffff" style="stop-opacity: calc(var(--glass-alpha) * 0.65)"/>
+          <stop offset="46%" stop-color="#ffffff" stop-opacity="0"/>
+          <stop offset="78%" stop-color="#cfe0ff" stop-opacity="0"/>
+          <stop offset="100%" stop-color="#dce8ff" style="stop-opacity: calc(var(--glass-alpha) * 0.55)"/>
+        </linearGradient>
+
+        
+        <pattern id="geneva-stripes" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+          <rect x="0" y="0" width="9" height="18" fill="rgba(255,255,255,0.028)"/>
+          <rect x="9" y="0" width="9" height="18" fill="rgba(0,0,0,0.032)"/>
+          <line x1="0" y1="0" x2="0" y2="18" stroke="rgba(255,255,255,0.035)" stroke-width="0.6"/>
+        </pattern>
+
+        <clipPath id="dial-clip">
+          <circle cx="450" cy="450" r="266"/>
+        </clipPath>
+        <clipPath id="glass-clip">
+          <circle cx="450" cy="450" r="271"/>
+        </clipPath>
+      </defs>
+
+      
+      <g id="arch-frame" filter="url(#shadow-frame)">
+        
+        <rect id="frame-outer" x="120" y="120" width="660" height="660" rx="40" fill="url(#grad-frame-night)" stroke="rgba(255,255,255,0.14)" stroke-width="1.2"/>
+        
+        <rect id="frame-bevel-line" x="131" y="131" width="638" height="638" rx="33" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="1"/>
+        
+        <rect id="frame-mat" x="148" y="148" width="604" height="604" rx="26" fill="url(#grad-mat-night)" stroke="rgba(0,0,0,0.45)" stroke-width="1.5"/>
+        
+        <g id="arch-hairlines" opacity="0.28" stroke-width="0.8">
+          <line x1="450" y1="158" x2="450" y2="176" stroke="var(--tick-major)"/>
+          <line x1="450" y1="724" x2="450" y2="742" stroke="var(--tick-major)"/>
+          <line x1="158" y1="450" x2="176" y2="450" stroke="var(--tick-major)"/>
+          <line x1="724" y1="450" x2="742" y2="450" stroke="var(--tick-major)"/>
+          <line x1="168" y1="168" x2="182" y2="168" stroke="var(--tick-minor)"/>
+          <line x1="168" y1="168" x2="168" y2="182" stroke="var(--tick-minor)"/>
+          <line x1="732" y1="168" x2="718" y2="168" stroke="var(--tick-minor)"/>
+          <line x1="732" y1="168" x2="732" y2="182" stroke="var(--tick-minor)"/>
+          <line x1="168" y1="732" x2="182" y2="732" stroke="var(--tick-minor)"/>
+          <line x1="168" y1="732" x2="168" y2="718" stroke="var(--tick-minor)"/>
+          <line x1="732" y1="732" x2="718" y2="732" stroke="var(--tick-minor)"/>
+          <line x1="732" y1="732" x2="732" y2="718" stroke="var(--tick-minor)"/>
+        </g>
+        
+        <g id="frame-bolts"></g>
+      </g>
+
+      
+      <g id="bezel-group" filter="url(#shadow-bezel)">
+        <circle cx="450" cy="450" r="298" fill="url(#grad-bezel-outer)"/>
+        <circle cx="450" cy="450" r="290" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1"/>
+        <circle cx="450" cy="450" r="283" fill="url(#grad-bezel-inner)"/>
+        <circle cx="450" cy="450" r="273" fill="rgba(0,0,0,0.5)"/>
+      </g>
+
+      
+      <g clip-path="url(#dial-clip)">
+        <circle id="dial-cavity" cx="450" cy="450" r="266" fill="url(#grad-cavity-night)"/>
+        <circle cx="450" cy="450" r="266" fill="url(#geneva-stripes)"/>
+
+        
+        <g id="rear-plates" opacity="0.92"></g>
+
+        
+        <g id="gear-layer-deep" filter="url(#shadow-gear-deep)"></g>
+
+        
+        <g id="gear-layer-primary" filter="url(#shadow-gear)"></g>
+
+        
+        <g id="gear-layer-secondary" filter="url(#shadow-gear)"></g>
+
+        
+        <g id="bridges-layer" filter="url(#shadow-bridge)"></g>
+
+        
+        <g id="escapement-layer"></g>
+
+        
+        <g id="subdial-layer"></g>
+
+        
+        <g id="nameplate-layer">
+          <path id="brand-bridge-arc" d="M 382 284 Q 450 258 518 284 L 512 302 Q 450 278 388 302 Z" fill="url(#grad-bridge-night)" stroke="var(--bridge-stroke)" stroke-width="1.1"/>
+          <text x="450" y="281" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="9.2" font-weight="600" letter-spacing="3.2" fill="var(--inscription)">HELVETIA</text>
+          <text x="450" y="291.5" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif" font-size="5.6" font-weight="500" letter-spacing="2.4" fill="var(--tick-minor)">GENÈVE · NO. 1884</text>
+          
+          <circle cx="394" cy="289" r="3.1" fill="url(#grad-screw)" stroke="rgba(0,0,0,0.4)" stroke-width="0.4"/>
+          <line x1="391.8" y1="287.6" x2="396.2" y2="290.4" stroke="var(--screw-slot)" stroke-width="0.8"/>
+          <circle cx="506" cy="289" r="3.1" fill="url(#grad-screw)" stroke="rgba(0,0,0,0.4)" stroke-width="0.4"/>
+          <line x1="503.8" y1="290.4" x2="508.2" y2="287.6" stroke="var(--screw-slot)" stroke-width="0.8"/>
+
+          
+          <text x="450" y="652" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif" font-size="6.4" font-weight="600" letter-spacing="2.8" fill="var(--tick-minor)">SWISS MADE</text>
+        </g>
+
+        
+        <circle cx="450" cy="450" r="264" fill="none" stroke="rgba(0,0,0,0.58)" stroke-width="9" filter="url(#inner-vignette)"/>
+      </g>
+
+      
+      <g id="chapter-ring">
+        
+        <path d="M 450,184 A 266,266 0 1,0 449.99,184 Z M 450,236 A 214,214 0 1,1 450.01,236 Z" fill="var(--chapter-fill)" fill-rule="evenodd"/>
+        
+        <circle cx="450" cy="450" r="266" fill="none" stroke="var(--chapter-stroke)" stroke-width="1.2"/>
+        <circle cx="450" cy="450" r="260.5" fill="none" stroke="var(--chapter-stroke)" stroke-width="0.9"/>
+        <circle cx="450" cy="450" r="249.5" fill="none" stroke="var(--chapter-stroke)" stroke-width="0.7"/>
+        <circle cx="450" cy="450" r="214" fill="none" stroke="var(--chapter-stroke)" stroke-width="1.5"/>
+        <circle cx="450" cy="450" r="211.5" fill="none" stroke="rgba(0,0,0,0.28)" stroke-width="1.6"/>
+        
+        <g id="ticks-layer"></g>
+        <g id="numerals-layer"></g>
+        <g id="chapter-screws"></g>
+      </g>
+
+      
+      <g id="hands-layer">
+        
+        <g id="hand-hour" filter="url(#shadow-hand)" transform="rotate(0 450 450)">
+          <path d="M 450,298 L 459.5,356 L 455.2,450 L 458,476 L 450,484 L 442,476 L 444.8,450 L 440.5,356 Z
+                   M 450,322 L 445.6,358 L 448.2,422 L 451.8,422 L 454.4,358 Z"
+                fill="url(#grad-hand-main)" fill-rule="evenodd" stroke="var(--hand-edge)" stroke-width="1.15" stroke-linejoin="round"/>
+          
+          <path d="M 450,318 L 448.3,356 L 449.2,422 L 450.8,422 L 451.7,356 Z" fill="var(--hand-lume)" opacity="0.82"/>
+        </g>
+
+        
+        <g id="hand-minute" filter="url(#shadow-hand)" transform="rotate(0 450 450)">
+          <path d="M 450,206 L 457.2,268 L 454.2,450 L 456.8,484 L 450,492 L 443.2,484 L 445.8,450 L 442.8,268 Z
+                   M 450,234 L 446.6,274 L 448.4,424 L 451.6,424 L 453.4,274 Z"
+                fill="url(#grad-hand-main)" fill-rule="evenodd" stroke="var(--hand-edge)" stroke-width="1.05" stroke-linejoin="round"/>
+          <path d="M 450,226 L 448.6,274 L 449.3,424 L 450.7,424 L 451.4,274 Z" fill="var(--hand-lume)" opacity="0.82"/>
+        </g>
+
+        
+        <g id="hand-second" filter="url(#shadow-sec)" transform="rotate(0 450 450)">
+          <path d="M 450,196 L 451.5,450 L 452.6,506 L 447.4,506 L 448.5,450 Z" fill="url(#grad-sec-hand)"/>
+          
+          <circle cx="450" cy="516" r="10.5" fill="none" stroke="var(--sec-color)" stroke-width="3"/>
+          <circle cx="450" cy="516" r="4" fill="var(--sec-dark)"/>
+          
+          <circle cx="450" cy="240" r="5.2" fill="var(--sec-color)" stroke="var(--sec-dark)" stroke-width="0.7"/>
+          <circle cx="450" cy="240" r="1.9" fill="var(--hand-lume)" opacity="0.9"/>
+        </g>
+
+        
+        <g id="center-pinion">
+          <circle cx="450" cy="450" r="15.5" fill="url(#grad-bezel-outer)" stroke="rgba(0,0,0,0.45)" stroke-width="1"/>
+          <circle cx="450" cy="450" r="10.6" fill="url(#grad-brass-gold)" stroke="rgba(0,0,0,0.35)" stroke-width="0.8"/>
+          <circle cx="450" cy="450" r="6.6" fill="url(#grad-screw)" stroke="rgba(0,0,0,0.4)" stroke-width="0.6"/>
+          <circle cx="450" cy="450" r="3.4" fill="url(#grad-ruby)"/>
+          <circle cx="448.9" cy="448.9" r="1.1" fill="#ffffff" opacity="0.8"/>
+        </g>
+      </g>
+
+      
+      <g clip-path="url(#glass-clip)" pointer-events="none">
+        <path d="M 150,260 C 260,150 560,145 730,270 L 580,520 C 420,420 270,400 150,430 Z" fill="url(#grad-glass)"/>
+        <path d="M 225,305 A 256,256 0 0,1 620,235" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="controls" role="toolbar" aria-label="Clock controls">
+    <div class="readout" title="Displayed time">
+      <span id="status-dot" class="status-dot"></span>
+      <span id="digital-time">--:--:--</span>
+    </div>
+    <button id="btn-mode" class="ctrl-btn active" type="button" aria-pressed="true" title="Toggle between Live Time and classic 10:10 display">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.2"/>
+        <path d="M8 4.4V8l2.6 1.7"/>
+      </svg>
+      <span id="btn-mode-label">Live Time</span>
+    </button>
+    <button id="btn-theme" class="ctrl-btn" type="button" aria-pressed="false" title="Switch Day / Night dial theme">
+      <svg id="icon-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="3"/>
+        <path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/>
+      </svg>
+      <svg id="icon-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none">
+        <path d="M13.2 9.8A5.6 5.6 0 0 1 6.2 2.8a5.8 5.8 0 1 0 7 7z"/>
+      </svg>
+      <span id="btn-theme-label">Day Dial</span>
+    </button>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const CX = 450;
+  const CY = 450;
+  const DEG = Math.PI / 180;
+  const RAD = 180 / Math.PI;
+
+  function el(tag, attrs = {}, parent = null) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      node.setAttribute(k, String(v));
+    }
+    if (parent) parent.appendChild(node);
+    return node;
+  }
+
+  function polar(r, deg, cx = CX, cy = CY) {
+    const a = deg * DEG;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+  }
+
+  function fmt(n) {
+    return n.toFixed(2);
+  }
+
+  function safeGetStorage(key) {
+    try {
+      return window.localStorage.getItem(key);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function safeSetStorage(key, value) {
+    try {
+      window.localStorage.setItem(key, value);
+    } catch (_) {}
+  }
+
+  /* ── Mathematical Involute-Inspired Spur Gear Path ── */
+  function buildGearPath(z, module, opts = {}) {
+    const rPitch = (module * z) / 2;
+    const rOut = rPitch + module * (opts.addendum ?? 0.84);
+    const rIn = rPitch - module * (opts.dedendum ?? 1.02);
+    const pitchAngle = 360 / z;
+    const halfPitch = pitchAngle / 2;
+
+    const rootHW = halfPitch * (opts.rootRatio ?? 0.56);
+    const pitchHW = halfPitch * (opts.pitchRatio ?? 0.45);
+    const tipHW = halfPitch * (opts.tipRatio ?? 0.27);
+
+    let d = "";
+    for (let i = 0; i < z; i++) {
+      const a0 = i * pitchAngle;
+      const pts = [
+        polar(rIn, a0 - rootHW, 0, 0),
+        polar(rPitch, a0 - pitchHW, 0, 0),
+        polar(rOut, a0 - tipHW, 0, 0),
+        polar(rOut, a0 + tipHW, 0, 0),
+        polar(rPitch, a0 + pitchHW, 0, 0),
+        polar(rIn, a0 + rootHW, 0, 0)
+      ];
+      if (i === 0) {
+        d += `M ${fmt(pts[0][0])},${fmt(pts[0][1])}`;
+      } else {
+        d += ` A ${fmt(rIn)},${fmt(rIn)} 0 0,1 ${fmt(pts[0][0])},${fmt(pts[0][1])}`;
+      }
+      d += ` L ${fmt(pts[1][0])},${fmt(pts[1][1])}`;
+      d += ` L ${fmt(pts[2][0])},${fmt(pts[2][1])}`;
+      d += ` A ${fmt(rOut)},${fmt(rOut)} 0 0,1 ${fmt(pts[3][0])},${fmt(pts[3][1])}`;
+      d += ` L ${fmt(pts[4][0])},${fmt(pts[4][1])}`;
+      d += ` L ${fmt(pts[5][0])},${fmt(pts[5][1])}`;
+    }
+    const last = polar(rIn, -rootHW, 0, 0);
+    d += ` A ${fmt(rIn)},${fmt(rIn)} 0 0,1 ${fmt(last[0])},${fmt(last[1])} Z`;
+
+    /* Hollow spoke cutouts using evenodd fill rule */
+    const spokes = opts.spokes ?? 5;
+    const innerRimR = rIn - Math.max(module * 1.4, rPitch * 0.14);
+    const hubR = opts.hubR ?? Math.max(module * 2.2, rPitch * 0.25);
+
+    if (spokes > 0 && innerRimR - hubR > 7) {
+      const sector = 360 / spokes;
+      const padOuter = opts.spokePadOuter ?? 14;
+      const padInner = opts.spokePadInner ?? 24;
+      for (let s = 0; s < spokes; s++) {
+        const c = s * sector + (opts.spokePhase ?? 0);
+        const aOuter1 = c - sector / 2 + padOuter;
+        const aOuter2 = c + sector / 2 - padOuter;
+        const aInner1 = c - sector / 2 + padInner;
+        const aInner2 = c + sector / 2 - padInner;
+        if (aOuter2 - aOuter1 <= 4 || aInner2 - aInner1 <= 2) continue;
+
+        const p1 = polar(innerRimR, aOuter1, 0, 0);
+        const p2 = polar(innerRimR, aOuter2, 0, 0);
+        const p3 = polar(hubR, aInner2, 0, 0);
+        const p4 = polar(hubR, aInner1, 0, 0);
+        const largeOut = aOuter2 - aOuter1 > 180 ? 1 : 0;
+        const largeIn = aInner2 - aInner1 > 180 ? 1 : 0;
+
+        d += ` M ${fmt(p1[0])},${fmt(p1[1])}`;
+        d += ` A ${fmt(innerRimR)},${fmt(innerRimR)} 0 ${largeOut},1 ${fmt(p2[0])},${fmt(p2[1])}`;
+        d += ` L ${fmt(p3[0])},${fmt(p3[1])}`;
+        d += ` A ${fmt(hubR)},${fmt(hubR)} 0 ${largeIn},0 ${fmt(p4[0])},${fmt(p4[1])} Z`;
+      }
+    }
+
+    /* Central arbor hole */
+    const holeR = opts.holeR ?? Math.max(2.6, hubR * 0.26);
+    d += ` M ${fmt(holeR)},0 A ${fmt(holeR)},${fmt(holeR)} 0 1,0 ${fmt(-holeR)},0 A ${fmt(holeR)},${fmt(holeR)} 0 1,0 ${fmt(holeR)},0 Z`;
+    return { d, rPitch, rOut, rIn, innerRimR, hubR };
+  }
+
+  /* ── Asymmetric Club-Tooth Swiss Escape Wheel ── */
+  function buildEscapeWheelPath(z, rOut, rIn, rHub) {
+    const step = 360 / z;
+    let d = "";
+    for (let i = 0; i < z; i++) {
+      const a = i * step;
+      const baseBack = polar(rIn, a - step * 0.42, 0, 0);
+      const tipLead = polar(rOut, a + step * 0.28, 0, 0);
+      const tipTrail = polar(rOut - 1.3, a + step * 0.14, 0, 0);
+      const baseFront = polar(rIn, a + step * 0.08, 0, 0);
+      if (i === 0) d += `M ${fmt(baseBack[0])},${fmt(baseBack[1])}`;
+      else d += ` L ${fmt(baseBack[0])},${fmt(baseBack[1])}`;
+      d += ` L ${fmt(tipLead[0])},${fmt(tipLead[1])}`;
+      d += ` L ${fmt(tipTrail[0])},${fmt(tipTrail[1])}`;
+      d += ` L ${fmt(baseFront[0])},${fmt(baseFront[1])}`;
+    }
+    d += " Z";
+    /* 3 sleek escape wheel spoke cutouts */
+    for (let s = 0; s < 3; s++) {
+      const c = s * 120;
+      const p1 = polar(rIn - 2.6, c - 36, 0, 0);
+      const p2 = polar(rIn - 2.6, c + 36, 0, 0);
+      const p3 = polar(rHub + 1.8, c + 24, 0, 0);
+      const p4 = polar(rHub + 1.8, c - 24, 0, 0);
+      d += ` M ${fmt(p1[0])},${fmt(p1[1])} A ${fmt(rIn - 2.6)},${fmt(rIn - 2.6)} 0 0,1 ${fmt(p2[0])},${fmt(p2[1])} L ${fmt(p3[0])},${fmt(p3[1])} A ${fmt(rHub + 1.8)},${fmt(rHub + 1.8)} 0 0,0 ${fmt(p4[0])},${fmt(p4[1])} Z`;
+    }
+    return d;
+  }
+
+  /* ── Helper to Create Decorative Jewel Bearing & Brass Chaton ── */
+  function createJewel(parent, x, y, r, withScrews = false) {
+    const g = el("g", { transform: `translate(${fmt(x)}, ${fmt(y)})` }, parent);
+    el("circle", { r: fmt(r + 2.8), fill: "url(#grad-brass-gold)", stroke: "rgba(0,0,0,0.45)", "stroke-width": "0.6" }, g);
+    el("circle", { r: fmt(r), fill: "url(#grad-ruby)", stroke: "rgba(60,0,18,0.6)", "stroke-width": "0.5" }, g);
+    el("circle", { r: fmt(r * 0.34), fill: "url(#grad-steel-gear)", opacity: "0.95" }, g);
+    el("circle", { cx: fmt(-r * 0.32), cy: fmt(-r * 0.32), r: fmt(Math.max(0.8, r * 0.2)), fill: "#ffffff", opacity: "0.8" }, g);
+    if (withScrews) {
+      for (const ang of [30, 150, 270]) {
+        const [sx, sy] = polar(r + 4.3, ang, 0, 0);
+        el("circle", { cx: fmt(sx), cy: fmt(sy), r: "1.55", fill: "url(#grad-blued-steel)", stroke: "rgba(0,0,0,0.4)", "stroke-width": "0.3" }, g);
+      }
+    }
+    return g;
+  }
+
+  function createScrew(parent, x, y, r = 4.2, angle = 35, blued = false) {
+    const g = el("g", { transform: `translate(${fmt(x)}, ${fmt(y)}) rotate(${angle})` }, parent);
+    el("circle", { r: fmt(r + 1.4), fill: "rgba(0,0,0,0.34)" }, g);
+    el("circle", { r: fmt(r), fill: blued ? "url(#grad-blued-steel)" : "url(#grad-screw)", stroke: "rgba(0,0,0,0.42)", "stroke-width": "0.55" }, g);
+    el("line", { x1: fmt(-r * 0.85), y1: 0, x2: fmt(r * 0.85), y2: 0, stroke: "var(--screw-slot)", "stroke-width": fmt(Math.max(0.9, r * 0.24)), "stroke-linecap": "round" }, g);
+    el("circle", { cx: fmt(-r * 0.32), cy: fmt(-r * 0.35), r: fmt(r * 0.16), fill: "#ffffff", opacity: "0.5" }, g);
+    return g;
+  }
+
+  /* ── Build Complete Gear Node ── */
+  function createGear(parent, spec) {
+    const gPos = el("g", { transform: `translate(${fmt(spec.x)}, ${fmt(spec.y)})` }, parent);
+    const gRot = el("g", {}, gPos);
+    const geom = buildGearPath(spec.z, spec.module, spec);
+
+    el("path", {
+      d: geom.d,
+      fill: `url(#${spec.fill || "grad-brass-gold"})`,
+      "fill-rule": "evenodd",
+      stroke: spec.stroke || "rgba(40, 26, 8, 0.55)",
+      "stroke-width": spec.strokeWidth || "0.75",
+      "stroke-linejoin": "round"
+    }, gRot);
+
+    /* Turned circular rim bevel */
+    el("circle", {
+      r: fmt(geom.rIn - 0.7),
+      fill: "none",
+      stroke: "rgba(255, 248, 224, 0.34)",
+      "stroke-width": "0.8"
+    }, gRot);
+    if (geom.innerRimR > geom.hubR + 6) {
+      el("circle", {
+        r: fmt(geom.innerRimR + 0.6),
+        fill: "none",
+        stroke: "rgba(0, 0, 0, 0.28)",
+        "stroke-width": "0.9"
+      }, gRot);
+    }
+
+    /* Optional coiled blued mainspring spiral inside barrel wheel */
+    if (spec.mainspring) {
+      let sp = "";
+      const turns = 4.6;
+      const steps = 120;
+      const rStart = geom.hubR + 3;
+      const rEnd = geom.innerRimR - 3;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const ang = t * turns * 360;
+        const rr = rStart + (rEnd - rStart) * t;
+        const [px, py] = polar(rr, ang, 0, 0);
+        sp += (i === 0 ? "M" : " L") + ` ${fmt(px)},${fmt(py)}`;
+      }
+      el("path", {
+        d: sp,
+        fill: "none",
+        stroke: "url(#grad-blued-steel)",
+        "stroke-width": "2.4",
+        "stroke-linecap": "round",
+        opacity: "0.92"
+      }, gRot);
+    }
+
+    /* Hub bevel & center micro-bolts */
+    el("circle", {
+      r: fmt(geom.hubR),
+      fill: `url(#${spec.fill || "grad-brass-gold"})`,
+      stroke: "rgba(0,0,0,0.38)",
+      "stroke-width": "0.7"
+    }, gRot);
+    el("circle", {
+      r: fmt(Math.max(2, geom.hubR - 2.6)),
+      fill: "none",
+      stroke: "rgba(255,255,255,0.28)",
+      "stroke-width": "0.7"
+    }, gRot);
+
+    if (spec.jewelR) {
+      createJewel(gPos, 0, 0, spec.jewelR, !!spec.chatonScrews);
+    }
+
+    return { ...spec, gRot, rPitch: geom.rPitch, rOut: geom.rOut };
+  }
+
+  /* ── Exact Gear Meshing Helper ──
+   * Given driver gear i at angle theta_i (deg), compute driven gear j's
+   * exact angle so teeth mesh perfectly into valleys with opposite rotation. */
+  function meshAngle(driver, driven, driverAngleDeg) {
+    const phi = Math.atan2(driven.y - driver.y, driven.x - driver.x) * RAD;
+    return phi + 180 - (180 / driven.z) + (driver.z / driven.z) * (phi - driverAngleDeg);
+  }
+
+  /* ── Build Static Architectural Details & Dial ── */
+  const frameBolts = document.getElementById("frame-bolts");
+  [[166, 166, 45], [734, 166, -45], [166, 734, -45], [734, 734, 45]].forEach(([x, y, a]) => {
+    el("circle", { cx: x, cy: y, r: 9.5, fill: "rgba(0,0,0,0.26)" }, frameBolts);
+    createScrew(frameBolts, x, y, 6.2, a, false);
+  });
+
+  /* Subtle Rear Structural Plates */
+  const rearPlates = document.getElementById("rear-plates");
+  el("circle", { cx: CX, cy: CY, r: 196, fill: "none", stroke: "var(--bridge-stroke)", "stroke-width": "1", "stroke-dasharray": "3 5" }, rearPlates);
+  el("circle", { cx: CX, cy: CY, r: 146, fill: "none", stroke: "var(--bridge-stroke)", "stroke-width": "0.8" }, rearPlates);
+
+  /* Chapter Ring Precision 60 Ticks + Sub-second Quarter Beats + Roman Numerals */
+  const ticksLayer = document.getElementById("ticks-layer");
+  for (let i = 0; i < 240; i++) {
+    const deg = i * 1.5 - 90;
+    if (i % 20 === 0) {
+      /* Major 5-minute hour baton */
+      const [x1, y1] = polar(245.5, deg);
+      const [x2, y2] = polar(259.2, deg);
+      el("line", {
+        x1: fmt(x1), y1: fmt(y1), x2: fmt(x2), y2: fmt(y2),
+        stroke: "var(--tick-major)", "stroke-width": "3.4", "stroke-linecap": "butt"
+      }, ticksLayer);
+    } else if (i % 4 === 0) {
+      /* Exact 60 minute / second precision tick */
+      const [x1, y1] = polar(250.2, deg);
+      const [x2, y2] = polar(258.5, deg);
+      el("line", {
+        x1: fmt(x1), y1: fmt(y1), x2: fmt(x2), y2: fmt(y2),
+        stroke: "var(--tick-minor)", "stroke-width": "1.35"
+      }, ticksLayer);
+    } else {
+      /* Fine 1/4s horological beat mark (28,800 vph inspired) */
+      const [x1, y1] = polar(254.4, deg);
+      const [x2, y2] = polar(258.2, deg);
+      el("line", {
+        x1: fmt(x1), y1: fmt(y1), x2: fmt(x2), y2: fmt(y2),
+        stroke: "var(--tick-sub)", "stroke-width": "0.65"
+      }, ticksLayer);
+    }
+  }
+
+  /* 12-Hour Crisp Upright Roman Numerals */
+  const numeralsLayer = document.getElementById("numerals-layer");
+  const ROMANS = ["XII", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI"];
+  ROMANS.forEach((label, idx) => {
+    const deg = idx * 30 - 90;
+    const [nx, ny] = polar(230.5, deg);
+    const t = el("text", {
+      x: fmt(nx),
+      y: fmt(ny + 0.8),
+      "text-anchor": "middle",
+      "dominant-baseline": "central",
+      "font-family": "Didot, 'Bodoni MT', Georgia, 'Times New Roman', serif",
+      "font-size": label.length >= 3 ? "21.5" : "23.5",
+      "font-weight": idx % 3 === 0 ? "600" : "500",
+      "letter-spacing": label.length >= 3 ? "0.6" : "0.2",
+      fill: "var(--numeral-color)",
+      style: "text-shadow: 0 1px 1px var(--numeral-shadow)"
+    }, numeralsLayer);
+    t.textContent = label;
+  });
+
+  /* Cardinal chapter-ring mounting screws between ticks */
+  const chapterScrews = document.getElementById("chapter-screws");
+  for (const ang of [-75, 15, 105, 195]) {
+    const [sx, sy] = polar(254.8, ang);
+    createScrew(chapterScrews, sx, sy, 2.5, ang + 30, false);
+  }
+
+  /* ── Build Mathematically Interlocking Multi-Plane Gear Train ── */
+  const deepLayer = document.getElementById("gear-layer-deep");
+  const primaryLayer = document.getElementById("gear-layer-primary");
+  const secondaryLayer = document.getElementById("gear-layer-secondary");
+
+  /* Deep Background Brass Train (subtle recessed architectural depth) */
+  const gDeepLeft = createGear(deepLayer, {
+    x: 342, y: 416, z: 32, module: 3.1, spokes: 6, fill: "grad-brass-antique",
+    spokePadOuter: 15, spokePadInner: 24, jewelR: 3.8
+  });
+  const gDeepRight = createGear(deepLayer, {
+    x: 558, y: 416, z: 28, module: 3.1, spokes: 5, fill: "grad-brass-antique",
+    spokePadOuter: 16, spokePadInner: 25, jewelR: 3.8
+  });
+  const gDeepTop = createGear(deepLayer, {
+    x: 450, y: 312, z: 24, module: 3.0, spokes: 5, fill: "grad-brass-antique",
+    spokePadOuter: 16, spokePadInner: 26, jewelR: 3.6
+  });
+
+  /* Primary Interlocking Brass Train (Exact shared module m = 4.2!) */
+  const M1 = 4.2;
+  const z1 = 36, z2 = 30, z3 = 28, z4 = 20, z5 = 22;
+  const R1 = (M1 * z1) / 2; // 75.6
+  const R2 = (M1 * z2) / 2; // 63.0
+  const R3 = (M1 * z3) / 2; // 58.8
+  const R4 = (M1 * z4) / 2; // 42.0
+  const R5 = (M1 * z5) / 2; // 46.2
+
+  const [g2x, g2y] = polar(R1 + R2, -132);
+  const [g3x, g3y] = polar(R1 + R3, -48);
+  const [g4x, g4y] = polar(R1 + R4, 158);
+  const [g5x, g5y] = polar(R1 + R5, 22);
+
+  /* G2 — Upper-Left Mainspring Barrel Great Wheel (Rose Brass + Exposed Coiled Blued Spring) */
+  const g2 = createGear(primaryLayer, {
+    x: g2x, y: g2y, z: z2, module: M1, spokes: 3, fill: "grad-brass-rose",
+    spokePadOuter: 14, spokePadInner: 22, mainspring: true, hubR: 13.5, jewelR: 4.8
+  });
+
+  /* G3 — Upper-Right Third Wheel (Champagne Brass) */
+  const g3 = createGear(primaryLayer, {
+    x: g3x, y: g3y, z: z3, module: M1, spokes: 5, fill: "grad-brass-champagne",
+    spokePadOuter: 14, spokePadInner: 24, jewelR: 4.8, chatonScrews: true
+  });
+
+  /* G4 — Lower-Left Transmission Wheel (Antique Warm Brass) */
+  const g4 = createGear(primaryLayer, {
+    x: g4x, y: g4y, z: z4, module: M1, spokes: 4, fill: "grad-brass-gold",
+    spokePadOuter: 16, spokePadInner: 25, jewelR: 4.2
+  });
+
+  /* G5 — Lower-Right Intermediate Wheel (Rose Brass) */
+  const g5 = createGear(primaryLayer, {
+    x: g5x, y: g5y, z: z5, module: M1, spokes: 4, fill: "grad-brass-rose",
+    spokePadOuter: 16, spokePadInner: 25, jewelR: 4.2
+  });
+
+  /* G1 — Center Open-Work Brass Wheel (Hero Wheel, coaxial with hands) */
+  const g1 = createGear(primaryLayer, {
+    x: CX, y: CY, z: z1, module: M1, spokes: 5, fill: "grad-brass-gold",
+    spokePadOuter: 13, spokePadInner: 22, hubR: 20, jewelR: 0
+  });
+
+  /* Secondary Interlocking Steel & Brass Pinion Train (Shared module m2 = 2.6!) */
+  const M2 = 2.6;
+  const g2rZ = 26, g2pZ = 16;
+  const g2rR = (M2 * g2rZ) / 2;
+  const g2pR = (M2 * g2pZ) / 2;
+  const [g2px, g2py] = polar(g2rR + g2pR, -35, g2x, g2y);
+
+  const g2Ratchet = createGear(secondaryLayer, {
+    x: g2x, y: g2y, z: g2rZ, module: M2, spokes: 0, fill: "grad-steel-gear",
+    hubR: 11, jewelR: 4.5, chatonScrews: true
+  });
+  const g2Pinion = createGear(secondaryLayer, {
+    x: g2px, y: g2py, z: g2pZ, module: M2, spokes: 4, fill: "grad-steel-gear",
+    spokePadOuter: 18, spokePadInner: 26, hubR: 6.5, jewelR: 3.1
+  });
+
+  const g3iZ = 24, g3pZ = 14;
+  const g3iR = (M2 * g3iZ) / 2;
+  const g3pR = (M2 * g3pZ) / 2;
+  const [g3px, g3py] = polar(g3iR + g3pR, -145, g3x, g3y);
+
+  const g3Inner = createGear(secondaryLayer, {
+    x: g3x, y: g3y, z: g3iZ, module: M2, spokes: 5, fill: "grad-brass-gold",
+    spokePadOuter: 16, spokePadInner: 25, hubR: 9.5, jewelR: 4.6, chatonScrews: true
+  });
+  const g3Pinion = createGear(secondaryLayer, {
+    x: g3px, y: g3py, z: g3pZ, module: M2, spokes: 3, fill: "grad-steel-gear",
+    spokePadOuter: 20, spokePadInner: 28, hubR: 5.8, jewelR: 3.0
+  });
+
+  /* ── Exposed Architectural Skeleton Bridges ── */
+  const bridgesLayer = document.getElementById("bridges-layer");
+
+  /* Left/Right sweeping open-work mainplate bridge arches */
+  el("path", {
+    id: "bridge-left",
+    d: "M 264,450 C 266,374 300,322 357,333 C 369,336 373,352 362,360 C 328,386 322,424 348,486 C 353,499 340,511 329,504 C 287,480 264,474 264,450 Z",
+    fill: "url(#grad-bridge-night)",
+    stroke: "var(--bridge-stroke)",
+    "stroke-width": "1.1",
+    opacity: "0.72"
+  }, bridgesLayer);
+
+  el("path", {
+    id: "bridge-right",
+    d: "M 636,450 C 634,374 600,322 543,333 C 531,336 527,352 538,360 C 572,386 578,424 552,486 C 547,499 560,511 571,504 C 613,480 636,474 636,450 Z",
+    fill: "url(#grad-bridge-night)",
+    stroke: "var(--bridge-stroke)",
+    "stroke-width": "1.1",
+    opacity: "0.72"
+  }, bridgesLayer);
+
+  createScrew(bridgesLayer, 286, 444, 3.8, 22, true);
+  createScrew(bridgesLayer, 614, 444, 3.8, -32, true);
+
+  /* Center horizontal slim architectural bridge behind center wheel */
+  el("path", {
+    id: "bridge-center-bar",
+    d: "M 326,442 L 574,442 L 574,458 L 326,458 Z",
+    rx: "8",
+    fill: "url(#grad-bridge-night)",
+    stroke: "var(--bridge-stroke)",
+    "stroke-width": "0.9",
+    opacity: "0.35"
+  }, bridgesLayer);
+
+  /* ── 6 o'clock Open-Heart Balance Wheel, Swiss Lever Anchor & Escape Wheel ── */
+  const escLayer = document.getElementById("escapement-layer");
+  const ESC_X = 375, ESC_Y = 576;
+  const BAL_X = 450, BAL_Y = 584;
+  const ANC_X = 412, ANC_Y = 558;
+
+  /* Recessed Balance Cock mounting ring under balance wheel */
+  el("circle", {
+    cx: BAL_X, cy: BAL_Y, r: 53,
+    fill: "rgba(0,0,0,0.22)",
+    stroke: "var(--bridge-stroke)",
+    "stroke-width": "0.9"
+  }, escLayer);
+
+  /* 15-tooth Club-Tooth Brass Escape Wheel */
+  const escGroupPos = el("g", { transform: `translate(${ESC_X}, ${ESC_Y})` }, escLayer);
+  const escWheelRot = el("g", {}, escGroupPos);
+  el("path", {
+    d: buildEscapeWheelPath(15, 22.8, 16.5, 6.2),
+    fill: "url(#grad-brass-gold)",
+    "fill-rule": "evenodd",
+    stroke: "rgba(45, 28, 8, 0.55)",
+    "stroke-width": "0.55"
+  }, escWheelRot);
+  createJewel(escGroupPos, 0, 0, 3.4, false);
+
+  /* Swiss Lever Anchor with Dual Ruby Pallet Stones */
+  const anchorPos = el("g", { transform: `translate(${ANC_X}, ${ANC_Y})` }, escLayer);
+  const anchorRot = el("g", {}, anchorPos);
+  /* Fork & horn lever arm */
+  el("path", {
+    d: "M -21,16 Q -18,-3 0,-5 Q 15,-6 21,9 L 15.5,12 Q 10,2 0,2 Q -10,2 -15,17 Z",
+    fill: "url(#grad-steel-gear)",
+    stroke: "rgba(0,0,0,0.45)",
+    "stroke-width": "0.55"
+  }, anchorRot);
+  el("path", {
+    d: "M -2,1 L 20,20 L 17,23 L 14,20 L 11,23 L 14,26 L 11,28 L -5,3 Z",
+    fill: "url(#grad-steel-gear)",
+    stroke: "rgba(0,0,0,0.4)",
+    "stroke-width": "0.45"
+  }, anchorRot);
+  /* Twin ruby pallet stones */
+  el("rect", { x: -21.5, y: 12.5, width: 5.5, height: 2.8, rx: 0.6, transform: "rotate(26 -18.7 13.9)", fill: "url(#grad-ruby)" }, anchorRot);
+  el("rect", { x: 14, y: 7.5, width: 5.5, height: 2.8, rx: 0.6, transform: "rotate(-30 16.7 8.9)", fill: "url(#grad-ruby)" }, anchorRot);
+  createJewel(anchorPos, 0, 0, 2.3, false);
+
+  /* Blued-Steel Concentric Archimedean Hairspring */
+  const hairspringGroup = el("g", { transform: `translate(${BAL_X}, ${BAL_Y})` }, escLayer);
+  let hsPath = "";
+  const hsTurns = 4.5;
+  const hsSteps = 140;
+  for (let i = 0; i <= hsSteps; i++) {
+    const t = i / hsSteps;
+    const ang = t * hsTurns * 360;
+    const rr = 6 + t * 23.5;
+    const [hx, hy] = polar(rr, ang, 0, 0);
+    hsPath += (i === 0 ? "M" : " L") + ` ${fmt(hx)},${fmt(hy)}`;
+  }
+  const hairspringRot = el("g", {}, hairspringGroup);
+  el("path", {
+    d: hsPath,
+    fill: "none",
+    stroke: "url(#grad-blued-steel)",
+    "stroke-width": "1.35",
+    "stroke-linecap": "round"
+  }, hairspringRot);
+
+  /* Free-Sprung Glucydur-Style Balance Wheel with 12 Timing Weight Screws */
+  const balPos = el("g", { transform: `translate(${BAL_X}, ${BAL_Y})` }, escLayer);
+  const balRot = el("g", {}, balPos);
+  /* Beveled cross arms */
+  el("rect", { x: -41, y: -2.4, width: 82, height: 4.8, rx: 2, fill: "url(#grad-brass-champagne)", stroke: "rgba(0,0,0,0.35)", "stroke-width": "0.5" }, balRot);
+  el("rect", { x: -2.4, y: -41, width: 4.8, height: 82, rx: 2, fill: "url(#grad-brass-champagne)", stroke: "rgba(0,0,0,0.35)", "stroke-width": "0.5" }, balRot);
+  /* Split weighted rim */
+  el("circle", { r: 42.5, fill: "none", stroke: "url(#grad-brass-gold)", "stroke-width": "6.8" }, balRot);
+  el("circle", { r: 45.6, fill: "none", stroke: "rgba(255,250,232,0.45)", "stroke-width": "0.8" }, balRot);
+  el("circle", { r: 39.2, fill: "none", stroke: "rgba(0,0,0,0.35)", "stroke-width": "0.8" }, balRot);
+  /* 12 micro timing Poising screws around rim */
+  for (let i = 0; i < 12; i++) {
+    const [tx, ty] = polar(46.8, i * 30, 0, 0);
+    el("circle", { cx: fmt(tx), cy: fmt(ty), r: "1.95", fill: "url(#grad-steel-gear)", stroke: "rgba(0,0,0,0.45)", "stroke-width": "0.35" }, balRot);
+  }
+  /* Ruby impulse pin orbiting inside rim */
+  el("circle", { cx: 0, cy: -13, r: "2.2", fill: "url(#grad-ruby)" }, balRot);
+
+  /* Architectural Curved Balance Cock Bridge spanning gently across Balance Wheel */
+  const cockGroup = el("g", { filter: "url(#shadow-bridge)" }, escLayer);
+  el("path", {
+    id: "balance-cock",
+    d: `M ${BAL_X - 9},${BAL_Y - 9} L ${BAL_X + 9},${BAL_Y - 9} L ${BAL_X + 12},${BAL_Y + 46} C ${BAL_X + 12},${BAL_Y + 58} ${BAL_X - 12},${BAL_Y + 58} ${BAL_X - 12},${BAL_Y + 46} Z`,
+    fill: "url(#grad-bridge-night)",
+    stroke: "var(--bridge-stroke)",
+    "stroke-width": "0.95",
+    opacity: "0.94"
+  }, cockGroup);
+  /* Shock-protected Incabloc-style central ruby jewel */
+  createJewel(cockGroup, BAL_X, BAL_Y, 5.2, false);
+  el("path", {
+    d: `M ${BAL_X - 6.8},${BAL_Y - 3} L ${BAL_X - 4},${BAL_Y - 6.8} M ${BAL_X + 6.8},${BAL_Y - 3} L ${BAL_X + 4},${BAL_Y - 6.8} M ${BAL_X - 6.8},${BAL_Y + 3} L ${BAL_X - 4},${BAL_Y + 6.8} M ${BAL_X + 6.8},${BAL_Y + 3} L ${BAL_X + 4},${BAL_Y + 6.8}`,
+    stroke: "url(#grad-brass-gold)", "stroke-width": "1", "stroke-linecap": "round"
+  }, cockGroup);
+  createScrew(cockGroup, BAL_X, BAL_Y + 42, 3.2, 18, true);
+
+  /* ── Right Subsidiary Seconds Dial (525, 576) ── */
+  const subLayer = document.getElementById("subdial-layer");
+  const SUB_X = 525, SUB_Y = 576;
+  const subBg = el("g", { transform: `translate(${SUB_X}, ${SUB_Y})` }, subLayer);
+  el("circle", { r: 28, fill: "rgba(0,0,0,0.28)", stroke: "var(--chapter-stroke)", "stroke-width": "1.1" }, subBg);
+  el("circle", { r: 23.5, fill: "none", stroke: "var(--tick-sub)", "stroke-width": "0.7" }, subBg);
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6 - 90;
+    const major = i % 15 === 0;
+    const med = i % 5 === 0;
+    const [x1, y1] = polar(major ? 18.5 : med ? 20.5 : 22, a, 0, 0);
+    const [x2, y2] = polar(24.5, a, 0, 0);
+    el("line", {
+      x1: fmt(x1), y1: fmt(y1), x2: fmt(x2), y2: fmt(y2),
+      stroke: major ? "var(--tick-major)" : "var(--tick-minor)",
+      "stroke-width": major ? "1.4" : "0.7"
+    }, subBg);
+  }
+  const subHand = el("g", { transform: "rotate(0)" }, subBg);
+  el("path", { d: "M 0,-19.5 L 1.4,0 L 1.8,6.5 L -1.8,6.5 L -1.4,0 Z", fill: "var(--sec-color)" }, subHand);
+  el("circle", { r: 2.8, fill: "url(#grad-brass-gold)", stroke: "rgba(0,0,0,0.4)", "stroke-width": "0.4" }, subBg);
+
+  /* ── Theme-Linked Gradient Assignments ── */
+  const frameOuter = document.getElementById("frame-outer");
+  const frameMat = document.getElementById("frame-mat");
+  const dialCavity = document.getElementById("dial-cavity");
+  const brandBridgeArc = document.getElementById("brand-bridge-arc");
+  const bridgeLeft = document.getElementById("bridge-left");
+  const bridgeRight = document.getElementById("bridge-right");
+  const bridgeCenterBar = document.getElementById("bridge-center-bar");
+  const balanceCock = document.getElementById("balance-cock");
+
+  const handHourEl = document.getElementById("hand-hour");
+  const handMinEl = document.getElementById("hand-minute");
+  const handSecEl = document.getElementById("hand-second");
+  const digitalTimeEl = document.getElementById("digital-time");
+  const statusDotEl = document.getElementById("status-dot");
+
+  const btnMode = document.getElementById("btn-mode");
+  const btnModeLabel = document.getElementById("btn-mode-label");
+  const btnTheme = document.getElementById("btn-theme");
+  const btnThemeLabel = document.getElementById("btn-theme-label");
+  const iconSun = document.getElementById("icon-sun");
+  const iconMoon = document.getElementById("icon-moon");
+
+  /* ── State & Persistence (guarded localStorage) ── */
+  let theme = safeGetStorage("swiss-clock-theme") === "day" ? "day" : "night";
+  let isLive = safeGetStorage("swiss-clock-mode") !== "1010";
+
+  function applyTheme(nextTheme) {
+    theme = nextTheme === "day" ? "day" : "night";
+    document.documentElement.setAttribute("data-theme", theme);
+    const isDay = theme === "day";
+
+    frameOuter.setAttribute("fill", isDay ? "url(#grad-frame-day)" : "url(#grad-frame-night)");
+    frameOuter.setAttribute("stroke", isDay ? "rgba(36, 30, 22, 0.14)" : "rgba(255, 255, 255, 0.14)");
+    frameMat.setAttribute("fill", isDay ? "url(#grad-mat-day)" : "url(#grad-mat-night)");
+    frameMat.setAttribute("stroke", isDay ? "rgba(40, 34, 24, 0.16)" : "rgba(0, 0, 0, 0.45)");
+    dialCavity.setAttribute("fill", isDay ? "url(#grad-cavity-day)" : "url(#grad-cavity-night)");
+
+    const bridgeFill = isDay ? "url(#grad-bridge-day)" : "url(#grad-bridge-night)";
+    brandBridgeArc.setAttribute("fill", bridgeFill);
+    bridgeLeft.setAttribute("fill", bridgeFill);
+    bridgeRight.setAttribute("fill", bridgeFill);
+    bridgeCenterBar.setAttribute("fill", bridgeFill);
+    balanceCock.setAttribute("fill", bridgeFill);
+
+    btnTheme.setAttribute("aria-pressed", String(isDay));
+    btnThemeLabel.textContent = isDay ? "Night Dial" : "Day Dial";
+    iconSun.style.display = isDay ? "none" : "block";
+    iconMoon.style.display = isDay ? "block" : "none";
+    safeSetStorage("swiss-clock-theme", theme);
+  }
+
+  function applyMode(live) {
+    isLive = Boolean(live);
+    btnMode.classList.toggle("active", isLive);
+    btnMode.setAttribute("aria-pressed", String(isLive));
+    btnModeLabel.textContent = isLive ? "Live Time" : "10:10";
+    statusDotEl.classList.toggle("paused", !isLive);
+    safeSetStorage("swiss-clock-mode", isLive ? "live" : "1010");
+  }
+
+  btnTheme.addEventListener("click", () => applyTheme(theme === "night" ? "day" : "night"));
+  btnMode.addEventListener("click", () => applyMode(!isLive));
+
+  applyTheme(theme);
+  applyMode(isLive);
+
+  /* ── Smooth Clock Angles & Animation Loop (dt strictly clamped >= 0) ── */
+  function getTargetHands() {
+    if (!isLive) {
+      /* Classic Swiss watchmaking catalog pose: 10:10:35 */
+      const hr = 10 + 10 / 60 + 35 / 3600;
+      const min = 10 + 35 / 60;
+      const sec = 35;
+      return {
+        hrDeg: (hr % 12) * 30,
+        minDeg: min * 6,
+        secDeg: sec * 6,
+        label: "10:10:35"
+      };
+    }
+    const now = new Date();
+    const ms = now.getMilliseconds();
+    const s = now.getSeconds();
+    const m = now.getMinutes();
+    const h = now.getHours();
+    const sec = s + ms / 1000;
+    const min = m + sec / 60;
+    const hr = (h % 12) + min / 60;
+    const pad = (n) => String(n).padStart(2, "0");
+    return {
+      hrDeg: hr * 30,
+      minDeg: min * 6,
+      secDeg: sec * 6,
+      label: `${pad(h)}:${pad(m)}:${pad(s)}`
+    };
+  }
+
+  function shortestAngleDelta(from, to) {
+    return ((to - from + 540) % 360) - 180;
+  }
+
+  const initial = getTargetHands();
+  let curHr = initial.hrDeg;
+  let curMin = initial.minDeg;
+  let curSec = initial.secDeg;
+  let lastLabel = "";
+
+  let lastFrameMs = performance.now();
+  let trainAngle = 0; // degrees of hero center gear G1
+  let escPhase = 0;   // seconds for escapement oscillation
+
+  function renderFrame(nowMs) {
+    const rawDt = (nowMs - lastFrameMs) / 1000;
+    lastFrameMs = nowMs;
+    const dt = Math.max(0, Math.min(rawDt, 0.1));
+
+    const target = getTargetHands();
+
+    /* Crisp damped crown-setting interpolation when toggling Live <-> 10:10 */
+    const blend = 1 - Math.exp(-dt * 12);
+    curHr += shortestAngleDelta(curHr, target.hrDeg) * (isLive && Math.abs(shortestAngleDelta(curHr, target.hrDeg)) < 1.2 ? 1 : blend);
+    curMin += shortestAngleDelta(curMin, target.minDeg) * (isLive && Math.abs(shortestAngleDelta(curMin, target.minDeg)) < 1.5 ? 1 : blend);
+    curSec += shortestAngleDelta(curSec, target.secDeg) * (isLive && Math.abs(shortestAngleDelta(curSec, target.secDeg)) < 4 ? 1 : blend);
+
+    handHourEl.setAttribute("transform", `rotate(${curHr.toFixed(3)} ${CX} ${CY})`);
+    handMinEl.setAttribute("transform", `rotate(${curMin.toFixed(3)} ${CX} ${CY})`);
+    handSecEl.setAttribute("transform", `rotate(${curSec.toFixed(3)} ${CX} ${CY})`);
+    subHand.setAttribute("transform", `rotate(${curSec.toFixed(3)})`);
+
+    if (target.label !== lastLabel) {
+      lastLabel = target.label;
+      digitalTimeEl.textContent = target.label;
+    }
+
+    /* Advance exposed interlocking gear train & escapement while live */
+    if (isLive) {
+      trainAngle = (trainAngle + dt * 6.0) % 360000;
+      escPhase += dt;
+    }
+
+    /* Hero center wheel G1 */
+    const a1 = trainAngle;
+    g1.gRot.setAttribute("transform", `rotate(${a1.toFixed(3)})`);
+
+    /* Exact mathematically meshed gear angles (opposite direction, exact tooth ratio) */
+    const a2 = meshAngle(g1, g2, a1);
+    const a3 = meshAngle(g1, g3, a1);
+    const a4 = meshAngle(g1, g4, a1);
+    const a5 = meshAngle(g1, g5, a1);
+    g2.gRot.setAttribute("transform", `rotate(${a2.toFixed(3)})`);
+    g3.gRot.setAttribute("transform", `rotate(${a3.toFixed(3)})`);
+    g4.gRot.setAttribute("transform", `rotate(${a4.toFixed(3)})`);
+    g5.gRot.setAttribute("transform", `rotate(${a5.toFixed(3)})`);
+
+    /* Secondary coaxial & meshing steel pinions */
+    g2Ratchet.gRot.setAttribute("transform", `rotate(${a2.toFixed(3)})`);
+    const a2p = meshAngle(g2Ratchet, g2Pinion, a2);
+    g2Pinion.gRot.setAttribute("transform", `rotate(${a2p.toFixed(3)})`);
+
+    g3Inner.gRot.setAttribute("transform", `rotate(${a3.toFixed(3)})`);
+    const a3p = meshAngle(g3Inner, g3Pinion, a3);
+    g3Pinion.gRot.setAttribute("transform", `rotate(${a3p.toFixed(3)})`);
+
+    /* Recessed background depth gears turning smoothly */
+    gDeepLeft.gRot.setAttribute("transform", `rotate(${(-a1 * 0.42).toFixed(3)})`);
+    gDeepRight.gRot.setAttribute("transform", `rotate(${(a1 * 0.48).toFixed(3)})`);
+    gDeepTop.gRot.setAttribute("transform", `rotate(${(-a1 * 0.65).toFixed(3)})`);
+
+    /* 2.5 Hz oscillating balance wheel, breathing hairspring, rocking lever anchor & stepped escape wheel */
+    const freq = 2.5; // 18,000 vph classic Swiss pocket/wall watch beat
+    const osc = Math.sin(escPhase * Math.PI * 2 * freq);
+    const balDeg = osc * 138;
+    balRot.setAttribute("transform", `rotate(${balDeg.toFixed(2)})`);
+
+    const springScale = 1 + osc * 0.048;
+    hairspringRot.setAttribute("transform", `rotate(${(osc * 22).toFixed(2)}) scale(${springScale.toFixed(4)})`);
+
+    const anchorDeg = Math.tanh(osc * 3.8) * 11.5;
+    anchorRot.setAttribute("transform", `rotate(${anchorDeg.toFixed(2)})`);
+
+    const stepCount = escPhase * (freq * 2);
+    const baseStep = Math.floor(stepCount);
+    const frac = stepCount - baseStep;
+    const impulse = frac < 0.18 ? frac / 0.18 : 1;
+    const escSmooth = baseStep + impulse * impulse * (3 - 2 * impulse);
+    const escDeg = escSmooth * (360 / 30); // half-tooth per impulse on 15-tooth escape wheel
+    escWheelRot.setAttribute("transform", `rotate(${escDeg.toFixed(2)})`);
+
+    requestAnimationFrame(renderFrame);
+  }
+
+  requestAnimationFrame(renderFrame);
+})();
+</script>
+</body>
+</html>
