@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Umbra — Gravitational Field Observatory</title>
+<style>
+*{box-sizing:border-box}
+html,body,main{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:#030405;color:#e9e4da;font-family:Arial,Helvetica,sans-serif}
+main{position:relative;isolation:isolate}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+.overlay{position:absolute;inset:0;pointer-events:none;padding:clamp(20px,3.6vw,58px);display:flex;flex-direction:column;justify-content:space-between}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid #ffffff24;padding-bottom:15px}
+.micro,button,.legend{font:10px/1.5 "Courier New",monospace;letter-spacing:.16em;text-transform:uppercase}
+.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.23em;font-weight:bold}
+.mark{width:21px;height:21px;border:1px solid #ddc8a6;border-radius:50%;position:relative;transform:rotate(-27deg)}
+.mark:after{content:"";position:absolute;inset:7px -5px;border:1px solid #ddc8a6;border-radius:50%}
+.status{color:#bbb9b5}
+.dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:#f2af63;box-shadow:0 0 9px #e79953;margin-right:8px;vertical-align:middle}
+.catalog{margin-top:21px;color:#c6a57e}
+.bottom{background:linear-gradient(transparent,#03040533)}
+h1{font:normal clamp(38px,5vw,80px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.055em;margin:7px 0 12px}
+.caption{color:#b0aaa1;font-size:12px;letter-spacing:.04em;margin:0}
+footer{margin-top:22px;padding-top:12px;border-top:1px solid #ffffff25;color:#989894}
+.controls{pointer-events:auto;display:flex;gap:8px}
+button{cursor:pointer;background:#0b0d10b3;color:#cfcac1;border:1px solid #ffffff35;padding:8px 12px;border-radius:3px;letter-spacing:.1em}
+button:hover,button:focus-visible{border-color:#c6a57e;color:white}
+button b{color:#e7ad71;font-weight:normal}
+.scale{display:inline-flex;gap:9px;align-items:center}
+.rule{display:inline-block;width:48px;height:5px;border:1px solid #858078;border-top:0}
+@media(max-width:560px){.micro,.legend,button{font-size:9px}.hint{display:none}.controls{align-self:flex-end}button{padding:7px}.caption{font-size:10px}}
+@media(max-height:420px){.overlay{padding:14px 22px}.catalog,.caption,footer{display:none}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<main>
+<canvas id="sky" aria-label="Interactive view of a gravitationally lensed black hole and its incandescent accretion disk"></canvas>
+<div class="overlay">
+<div>
+<header><div class="brand"><i class="mark"></i>UMBRA LAB</div><span class="micro status"><i class="dot"></i>Live simulation</span></header>
+<div class="micro catalog">Fig. 01 &nbsp;/&nbsp; Strong-field optics</div>
+</div>
+<div class="bottom">
+<div class="row">
+<div><span class="micro" style="color:#c6a57e">Compact object series</span><h1>Event Horizon</h1><p class="caption">Accretion flow around a gravitational singularity.</p></div>
+<div class="controls"><button id="lens" aria-pressed="true">Lensing <b>ON</b></button></div>
+</div>
+<footer class="legend"><span>Observatory &nbsp;/&nbsp; <span style="color:#dbd3c8">BH—001</span></span><span class="hint">Drag to orbit</span><span class="scale"><i class="rule"></i>Field view</span></footer>
+</div>
+</div>
+</main>
+<script>
+'use strict';
+const canvas=document.getElementById('sky');
+const gl=canvas.getContext('webgl',{alpha:false,antialias:false,depth:false,powerPreference:'high-performance'});
+const vertex=`
+attribute vec2 pos;
+void main(){gl_Position=vec4(pos,0.,1.);}
+`;
+const fragment=`
+precision highp float;
+uniform vec2 res,orbit;
+uniform float time,lensing;
+const float PI=3.14159265;
+float hash(vec2 p){
+ vec3 h=fract(p.xyx*vec3(.1031,.1030,.0973));
+ h+=dot(h,h.yzx+33.33);
+ return fract((h.x+h.y)*h.z);
+}
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);
+ f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),
+            mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);
+}
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+vec3 stars(vec2 p,float density,float threshold){
+ vec2 g=p*density,id=floor(g);
+ float h=hash(id+11.);
+ vec2 d=fract(g)-(.15+.7*vec2(hash(id),hash(id+32.)));
+ float r=length(d),power=pow(h,9.);
+ float s=exp(-r*r/(.0014+.005*power))+.10*power*exp(-r*10.);
+ return mix(vec3(.65,.74,.90),vec3(1.,.82,.62),hash(id+14.))*
+        s*step(threshold,h)*(.3+power);
+}
+// A thin emitting sheet sampled in polar coordinates. Differential rotation
+// shears the turbulence into long, irregular incandescent streamlines.
+vec3 flow(float r,float a){
+ float lr=log(max(1.,r));
+ float phase=a-time*.19/pow(max(1.,r*.43),1.5);
+ vec2 v=vec2(cos(phase),sin(phase));
+ float n=noise(v*3.7+lr*5.);
+ float m=noise(vec2(lr*34.+2.1*n, v.x*3.+v.y*1.4));
+ float thread=noise(vec2(lr*137.+3.4*m+3.*n, v.y*5.+v.x*2.));
+ float silk=.5+.5*sin(lr*230.+11.*m+9.*n+4.*v.x);
+ float inner=smoothstep(1.48,1.83,r);
+ float heat=exp(-max(r-1.78,0.)*.88);
+ float beam=.84+.29*cos(a);
+ float lum=inner*exp(-max(r-1.78,0.)*.68)*beam*
+           (.29+.78*m+.58*thread+.29*silk);
+ vec3 tint=mix(vec3(.95,.24,.044),vec3(1.,.89,.66),pow(heat,.88));
+ return tint*lum*1.72;
+}
+void main(){
+ vec2 p=(gl_FragCoord.xy-res*.5)/min(res.x*.49,res.y*.88)*3.65;
+ p.y-=.09;
+ p=rot(.105+orbit.x*.04)*p;
+ float b=max(length(p),.0001);
+ vec2 dir=p/b;
+ float tilt=.173+.037*sin(time*.065)+orbit.y*.10;
+ float mu=max(.065,tilt);
+ float ang=atan(p.y,p.x);
+ // Radial deflection of the distant celestial field; a source close
+ // to the optical axis stretches tangentially into Einstein arcs.
+ vec2 source=p-dir*lensing*(1.16/max(b,.68)+.055/max(abs(b-1.),.06));
+ vec2 sky=rot(-.37)*source+vec2(orbit.x*.22+time*.0009,orbit.y*.19);
+ float dust=noise(sky*1.5)+.46*noise(sky*4.)+.25*noise(sky*10.);
+ float band=exp(-abs(sky.y+.5+.4*sin(sky.x))*.97);
+ vec3 col=vec3(.009,.013,.020)+vec3(.027,.027,.032)*dust*band;
+ col+=stars(sky,19.,.74)*.85+stars(sky+9.,46.,.62)*.48;
+ float halo=exp(-abs(p.y)*2.6-abs(p.x)*.44);
+ col+=vec3(.17,.067,.016)*halo;
+ float edge=b-1.;
+ float aa=5./min(res.x,res.y);
+ col*=smoothstep(-aa,aa,edge);
+ // Image-plane transfer approximation: the far face folds above the
+ // shadow, and a compressed secondary image appears below it.
+ float folded=mix(.5*(1.-dir.y),.5*(1.+dir.y),step(0.,p.y));
+ float bend=lensing*(p.y>=0.?1.56:.64)*folded;
+ float planeY=(abs(p.y)-bend/(max(.85,b)*.39+.61))/mu;
+ float r=length(vec2(p.x,planeY));
+ float a=atan(planeY,p.x)+orbit.x;
+ vec3 arc=flow(r,a)*smoothstep(-.005,.034,edge);
+ float farSide=smoothstep(-.03,.13,planeY);
+ arc*=farSide*(p.y>=0.?1.:.67)*lensing;
+ col+=arc;
+ float ring=exp(-abs(edge)*123.);
+ col+=lensing*vec3(1.,.74,.47)*(ring*.93+exp(-abs(edge)*31.)*.18);
+ // Foreground half of the disk crosses the lower part of the shadow.
+ float y=p.y/mu;
+ float directR=length(vec2(p.x,y));
+ float nearSide=1.-smoothstep(-.10,.15,y);
+ float visible=mix(1.,nearSide,lensing);
+ vec3 direct=flow(directR,atan(y,p.x)+orbit.x);
+ float opacity=smoothstep(1.49,1.87,directR)*exp(-max(directR-2.,0.)*.66);
+ col*=1.-.88*opacity*visible;
+ col+=direct*visible;
+ float glow=exp(-abs(p.y+.19)*5.8)*exp(-abs(abs(p.x)-1.97)*1.4);
+ col+=vec3(.16,.077,.026)*glow*smoothstep(.9,1.5,b);
+ col=1.-exp(-col*1.39);
+ col=pow(col,vec3(.91));
+ vec2 uv=gl_FragCoord.xy/res;
+ col*=1.-.32*dot(uv-.5,uv-.5);
+ col+=(hash(gl_FragCoord.xy)-.5)*.009;
+ gl_FragColor=vec4(max(col,0.),1.);
+}
+`;
+if(gl){
+ const compile=(type,src)=>{
+  const sh=gl.createShader(type);
+  gl.shaderSource(sh,src);gl.compileShader(sh);
+  if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));
+  return sh;
+ };
+ const prog=gl.createProgram();
+ gl.attachShader(prog,compile(gl.VERTEX_SHADER,vertex));
+ gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,fragment));
+ gl.linkProgram(prog);gl.useProgram(prog);
+ const buf=gl.createBuffer();
+ gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+ const pos=gl.getAttribLocation(prog,'pos');
+ gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
+ const loc={};
+ for(const name of ['res','orbit','time','lensing'])loc[name]=gl.getUniformLocation(prog,name);
+ let tx=0,ty=0,x=0,y=0,lastX,lastY,drag=null,t=0,prev=performance.now(),enabled=true;
+ canvas.onpointerdown=e=>{
+  drag=e.pointerId;lastX=e.clientX;lastY=e.clientY;
+  canvas.setPointerCapture(drag);
+ };
+ canvas.onpointermove=e=>{
+  if(e.pointerId!==drag)return;
+  tx+=(e.clientX-lastX)*.006;
+  ty=Math.max(-1,Math.min(1,ty+(lastY-e.clientY)*.008));
+  lastX=e.clientX;lastY=e.clientY;
+ };
+ canvas.onlostpointercapture=()=>drag=null;
+ const button=document.getElementById('lens');
+ button.onclick=()=>{
+  enabled=!enabled;button.querySelector('b').textContent=enabled?'ON':'OFF';
+  button.setAttribute('aria-pressed',String(enabled));
+ };
+ let quality=1,avg=16,count=0;
+ function render(now){
+  const ms=Math.max(0,now-prev),dt=Math.min(.05,ms*.001);
+  prev=now;t+=dt;
+  avg=avg*.95+Math.min(ms,64)*.05;
+  if(++count%60===0){
+   if(avg>20)quality=Math.max(.55,quality*.9);
+   else if(avg<17)quality=Math.min(1,quality+.025);
+  }
+  const scale=Math.min(devicePixelRatio||1,1.5,1500/Math.max(1,canvas.clientWidth))*quality;
+  const w=Math.max(1,Math.round(canvas.clientWidth*scale)),h=Math.max(1,Math.round(canvas.clientHeight*scale));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
+  const ease=1-Math.exp(-dt*7);
+  x+=(tx-x)*ease;y+=(ty-y)*ease;
+  gl.uniform2f(loc.res,w,h);gl.uniform2f(loc.orbit,x,y);
+  gl.uniform1f(loc.time,t);gl.uniform1f(loc.lensing,enabled?1:0);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  requestAnimationFrame(render);
+ }
+ render(performance.now());
+}
+</script>
+</body>
+</html>

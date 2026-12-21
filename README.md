@@ -2,9 +2,11 @@
 
 Side-by-side visual AI model evaluations for **<https://guagua-alvin.top>** and **<https://games.guagua-alvin.top>**.
 
-- **Production Bench:** <https://guagua-alvin.top/> (6 suites · 71 real unedited 1-shot captures · 18 frontier models)
-- **NEW — Google Gemini Helium (Dec 19 Launch · 6/6 Suites, 0 JS Errors):**
-  - [Gemini Helium (Gemini 4 Helium) Full 6-Suite Profile](https://guagua-alvin.top/models/gemini-helium)
+- **Production Bench:** <https://guagua-alvin.top/> (7 suites · 78 real unedited 1-shot captures · 18 frontier models)
+- **NEW — Suite 07: Black Hole Gravitational Lensing (Native WebGL / GLSL):**
+  - [Black Hole Gravitational Lensing WebGL Shader (7 Frontier Models Live)](https://guagua-alvin.top/black-hole-shader)
+- **Google Gemini Helium (Dec 19 Launch · 7/7 Suites, 0 JS Errors):**
+  - [Gemini Helium (Gemini 4 Helium) Full 7-Suite Profile](https://guagua-alvin.top/models/gemini-helium)
   - [Gemini Helium vs GPT-6.3 Astra (6-Suite Showdown)](https://guagua-alvin.top/compare/gemini-helium-vs-gpt-6-3-astra)
   - [Gemini Helium vs DeepSeek V4.1-Flash-1214](https://guagua-alvin.top/compare/gemini-helium-vs-deepseek-v4-1-flash-1214)
   - [Gemini Helium vs Claude Opus 5.5](https://guagua-alvin.top/compare/gemini-helium-vs-claude-opus-5-5)
@@ -36,6 +38,7 @@ The site is pure static HTML, CSS, and vanilla JavaScript. Every model output li
 | 04 · Interactive UI Craft (Zero-Framework) | <https://guagua-alvin.top/ui-dashboard> | `benchmarks/ui-dashboard/` |
 | 05 · Pure SVG Precision Mechanical Clock (Zero Canvas) | <https://guagua-alvin.top/svg-precision> | `benchmarks/svg-precision/` |
 | 06 · Red Supercar on Christmas Night (3D & Native WebGL) | <https://guagua-alvin.top/christmas-supercar> | `benchmarks/christmas-supercar/` |
+| 07 · Black Hole Gravitational Lensing (Native WebGL / GLSL) | <https://guagua-alvin.top/black-hole-shader> | `benchmarks/black-hole-shader/` |
 
 ## How to Add a Real Model Output
 

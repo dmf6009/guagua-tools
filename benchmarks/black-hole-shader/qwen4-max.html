@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Singularity</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#eee;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  #hud{position:fixed;left:12px;bottom:12px;z-index:2;display:flex;gap:6px;align-items:center;padding:7px 9px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(5,6,10,.34);backdrop-filter:blur(8px);font-size:11px;line-height:1;color:rgba(255,255,255,.72);user-select:none}
+  #hud button{appearance:none;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:inherit;border-radius:999px;padding:5px 8px;font:inherit;cursor:pointer}
+  #hud button:hover{background:rgba(255,170,80,.16);border-color:rgba(255,190,110,.36)}
+  #spinVal{min-width:44px;text-align:center;color:#ffd7a0}
+  #hint{position:fixed;right:12px;top:12px;z-index:2;font-size:10px;letter-spacing:.08em;color:rgba(255,255,255,.34);text-transform:uppercase;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="hint">drag orbit · pinch zoom</div>
+<div id="hud">
+  <span>spin</span>
+  <button id="down">−</button><span id="spinVal">1.00×</span><button id="up">+</button>
+  <button id="lensBtn">lens on</button>
+</div>
+
+<script>
+(() => {
+"use strict";
+const canvas = document.getElementById("gl");
+const gl = canvas.getContext("webgl", {antialias:false, alpha:false, depth:false, stencil:false, powerPreference:"high-performance"})
+        || canvas.getContext("experimental-webgl");
+if (!gl) return;
+
+const vs = `
+attribute vec2 aPos;
+void main(){ gl_Position = vec4(aPos,0.0,1.0); }
+`;
+
+const fs = `
+precision highp float;
+uniform vec2 uRes;
+uniform float uTime,uSpin,uYaw,uPitch,uZoom,uLens;
+#define PI 3.141592653589793
+#define RS 1.0
+#define CRIT 2.59807621135
+
+float hash21(vec2 p){
+  p = fract(p*vec2(123.34,456.21));
+  p += dot(p,p+45.32);
+  return fract(p.x*p.y);
+}
+vec3 hash33(vec3 p){
+  p = fract(p*vec3(.1031,.1030,.0973));
+  p += dot(p,p.yxz+33.33);
+  return fract((p.xxy+p.yxx)*p.zyx);
+}
+float noise(vec3 x){
+  vec3 i=floor(x), f=fract(x);
+  f=f*f*(3.0-2.0*f);
+  return mix(
+    mix(mix(hash33(i+vec3(0,0,0)).x,hash33(i+vec3(1,0,0)).x,f.x),
+        mix(hash33(i+vec3(0,1,0)).x,hash33(i+vec3(1,1,0)).x,f.x),f.y),
+    mix(mix(hash33(i+vec3(0,0,1)).x,hash33(i+vec3(1,0,1)).x,f.x),
+        mix(hash33(i+vec3(0,1,1)).x,hash33(i+vec3(1,1,1)).x,f.x),f.y),f.z);
+}
+float fbm(vec3 p){
+  float v=0.0,a=.52;
+  for(int i=0;i<4;i++){ v+=a*noise(p); p=p*2.03+vec3(7.1,3.4,5.8); a*=.5; }
+  return v;
+}
+mat3 basis(vec3 ro){
+  vec3 w=normalize(-ro);
+  vec3 r=normalize(cross(w,vec3(0,1,0)));
+  vec3 u=cross(r,w);
+  return mat3(r,u,w);
+}
+vec3 starLayer(vec3 d,float scale,float threshold){
+  vec2 uv=vec2(atan(d.z,d.x)/(2.0*PI)+.5, asin(clamp(d.y,-1.0,1.0))/PI+.5);
+  vec2 grid=uv*vec2(scale*2.0,scale);
+  vec2 id=floor(grid), gv=fract(grid)-.5;
+  float rnd=hash21(id);
+  vec2 off=(vec2(hash21(id+11.7),hash21(id+91.3))-.5)*.72;
+  float m=smoothstep(threshold,1.0,rnd);
+  float sz=mix(.018,.075,pow(rnd,12.0));
+  float core=exp(-dot(gv-off,gv-off)/(sz*sz));
+  float halo=exp(-length(gv-off)/(sz*4.0))*.08;
+  vec3 tint=mix(vec3(.62,.74,1.0),vec3(1.0,.78,.48),hash21(id+4.4));
+  return tint*(core+halo)*m*mix(.55,4.0,pow(rnd,18.0));
+}
+vec3 sky(vec3 d){
+  d=normalize(d);
+  float n=fbm(d*3.2+vec3(0,1.7,0));
+  float band=exp(-pow(abs(d.y*.9+d.x*.22),2.0)*10.0);
+  vec3 neb=mix(vec3(.012,.018,.05),vec3(.11,.035,.075),n)*band*.75;
+  neb+=vec3(.018,.025,.06)*fbm(d*8.0);
+  vec3 s=starLayer(d,150.0,.965)+starLayer(d,310.0,.982)*.75+starLayer(d,620.0,.992)*.45;
+  return neb+s;
+}
+vec3 diskColor(float r,float beam){
+  float t=clamp((r-2.55)/8.2,0.0,1.0);
+  vec3 c=mix(vec3(1.0,.96,.82),vec3(1.0,.43,.075),smoothstep(.0,.75,t));
+  c=mix(c,vec3(.55,.055,.008),smoothstep(.55,1.0,t));
+  c+=vec3(1.0,.82,.52)*exp(-(r-2.55)*1.6)*1.5;
+  return c*beam;
+}
+void main(){
+  vec2 q=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+  float yaw=uYaw+.055*sin(uTime*.13);
+  float pitch=clamp(uPitch+.025*sin(uTime*.17),-.25,1.15);
+  float dist=14.0*uZoom;
+  vec3 ro=vec3(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch))*dist;
+  mat3 cam=basis(ro);
+  vec3 rd=normalize(cam*vec3(q,1.55));
+  vec3 p=ro,v=rd,col=vec3(0),trans=vec3(1);
+  float h=length(cross(p,v));
+  float minR=100.0, ringHeat=0.0, captured=0.0;
+  bool hit=false;
+
+  if(h<CRIT-.018 && dot(p,v)<0.0){
+    captured=1.0;
+    ringHeat=exp(-abs(h-CRIT)*30.0);
+  } else {
+    for(int i=0;i<150;i++){
+      float r=length(p);
+      minR=min(minR,r);
+      if(r<RS){ captured=1.0; break; }
+      if(r>42.0 && dot(p,v)>0.0) break;
+
+      float dt=clamp(.035*r,.025,.42);
+      vec3 old=p;
+      vec3 hv=cross(p,v);
+      vec3 acc=-1.5*dot(hv,hv)*p/pow(dot(p,p),2.5)*uLens;
+      v+=acc*dt;
+      p+=v*dt;
+
+      if(old.y*p.y<0.0){
+        float f=old.y/(old.y-p.y);
+        vec3 hp=mix(old,p,f);
+        float rr=length(hp.xz);
+        if(rr>2.45 && rr<10.8){
+          float ang=atan(hp.z,hp.x);
+          float sw=ang-uTime*uSpin*(1.4/sqrt(rr)+.08);
+          float turb=fbm(vec3(cos(sw)*rr*.72,sin(sw)*rr*.72,rr*.33-uTime*.12));
+          float arms=.5+.5*sin(sw*5.0+log(rr)*8.0+turb*5.0);
+          float radial=smoothstep(2.45,2.85,rr)*(1.0-smoothstep(7.4,10.8,rr));
+          float density=radial*(.24+.76*pow(arms,1.8))*(.45+1.25*turb);
+          vec3 vel=normalize(vec3(-hp.z,0,hp.x));
+          float approach=dot(vel,normalize(-v));
+          float dop=pow(clamp(1.0+.48*approach,.35,1.75),3.0);
+          float lensBoost=1.0+1.2*exp(-abs(h-CRIT)*3.0)*uLens;
+          vec3 dc=diskColor(rr,dop*lensBoost);
+          float a=clamp(density*.42,0.0,.72);
+          col+=trans*dc*density*1.55;
+          trans*=1.0-a;
+          hit=true;
+        }
+      }
+      ringHeat+=exp(-abs(r-1.5)*18.0)*dt*.08;
+    }
+  }
+
+  vec3 bg=sky(v);
+  float ein=exp(-pow((h-CRIT)*2.35,2.0))*uLens;
+  col+=trans*bg*(1.0+ein*2.2);
+  float photon=exp(-abs(minR-1.5)*55.0)*(1.0-captured*.72);
+  photon+=exp(-abs(h-CRIT)*85.0)*.9;
+  col+=vec3(1.0,.78,.43)*(photon*2.2+ringHeat*.35);
+  col*=1.0-captured;
+
+  float vig=1.0-.22*dot(q,q);
+  col*=vig;
+  col=1.0-exp(-col*1.18);
+  col=pow(col,vec3(.4545));
+  gl_FragColor=vec4(col,1.0);
+}
+`;
+
+function shader(type, src){
+  const s=gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s);
+  if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw gl.getShaderInfoLog(s);
+  return s;
+}
+const prog=gl.createProgram();
+gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));
+gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));
+gl.linkProgram(prog);
+if(!gl.getProgramParameter(prog,gl.LINK_STATUS)) throw gl.getProgramInfoLog(prog);
+gl.useProgram(prog);
+
+const buf=gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const loc=gl.getAttribLocation(prog,"aPos");
+gl.enableVertexAttribArray(loc);
+gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+
+const U={};
+["uRes","uTime","uSpin","uYaw","uPitch","uZoom","uLens"].forEach(n=>U[n]=gl.getUniformLocation(prog,n));
+
+let saved={};
+try { saved=JSON.parse(localStorage.getItem("bh_settings")||"{}"); } catch(e){}
+let spin=Number.isFinite(saved.spin)?saved.spin:1.0;
+let lens=saved.lens===0?0:1;
+let yaw=-.55,pitch=.32,zoom=1.0, dragging=false,lastX=0,lastY=0,lastT=0,time=0;
+const pointers=new Map();
+let pinchDist=0;
+
+const spinVal=document.getElementById("spinVal"), lensBtn=document.getElementById("lensBtn");
+function save(){
+  try { localStorage.setItem("bh_settings",JSON.stringify({spin,lens})); } catch(e){}
+}
+function hud(){
+  spinVal.textContent=spin.toFixed(2)+"×";
+  lensBtn.textContent=lens?"lens on":"lens off";
+}
+document.getElementById("down").onclick=()=>{spin=Math.max(0,spin-.25);hud();save();};
+document.getElementById("up").onclick=()=>{spin=Math.min(3,spin+.25);hud();save();};
+lensBtn.onclick=()=>{lens=1-lens;hud();save();};
+hud();
+
+function resize(){
+  const dpr=Math.min(devicePixelRatio||1,1.6);
+  const w=Math.max(1,Math.floor(innerWidth*dpr)), h=Math.max(1,Math.floor(innerHeight*dpr));
+  if(canvas.width!==w||canvas.height!==h){ canvas.width=w; canvas.height=h; gl.viewport(0,0,w,h); }
+}
+addEventListener("resize",resize,{passive:true}); resize();
+
+canvas.addEventListener("pointerdown",e=>{
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  dragging=true; lastX=e.clientX; lastY=e.clientY;
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!pointers.has(e.pointerId)) return;
+  pointers.set(e.pointerId,[e.clientX,e.clientY]);
+  if(pointers.size===2){
+    const a=[...pointers.values()], d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+    if(pinchDist) zoom=Math.min(2.2,Math.max(.55,zoom*pinchDist/d));
+    pinchDist=d;
+  } else if(dragging){
+    yaw-=(e.clientX-lastX)*.006;
+    pitch+=(e.clientY-lastY)*.005;
+    pitch=Math.max(-.2,Math.min(1.1,pitch));
+    lastX=e.clientX; lastY=e.clientY;
+  }
+});
+function endPointer(e){ pointers.delete(e.pointerId); dragging=pointers.size>0; pinchDist=0; }
+canvas.addEventListener("pointerup",endPointer);
+canvas.addEventListener("pointercancel",endPointer);
+canvas.addEventListener("wheel",e=>{
+  e.preventDefault();
+  zoom=Math.min(2.2,Math.max(.55,zoom*Math.exp(e.deltaY*.001)));
+},{passive:false});
+
+function frame(t){
+  resize();
+  const dt=Math.max(0,(t-lastT)/1000||0);
+  lastT=t; time+=Math.min(dt,.05);
+  if(!dragging) yaw+=dt*.018;
+  gl.uniform2f(U.uRes,canvas.width,canvas.height);
+  gl.uniform1f(U.uTime,time);
+  gl.uniform1f(U.uSpin,spin);
+  gl.uniform1f(U.uYaw,yaw);
+  gl.uniform1f(U.uPitch,pitch);
+  gl.uniform1f(U.uZoom,zoom);
+  gl.uniform1f(U.uLens,lens);
+  gl.drawArrays(gl.TRIANGLES,0,3);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

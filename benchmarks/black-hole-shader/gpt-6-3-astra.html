@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Event Horizon</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#010104}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+</style>
+</head>
+<body>
+<canvas id="space" aria-label="Animated black hole with a gravitationally lensed accretion disk. Drag to orbit."></canvas>
+<script>
+(()=>{
+'use strict';
+const canvas=document.getElementById('space');
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,depth:false,stencil:false,preserveDrawingBuffer:false,powerPreference:'high-performance'});
+if(!gl){
+ const c=document.createElement('canvas');
+ canvas.replaceWith(c);
+ const ctx=c.getContext('2d');
+ let time=0,last=0;
+ const stars=Array.from({length:1700},()=>[Math.random(),Math.random(),Math.random()]);
+ function fallback(t){
+  const dt=Math.max(0,Math.min(.05,(t-last)*.001));last=t;time+=dt;
+  if(c.width!==innerWidth||c.height!==innerHeight){c.width=innerWidth;c.height=innerHeight}
+  let w=c.width,h=c.height,s=Math.min(w,h)/6,x=w/2,y=h/2;
+  ctx.fillStyle='#020207';ctx.fillRect(0,0,w,h);
+  for(const a of stars){ctx.fillStyle=`rgba(210,220,255,${a[2]*.8})`;ctx.fillRect(a[0]*w,a[1]*h,1+a[2],1+a[2])}
+  ctx.save();ctx.translate(x,y);ctx.rotate(-.13);
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<180;i++){
+   const r=s*(1.02+i*.015),k=i/180;
+   ctx.strokeStyle=`rgba(255,${170-100*k},${80-65*k},${.15*(1-k)})`;
+   ctx.lineWidth=2;
+   ctx.beginPath();ctx.ellipse(0,0,r,r*.22,0,0,Math.PI*2);ctx.stroke();
+   ctx.beginPath();ctx.ellipse(0,0,r*.97,r*(.88-k*.5),0,Math.PI,Math.PI*2);ctx.stroke();
+  }
+  ctx.globalCompositeOperation='source-over';ctx.fillStyle='black';ctx.beginPath();ctx.arc(0,0,s,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#ffda9b';ctx.lineWidth=1.3;ctx.stroke();
+  ctx.globalCompositeOperation='lighter';
+  for(let i=0;i<130;i++){let k=i/130,r=s*(1.05+k*2.6);ctx.strokeStyle=`rgba(255,${220-150*k},${145-130*k},${.45*(1-k)})`;ctx.beginPath();ctx.ellipse(0,0,r,r*.2,0,.02,Math.PI-.02);ctx.stroke()}
+  ctx.restore();requestAnimationFrame(fallback)
+ }
+ requestAnimationFrame(fallback);return;
+}
+const PI=Math.PI;
+let seed=731291;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+function shader(type,src){
+ const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+ return s;
+}
+const vertex=`#version 300 es
+precision highp float;
+out vec2 uv;
+void main(){
+ vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);
+ uv=p;
+ gl_Position=vec4(p*2.-1.,0.,1.);
+}`;
+function program(src){
+ const p=gl.createProgram();
+ gl.attachShader(p,shader(gl.VERTEX_SHADER,vertex));
+ gl.attachShader(p,shader(gl.FRAGMENT_SHADER,src));
+ gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ return p;
+}
+function texture(unit){
+ const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+ return t;
+}
+// A deterministic star field, with brightness-weighted stellar colors.
+const sky=document.createElement('canvas');
+sky.width=3072;sky.height=1536;
+const sc=sky.getContext('2d');
+sc.fillStyle='#000';sc.fillRect(0,0,sky.width,sky.height);
+sc.globalCompositeOperation='lighter';
+for(let i=0;i<38500;i++){
+ const x=rand()*sky.width,y=Math.acos(2*rand()-1)/PI*sky.height;
+ const b=Math.pow(rand(),7),r=.24+b*.68;
+ const color=rand();
+ const rgb=color<.15?'255,206,155':color<.52?'173,201,255':'229,232,248';
+ const alpha=.075+rand()*.24+b*.64;
+ if(b>.89){
+  const size=2.3+rand()*3.5;
+  const g=sc.createRadialGradient(x,y,0,x,y,size);
+  g.addColorStop(0,`rgba(${rgb},.36)`);g.addColorStop(.3,`rgba(${rgb},.10)`);g.addColorStop(1,`rgba(${rgb},0)`);
+  sc.fillStyle=g;sc.fillRect(x-size,y-size,size*2,size*2);
+ }
+ sc.fillStyle=`rgba(${rgb},${alpha})`;
+ sc.beginPath();sc.arc(x,y,r,0,2*PI);sc.fill();
+}
+const skyTex=texture(0);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,sky);
+gl.generateMipmap(gl.TEXTURE_2D);
+// Smooth, tileable random values for the disk's turbulent density field.
+const noiseTex=texture(1),noiseData=new Uint8Array(256*256*4);
+for(let i=0;i<noiseData.length;i++)noiseData[i]=Math.floor(rand()*256);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,noiseData);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+gl.generateMipmap(gl.TEXTURE_2D);
+// Integrate Schwarzschild null geodesics in their orbital plane.
+// u=1/r, u''=3u²-u, with impact parameter b and G=M=c=1.
+// The lookup stores radius along the ray and its asymptotic escape angle.
+const NX=3072,NY=320,BMAX=82,AMAX=PI*3.12;
+const rays=new Uint8Array(NX*NY*4);
+const step=AMAX/(NY-1);
+for(let x=0;x<NX;x++){
+ const b=BMAX*Math.pow(x/(NX-1),2)+.00001;
+ let u=0,v=1/b,exit=0,ended=false;
+ for(let j=0;j<NY;j++){
+  const pos=4*(j*NX+x);
+  let value=Math.round(Math.min(1,Math.max(0,u*2))*65535);
+  rays[pos]=value>>8;rays[pos+1]=value&255;
+  if(ended)continue;
+  const a=u*(3*u-1);
+  const u2=u+v*step*.5,v2=v+a*step*.5;
+  const a2=u2*(3*u2-1);
+  const u3=u+v2*step*.5,v3=v+a2*step*.5;
+  const a3=u3*(3*u3-1);
+  const u4=u+v3*step,v4=v+a3*step;
+  const a4=u4*(3*u4-1);
+  const next=u+step*(v+2*v2+2*v3+v4)/6;
+  v+=step*(a+2*a2+2*a3+a4)/6;
+  if(next<0){
+   exit=(j+u/(u-next))*step;
+   u=0;ended=true;
+  }else if(next>=.5||!Number.isFinite(next)){
+   u=.5;ended=true;
+  }else u=next;
+ }
+ if(!ended&&b>Math.sqrt(27))exit=AMAX;
+ const a=Math.round(exit/AMAX*65535);
+ for(let j=0;j<NY;j++){const k=4*(j*NX+x);rays[k+2]=a>>8;rays[k+3]=a&255}
+}
+const rayTex=texture(2);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,NX,NY,0,gl.RGBA,gl.UNSIGNED_BYTE,rays);
+const main=program(`#version 300 es
+precision highp float;
+precision highp sampler2D;
+in vec2 uv;
+out vec4 frag;
+uniform vec2 resolution;
+uniform float clockTime;
+uniform float elevation;
+uniform float azimuth;
+uniform float zoom;
+uniform sampler2D skyMap;
+uniform sampler2D turbulence;
+uniform sampler2D geodesic;
+const float PI=3.14159265359;
+const float TAU=6.28318530718;
+const float critical=5.196152423;
+const float maxAngle=9.801769079;
+float sat(float x){return clamp(x,0.,1.);}
+mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+vec2 lookup(float b,float a){
+ vec2 p=vec2(sqrt(clamp(b/82.,0.,1.)),clamp(a/maxAngle,0.,1.));
+ p=(p*vec2(3071.,319.)+.5)/vec2(3072.,320.);
+ vec4 q=textureLod(geodesic,p,0.);
+ return vec2(dot(q.rg,vec2(256.,1.))*.0019455253,
+             dot(q.ba,vec2(256.,1.))*.03813918);
+}
+float noise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return textureLod(turbulence,(i+f+.5)/256.,0.).r;
+}
+float cloud(vec2 p){
+ float sum=.5*noise(p);
+ p=rot(.64)*p*2.04+17.1;sum+=.25*noise(p);
+ p=rot(.64)*p*2.03+9.8;sum+=.125*noise(p);
+ p=rot(.64)*p*2.07+3.;sum+=.0625*noise(p);
+ return sum;
+}
+vec3 universe(vec3 d,float b){
+ vec3 q=d;
+ q.xy=rot(.46)*q.xy;
+ q.yz=rot(.24)*q.yz;
+ vec2 st=vec2(atan(q.z,q.x)/TAU+.5,acos(clamp(q.y,-1.,1.))/PI);
+ float lens=1.+5./max(.12,b-critical);
+ float lod=clamp(log2(950./resolution.y)+.62*log2(lens)-.6,0.,3.5);
+ vec3 stars=textureLod(skyMap,st,lod).rgb;
+ stars*=1.18+min(lod,2.)*.32;
+ vec2 p=q.xz*4.8+vec2(q.y*2.2,1.7);
+ float n=cloud(p+cloud(p*1.6)*1.5);
+ float dust=cloud(p*3.5+n);
+ float band=exp(-abs(q.y+.17+.16*sin(q.x*3.)+.13*(n-.45))*7.5);
+ vec3 mist=mix(vec3(.019,.021,.040),vec3(.068,.039,.028),smoothstep(.36,.77,n));
+ vec3 neb=mist*(.13+band*1.5)*pow(max(.04,n*1.75),2.5)*(.42+dust);
+ return stars+neb+vec3(.0016,.0021,.0042);
+}
+// A periodic polar coordinate keeps the orbiting filaments seamless.
+float filament(float angle,float radial,float frequency,float stretch,float phase){
+ vec2 p=vec2(cos(angle),sin(angle))*frequency;
+ return noise(p+vec2(radial*stretch+phase,radial*stretch*.37-phase*.31));
+}
+vec4 disk(vec3 pos,float r,float order,float thick){
+ if(r<5.42||r>39.)return vec4(0.);
+ float a=atan(pos.z,pos.x);
+ float l=log(r/6.);
+ float t=clockTime;
+ float speed=pow(6./r,1.5);
+ float orbit=a-t*.41*speed;
+ float spiral=orbit+2.8*l;
+ float coarse=filament(spiral,l,2.7,8.,.05*t);
+ float flow=filament(spiral+.18*coarse,l,5.4,24.,-.08*t);
+ float warp=(coarse-.5)*.024+(flow-.5)*.012;
+ float rr=l+warp;
+ float f1=filament(orbit+rr*3.2,rr,4.2,46.,.12*t);
+ float f2=filament(orbit+rr*2.1,rr,7.8,104.,.13*t);
+ float f3=filament(orbit+rr*2.,rr,13.,226.,-.16*t);
+ float f4=filament(orbit+rr*2.,rr,22.,438.,.16*t);
+ float strands=.37*f1+.29*f2+.21*f3+.13*f4;
+ float fine=.5+.5*sin(336.*rr+3.1*f2+2.*flow+.7*sin(orbit*8.)-.28*t);
+ float density=.30+1.28*pow(max(.02,strands*1.45),2.3);
+ density*=.68+.54*flow+.23*coarse;
+ density*=.78+.36*fine;
+ float inner=smoothstep(5.48,6.5,r);
+ float outer=1.-smoothstep(19.,37.,r+2.7*(coarse-.5));
+ float profile=inner*outer*pow(6.4/max(6.4,r),2.05);
+ float hot=exp(-pow((r-7.7)/3.9,2.));
+ float approaching=-pos.x/r;
+ float beta=.45*sqrt(6./max(6.,r));
+ float doppler=sqrt(1.-beta*beta)/(1.-beta*approaching*.86);
+ float beam=pow(doppler,2.12);
+ float heat=sat(.94-1.04*l+.16*(strands-.4)+.13*(doppler-1.));
+ vec3 col=mix(vec3(1.,.119,.018),vec3(1.,.44,.105),smoothstep(.02,.52,heat));
+ col=mix(col,vec3(1.,.82,.51),smoothstep(.38,.82,heat));
+ col=mix(col,vec3(1.,.966,.84),smoothstep(.73,1.,heat));
+ float radiation=profile*density*(1.35+hot*1.35)*beam;
+ radiation*=1.+.12*thick;
+ float alpha=inner*outer*sat(.48+.47*density)*(.99-.12*smoothstep(12.,32.,r));
+ vec3 emission=col*radiation;
+ emission+=vec3(1.,.28,.047)*profile*.14*(.5+flow);
+ if(order>.5){emission*=.86;alpha*=.91;}
+ if(order>1.5){emission*=.69;alpha*=.8;}
+ return vec4(emission,alpha);
+}
+void main(){
+ vec2 p=(gl_FragCoord.xy-.5*resolution)/min(resolution.x,resolution.y);
+ float aspect=resolution.x/resolution.y;
+ float scale=zoom*mix(29.5,31.8,smoothstep(1.4,2.6,aspect));
+ p*=scale;
+ p=rot(-.137+.014*sin(clockTime*.09))*p;
+ float b=length(p);
+ vec2 e=p/max(.00001,b);
+ float ce=cos(elevation),se=sin(elevation);
+ vec3 eye=vec3(0.,se,ce);
+ vec3 up=vec3(0.,ce,-se);
+ vec3 tangent=vec3(e.x,0.,0.)+e.y*up;
+ float first=atan(se,-tangent.y);
+ if(first<0.)first+=PI;
+ vec2 sampleRay=lookup(b,first);
+ float exitAngle=sampleRay.y;
+ vec3 color=vec3(0.);
+ if(b>critical){
+  float angle=exitAngle;
+  if(b>81.)angle=PI+4./b;
+  vec3 direction=normalize(eye*cos(angle)+tangent*sin(angle));
+  direction.xz=rot(azimuth)*direction.xz;
+  color=universe(direction,b);
+ }
+ float trans=1.;
+ vec3 gas=vec3(0.);
+ for(int k=0;k<3;k++){
+  float a=first+float(k)*PI;
+  if(a>=maxAngle)break;
+  if(b>critical&&a>exitAngle)break;
+  float u=k==0?sampleRay.x:lookup(b,a).x;
+  if(u>.0256&&u<.1847){
+   float r=1./u;
+   vec3 pos=(eye*cos(a)+tangent*sin(a))*r;
+   vec3 local=pos;
+   local.xz=rot(azimuth)*local.xz;
+   vec4 matter=disk(local,r,float(k),1.-abs(tangent.y));
+   float velocity=-pos.x/r;
+   float actual=-local.x/r;
+   float correction=pow((1.-.32*actual)/(1.-.32*velocity),1.6);
+   matter.rgb*=correction;
+   gas+=trans*matter.rgb;
+   trans*=1.-matter.a;
+  }
+ }
+ color=color*trans+gas;
+ float dr=b-critical;
+ float pixel=scale/min(resolution.x,resolution.y);
+ float width=max(.014,pixel*.57);
+ float ring=exp(-abs(dr-.014)/width);
+ float halo=exp(-abs(dr-.027)/.13);
+ float rim=exp(-abs(dr-.025)/.44);
+ float angular=.64+.33*(-e.x)+.10*e.y;
+ vec3 ringColor=mix(vec3(1.,.48,.16),vec3(1.,.91,.72),sat(.5-.4*e.x));
+ color+=trans*ringColor*(ring*2.25+halo*.32+rim*.052)*angular;
+ float edge=smoothstep(-pixel*1.1,pixel*.28,dr);
+ color=mix(gas,color,edge);
+ // Diffuse, optically thin material above and below the equatorial plane.
+ float h=abs(p.y);
+ float radius=length(vec2(p.x,p.y/max(.08,se)));
+ float haze=exp(-h/(.55+.045*abs(p.x)))*exp(-abs(p.x)*.078);
+ haze*=smoothstep(5.1,8.5,radius)*(1.-smoothstep(19.,35.,radius));
+ float wisps=cloud(vec2(p.x*.19+clockTime*.021,p.y*1.35));
+ color+=vec3(1.,.285,.056)*haze*(.025+.11*wisps)*(.9-.28*e.x)*edge;
+ // Encode radiance before filtering so the bloom pass retains core detail.
+ frag=vec4(sqrt(max(color,vec3(0.))/(1.+max(color,vec3(0.)))),1.);
+}`);
+const post=program(`#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 frag;
+uniform sampler2D scene;
+uniform vec2 resolution;
+uniform float clockTime;
+vec3 unpackLight(vec3 c){
+ c*=c;
+ return c/max(vec3(.025),1.-c);
+}
+vec3 sampleLight(vec2 p,float lod){return unpackLight(textureLod(scene,p,lod).rgb);}
+vec3 blur(float level){
+ vec2 d=exp2(level)*.56/resolution;
+ vec3 c=sampleLight(uv,level)*.32;
+ c+=sampleLight(uv+vec2(d.x,d.y),level)*.17;
+ c+=sampleLight(uv+vec2(-d.x,d.y),level)*.17;
+ c+=sampleLight(uv+vec2(d.x,-d.y),level)*.17;
+ c+=sampleLight(uv-d,level)*.17;
+ return c;
+}
+float hash(vec2 p){
+ vec3 a=fract(vec3(p.xyx)*.1031);
+ a+=dot(a,a.yzx+33.33);
+ return fract((a.x+a.y)*a.z);
+}
+vec3 tonemap(vec3 x){
+ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
+}
+void main(){
+ vec3 base=sampleLight(uv,0.);
+ float offset=clamp(log2(min(resolution.x,resolution.y)/800.),-1.,1.);
+ vec3 bloom=blur(1.4+offset)*.085+blur(2.9+offset)*.17+blur(4.35+offset)*.24+blur(5.9+offset)*.29+blur(7.1+offset)*.24;
+ bloom*=vec3(1.,.78,.58);
+ vec2 q=(uv-.5)*resolution/min(resolution.x,resolution.y);
+ float core=smoothstep(.105,.188,length(q));
+ vec3 c=base*1.12+bloom*(.045+.955*core);
+ float vignette=1.-.34*smoothstep(.27,.79,length(uv-.5));
+ c*=vignette;
+ c=tonemap(c);
+ c=pow(c,vec3(.454545));
+ float grain=(hash(gl_FragCoord.xy+floor(clockTime*24.))-.5)*.009;
+ c+=grain*smoothstep(.002,.12,max(c.r,max(c.g,c.b)));
+ frag=vec4(c,1.);
+}`);
+const target=texture(3);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+const fb=gl.createFramebuffer();
+gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,target,0);
+gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+function uniforms(p,names){const u={};for(const n of names)u[n]=gl.getUniformLocation(p,n);return u}
+const m=uniforms(main,['resolution','clockTime','elevation','azimuth','zoom','skyMap','turbulence','geodesic']);
+const f=uniforms(post,['scene','resolution','clockTime']);
+gl.useProgram(main);
+gl.uniform1i(m.skyMap,0);gl.uniform1i(m.turbulence,1);gl.uniform1i(m.geodesic,2);
+gl.useProgram(post);gl.uniform1i(f.scene,3);
+let width=0,height=0,quality=1,needsResize=true;
+function resize(){
+ const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+ const dpr=Math.min(devicePixelRatio||1,1.8,Math.sqrt(2400000/(w*h)))*quality;
+ const W=Math.max(2,Math.floor(w*dpr)),H=Math.max(2,Math.floor(h*dpr));
+ if(W!==width||H!==height){
+  width=canvas.width=W;height=canvas.height=H;
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,target);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+  gl.generateMipmap(gl.TEXTURE_2D);
+ }
+ needsResize=false;
+}
+window.addEventListener('resize',()=>needsResize=true);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>needsResize=true).observe(canvas);
+let yaw=.12,pitch=.235,goalYaw=yaw,goalPitch=pitch,zoom=1,goalZoom=1;
+let pointer=null,px=0,py=0,drift=1;
+const pointers=new Map();
+let previousDistance=0;
+canvas.addEventListener('pointerdown',e=>{
+ canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ pointer=e.pointerId;px=e.clientX;py=e.clientY;drift=0;
+ if(pointers.size===2){const a=[...pointers.values()];previousDistance=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])}
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!pointers.has(e.pointerId))return;
+ pointers.set(e.pointerId,[e.clientX,e.clientY]);
+ if(pointers.size===2){
+  const a=[...pointers.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);
+  if(d>0&&previousDistance>0)goalZoom=Math.max(.68,Math.min(1.64,goalZoom*previousDistance/d));
+  previousDistance=d;
+ }else if(pointer===e.pointerId){
+  goalYaw-=(e.clientX-px)*.005;
+  goalPitch=Math.max(.055,Math.min(.91,goalPitch+(e.clientY-py)*.0035));
+ }
+ px=e.clientX;py=e.clientY;
+});
+function release(e){
+ pointers.delete(e.pointerId);
+ if(pointers.size){
+  const [id,a]=pointers.entries().next().value;pointer=id;px=a[0];py=a[1];
+ }else pointer=null;
+}
+canvas.addEventListener('pointerup',release);
+canvas.addEventListener('pointercancel',release);
+canvas.addEventListener('lostpointercapture',release);
+canvas.addEventListener('wheel',e=>{
+ e.preventDefault();goalZoom=Math.max(.68,Math.min(1.64,goalZoom*Math.exp(e.deltaY*.0008)));
+},{passive:false});
+canvas.addEventListener('dblclick',()=>{goalPitch=.235;goalYaw=.12;goalZoom=1});
+let last=0,time=0,frameCount=0,elapsed=0;
+function render(now){
+ const dt=last?Math.max(0,Math.min(.08,(now-last)/1000)):0;last=now;
+ time+=dt;
+ if(needsResize)resize();
+ if(pointer===null)drift=Math.min(1,drift+dt*.19);
+ goalYaw+=dt*.018*drift;
+ const damping=1-Math.exp(-dt*7.5);
+ yaw+=(goalYaw-yaw)*damping;
+ pitch+=(goalPitch-pitch)*damping;
+ zoom+=(goalZoom-zoom)*damping;
+ gl.viewport(0,0,width,height);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,fb);
+ gl.useProgram(main);
+ gl.uniform2f(m.resolution,width,height);
+ gl.uniform1f(m.clockTime,time);
+ gl.uniform1f(m.elevation,pitch+.014*Math.sin(time*.15)*drift);
+ gl.uniform1f(m.azimuth,yaw);
+ gl.uniform1f(m.zoom,zoom);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,target);
+ gl.generateMipmap(gl.TEXTURE_2D);
+ gl.useProgram(post);
+ gl.uniform2f(f.resolution,width,height);
+ gl.uniform1f(f.clockTime,time);
+ gl.drawArrays(gl.TRIANGLES,0,3);
+ if(dt>0&&dt<.075){
+  elapsed+=dt;frameCount++;
+  if(frameCount>=90){
+   const average=elapsed/frameCount;
+   if(average>.025&&quality>.62){quality=Math.max(.62,quality*.87);needsResize=true}
+   else if(average<.0175&&quality<1){quality=Math.min(1,quality+.045);needsResize=true}
+   frameCount=0;elapsed=0;
+  }
+ }
+ requestAnimationFrame(render);
+}
+document.addEventListener('visibilitychange',()=>{last=0;elapsed=0;frameCount=0});
+canvas.addEventListener('webglcontextlost',e=>e.preventDefault());
+canvas.addEventListener('webglcontextrestored',()=>location.reload());
+resize();requestAnimationFrame(render);
+})();
+</script>
+</body>
+</html>

@@ -200,8 +200,8 @@ SUITE_SEO = {
         "h1_html": "Red Supercar on <em>Christmas Night (3D &amp; WebGL)</em>",
         "rubric_heading": "Why a snowy Christmas night highway exposes 3D lighting & shader gaps.",
         "rubric_copy": "Inspired by viral X 1-shot driving comparisons, rendering a speeding red supercar on a wet winter highway without external libraries tests perspective math, volumetric headlights, taillight road reflections, falling snow depth, and cohesive holiday atmosphere all at once.",
-        "next_href": "/pelican-bicycle",
-        "next_label": "Back to Flagship: Pelican 2D →",
+        "next_href": "/black-hole-shader",
+        "next_label": "Next Suite: Black Hole Shader →",
         "table_heading": "7-Model Christmas Night Supercar Real 1-Shot Capture Log",
         "table_intro": "Unedited first-try single-file HTML outputs (zero external libraries or CDNs) captured on December 18, 2026 — comparing native WebGL/GLSL and HTML5 Canvas 3D engines side by side.",
         "faqs": [
@@ -216,6 +216,31 @@ SUITE_SEO = {
             (
                 "Why did DeepSeek V4.1-Flash-1214 run with thinking disabled on this suite?",
                 "On our full-reasoning test (max_tokens=65536), DeepSeek V4.1-Flash-1214 spent over 207,000 characters in internal reasoning and hit the token cap before emitting HTML. With thinking disabled, it returned a complete 862-line animated Christmas Night Drive in 21.8 seconds.",
+            ),
+        ],
+    },
+    "black-hole-shader": {
+        "title": "Black Hole Gravitational Lensing WebGL Shader LLM Benchmark | Guagua Bench",
+        "description": "Compare 7 frontier LLMs — GPT-6.3 Astra, Gemini Helium, GPT-6.2 Astra, Qwen4-Max, Gemini 4 Neon, Gemini 4 Argon & DeepSeek 1214 — coding a real-time WebGL/GLSL black hole in 1 shot.",
+        "h1_html": "Black Hole <em>Gravitational Lensing (WebGL / GLSL)</em>",
+        "rubric_heading": "Why relativistic black hole shaders separate true graphics coders.",
+        "rubric_copy": "Raytracing a Schwarzschild black hole in pure native WebGL/GLSL (zero Three.js, zero textures) demands geodesic ray deflection, equatorial disk intersection, relativistic Doppler beaming, photon-ring precision, and filmic tone mapping all in one shot.",
+        "next_href": "/pelican-bicycle",
+        "next_label": "Back to Flagship: Pelican 2D →",
+        "table_heading": "7-Model Black Hole WebGL / GLSL Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try single-file native WebGL / GLSL fragment shaders (zero libraries, zero textures) captured on December 21, 2026 — drag any sandbox to orbit in real time.",
+        "faqs": [
+            (
+                "What is the Black Hole Gravitational Lensing WebGL LLM benchmark?",
+                "Inspired by popular 1-shot black hole shader tests on X, this suite asks frontier LLMs to write a real-time black hole with relativistic gravitational lensing, Einstein ring starlight bending, a Doppler-beamed accretion disk, and interactive orbit controls in one zero-dependency HTML file.",
+            ),
+            (
+                "Did every model write real native WebGL / GLSL shaders without Three.js?",
+                "Yes. All 7 models on this page — GPT-6.3 Astra, Gemini Helium (1,359-line 6-pass HDR geodesic raytracer), GPT-6.2 Astra, Qwen4-Max, Gemini 4 Neon, Gemini 4 Argon, and DeepSeek V4.1-Flash-1214 — compiled and rendered pure native WebGL/GLSL shaders with zero external scripts or textures.",
+            ),
+            (
+                "Can I interact with the black hole simulations?",
+                "Yes. Drag inside any sandbox to orbit around the accretion disk, scroll to zoom where supported, and use the corner HUD buttons to toggle gravitational lensing or adjust accretion spin speed.",
             ),
         ],
     },
@@ -329,6 +354,7 @@ def render_header(active_path: str) -> str:
         ("/ui-dashboard", "UI Craft"),
         ("/svg-precision", "SVG Bench"),
         ("/christmas-supercar", "Supercar 3D"),
+        ("/black-hole-shader", "Black Hole"),
         ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
@@ -397,6 +423,7 @@ def render_footer() -> str:
         <a href="/ui-dashboard">UI Craft</a>
         <a href="/svg-precision">SVG Benchmark</a>
         <a href="/christmas-supercar">Christmas Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole Shader</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
@@ -704,10 +731,10 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
           <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Google Gemini Helium (Dec 19 launch), GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Claude Opus 5.5, Gemini 4 Neon, Qwen4-Max, GLM-5.4, and Kimi K3.1 Pro</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/models/gemini-helium">NEW: Gemini Helium (6/6 Suites) →</a>
+            <a class="btn btn-primary" href="/black-hole-shader">NEW: Black Hole WebGL Shader →</a>
+            <a class="btn" href="/models/gemini-helium">Gemini Helium (7/7 Suites)</a>
             <a class="btn" href="/compare/gemini-helium-vs-gpt-6-3-astra">Helium vs GPT-6.3 Astra</a>
             <a class="btn" href="/christmas-supercar">Christmas Supercar 3D</a>
-            <a class="btn" href="/models/deepseek-v4-1-flash-1214">DeepSeek 1214</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
@@ -1527,8 +1554,8 @@ def build_open_source_page(data: dict, models_index: dict[str, dict], p_ids: set
         ],
     }
 
-    # Showcase live sandboxes grouped by our top coding suites (Christmas Supercar, SVG Precision, Pelican 2D, Arcade)
-    featured_suite_ids = ["christmas-supercar", "svg-precision", "pelican-bicycle", "one-shot-arcade"]
+    # Showcase live sandboxes grouped by our top coding suites (Black Hole Shader, Christmas Supercar, SVG Precision, Pelican 2D)
+    featured_suite_ids = ["black-hole-shader", "christmas-supercar", "svg-precision", "pelican-bicycle"]
     suite_map = {s["id"]: s for s in data["suites"]}
     oss_set = set(OPEN_SOURCE_IDS)
     sections_html = []

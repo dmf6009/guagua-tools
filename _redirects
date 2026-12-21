@@ -12,6 +12,8 @@
 /gemini-helium /models/gemini-helium 301
 /gemini-4-helium /models/gemini-helium 301
 /helium /models/gemini-helium 301
+/black-hole /black-hole-shader 301
+/blackhole /black-hole-shader 301
 /games/daily-sudoku /games/ 301
 /games/sudoku /games/ 301
 /games/easy-sudoku /games/ 301

@@ -1,9 +1,9 @@
 # Guagua Bench
 
-> Independent visual AI coding & LLM benchmarks comparing 18 frontier models side by side via 71 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
+> Independent visual AI coding & LLM benchmarks comparing 18 frontier models side by side via 78 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
 
 Canonical URL: https://guagua-alvin.top/
-Last updated: 2026-12-19
+Last updated: 2026-12-21
 
 ## Featured Landing Pages
 
@@ -42,6 +42,11 @@ Last updated: 2026-12-19
 - Compared models (8): GPT-6.3 Astra (OpenAI), Gemini Helium (Google), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), Qwen4-Max (Alibaba), GLM-5.4 (Z.ai), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google)
 - Exact shared prompt: Create a single self-contained HTML file rendering a cinematic, real-time 3D/2.5D driving scene of a sleek red supercar speeding home along a snow-lined highway on Christmas night. Requirements: zero external libraries, zero CDN scripts, zero external images or fonts (use pure native WebGL/GLSL or HTML5 Canvas 2D/3D math). Show the red supercar from a dynamic chase camera with glowing red LED taillights, twin volumetric headlight beams illuminating a wet reflective winter road, drifting 3D snow particles, snow-dusted pine trees and warm festive Christmas streetlamps / string lights rushing past in perspective, a starry winter night sky with distant glowing holiday village or city skyline, and subtle suspension/steering motion. Start animating immediately at 60fps with no blocking splash screen, optionally include a tiny unobtrusive corner HUD (speed or camera/snow toggle), fit cleanly inside any responsive iframe (width: 100%; height: 100%; overflow: hidden), clamp requestAnimationFrame dt >= 0, and guard any localStorage with try/catch.
 
+### 07. [Black Hole Gravitational Lensing (Native WebGL / GLSL)](https://guagua-alvin.top/black-hole-shader)
+- Category: WebGL / GLSL · Relativistic Physics
+- Compared models (7): GPT-6.3 Astra (OpenAI), Gemini Helium (Google), GPT-6.2 Astra (OpenAI), Qwen4-Max (Alibaba), Gemini 4 Neon (Google), Gemini 4 Argon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek)
+- Exact shared prompt: Create a single self-contained HTML file rendering a real-time cinematic black hole with relativistic gravitational lensing and a swirling glowing accretion disk. Requirements: zero external libraries, zero CDN scripts, zero external textures or fonts (use pure native WebGL / GLSL fragment shaders or HTML5 Canvas math). Show a pitch-black event horizon encircled by a razor-thin photon ring, gravitational bending of a deep starry background and Einstein ring distortion, a luminous volumetric-style swirling accretion disk with warm-white inner core fading to fiery orange-gold and subtle Doppler beaming (brighter on the approaching side), smooth mouse/touch orbit or subtle automatic camera drift, and an optional unobtrusive corner HUD (spin speed or lensing toggle). Start animating immediately at 60fps with no blocking splash screen, fit cleanly inside any responsive iframe (width: 100%; height: 100%; overflow: hidden), clamp requestAnimationFrame dt >= 0, and guard any localStorage with try/catch.
+
 ## Head-to-Head 1v1 Comparisons
 
 - [Gemini Helium vs GPT-6.3 Astra](https://guagua-alvin.top/compare/gemini-helium-vs-gpt-6-3-astra): Launch showdown: brand-new Google Gemini Helium (Gemini 4 Helium) vs OpenAI GPT-6.3 Astra across all 6 live 1-shot visual, pure SVG, and 3D suites.
@@ -67,15 +72,15 @@ Last updated: 2026-12-19
 
 ## Model Portfolios
 
-- [Gemini Helium (Google)](https://guagua-alvin.top/models/gemini-helium): 6 real 1-shot captures
+- [Gemini Helium (Google)](https://guagua-alvin.top/models/gemini-helium): 7 real 1-shot captures
 - [Claude Opus 5.5 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-5): 4 real 1-shot captures
-- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 6 real 1-shot captures
-- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 6 real 1-shot captures
-- [DeepSeek V4.1-Flash-1214 (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214): 6 real 1-shot captures
-- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 6 real 1-shot captures
+- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 7 real 1-shot captures
+- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 7 real 1-shot captures
+- [DeepSeek V4.1-Flash-1214 (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214): 7 real 1-shot captures
+- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 7 real 1-shot captures
 - [GPT-6.2 Sol (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-sol): 3 real 1-shot captures
-- [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 6 real 1-shot captures
-- [Qwen4-Max (Alibaba)](https://guagua-alvin.top/models/qwen4-max): 6 real 1-shot captures
+- [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 7 real 1-shot captures
+- [Qwen4-Max (Alibaba)](https://guagua-alvin.top/models/qwen4-max): 7 real 1-shot captures
 - [DeepSeek-V4.1-Flash (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash): 5 real 1-shot captures
 - [GLM-5.4 (Z.ai)](https://guagua-alvin.top/models/glm-5-4): 6 real 1-shot captures
 - [Kimi K3.1 Pro (Moonshot AI)](https://guagua-alvin.top/models/kimi-k3-1-pro): 5 real 1-shot captures

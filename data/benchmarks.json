@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Guagua Bench",
-    "updated": "2026-12-19"
+    "updated": "2026-12-21"
   },
   "providers": {
     "Anthropic": {
@@ -1255,6 +1255,143 @@
           "latencySec": 171.1,
           "artifactTitle": "Driving Home for Christmas",
           "note": "Unedited 1-shot OutRun-inspired snowy highway drive from Google Gemini 4 Argon featuring XMAS V12 plate, mini cabin tree, glowing village hills, and Turbo + Camera HUD."
+        }
+      ]
+    },
+    {
+      "id": "black-hole-shader",
+      "number": "07",
+      "category": "WebGL / GLSL · Relativistic Physics",
+      "shortTitle": "Black Hole Shader",
+      "title": "Black Hole Gravitational Lensing (Native WebGL / GLSL)",
+      "permalink": "/black-hole-shader",
+      "featured": true,
+      "subtitle": "Inspired by viral X one-shot black hole shader benchmarks: 7 frontier models write pure native WebGL / GLSL Schwarzschild gravitational lensing raytracers with zero external libraries, zero CDNs, and zero textures.",
+      "prompt": "Create a single self-contained HTML file rendering a real-time cinematic black hole with relativistic gravitational lensing and a swirling glowing accretion disk. Requirements: zero external libraries, zero CDN scripts, zero external textures or fonts (use pure native WebGL / GLSL fragment shaders or HTML5 Canvas math). Show a pitch-black event horizon encircled by a razor-thin photon ring, gravitational bending of a deep starry background and Einstein ring distortion, a luminous volumetric-style swirling accretion disk with warm-white inner core fading to fiery orange-gold and subtle Doppler beaming (brighter on the approaching side), smooth mouse/touch orbit or subtle automatic camera drift, and an optional unobtrusive corner HUD (spin speed or lensing toggle). Start animating immediately at 60fps with no blocking splash screen, fit cleanly inside any responsive iframe (width: 100%; height: 100%; overflow: hidden), clamp requestAnimationFrame dt >= 0, and guard any localStorage with try/catch.",
+      "rubric": [
+        {
+          "key": "lensing",
+          "label": "Lensing",
+          "title": "Gravitational Bending & Einstein Ring",
+          "desc": "Real ray deflection bending background stars and wrapping the far side of the accretion disk above and below the shadow."
+        },
+        {
+          "key": "disk",
+          "label": "Accretion",
+          "title": "Volumetric Plasma & Doppler Beaming",
+          "desc": "Turbulent swirling plasma filaments with realistic warm-white approaching brightening and fiery orange-gold receding fade."
+        },
+        {
+          "key": "horizon",
+          "label": "Horizon",
+          "title": "Event Horizon & Photon Ring",
+          "desc": "Crisp pitch-black event horizon cleanly ringed by a razor-thin luminous photon sphere without muddy occlusion artifacts."
+        },
+        {
+          "key": "shader",
+          "label": "GLSL",
+          "title": "Zero-CDN Native WebGL Execution",
+          "desc": "Compiles and runs smoothly at 60fps in pure native WebGL/GLSL with interactive orbit and working HUD toggles."
+        }
+      ],
+      "models": [
+        {
+          "id": "gpt-6-3-astra",
+          "name": "GPT-6.3 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-21",
+          "file": "/benchmarks/black-hole-shader/gpt-6-3-astra.html",
+          "codeLines": 473,
+          "latencySec": 269.8,
+          "artifactTitle": "Event Horizon",
+          "note": "Unedited 473-line 1-shot native WebGL/GLSL shader from OpenAI GPT-6.3 Astra with blazing fiery accretion arcs, sharp Doppler brightening, and razor-thin photon ring."
+        },
+        {
+          "id": "gemini-helium",
+          "name": "Gemini Helium",
+          "provider": "Google",
+          "release": "Dec 19, 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-21",
+          "file": "/benchmarks/black-hole-shader/gemini-helium.html",
+          "codeLines": 1359,
+          "latencySec": null,
+          "artifactTitle": "Black Hole — Relativistic Gravitational Lensing",
+          "note": "Unedited 1,359-line 6-pass HDR WebGL/GLSL Schwarzschild geodesic raytracer from Google Gemini Helium (High) with 4-pass Gaussian bloom, anamorphic streak, Einstein ring swirl, and interactive HUD."
+        },
+        {
+          "id": "gpt-6-2-astra",
+          "name": "GPT-6.2 Astra",
+          "provider": "OpenAI",
+          "release": "Dec 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-21",
+          "file": "/benchmarks/black-hole-shader/gpt-6-2-astra.html",
+          "codeLines": 219,
+          "latencySec": 42.7,
+          "artifactTitle": "Umbra — Gravitational Field Observatory",
+          "note": "Compact 219-line unedited 1-shot native WebGL/GLSL observatory ('UMBRA LAB · BH-001') from OpenAI GPT-6.2 Astra with editorial HUD and clean golden photon ring."
+        },
+        {
+          "id": "qwen4-max",
+          "name": "Qwen4-Max",
+          "provider": "Alibaba",
+          "release": "Dec 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-21",
+          "file": "/benchmarks/black-hole-shader/qwen4-max.html",
+          "codeLines": 276,
+          "latencySec": 40.3,
+          "artifactTitle": "Singularity",
+          "note": "Unedited 276-line native WebGL/GLSL shader from Alibaba Qwen4-Max with deep black event horizon, blue-violet lensed starlight arc, and spin/lensing controls."
+        },
+        {
+          "id": "gemini-4-neon",
+          "name": "Gemini 4 Neon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-21",
+          "file": "/benchmarks/black-hole-shader/gemini-4-neon.html",
+          "codeLines": 317,
+          "latencySec": null,
+          "artifactTitle": "Gargantua-04 — Relativistic Black Hole Shader",
+          "note": "Direct 317-line native WebGL/GLSL raymarched Schwarzschild black hole with Doppler-beamed accretion plasma, Einstein shimmer, mouse orbit, and Lensing/Spin toggles."
+        },
+        {
+          "id": "gemini-4-argon",
+          "name": "Gemini 4 Argon",
+          "provider": "Google",
+          "release": "Dec 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-21",
+          "file": "/benchmarks/black-hole-shader/gemini-4-argon.html",
+          "codeLines": 517,
+          "latencySec": 107.4,
+          "artifactTitle": "Relativistic Black Hole Simulation",
+          "note": "Unedited 517-line native WebGL/GLSL close-up gravitational warp from Google Gemini 4 Argon with live Spin, Lensing, and Doppler Beaming sliders."
+        },
+        {
+          "id": "deepseek-v4-1-flash-1214",
+          "name": "DeepSeek V4.1-Flash-1214",
+          "provider": "DeepSeek",
+          "release": "Dec 14, 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-21",
+          "file": "/benchmarks/black-hole-shader/deepseek-v4-1-flash-1214.html",
+          "codeLines": 479,
+          "latencySec": 15.4,
+          "artifactTitle": "Gargantua — Real-time Black Hole",
+          "note": "Ultra-fast 15.4s unedited 479-line native WebGL/GLSL raytracer from DeepSeek V4.1-Flash-1214 (thinking disabled) with starry field, spin/lensing toggles, and a visible inner shadow double-ring edge case."
         }
       ]
     }
