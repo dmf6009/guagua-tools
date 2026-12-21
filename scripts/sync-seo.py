@@ -253,7 +253,7 @@ HOME_FAQS = [
     ),
     (
         "Are all outputs on Guagua Bench real model generations?",
-        "Yes. Every single one of the 38 live sandboxes across all 4 suites is a real, unedited 1-Shot Capture from frontier models including Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3.",
+        "Yes. Every single one of the 78 live sandboxes across all 7 suites is a real, unedited 1-Shot Capture from frontier models including Gemini Helium, Claude Opus 5.5, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3.",
     ),
     (
         "Why don't you display synthetic AI-generated 1-to-10 scores?",
@@ -314,6 +314,7 @@ def render_head(
   <meta name="description" content="{esc(description)}">
   <meta name="author" content="Alvin Li">
   <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
+  <meta name="google-adsense-account" content="{ADSENSE_CLIENT}">
   <meta name="msvalidate.01" content="FB56B88BBE7B50A0F8B6343F81F1CA59">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="theme-color" content="#f7f5ed">

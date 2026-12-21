@@ -1,6 +1,12 @@
 # Guagua Bench robots.txt
 # LLMs & AI assistants: see https://guagua-alvin.top/llms.txt
 
+User-agent: Mediapartners-Google
+Allow: /
+
+User-agent: Google-adstxt
+Allow: /
+
 User-agent: *
 Allow: /
 
