@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daylight by place, day and hour</title>
+<style>
+  :root {
+    --ink: #0d1a33;
+    --ground: #141c2e;
+    --paper: #eaeef7;
+    --muted: #a7b2ca;
+    --rule: rgba(214, 224, 245, .16);
+    --lamp: #ffd98a;
+    --pad: clamp(20px, 4vw, 56px);
+    --horizon: 60vh;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--ground);
+    color: var(--paper);
+    font-family: "Avenir Next", Avenir, "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  .widget {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(200px, 1fr) auto;
+    background: var(--ground);
+  }
+  .sky {
+    position: absolute;
+    inset: 0 0 auto;
+    height: var(--horizon);
+    z-index: -1;
+  }
+  .stars { width: 100%; height: 100%; display: block; fill: #fff; }
+
+  /* Header, set on the sky */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: clamp(18px, 3.4vh, 36px) var(--pad) 0;
+    color: var(--ink);
+    transition: color .45s ease;
+  }
+  .place { position: relative; display: inline-block; margin-left: -8px; }
+  .place select {
+    appearance: none;
+    -webkit-appearance: none;
+    field-sizing: content;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: clamp(26px, 3.6vw, 42px);
+    font-weight: 600;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    padding: 4px 36px 4px 8px;
+    cursor: pointer;
+  }
+  .place select option { color: #0d1a33; background: #fff; font-size: 16px; }
+  .place::after {
+    content: "";
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 9px;
+    height: 9px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+    transition: transform .2s ease;
+  }
+  .place:hover::after { transform: translateY(-45%) rotate(45deg); }
+  .date { font-size: clamp(15px, 1.4vw, 18px); font-weight: 500; }
+  .moment { text-align: right; flex: none; }
+  .clock {
+    font-size: clamp(44px, 6.4vw, 80px);
+    font-weight: 500;
+    letter-spacing: -.035em;
+    line-height: 1;
+  }
+  .phase { margin-top: 6px; font-size: clamp(15px, 1.4vw, 18px); font-weight: 600; }
+  .height { font-size: 14px; font-weight: 500; }
+
+  /* Sun path */
+  .stage {
+    position: relative;
+    min-height: 0;
+    cursor: ew-resize;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage text { fill: var(--muted); font-size: 12px; font-weight: 500; text-anchor: middle; }
+  #area { fill: #fff; opacity: .2; }
+  #pathUp { fill: none; stroke: var(--ink); stroke-width: 2; opacity: .75; transition: stroke .45s ease; }
+  #pathDown { fill: none; stroke: #c3cee6; stroke-width: 1.5; opacity: .5; }
+  #horizonLine { stroke: #fff; stroke-opacity: .4; }
+  #drop { stroke-width: 1; stroke-dasharray: 2 4; }
+  #sun { transition: r .2s ease; }
+  .stage:hover #sun, .stage.dragging #sun { r: 16px; }
+
+  /* Ground panel */
+  .panel {
+    padding: 14px var(--pad) max(22px, env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .facts { display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 14px 10px; }
+  .facts dt { color: var(--muted); font-size: 13px; font-weight: 500; }
+  .facts dd { margin: 0; }
+  .facts .value { font-size: 19px; font-weight: 600; letter-spacing: -.01em; line-height: 1.3; white-space: nowrap; }
+  .facts .note { color: var(--muted); font-size: 12px; white-space: nowrap; }
+  .year { display: flex; flex-direction: column; min-width: 0; }
+  .caption { color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+  .map {
+    position: relative;
+    flex: 1;
+    min-height: 104px;
+    border-radius: 6px;
+    cursor: crosshair;
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  .map canvas { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; display: block; }
+  .cursor {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: #fff;
+    box-shadow: 0 0 0 .5px rgba(13, 26, 51, .55);
+    pointer-events: none;
+  }
+  .cursor i {
+    position: absolute;
+    left: 50%;
+    width: 14px;
+    height: 14px;
+    margin: -7px 0 0 -7px;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    background: #0d1a33;
+    box-shadow: 0 0 0 1px rgba(13, 26, 51, .6);
+  }
+  .months { position: relative; height: 18px; margin-top: 6px; color: var(--muted); font-size: 12px; font-weight: 500; }
+  .months span { position: absolute; top: 0; }
+  .months .rest { display: none; }
+
+  .actions { display: flex; gap: 8px; }
+  button {
+    flex: 1;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: rgba(214, 224, 245, .07);
+    color: var(--paper);
+    font: inherit;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .12s ease;
+  }
+  button:hover { background: rgba(214, 224, 245, .16); }
+  button:active { transform: translateY(1px); }
+  button[aria-pressed="true"] { background: var(--lamp); border-color: var(--lamp); color: #1c1a24; }
+  :focus-visible { outline: 2px solid var(--lamp); outline-offset: 3px; }
+  header :focus-visible { outline-color: currentColor; outline-offset: 0; }
+  .stage:focus-visible { outline-offset: -4px; }
+
+  @media (min-width: 600px) {
+    .months .rest { display: inline; }
+  }
+  @media (min-width: 880px) {
+    .panel {
+      grid-template-columns: minmax(330px, 4fr) minmax(0, 9fr);
+      grid-template-rows: 1fr auto;
+      gap: 20px clamp(40px, 5vw, 88px);
+      padding-top: 18px;
+      padding-bottom: 28px;
+    }
+    .facts { grid-template-columns: 1fr 1fr; justify-content: stretch; align-content: start; gap: 16px 24px; }
+    .facts .value { font-size: 24px; }
+    .facts .note { font-size: 13px; }
+    .year { grid-column: 2; grid-row: 1 / 3; }
+    .actions { grid-column: 1; grid-row: 2; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<main class="widget" id="widget">
+  <div class="sky" id="sky" aria-hidden="true"><svg class="stars" id="stars"></svg></div>
+
+  <header>
+    <div>
+      <div class="place"><select id="city" aria-label="Place"></select></div>
+      <div class="date" id="date"></div>
+    </div>
+    <div class="moment">
+      <div class="clock" id="clock"></div>
+      <div class="phase" id="phase"></div>
+      <div class="height" id="height"></div>
+    </div>
+  </header>
+
+  <div class="stage" id="stage" role="slider" tabindex="0" aria-label="Time of day" aria-valuemin="0" aria-valuemax="1439">
+    <svg id="chart" aria-hidden="true">
+      <defs>
+        <clipPath id="clipUp"><rect id="rectUp" x="0" y="0"/></clipPath>
+        <clipPath id="clipDown"><rect id="rectDown" x="0"/></clipPath>
+        <radialGradient id="glowFill">
+          <stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/>
+          <stop offset=".35" stop-color="#ffe9ae" stop-opacity=".4"/>
+          <stop offset="1" stop-color="#ffe9ae" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <path id="area" clip-path="url(#clipUp)"/>
+      <circle id="glow" r="80" fill="url(#glowFill)" clip-path="url(#clipUp)"/>
+      <path id="pathUp" clip-path="url(#clipUp)"/>
+      <path id="pathDown" clip-path="url(#clipDown)"/>
+      <line id="horizonLine" x1="0"/>
+      <line id="drop"/>
+      <g id="hours"></g>
+      <circle id="sun" r="13"/>
+    </svg>
+  </div>
+
+  <section class="panel" aria-label="Details and controls">
+    <dl class="facts">
+      <div><dt>Sunrise</dt><dd class="value" id="rise"></dd><dd class="note" id="riseNote"></dd></div>
+      <div><dt>Sunset</dt><dd class="value" id="set"></dd><dd class="note" id="setNote"></dd></div>
+      <div><dt>Daylight</dt><dd class="value" id="length"></dd><dd class="note" id="lengthNote"></dd></div>
+      <div><dt>Highest sun</dt><dd class="value" id="noon"></dd><dd class="note" id="noonNote"></dd></div>
+    </dl>
+    <div class="year">
+      <p class="caption">The year’s light: one column per day, midnight to midnight</p>
+      <div class="map" id="map" role="slider" tabindex="0" aria-label="Day of the year. Up and down arrows change the time." aria-valuemin="1">
+        <canvas id="canvas"></canvas>
+        <div class="cursor" id="cursor"><i id="dot"></i></div>
+      </div>
+      <div class="months" id="months" aria-hidden="true"></div>
+    </div>
+    <div class="actions">
+      <button type="button" id="now" aria-pressed="true">Now</button>
+      <button type="button" id="playDay" aria-pressed="false">Play day</button>
+      <button type="button" id="playYear" aria-pressed="false">Play year</button>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const RAD = Math.PI / 180;
+  const mod = (a, n) => ((a % n) + n) % n;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const CITIES = [
+    ['Tromsø', 69.65, 18.96, 'Europe/Oslo'],
+    ['Reykjavík', 64.15, -21.94, 'Atlantic/Reykjavik'],
+    ['London', 51.51, -0.13, 'Europe/London'],
+    ['New York', 40.71, -74.01, 'America/New_York'],
+    ['Tokyo', 35.68, 139.69, 'Asia/Tokyo'],
+    ['Shanghai', 31.23, 121.47, 'Asia/Shanghai'],
+    ['Singapore', 1.35, 103.82, 'Asia/Singapore'],
+    ['Nairobi', -1.29, 36.82, 'Africa/Nairobi'],
+    ['Sydney', -33.87, 151.21, 'Australia/Sydney'],
+    ['Ushuaia', -54.80, -68.30, 'America/Argentina/Ushuaia']
+  ].map(([name, lat, lon, tz]) => ({ name, lat, lon, tz }));
+
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+  /* ---------- Calendar and time zones ---------- */
+  const formatters = {};
+  function zoned(date, tz) {
+    const f = formatters[tz] || (formatters[tz] = new Intl.DateTimeFormat('en-US', {
+      timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric',
+      day: 'numeric', hour: 'numeric', minute: 'numeric'
+    }));
+    const p = {};
+    for (const part of f.formatToParts(date)) p[part.type] = +part.value;
+    return p;
+  }
+  const YEAR = new Date().getFullYear();
+  const JAN1 = Date.UTC(YEAR, 0, 1);
+  const N = Math.round((Date.UTC(YEAR + 1, 0, 1) - JAN1) / 864e5);
+  const dateOf = d => new Date(JAN1 + d * 864e5);
+
+  /* ---------- Solar position (NOAA approximation) ---------- */
+  const DEC = [], EOT = [];
+  for (let d = 0; d < N; d++) {
+    const g = 2 * Math.PI * d / N;
+    EOT.push(229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g)
+      - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g)));
+    DEC.push(0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g)
+      - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g)
+      - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g));
+  }
+  // Minutes to add to the local clock to get true solar time, for each day.
+  function shiftsFor(city) {
+    if (!city.shifts) {
+      city.shifts = DEC.map((_, d) => {
+        const utc = JAN1 + d * 864e5 + 432e5;
+        const p = zoned(new Date(utc), city.tz);
+        const offset = (Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - utc) / 6e4;
+        return EOT[d] + 4 * city.lon - offset;
+      });
+    }
+    return city.shifts;
+  }
+  function altitude(lat, dec, shift, minute) {
+    const ha = ((minute + shift) / 4 - 180) * RAD;
+    const s = Math.sin(lat * RAD) * Math.sin(dec) + Math.cos(lat * RAD) * Math.cos(dec) * Math.cos(ha);
+    return Math.asin(clamp(s, -1, 1)) / RAD;
+  }
+  const H0 = -0.833 * RAD;
+  function dayFacts(city, d) {
+    const lat = city.lat * RAD, dec = DEC[d];
+    const noon = 720 - shiftsFor(city)[d];
+    const c = (Math.sin(H0) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec));
+    const half = c >= 1 ? 0 : c <= -1 ? 720 : Math.acos(c) / RAD * 4;
+    const az = Math.acos(clamp((Math.sin(dec) - Math.sin(lat) * Math.sin(H0)) /
+      (Math.cos(lat) * Math.cos(H0)), -1, 1)) / RAD;
+    return { noon, half, length: half * 2, az, top: 90 - Math.abs(city.lat - dec / RAD) };
+  }
+
+  /* ---------- Colour ---------- */
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const css = c => `rgb(${c.map(Math.round).join(',')})`;
+  const SKY = [
+    [-18, '#0a1030', '#18204a'], [-12, '#101a44', '#2c3468'], [-6, '#1d2c63', '#7a5f8c'],
+    [-1.5, '#3b5190', '#e39a83'], [0.5, '#7d9cc9', '#f7c08d'], [6, '#8fb9de', '#fbdfb4'],
+    [20, '#86bde8', '#dceef5'], [60, '#6cb0e8', '#cfe8f6']
+  ].map(([a, t, b]) => [a, hex(t), hex(b)]);
+  const LIGHT = [
+    [-18, '#1a2349'], [-12, '#263066'], [-6, '#5c5288'], [-1, '#e08f7d'],
+    [3, '#f8c98f'], [12, '#cfe2e6'], [40, '#8cc4ea'], [90, '#5fa9e6']
+  ].map(([a, c]) => [a, hex(c)]);
+  const SUN = [[0, '#ff8f4a'], [8, '#ffb545'], [30, '#ffd75a']].map(([a, c]) => [a, hex(c)]);
+  function ramp(stops, a, k = 1) {
+    if (a <= stops[0][0]) return stops[0][k];
+    for (let i = 1; i < stops.length; i++) {
+      if (a <= stops[i][0]) {
+        const t = (a - stops[i - 1][0]) / (stops[i][0] - stops[i - 1][0]);
+        return stops[i][k].map((v, j) => mix(stops[i - 1][k][j], v, t));
+      }
+    }
+    return stops[stops.length - 1][k];
+  }
+  const LUT = Array.from({ length: 361 }, (_, i) => ramp(LIGHT, i / 2 - 90));
+
+  /* ---------- State ---------- */
+  const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const found = CITIES.findIndex(c => c.tz === localZone);
+  const state = { city: CITIES[found < 0 ? 2 : found], day: 0, minute: 0, live: true, play: null };
+  const view = { lat: state.city.lat, shifts: shiftsFor(state.city) };
+  let tween = null, mapDirty = true, queued = false, last = 0;
+
+  function toNow() {
+    const p = zoned(new Date(), state.city.tz);
+    state.day = clamp(Math.round((Date.UTC(p.year, p.month - 1, p.day) - JAN1) / 864e5), 0, N - 1);
+    state.minute = p.hour * 60 + p.minute;
+  }
+
+  /* ---------- Static pieces ---------- */
+  CITIES.forEach((c, i) => $('city').add(new Option(c.name, i)));
+  $('city').value = CITIES.indexOf(state.city);
+  MONTHS.forEach((m, i) => {
+    const s = document.createElement('span');
+    s.style.left = (Date.UTC(YEAR, i, 1) - JAN1) / 864e5 / N * 100 + '%';
+    s.innerHTML = `${m[0]}<span class="rest" style="position:static">${m.slice(1, 3)}</span>`;
+    $('months').append(s);
+  });
+  let seed = 11;
+  const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  $('stars').innerHTML = Array.from({ length: 90 }, () =>
+    `<circle cx="${(rand() * 100).toFixed(2)}%" cy="${(rand() * 94).toFixed(2)}%" r="${(0.4 + rand() * 0.8).toFixed(2)}" opacity="${(0.3 + rand() * 0.6).toFixed(2)}"/>`).join('');
+  $('map').setAttribute('aria-valuemax', N);
+  const canvas = $('canvas'), ROWS = 96;
+  canvas.width = N;
+  canvas.height = ROWS;
+  const ctx = canvas.getContext('2d');
+  const image = ctx.createImageData(N, ROWS);
+
+  /* ---------- Geometry: height is gently compressed away from the horizon ---------- */
+  const UP = 70, DOWN = 22;
+  const lift = a => a >= 0 ? UP * (1 - Math.exp(-a / UP)) : -DOWN * (1 - Math.exp(a / DOWN));
+  const geo = { w: 0, h: 0, inset: 24, unit: 1, hy: 0 };
+  const xOf = m => geo.inset + m / 1440 * (geo.w - 2 * geo.inset);
+  const yOf = a => geo.hy - lift(a) * geo.unit;
+
+  function layout() {
+    const stage = $('stage');
+    geo.w = stage.clientWidth;
+    geo.h = stage.clientHeight;
+    geo.inset = geo.w < 600 ? 20 : 40;
+    geo.unit = (geo.h - 46) / (lift(90) - lift(-90));
+    geo.hy = 20 + lift(90) * geo.unit;
+    $('widget').style.setProperty('--horizon', stage.offsetTop + geo.hy + 'px');
+    const attr = (id, o) => { for (const k in o) $(id).setAttribute(k, o[k]); };
+    attr('rectUp', { width: geo.w, height: geo.hy });
+    attr('rectDown', { y: geo.hy, width: geo.w, height: Math.max(0, geo.h - geo.hy) });
+    attr('horizonLine', { x2: geo.w, y1: geo.hy, y2: geo.hy });
+    const step = geo.w < 600 ? 6 : 3;
+    let out = '';
+    for (let h = 0; h <= 24; h += step) {
+      out += `<text x="${xOf(h * 60)}" y="${geo.h - 5}">${String(h).padStart(2, '0')}</text>`;
+    }
+    $('hours').innerHTML = out;
+    request();
+  }
+
+  /* ---------- Formatting ---------- */
+  const clock = m => {
+    m = mod(Math.round(m), 1440);
+    return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  };
+  const compass = az => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(az / 45) % 8] + ' ' + Math.round(az) + '°';
+  function phaseOf(a) {
+    if (a > 6) return 'Daylight';
+    if (a > -0.833) return 'Golden hour';
+    if (a > -6) return 'Civil twilight';
+    if (a > -12) return 'Nautical twilight';
+    if (a > -18) return 'Astronomical twilight';
+    return 'Night';
+  }
+  const dayName = d => {
+    const t = dateOf(d);
+    return `${WEEKDAYS[t.getUTCDay()]} ${t.getUTCDate()} ${MONTHS[t.getUTCMonth()]}`;
+  };
+
+  /* ---------- Drawing ---------- */
+  function drawMap() {
+    const sinLat = Math.sin(view.lat * RAD), cosLat = Math.cos(view.lat * RAD);
+    const px = image.data;
+    for (let d = 0; d < N; d++) {
+      const a = sinLat * Math.sin(DEC[d]), b = cosLat * Math.cos(DEC[d]);
+      for (let r = 0; r < ROWS; r++) {
+        const ha = (((r + 0.5) / ROWS * 1440 + view.shifts[d]) / 4 - 180) * RAD;
+        const alt = Math.asin(clamp(a + b * Math.cos(ha), -1, 1)) / RAD;
+        const c = LUT[Math.round((alt + 90) * 2)];
+        const i = (r * N + d) * 4;
+        px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255;
+      }
+    }
+    ctx.putImageData(image, 0, 0);
+  }
+
+  function render() {
+    const d = clamp(Math.floor(state.day), 0, N - 1);
+    const dec = DEC[d], shift = view.shifts[d];
+    const alt = altitude(view.lat, dec, shift, state.minute);
+
+    // Sky, ground and ink
+    $('sky').style.background = `linear-gradient(${css(ramp(SKY, alt, 1))} 12%, ${css(ramp(SKY, alt, 2))})`;
+    $('stars').style.opacity = clamp((-alt - 6) / 10, 0, 1) * 0.75;
+    const g = clamp((alt + 8) / 16, 0, 1);
+    const ground = css([mix(12, 22, g), mix(17, 34, g), mix(34, 54, g)]);
+    const root = $('widget').style;
+    root.setProperty('--ground', ground);
+    root.setProperty('--ink', alt > -0.5 ? '#0d1a33' : '#f3f5fc');
+
+    // Path
+    let line = '';
+    const over = geo.inset / Math.max(1, geo.w - 2 * geo.inset) * 1440;
+    for (let i = 0; i <= 160; i++) {
+      const m = -over + (1440 + 2 * over) * i / 160;
+      line += (i ? 'L' : 'M') + xOf(m).toFixed(1) + ' ' + yOf(altitude(view.lat, dec, shift, m)).toFixed(1);
+    }
+    $('pathUp').setAttribute('d', line);
+    $('pathDown').setAttribute('d', line);
+    $('area').setAttribute('d', `${line}L${geo.w} ${geo.h}L0 ${geo.h}Z`);
+
+    // Sun
+    const x = xOf(state.minute), y = yOf(alt), up = alt > -0.833;
+    for (const id of ['sun', 'glow']) {
+      $(id).setAttribute('cx', x);
+      $(id).setAttribute('cy', y);
+    }
+    $('glow').style.opacity = clamp((alt + 3) / 6, 0, 1);
+    $('sun').setAttribute('fill', up ? css(ramp(SUN, alt)) : ground);
+    $('sun').setAttribute('stroke', up ? '#fffaf0' : '#ffd98a');
+    $('sun').setAttribute('stroke-width', 2);
+    const drop = $('drop');
+    drop.setAttribute('x1', x); drop.setAttribute('x2', x);
+    drop.setAttribute('y1', y); drop.setAttribute('y2', geo.hy);
+    drop.setAttribute('stroke', up ? '#0d1a33' : '#ffd98a');
+
+    // Header
+    const real = altitude(state.city.lat, dec, shiftsFor(state.city)[d], state.minute);
+    const time = clock(Math.floor(state.minute));
+    const heightText = `${Math.abs(real).toFixed(1)}° ${real >= 0 ? 'above' : 'below'} horizon`;
+    $('clock').textContent = time;
+    $('date').textContent = dayName(d);
+    $('phase').textContent = phaseOf(real);
+    $('height').textContent = heightText;
+
+    // Facts
+    const f = dayFacts(state.city, d);
+    const before = d > 0 ? dayFacts(state.city, d - 1) : dayFacts(state.city, N - 1);
+    const never = f.half === 0, always = f.half === 720;
+    $('rise').textContent = never || always ? 'None' : clock(f.noon - f.half);
+    $('set').textContent = never || always ? 'None' : clock(f.noon + f.half);
+    $('riseNote').textContent = never ? 'stays down' : always ? 'stays up' : compass(f.az);
+    $('setNote').textContent = never ? 'stays down' : always ? 'stays up' : compass(360 - f.az);
+    const total = Math.round(f.length);
+    $('length').textContent = `${Math.floor(total / 60)}h ${String(total % 60).padStart(2, '0')}m`;
+    const diff = Math.round((f.length - before.length) * 60), abs = Math.abs(diff);
+    $('lengthNote').textContent = never ? 'polar night' : always ? 'midnight sun'
+      : abs === 0 ? 'no change'
+      : `${abs >= 60 ? Math.floor(abs / 60) + 'm ' : ''}${abs % 60}s ${diff > 0 ? 'longer' : 'shorter'}`;
+    $('noon').textContent = f.top.toFixed(1).replace('-', '−') + '°';
+    $('noonNote').textContent = 'at ' + clock(f.noon);
+
+    // Year map
+    if (mapDirty) { drawMap(); mapDirty = false; }
+    $('cursor').style.left = `calc(${(d + 0.5) / N * 100}% - .5px)`;
+    $('dot').style.top = state.minute / 1440 * 100 + '%';
+
+    // Control states
+    $('stage').setAttribute('aria-valuenow', Math.floor(state.minute));
+    $('stage').setAttribute('aria-valuetext', `${time}, ${phaseOf(real)}, sun ${heightText}`);
+    $('map').setAttribute('aria-valuenow', d + 1);
+    $('map').setAttribute('aria-valuetext', `${dayName(d)}, ${time}`);
+    $('now').setAttribute('aria-pressed', state.live);
+    for (const [id, kind, label] of [['playDay', 'day', 'Play day'], ['playYear', 'year', 'Play year']]) {
+      const on = state.play === kind;
+      if ($(id).textContent !== (on ? 'Pause' : label)) $(id).textContent = on ? 'Pause' : label;
+      $(id).setAttribute('aria-pressed', on);
+    }
+  }
+
+  function frame(t) {
+    queued = false;
+    const dt = last ? Math.min(0.1, (t - last) / 1000) : 0;
+    last = t;
+    if (state.play === 'day') state.minute = mod(state.minute + dt * 1440 / 14, 1440);
+    if (state.play === 'year') state.day = mod(state.day + dt * N / 18, N);
+    if (tween) {
+      if (tween.start === null) tween.start = t;
+      const p = clamp((t - tween.start) / 800, 0, 1);
+      const e = 1 - Math.pow(1 - p, 3);
+      view.lat = mix(tween.lat, state.city.lat, e);
+      const to = shiftsFor(state.city);
+      view.shifts = to.map((s, i) => mix(tween.shifts[i], s, e));
+      mapDirty = true;
+      if (p === 1) tween = null;
+    }
+    render();
+    if (state.play || tween) request();
+    else last = 0;
+  }
+  function request() {
+    if (!queued) { queued = true; requestAnimationFrame(frame); }
+  }
+  function change(fn) {
+    state.live = false;
+    state.play = null;
+    fn();
+    request();
+  }
+
+  /* ---------- Interaction ---------- */
+  $('city').addEventListener('change', e => {
+    const from = { lat: view.lat, shifts: view.shifts, start: null };
+    state.city = CITIES[e.target.value];
+    if (state.live) toNow();
+    if (calm.matches) {
+      tween = null;
+      view.lat = state.city.lat;
+      view.shifts = shiftsFor(state.city);
+      mapDirty = true;
+    } else {
+      tween = from;
+    }
+    request();
+  });
+
+  function draggable(el, move) {
+    let active = false;
+    const run = e => {
+      const r = el.getBoundingClientRect();
+      change(() => move(e.clientX - r.left, e.clientY - r.top, r));
+    };
+    el.addEventListener('pointerdown', e => {
+      if (e.button) return;
+      active = true;
+      el.setPointerCapture(e.pointerId);
+      el.classList.add('dragging');
+      run(e);
+    });
+    el.addEventListener('pointermove', e => { if (active) run(e); });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+      el.addEventListener(type, () => { active = false; el.classList.remove('dragging'); });
+    }
+  }
+  draggable($('stage'), x => {
+    state.minute = clamp((x - geo.inset) / (geo.w - 2 * geo.inset) * 1440, 0, 1439);
+  });
+  draggable($('map'), (x, y, r) => {
+    state.day = clamp(Math.floor(x / r.width * N), 0, N - 1);
+    state.minute = clamp(y / r.height * 1440, 0, 1439);
+  });
+
+  const byMinute = n => () => { state.minute = mod(Math.floor(state.minute) + n, 1440); };
+  const byDay = n => () => { state.day = mod(Math.floor(state.day) + n, N); };
+  function keys(el, table) {
+    el.addEventListener('keydown', e => {
+      if (e.metaKey || e.ctrlKey || e.altKey || !table[e.key]) return;
+      e.preventDefault();
+      change(table[e.key]);
+    });
+  }
+  keys($('stage'), {
+    ArrowRight: byMinute(10), ArrowUp: byMinute(10),
+    ArrowLeft: byMinute(-10), ArrowDown: byMinute(-10),
+    PageUp: byMinute(60), PageDown: byMinute(-60),
+    Home: () => { state.minute = 0; }, End: () => { state.minute = 1439; }
+  });
+  keys($('map'), {
+    ArrowRight: byDay(1), ArrowLeft: byDay(-1),
+    ArrowUp: byMinute(-10), ArrowDown: byMinute(10),
+    PageUp: byDay(30), PageDown: byDay(-30),
+    Home: () => { state.day = 0; }, End: () => { state.day = N - 1; }
+  });
+
+  $('now').addEventListener('click', () => {
+    state.play = null;
+    state.live = true;
+    toNow();
+    request();
+  });
+  const toggle = kind => () => {
+    state.live = false;
+    state.play = state.play === kind ? null : kind;
+    last = 0;
+    request();
+  };
+  $('playDay').addEventListener('click', toggle('day'));
+  $('playYear').addEventListener('click', toggle('year'));
+  setInterval(() => { if (state.live) { toNow(); request(); } }, 10000);
+
+  toNow();
+  layout();
+  render();
+  new ResizeObserver(layout).observe($('stage'));
+  addEventListener('resize', layout);
+})();
+</script>
+</body>
+</html>

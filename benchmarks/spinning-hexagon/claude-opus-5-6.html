@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balls in a Rotating Hexagon</title>
+<style>
+  :root {
+    --ground: #0c2623;
+    --bar: #0f302c;
+    --line: #24504a;
+    --text: #f3ead7;
+    --muted: #a9c0b6;
+    --brass: #d9a94e;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto;
+    height: 100dvh;
+    background: var(--ground);
+    color: var(--text);
+    font: 500 14px/1.35 "Avenir Next", Avenir, "Segoe UI", "Helvetica Neue", sans-serif;
+    overflow: hidden;
+  }
+  #stage { position: relative; min-width: 0; min-height: 0; }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: crosshair;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #hint {
+    position: absolute;
+    left: 20px;
+    top: 16px;
+    margin: 0;
+    max-width: 15em;
+    color: var(--muted);
+    pointer-events: none;
+  }
+  #count {
+    display: block;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  #bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 10px 26px;
+    padding: 12px 20px max(12px, env(safe-area-inset-bottom));
+    background: var(--bar);
+    border-top: 1px solid var(--line);
+  }
+  .ctl {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: space-between;
+    width: 140px;
+    color: var(--muted);
+  }
+  .ctl output { color: var(--text); font-variant-numeric: tabular-nums; }
+  .ctl input {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--brass);
+    cursor: pointer;
+  }
+  .buttons { display: flex; gap: 8px; }
+  button {
+    min-height: 38px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--brass); }
+  button:active { background: var(--line); }
+  #pause { min-width: 78px; }
+  :focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+  @media (max-width: 640px) {
+    #hint { left: 14px; top: 10px; font-size: 13px; }
+    #bar { gap: 8px 18px; padding: 10px 14px max(10px, env(safe-area-inset-bottom)); }
+    .ctl { width: calc(50% - 9px); }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="Colorful balls bouncing inside a rotating hexagon"></canvas>
+  <p id="hint"><span id="count">0 balls</span>Click to add one, hold to pour.</p>
+</div>
+<div id="bar">
+  <label class="ctl">Rotation <output id="oSpin"></output>
+    <input id="spin" type="range" min="-2.5" max="2.5" step="0.05" value="0.6"></label>
+  <label class="ctl">Gravity <output id="oGrav"></output>
+    <input id="grav" type="range" min="0" max="2" step="0.05" value="1"></label>
+  <label class="ctl">Bounce <output id="oRest"></output>
+    <input id="rest" type="range" min="0" max="0.95" step="0.01" value="0.82"></label>
+  <label class="ctl">Friction <output id="oFric"></output>
+    <input id="fric" type="range" min="0" max="1" step="0.01" value="0.35"></label>
+  <div class="buttons">
+    <button id="add" type="button">Add 5</button>
+    <button id="pause" type="button">Pause</button>
+    <button id="reset" type="button">Reset</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------- World constants (world units; the view scales to fit) ----------
+  const R = 300;                              // hexagon circumradius (inner face)
+  const APOTHEM = R * Math.cos(Math.PI / 6);  // centre-to-wall distance
+  const FRAME = 15;                           // drawn wall thickness
+  const G = 900;                              // units / s^2 at 1 g
+  const H = 1 / 480;                          // fixed physics step
+  const MAX_SPEED = 1800;                     // < 4 units per step: no tunnelling
+  const REST_SPEED = 25;                      // impacts slower than this don't bounce
+  const MAX_BALLS = 240;
+  const START_BALLS = 24;
+  const TRAIL_POINTS = 14;
+  const TRAIL_EVERY = 8;                      // physics steps between samples
+  const COLORS = ['#f4b932', '#3478dc', '#df4632', '#8a57c4',
+                  '#f08236', '#3cc0b4', '#f093ad', '#b9d25a'];
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('c');
+  const ctx = canvas.getContext('2d');
+  const stage = $('stage');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const params = { spin: 0.6, grav: 1, rest: 0.82, fric: 0.35 };
+  let balls = [];
+  let theta = 0;
+  let omega = 0;
+  let paused = false;
+  let stepCount = 0;
+  let colorIndex = 0;
+  const walls = Array.from({ length: 6 }, () => ({ nx: 0, ny: 0, heat: 0 }));
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+  function updateWalls() {
+    for (let k = 0; k < 6; k++) {
+      const a = theta + Math.PI / 6 + k * Math.PI / 3;
+      walls[k].nx = Math.cos(a);   // outward normal of wall k
+      walls[k].ny = Math.sin(a);
+    }
+  }
+
+  // ---------- Balls ----------
+  function spawn(x, y, vx, vy) {
+    const r = rand(9, 17);
+    // Pull the spawn point inside the hexagon if it was outside.
+    for (let i = 0; i < 4; i++) {
+      for (const w of walls) {
+        const over = x * w.nx + y * w.ny - (APOTHEM - r - 0.5);
+        if (over > 0) { x -= w.nx * over; y -= w.ny * over; }
+      }
+    }
+    if (balls.length >= MAX_BALLS) {
+      let oldest = 0;
+      for (let i = 1; i < balls.length; i++) {
+        if (balls[i].id < balls[oldest].id) oldest = i;
+      }
+      balls.splice(oldest, 1);
+    }
+    balls.push({
+      id: spawn.next++,
+      x, y, vx, vy, r,
+      m: r * r * 0.01,             // uniform disc: mass ~ area
+      a: rand(0, Math.PI * 2),     // orientation
+      w: rand(-4, 4),              // angular velocity
+      color: COLORS[colorIndex++ % COLORS.length],
+      trail: []
+    });
+    showCount();
+  }
+  spawn.next = 0;
+
+  function spawnRandom(n) {
+    for (let i = 0; i < n; i++) {
+      const a = rand(0, Math.PI * 2);
+      const d = Math.sqrt(Math.random()) * APOTHEM * 0.75;
+      spawn(Math.cos(a) * d, Math.sin(a) * d, rand(-220, 220), rand(-220, 120));
+    }
+  }
+
+  function showCount() {
+    $('count').textContent = balls.length + (balls.length === 1 ? ' ball' : ' balls');
+  }
+
+  // ---------- Physics ----------
+  function hitWalls(b) {
+    for (const w of walls) {
+      const { nx, ny } = w;
+      const depth = b.x * nx + b.y * ny + b.r - APOTHEM;
+      if (depth <= 0) continue;
+
+      b.x -= nx * depth;
+      b.y -= ny * depth;
+
+      // Contact point, and the velocity of the wall there (omega x r).
+      const cx = b.x + nx * b.r;
+      const cy = b.y + ny * b.r;
+      const wallVx = -omega * cy;
+      const wallVy = omega * cx;
+
+      // Velocity of the ball's surface relative to the moving wall.
+      const rvx = b.vx - b.w * b.r * ny - wallVx;
+      const rvy = b.vy + b.w * b.r * nx - wallVy;
+      const vn = rvx * nx + rvy * ny;
+      if (vn <= 0) continue;                  // already separating
+
+      const tx = -ny, ty = nx;
+      const vt = rvx * tx + rvy * ty;
+      const e = vn > REST_SPEED ? params.rest : 0;
+
+      // Impulses per unit mass. For a solid disc (I = m r^2 / 2) the
+      // effective tangential mass at the rim is m / 3.
+      const jn = (1 + e) * vn;
+      const limit = params.fric * jn;         // Coulomb cone
+      const jt = clamp(-vt / 3, -limit, limit);
+
+      b.vx += -jn * nx + jt * tx;
+      b.vy += -jn * ny + jt * ty;
+      b.w += 2 * jt / b.r;
+
+      if (vn > 60) w.heat = Math.max(w.heat, Math.min(1, vn / 700));
+    }
+  }
+
+  function hitPair(a, b) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const sum = a.r + b.r;
+    const d2 = dx * dx + dy * dy;
+    if (d2 >= sum * sum) return;
+
+    let d = Math.sqrt(d2), nx = 0, ny = 1;
+    if (d > 1e-6) { nx = dx / d; ny = dy / d; } else d = 0;
+
+    const ia = 1 / a.m, ib = 1 / b.m, inv = ia + ib;
+
+    // Split the overlap by inverse mass.
+    const push = Math.max(0, sum - d - 0.02) * 0.6 / inv;
+    a.x -= nx * push * ia; a.y -= ny * push * ia;
+    b.x += nx * push * ib; b.y += ny * push * ib;
+
+    // Relative surface velocity at the contact (b relative to a).
+    const rvx = (b.vx + b.w * b.r * ny) - (a.vx - a.w * a.r * ny);
+    const rvy = (b.vy - b.w * b.r * nx) - (a.vy + a.w * a.r * nx);
+    const vn = rvx * nx + rvy * ny;
+    if (vn >= 0) return;
+
+    const tx = -ny, ty = nx;
+    const vt = rvx * tx + rvy * ty;
+    const e = -vn > REST_SPEED ? params.rest : 0;
+    const jn = -(1 + e) * vn / inv;
+    const limit = params.fric * 0.6 * jn;
+    const jt = clamp(-vt / (3 * inv), -limit, limit);
+
+    const px = jn * nx + jt * tx;
+    const py = jn * ny + jt * ty;
+    a.vx -= px * ia; a.vy -= py * ia;
+    b.vx += px * ib; b.vy += py * ib;
+    a.w -= 2 * jt * ia / a.r;
+    b.w -= 2 * jt * ib / b.r;
+  }
+
+  function step() {
+    omega += (params.spin - omega) * Math.min(1, H * 4);
+    theta = (theta + omega * H) % (Math.PI * 2);
+    updateWalls();
+
+    const g = G * params.grav * H;
+    const drag = 1 - 0.03 * H;
+    const spinDrag = 1 - 0.25 * H;
+
+    for (const b of balls) {
+      b.vy += g;
+      b.vx *= drag; b.vy *= drag; b.w *= spinDrag;
+      const s2 = b.vx * b.vx + b.vy * b.vy;
+      if (s2 > MAX_SPEED * MAX_SPEED) {
+        const k = MAX_SPEED / Math.sqrt(s2);
+        b.vx *= k; b.vy *= k;
+      }
+      b.x += b.vx * H;
+      b.y += b.vy * H;
+      b.a += b.w * H;
+    }
+
+    // Sweep and prune on x. Insertion sort is near-linear on almost-sorted data.
+    for (let i = 1; i < balls.length; i++) {
+      const b = balls[i];
+      const key = b.x - b.r;
+      let j = i - 1;
+      while (j >= 0 && balls[j].x - balls[j].r > key) {
+        balls[j + 1] = balls[j];
+        j--;
+      }
+      balls[j + 1] = b;
+    }
+    for (let i = 0; i < balls.length; i++) {
+      const a = balls[i];
+      const right = a.x + a.r;
+      for (let j = i + 1; j < balls.length; j++) {
+        const b = balls[j];
+        if (b.x - b.r > right) break;
+        hitPair(a, b);
+      }
+    }
+
+    // Walls last, twice, so corners always end with the ball inside.
+    for (const b of balls) { hitWalls(b); hitWalls(b); }
+
+    if (++stepCount % TRAIL_EVERY === 0) {
+      for (const b of balls) {
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > TRAIL_POINTS) b.trail.shift();
+      }
+    }
+  }
+
+  // ---------- View ----------
+  const view = { w: 1, h: 1, dpr: 1, s: 1, cx: 0, cy: 0 };
+
+  function resize() {
+    const box = stage.getBoundingClientRect();
+    view.w = Math.max(1, box.width);
+    view.h = Math.max(1, box.height);
+    view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(view.w * view.dpr);
+    canvas.height = Math.round(view.h * view.dpr);
+    view.s = Math.min(view.w, view.h) / 2 / (R + FRAME + 22);
+    view.cx = view.w / 2;
+    view.cy = view.h / 2;
+  }
+
+  // One shared shading sprite gives every ball the same light source.
+  const shade = document.createElement('canvas');
+  shade.width = shade.height = 128;
+  {
+    const s = shade.getContext('2d');
+    s.beginPath();
+    s.arc(64, 64, 64, 0, Math.PI * 2);
+    s.clip();
+    const dark = s.createRadialGradient(48, 42, 18, 58, 54, 76);
+    dark.addColorStop(0, 'rgba(6,20,24,0)');
+    dark.addColorStop(0.55, 'rgba(6,20,24,0.06)');
+    dark.addColorStop(1, 'rgba(6,20,24,0.55)');
+    s.fillStyle = dark;
+    s.fillRect(0, 0, 128, 128);
+    const shine = s.createRadialGradient(42, 34, 0, 42, 34, 20);
+    shine.addColorStop(0, 'rgba(255,255,255,0.85)');
+    shine.addColorStop(0.35, 'rgba(255,255,255,0.4)');
+    shine.addColorStop(1, 'rgba(255,255,255,0)');
+    s.fillStyle = shine;
+    s.fillRect(0, 0, 128, 128);
+  }
+
+  function hexPath(radius) {
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const a = theta + k * Math.PI / 3;
+      ctx.lineTo(Math.cos(a) * radius, Math.sin(a) * radius);
+    }
+    ctx.closePath();
+  }
+
+  // Tapered ribbon from the oldest sample to the ball's current position.
+  function drawTrail(b) {
+    const n = b.trail.length;
+    if (n < 3) return;
+    const tail = b.trail[0];
+    const pts = b.trail.concat({ x: b.x, y: b.y });
+    const left = [], right = [];
+    let ux = 0, uy = 0, length = 0;
+    for (let i = 0; i <= n; i++) {
+      const p = pts[Math.max(0, i - 1)];
+      const q = pts[Math.min(n, i + 1)];
+      const dx = q.x - p.x, dy = q.y - p.y;
+      const d = Math.hypot(dx, dy);
+      if (d > 0.01) { ux = dx / d; uy = dy / d; }
+      length += d;
+      const half = b.r * 0.85 * i / n;
+      left.push(pts[i].x - uy * half, pts[i].y + ux * half);
+      right.push(pts[i].x + uy * half, pts[i].y - ux * half);
+    }
+    if (length < b.r * 2) return;     // entirely hidden under the ball
+
+    const grad = ctx.createLinearGradient(tail.x, tail.y, b.x, b.y);
+    grad.addColorStop(0, b.color + '00');
+    grad.addColorStop(1, b.color + '5c');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    for (let i = 0; i < left.length; i += 2) ctx.lineTo(left[i], left[i + 1]);
+    for (let i = right.length - 2; i >= 0; i -= 2) ctx.lineTo(right[i], right[i + 1]);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawBall(b) {
+    const r = b.r;
+    ctx.fillStyle = b.color;
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, r, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Cream stripe makes the spin from friction visible.
+    const band = 0.36;
+    ctx.fillStyle = '#fbf3e0';
+    ctx.beginPath();
+    ctx.arc(b.x, b.y, r, b.a - band, b.a + band);
+    ctx.arc(b.x, b.y, r, b.a + Math.PI - band, b.a + Math.PI + band);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.drawImage(shade, b.x - r, b.y - r, r * 2, r * 2);
+  }
+
+  function drawFrame() {
+    const outer = R + FRAME * 2 / Math.sqrt(3);
+    for (let k = 0; k < 6; k++) {
+      const w = walls[k];
+      const a0 = theta + k * Math.PI / 3;
+      const a1 = a0 + Math.PI / 3;
+      // Light comes from the upper left; faces turned to it are brighter.
+      const lit = 0.5 + 0.5 * (-w.nx * 0.55 - w.ny * 0.83);
+      const L = 40 + lit * 20 + w.heat * 24;
+      ctx.fillStyle = `hsl(39 ${58 + w.heat * 30}% ${L}%)`;
+      ctx.strokeStyle = ctx.fillStyle;
+      ctx.lineWidth = 0.6;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a0) * R, Math.sin(a0) * R);
+      ctx.lineTo(Math.cos(a0) * outer, Math.sin(a0) * outer);
+      ctx.lineTo(Math.cos(a1) * outer, Math.sin(a1) * outer);
+      ctx.lineTo(Math.cos(a1) * R, Math.sin(a1) * R);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#5d421a';
+    for (let k = 0; k < 6; k++) {
+      const a = theta + k * Math.PI / 3;
+      const d = (R + outer) / 2;
+      ctx.beginPath();
+      ctx.arc(Math.cos(a) * d, Math.sin(a) * d, 3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  function draw() {
+    const { dpr, s, cx, cy, w, h } = view;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = '#0c2623';
+    ctx.fillRect(0, 0, w, h);
+    ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * cx, dpr * cy);
+
+    const felt = ctx.createRadialGradient(-70, -110, 20, 0, 0, R * 1.05);
+    felt.addColorStop(0, '#1f5a50');
+    felt.addColorStop(1, '#133d37');
+    hexPath(R + 1);
+    ctx.fillStyle = felt;
+    ctx.fill();
+
+    if (!calm) for (const b of balls) drawTrail(b);
+    for (const b of balls) drawBall(b);
+    drawFrame();
+  }
+
+  // ---------- Input ----------
+  const pointer = { id: null, x: 0, y: 0, next: 0 };
+
+  function movePointer(e) {
+    const box = canvas.getBoundingClientRect();
+    pointer.x = (e.clientX - box.left - view.cx) / view.s;
+    pointer.y = (e.clientY - box.top - view.cy) / view.s;
+  }
+  function spawnAtPointer() {
+    spawn(pointer.x, pointer.y, rand(-90, 90), rand(-60, 60));
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || pointer.id !== null) return;
+    pointer.id = e.pointerId;
+    canvas.setPointerCapture(e.pointerId);
+    movePointer(e);
+    spawnAtPointer();
+    pointer.next = performance.now() + 280;   // hold this long to start pouring
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId === pointer.id) movePointer(e);
+  });
+  const release = e => { if (e.pointerId === pointer.id) pointer.id = null; };
+  canvas.addEventListener('pointerup', release);
+  canvas.addEventListener('pointercancel', release);
+  canvas.addEventListener('lostpointercapture', release);
+
+  function bind(id, outId, format) {
+    const input = $(id);
+    const sync = () => {
+      params[id] = Number(input.value);
+      $(outId).textContent = format(params[id]);
+    };
+    input.addEventListener('input', sync);
+    sync();
+  }
+  if (calm) $('spin').value = 0.25;
+  bind('spin', 'oSpin', v => (v * 60 / (Math.PI * 2)).toFixed(1) + ' rpm');
+  bind('grav', 'oGrav', v => v.toFixed(2) + ' g');
+  bind('rest', 'oRest', v => Math.round(v * 100) + '%');
+  bind('fric', 'oFric', v => v.toFixed(2));
+
+  function togglePause() {
+    paused = !paused;
+    $('pause').textContent = paused ? 'Resume' : 'Pause';
+  }
+  function reset() {
+    balls = [];
+    spawnRandom(START_BALLS);
+  }
+  $('add').addEventListener('click', () => spawnRandom(5));
+  $('pause').addEventListener('click', togglePause);
+  $('reset').addEventListener('click', reset);
+  window.addEventListener('keydown', e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest && e.target.closest('button, input')) return;
+    if (e.code === 'Space') { e.preventDefault(); togglePause(); }
+    else if (e.key === 'r' || e.key === 'R') reset();
+  });
+
+  // ---------- Main loop ----------
+  let last = performance.now();
+  let acc = 0;
+
+  function frame(now) {
+    const dt = clamp((now - last) / 1000, 0, 1 / 30);  // slow down, never spiral
+    last = now;
+
+    if (pointer.id !== null && now >= pointer.next) {
+      spawnAtPointer();
+      pointer.next = now + 80;
+    }
+    if (!paused) {
+      acc += dt;
+      while (acc >= H) { step(); acc -= H; }
+      const cool = Math.exp(-dt * 7);
+      for (const w of walls) w.heat *= cool;
+    }
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  omega = params.spin;
+  updateWalls();
+  resize();
+  new ResizeObserver(() => { resize(); draw(); }).observe(stage);
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

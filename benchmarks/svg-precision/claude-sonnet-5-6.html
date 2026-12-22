@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Helvara Squelette · Mechanical Skeleton Wall Clock</title>
+<style>
+html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:var(--wall2)}
+:root{
+  --wall1:#f4f1eb;--wall2:#d8d3ca;--panel1:#e9e5de;--panel2:#c9c3b8;--frame1:#6a5f52;--frame2:#2b2621;
+  --plate1:#c9cdd0;--plate2:#6f767d;--dial1:#ffffff;--dial2:#e2ded3;--ink:#17191d;--lume:#f5efd9;
+  --hand1:#4668a8;--hand2:#0d1a38;--btn:#fbf9f5;--btntext:#25221e;--mood:0;--glow:0;--shadow:.34;
+}
+:root[data-theme="night"]{
+  --wall1:#252a35;--wall2:#0b0d12;--panel1:#222732;--panel2:#10131a;--frame1:#4a4d57;--frame2:#0b0c10;
+  --plate1:#35415a;--plate2:#0a0e18;--dial1:#1b2538;--dial2:#080c15;--ink:#c9ffe0;--lume:#baffd5;
+  --hand1:#e9eef5;--hand2:#7f8b9d;--btn:#1a1f2a;--btntext:#dbe6f2;--mood:.3;--glow:.22;--shadow:.55;
+}
+svg{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+stop{transition:stop-color .6s}
+.roman{font-family:Didot,"Bodoni 72","Bodoni MT","Times New Roman",serif;font-size:40px;font-weight:700}
+.ink{fill:var(--ink);transition:fill .6s}
+.inkline{stroke:var(--ink);transition:stroke .6s}
+.btn{cursor:pointer;outline:none}
+.btn rect{fill:var(--btn);stroke:#a98a45;stroke-width:1.5;transition:fill .4s}
+.btn text{fill:var(--btntext);font-size:17px;font-weight:600;letter-spacing:2.5px}
+.btn:hover rect{stroke-width:3}
+.btn:focus-visible rect{stroke:#d8342c;stroke-width:4}
+</style>
+</head>
+<body>
+<svg id="clock" viewBox="0 0 1000 1096" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mechanical skeleton wall clock" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <radialGradient id="wallG" gradientUnits="userSpaceOnUse" cx="260" cy="80" r="1300">
+    <stop offset="0" style="stop-color:var(--wall1)"/><stop offset="1" style="stop-color:var(--wall2)"/>
+  </radialGradient>
+  <linearGradient id="panelG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" style="stop-color:var(--panel1)"/><stop offset="1" style="stop-color:var(--panel2)"/>
+  </linearGradient>
+  <linearGradient id="frameG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" style="stop-color:var(--frame1)"/><stop offset=".5" style="stop-color:var(--frame2)"/><stop offset="1" style="stop-color:var(--frame1)"/>
+  </linearGradient>
+  <linearGradient id="recessTop" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="recessLeft" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#000" stop-opacity=".22"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </linearGradient>
+  <radialGradient id="caseShadow">
+    <stop offset=".84" stop-color="#000" stop-opacity=".46"/><stop offset=".92" stop-color="#000" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ffffff"/><stop offset=".18" stop-color="#aeb4ba"/><stop offset=".36" stop-color="#eef0f2"/>
+    <stop offset=".55" stop-color="#6c737b"/><stop offset=".72" stop-color="#d5d9dd"/><stop offset=".88" stop-color="#7d848c"/><stop offset="1" stop-color="#e8eaec"/>
+  </linearGradient>
+  <linearGradient id="bridgeG" gradientUnits="userSpaceOnUse" x1="200" y1="200" x2="800" y2="800">
+    <stop offset="0" stop-color="#f7f8f9"/><stop offset=".3" stop-color="#9ea6ae"/><stop offset=".5" stop-color="#e4e7ea"/><stop offset=".75" stop-color="#848d96"/><stop offset="1" stop-color="#cfd4d9"/>
+  </linearGradient>
+  <radialGradient id="brass">
+    <stop offset="0" stop-color="#fff2c4"/><stop offset=".3" stop-color="#dcb862"/><stop offset=".55" stop-color="#b58c37"/>
+    <stop offset=".74" stop-color="#ecd088"/><stop offset=".9" stop-color="#bd943e"/><stop offset="1" stop-color="#856120"/>
+  </radialGradient>
+  <radialGradient id="brassDeep">
+    <stop offset="0" stop-color="#c9a867"/><stop offset=".55" stop-color="#7d602b"/><stop offset=".8" stop-color="#a9864a"/><stop offset="1" stop-color="#5a431a"/>
+  </radialGradient>
+  <linearGradient id="brassLin" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#fff0bb"/><stop offset=".3" stop-color="#b98f39"/><stop offset=".52" stop-color="#f2da94"/><stop offset=".75" stop-color="#8d6821"/><stop offset="1" stop-color="#dfbd6b"/>
+  </linearGradient>
+  <radialGradient id="ruby" cx=".35" cy=".3" r=".75">
+    <stop offset="0" stop-color="#ffc2cf"/><stop offset=".35" stop-color="#e0244e"/><stop offset="1" stop-color="#5c0318"/>
+  </radialGradient>
+  <radialGradient id="blued" cx=".35" cy=".3" r=".8">
+    <stop offset="0" stop-color="#9fc2ff"/><stop offset=".45" stop-color="#2a55a8"/><stop offset="1" stop-color="#0a1940"/>
+  </radialGradient>
+  <linearGradient id="handG" gradientUnits="userSpaceOnUse" x1="-12" y1="0" x2="12" y2="0">
+    <stop offset="0" style="stop-color:var(--hand1)"/><stop offset=".5" style="stop-color:var(--hand1)"/><stop offset=".5" style="stop-color:var(--hand2)"/><stop offset="1" style="stop-color:var(--hand2)"/>
+  </linearGradient>
+  <radialGradient id="plateG" gradientUnits="userSpaceOnUse" cx="420" cy="380" r="460">
+    <stop offset="0" style="stop-color:var(--plate1)"/><stop offset="1" style="stop-color:var(--plate2)"/>
+  </radialGradient>
+  <radialGradient id="depth" gradientUnits="userSpaceOnUse" cx="500" cy="500" r="300">
+    <stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".5"/>
+  </radialGradient>
+  <linearGradient id="dialG" gradientUnits="userSpaceOnUse" x1="200" y1="100" x2="800" y2="900">
+    <stop offset="0" style="stop-color:var(--dial1)"/><stop offset="1" style="stop-color:var(--dial2)"/>
+  </linearGradient>
+  <linearGradient id="glassG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="stripe" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#fff" stop-opacity=".17"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/>
+  </linearGradient>
+  <pattern id="geneva" width="38" height="38" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+    <rect width="38" height="38" fill="url(#stripe)"/>
+  </pattern>
+  <filter id="drop" x="-10%" y="-10%" width="120%" height="125%">
+    <feDropShadow dx="6" dy="14" stdDeviation="14" flood-color="#000" flood-opacity=".35"/>
+  </filter>
+  <path id="arcTop" d="M192 500A308 308 0 0 1 808 500"/>
+  <path id="arcBot" d="M186 500A314 314 0 0 0 814 500"/>
+</defs>
+
+<!-- wall and architectural frame -->
+<rect x="-3000" y="-3000" width="7000" height="7000" fill="url(#wallG)"/>
+<rect x="22" y="22" width="956" height="956" rx="6" fill="url(#frameG)" filter="url(#drop)"/>
+<rect x="38" y="38" width="924" height="924" rx="2" fill="url(#panelG)"/>
+<rect x="38" y="38" width="924" height="46" fill="url(#recessTop)"/>
+<rect x="38" y="38" width="38" height="924" fill="url(#recessLeft)"/>
+<path d="M190 38H390L38 560V264Z M450 38H510L38 738V650Z" fill="#fff" opacity=".09"/>
+<path d="M38 962H962V38" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="2"/>
+
+<!-- case -->
+<circle cx="524" cy="540" r="508" fill="url(#caseShadow)"/>
+<circle cx="500" cy="500" r="421" fill="none" stroke="url(#steel)" stroke-width="38"/>
+<circle cx="500" cy="500" r="440" fill="none" stroke="#3c4046" stroke-width="1.5"/>
+<circle cx="500" cy="500" r="428" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="1.5"/>
+<circle cx="500" cy="500" r="412" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="3"/>
+
+<!-- movement -->
+<circle cx="500" cy="500" r="300" fill="url(#plateG)"/>
+<circle cx="500" cy="500" r="300" fill="url(#geneva)"/>
+<circle cx="500" cy="500" r="300" fill="url(#depth)"/>
+<g id="backGears"></g>
+<g id="frontGears"></g>
+<g id="escapement"></g>
+<g id="bridges"></g>
+<circle cx="500" cy="500" r="300" fill="#0a1430" style="opacity:var(--mood)" pointer-events="none"/>
+
+<!-- chapter ring -->
+<circle cx="500" cy="500" r="351" fill="none" stroke="url(#dialG)" stroke-width="104"/>
+<circle cx="500" cy="500" r="298" fill="none" stroke="url(#brassLin)" stroke-width="7"/>
+<circle cx="500" cy="500" r="405" fill="none" stroke="url(#brassLin)" stroke-width="6"/>
+<g id="dial"></g>
+<text class="ink" font-size="11" letter-spacing="6" font-weight="600" text-anchor="middle"><textPath href="#arcTop" startOffset="50%">HELVARA · SQUELETTE</textPath></text>
+<text class="ink" font-size="9.5" letter-spacing="4" text-anchor="middle" opacity=".75"><textPath href="#arcBot" startOffset="50%">MÉCANIQUE · DIX-SEPT RUBIS</textPath></text>
+
+<!-- hands -->
+<g id="hands"></g>
+
+<!-- glass -->
+<g pointer-events="none">
+  <path d="M135 390C170 220 320 96 500 96S830 220 865 390C770 260 645 215 500 215S230 260 135 390Z" fill="url(#glassG)" opacity=".55"/>
+  <path d="M240 780A382 382 0 0 0 760 780" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".22"/>
+</g>
+
+<!-- controls -->
+<g class="btn" id="modeBtn" tabindex="0" role="button" aria-label="Toggle 10:10 pose and live time">
+  <rect x="226" y="1000" width="256" height="54" rx="27"/>
+  <text id="modeText" x="354" y="1033" text-anchor="middle">SHOW 10:10</text>
+</g>
+<g class="btn" id="themeBtn" tabindex="0" role="button" aria-label="Toggle day and night dial">
+  <rect x="518" y="1000" width="256" height="54" rx="27"/>
+  <text id="themeText" x="646" y="1033" text-anchor="middle">NIGHT DIAL</text>
+</g>
+<text id="readout" class="ink" x="500" y="1082" text-anchor="middle" font-size="14" letter-spacing="4" opacity=".7"></text>
+</svg>
+<script>
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg",TAU=Math.PI*2,DEG=180/Math.PI,C=500;
+const $=id=>document.getElementById(id);
+function el(tag,attrs,parent){
+  const n=document.createElementNS(NS,tag);
+  for(const k in attrs)n.setAttribute(k,attrs[k]);
+  if(parent)parent.appendChild(n);
+  return n;
+}
+const pt=(r,a)=>(r*Math.cos(a)).toFixed(2)+" "+(r*Math.sin(a)).toFixed(2);
+
+/* ---------- gear geometry ---------- */
+function gearPath(N,m,spokes){
+  const r=m*N/2,ra=r+.95*m,rf=r-1.2*m,p=TAU/N;
+  let d="M"+pt(rf,-.31*p);
+  for(let i=0;i<N;i++){
+    const c=i*p;
+    d+=`Q${pt(r,c-.23*p)} ${pt(ra,c-.12*p)}A${ra} ${ra} 0 0 1 ${pt(ra,c+.12*p)}`
+      +`Q${pt(r,c+.23*p)} ${pt(rf,c+.31*p)}A${rf} ${rf} 0 0 1 ${pt(rf,c+.69*p)}`;
+  }
+  d+="Z";
+  const Ro=rf-Math.max(5,1.2*m),Ri=Math.max(13,r*.21),w=Math.max(6,r*.11);
+  if(spokes&&Ro-Ri>8){
+    for(let k=0;k<spokes;k++){
+      const a0=k*TAU/spokes,a1=(k+1)*TAU/spokes,o=Math.asin(w/2/Ro),q=Math.asin(w/2/Ri);
+      d+=`M${pt(Ro,a0+o)}A${Ro} ${Ro} 0 0 1 ${pt(Ro,a1-o)}L${pt(Ri,a1-q)}A${Ri} ${Ri} 0 0 0 ${pt(Ri,a0+q)}Z`;
+    }
+  }
+  return d;
+}
+
+/* Each child is placed at exactly the sum of pitch radii from its parent,
+   and its angle is derived from the parent's so teeth always interlock. */
+function buildTrain(defs,layer,fill){
+  const map={};
+  return defs.map(g=>{
+    const par=g.parent?map[g.parent]:null;
+    if(par){
+      g.a=g.phi/DEG;
+      const dist=g.m*(par.n+g.n)/2;
+      g.x=par.x+Math.cos(g.a)*dist;g.y=par.y+Math.sin(g.a)*dist;
+    }
+    g.par=par;map[g.id]=g;
+    const d=gearPath(g.n,g.m,g.s),r=g.m*g.n/2;
+    const root=el("g",{transform:`translate(${g.x.toFixed(2)} ${g.y.toFixed(2)})`},layer);
+    const sh=el("g",{transform:"translate(6 10)"},root);
+    g.shadow=el("path",{d,"fill-rule":"evenodd",fill:"#000",style:"opacity:var(--shadow)"},sh);
+    g.body=el("g",{},root);
+    el("path",{d,"fill-rule":"evenodd",fill,stroke:"#5d4313","stroke-width":1},g.body);
+    const rim=r-1.2*g.m-2.5;
+    if(rim>14){
+      el("circle",{r:rim,fill:"none",stroke:"#fff3c6","stroke-opacity":.55,"stroke-width":1},g.body);
+      el("circle",{r:rim-2.5,fill:"none",stroke:"#6e501a","stroke-opacity":.5,"stroke-width":.8},g.body);
+    }
+    const hub=Math.max(9,r*.16);
+    el("circle",{r:hub,fill:"url(#brassLin)",stroke:"#6b4c14","stroke-width":1},g.body);
+    if(r>60)for(let k=0;k<3;k++){
+      const a=k*TAU/3+.5;
+      el("circle",{cx:Math.cos(a)*hub*.66,cy:Math.sin(a)*hub*.66,r:2.6,fill:"url(#blued)"},g.body);
+    }
+    return g;
+  });
+}
+function turnTrain(train,rootAngle){
+  for(const g of train){
+    const P=g.par;
+    if(!P)g.th=rootAngle;
+    else g.th=g.a+Math.PI-(.5-(g.a-P.th)/(TAU/P.n))*(TAU/g.n);
+    const t=`rotate(${((g.th*DEG)%360).toFixed(3)})`;
+    g.body.setAttribute("transform",t);g.shadow.setAttribute("transform",t);
+  }
+}
+
+const back=buildTrain([
+  {id:"p1",n:40,m:4.5,s:0,x:400,y:330},
+  {id:"p2",n:14,m:4.5,s:0,parent:"p1",phi:10},
+  {id:"p3",n:34,m:4.5,s:5,parent:"p2",phi:25}
+],$("backGears"),"url(#brassDeep)");
+
+/* mainspring coil riding on the barrel */
+(function(){
+  let d="";
+  for(let i=0;i<=260;i++){
+    const a=i/260*TAU*5,r=16+i/260*58;
+    d+=(i?"L":"M")+pt(r,a);
+  }
+  el("path",{d,fill:"none",stroke:"#34435e","stroke-width":4,"stroke-linecap":"round"},back[0].body);
+  el("circle",{r:13,fill:"url(#steel)",stroke:"#4a4f56"},back[0].body);
+  el("rect",{x:-5,y:-5,width:10,height:10,fill:"#343a42"},back[0].body);
+})();
+
+const front=buildTrain([
+  {id:"A",n:36,m:6,s:6,x:500,y:500},
+  {id:"B",n:24,m:6,s:5,parent:"A",phi:215},
+  {id:"C",n:30,m:6,s:5,parent:"A",phi:35},
+  {id:"D",n:16,m:6,s:4,parent:"B",phi:115},
+  {id:"E",n:22,m:6,s:4,parent:"D",phi:80},
+  {id:"F",n:14,m:6,s:3,parent:"C",phi:-80},
+  {id:"G",n:24,m:6,s:5,parent:"F",phi:-105},
+  {id:"H",n:18,m:6,s:4,parent:"G",phi:210}
+],$("frontGears"),"url(#brass)");
+
+/* ---------- escapement: escape wheel, pallet fork, balance ---------- */
+const esc=$("escapement");
+const EX=406,EY=666,PX=442,PY=688,BX=485,BY=715;
+function shadowed(x,y){
+  const root=el("g",{transform:`translate(${x} ${y})`},esc);
+  return {root,sh:el("g",{transform:"translate(5 8)",style:"opacity:var(--shadow)"},root),body:el("g",{},root)};
+}
+const wheel=shadowed(EX,EY);
+(function(){
+  let d="";
+  for(let i=0;i<15;i++){
+    const a=i*TAU/15;
+    d+=(i?"L":"M")+pt(27,a)+"L"+pt(39,a+.2)+"L"+pt(33,a+.25)+"L"+pt(27,a+.3);
+  }
+  d+="Z";
+  for(let k=0;k<4;k++){
+    const a=k*TAU/4;
+    d+=`M${pt(21,a+.2)}A21 21 0 0 1 ${pt(21,a+1.37)}L${pt(9,a+1.15)}A9 9 0 0 0 ${pt(9,a+.42)}Z`;
+  }
+  el("path",{d,"fill-rule":"evenodd",fill:"#000"},wheel.sh);
+  el("path",{d,"fill-rule":"evenodd",fill:"url(#steel)",stroke:"#3d434a"},wheel.body);
+  el("circle",{r:6,fill:"url(#ruby)"},wheel.body);
+})();
+const fork=shadowed(PX,PY);
+(function(){
+  const d="M-4-6L-20-22L-31-17L-27-10L-18-13L-9 0L-18 13L-27 10L-31 17L-20 22L-4 6L30 4L38 11L42 8L35 0L42-8L38-11L30-4Z";
+  el("path",{d,fill:"#000"},fork.sh);
+  el("path",{d,fill:"url(#steel)",stroke:"#353b42"},fork.body);
+  [[-29,-14],[-29,14]].forEach(p=>el("circle",{cx:p[0],cy:p[1],r:4,fill:"url(#ruby)"},fork.body));
+  el("circle",{r:4.5,fill:"url(#blued)"},fork.body);
+})();
+const bal=shadowed(BX,BY);
+(function(){
+  [[bal.sh,"#000","#000"],[bal.body,"url(#brass)","url(#brassLin)"]].forEach(([g,rim,arm])=>{
+    el("circle",{r:66,fill:"none",stroke:rim,"stroke-width":10},g);
+    el("rect",{x:-64,y:-4,width:128,height:8,rx:3,fill:arm},g);
+    for(let i=0;i<12;i++){
+      const a=(i+.5)*TAU/12;
+      el("circle",{cx:Math.cos(a)*72,cy:Math.sin(a)*72,r:3.4,fill:arm},g);
+    }
+  });
+  el("circle",{r:11,fill:"url(#steel)",stroke:"#555"},bal.body);
+})();
+const spring=el("path",{fill:"none",stroke:"#2b4f93","stroke-width":1.6,"stroke-linecap":"round"},bal.root);
+function moveEscapement(t){
+  const swing=2.4*Math.sin(TAU*2*t);
+  const tr=`rotate(${(swing*DEG).toFixed(2)})`;
+  bal.body.setAttribute("transform",tr);
+  bal.sh.firstChild&&bal.sh.setAttribute("transform",`translate(5 8) ${tr}`);
+  let d="";
+  for(let i=0;i<=150;i++){
+    const f=i/150,a=f*TAU*4.5+swing*(1-f);
+    d+=(i?"L":"M")+pt(10+f*36,a);
+  }
+  spring.setAttribute("d",d);
+  const beat=t*4,n=Math.floor(beat),e=Math.min(1,(beat-n)*5);
+  const w=((n+e)*12)%360;
+  wheel.body.setAttribute("transform",`rotate(${w.toFixed(2)})`);
+  wheel.sh.setAttribute("transform",`translate(5 8) rotate(${w.toFixed(2)})`);
+  const f=31.8+8*(n%2?1:-1)*(2*e-1);
+  fork.body.setAttribute("transform",`rotate(${f.toFixed(2)})`);
+  fork.sh.setAttribute("transform",`translate(5 8) rotate(${f.toFixed(2)})`);
+}
+
+/* ---------- bridges, jewels, screws ---------- */
+const br=$("bridges");
+[
+  "M239 378Q305 356 352.6 396.8Q430 440 500 500",
+  "M500 500Q592 540 662.2 613.6Q700 650 749 644",
+  "M508 213Q515 272 546.6 310.5Q605 325 655.6 373.5Q705 385 749 356",
+  "M212 500Q260 488 301.9 505.6Q335 560 321.7 617.9Q300 655 251 644",
+  "M685.1 483.6Q735 478 788 500",
+  "M525 787Q535 745 485 715"
+].forEach(d=>{
+  const base={d,fill:"none","stroke-linecap":"round"};
+  el("path",{...base,stroke:"#000","stroke-width":15,transform:"translate(5 9)",style:"opacity:var(--shadow)"},br);
+  el("path",{...base,stroke:"#4f5861","stroke-width":15},br);
+  el("path",{...base,stroke:"url(#bridgeG)","stroke-width":12},br);
+  el("path",{...base,stroke:"#fff","stroke-width":1.5,"stroke-opacity":.75,transform:"translate(-2 -2)"},br);
+});
+function jewel(x,y){
+  el("circle",{cx:x,cy:y,r:12,fill:"url(#brassLin)",stroke:"#6b4c14"},br);
+  el("circle",{cx:x,cy:y,r:7,fill:"url(#ruby)"},br);
+  el("circle",{cx:x,cy:y,r:2,fill:"#3d0211"},br);
+}
+front.slice(1).forEach(g=>jewel(g.x,g.y));
+jewel(BX,BY);
+[[239,378,20],[749,644,-55],[508,213,70],[749,356,10],[212,500,-30],[251,644,45],[788,500,80],[525,787,-15]].forEach(([x,y,a])=>{
+  el("circle",{cx:x,cy:y,r:9,fill:"url(#blued)",stroke:"#d5d9de","stroke-width":1.5},br);
+  el("line",{x1:x-6,y1:y,x2:x+6,y2:y,stroke:"#050b1d","stroke-width":2.2,transform:`rotate(${a} ${x} ${y})`},br);
+});
+
+/* ---------- dial: 60 ticks and 12 numerals ---------- */
+const dial=$("dial");
+[398,386].forEach(r=>el("circle",{cx:C,cy:C,r,fill:"none",class:"inkline","stroke-width":1},dial));
+for(let i=0;i<60;i++){
+  const a=i*TAU/60,s=Math.sin(a),c=-Math.cos(a),major=i%5===0,r1=major?374:386;
+  el("line",{x1:C+s*r1,y1:C+c*r1,x2:C+s*398,y2:C+c*398,class:"inkline","stroke-width":major?5:1.6},dial);
+}
+["XII","I","II","III","IIII","V","VI","VII","VIII","IX","X","XI"].forEach((n,i)=>{
+  const a=i*TAU/12,x=C+Math.sin(a)*345,y=C-Math.cos(a)*345;
+  const at={x,y,dy:".35em","text-anchor":"middle",transform:`rotate(${i*30} ${x} ${y})`};
+  el("text",{...at,class:"roman",fill:"none",stroke:"#6dffb0","stroke-width":7,"stroke-linejoin":"round",style:"opacity:var(--glow)"},dial).textContent=n;
+  el("text",{...at,class:"roman ink"},dial).textContent=n;
+});
+
+/* ---------- hands ---------- */
+const handsG=$("hands");
+function makeHand(dx,dy,draw){
+  const root=el("g",{transform:`translate(${C} ${C})`},handsG);
+  const sh=el("g",{transform:`translate(${dx} ${dy})`,style:"opacity:var(--shadow)"},root);
+  const shadow=el("g",{},sh),body=el("g",{},root);
+  draw(shadow,true);draw(body,false);
+  return a=>{
+    const t=`rotate(${a.toFixed(3)})`;
+    shadow.setAttribute("transform",t);body.setAttribute("transform",t);
+  };
+}
+function blade(outline,slot){
+  return (g,isShadow)=>{
+    el("path",{d:outline+slot,"fill-rule":"evenodd",fill:isShadow?"#000":"url(#handG)",stroke:isShadow?"none":"#c9a552","stroke-width":1.2,"stroke-linejoin":"round"},g);
+    if(!isShadow)el("path",{d:slot,style:"fill:var(--lume);opacity:.9"},g);
+  };
+}
+const setHour=makeHand(6,10,blade("M-8 46L-14-190L0-240L14-190L8 46Z","M-4-72L-7-184L0-210L7-184L4-72Z"));
+const setMin=makeHand(9,15,blade("M-7 60L-10-312L0-382L10-312L7 60Z","M-3-95L-4.5-305L0-336L4.5-305L3-95Z"));
+const setSec=makeHand(12,20,(g,isShadow)=>{
+  const red=isShadow?"#000":"#d8342c";
+  el("path",{d:"M-3.2 40L-1-394L1-394L3.2 40Z",fill:red},g);
+  el("path",{d:"M-4 30L-7 92Q0 102 7 92L4 30Z",fill:red},g);
+  el("circle",{cy:-288,r:11,fill:"none",stroke:red,"stroke-width":4},g);
+  el("circle",{r:13,fill:red},g);
+});
+el("circle",{cx:C,cy:C,r:8,fill:"url(#brass)",stroke:"#5d4313"},handsG);
+el("circle",{cx:C,cy:C,r:3,fill:"#222"},handsG);
+
+/* ---------- state, controls, persistence ---------- */
+const store={
+  get(k){try{return window.localStorage.getItem(k);}catch(e){return null;}},
+  set(k,v){try{window.localStorage.setItem(k,v);}catch(e){}}
+};
+let mode=store.get("helvara.mode")==="pose"?"pose":"live";
+let theme=store.get("helvara.theme")==="night"?"night":"day";
+function applyUI(){
+  document.documentElement.setAttribute("data-theme",theme);
+  $("themeText").textContent=theme==="day"?"NIGHT DIAL":"DAY DIAL";
+  $("modeText").textContent=mode==="live"?"SHOW 10:10":"LIVE TIME";
+}
+function targets(){
+  if(mode==="pose")return {h:305,m:60,s:210,label:"DISPLAY POSE · 10:10"};
+  const d=new Date(),s=d.getSeconds()+d.getMilliseconds()/1000,m=d.getMinutes()+s/60,h=d.getHours()%12+m/60;
+  const two=n=>String(n).padStart(2,"0");
+  return {h:h*30,m:m*6,s:s*6,label:`LIVE · ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`};
+}
+let shown=targets(),from=shown,blend=1,lastLabel="";
+function activate(id,fn){
+  const b=$(id);
+  b.addEventListener("click",fn);
+  b.addEventListener("keydown",e=>{
+    if(e.key==="Enter"||e.key===" "){e.preventDefault();fn();}
+  });
+}
+activate("modeBtn",()=>{
+  from={...shown};blend=0;
+  mode=mode==="live"?"pose":"live";
+  store.set("helvara.mode",mode);applyUI();
+});
+activate("themeBtn",()=>{
+  theme=theme==="day"?"night":"day";
+  store.set("helvara.theme",theme);applyUI();
+});
+applyUI();
+
+/* ---------- animation ---------- */
+const mix=(a,b,k)=>a+((((b-a)%360)+540)%360-180)*k;
+let last=null,run=0;
+function frame(now){
+  const dt=last===null?0:Math.min(.1,Math.max(0,(now-last)/1000));
+  last=now;run+=dt;
+
+  turnTrain(front,run*8/DEG);
+  turnTrain(back,-run*5/DEG);
+  moveEscapement(run);
+
+  const t=targets();
+  blend=Math.min(1,blend+dt/.9);
+  const k=blend<.5?4*blend**3:1-Math.pow(-2*blend+2,3)/2;
+  shown=blend<1?{h:mix(from.h,t.h,k),m:mix(from.m,t.m,k),s:mix(from.s,t.s,k)}:t;
+  setHour(shown.h);setMin(shown.m);setSec(shown.s);
+  if(t.label!==lastLabel){lastLabel=t.label;$("readout").textContent=t.label;}
+
+  requestAnimationFrame(frame);
+}
+frame(performance.now());
+})();
+</script>
+</body>
+</html>

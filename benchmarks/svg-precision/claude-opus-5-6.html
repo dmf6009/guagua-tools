@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swiss Skeleton Wall Clock</title>
+<style>
+:root{
+  --wall1:#eceae5;--wall2:#c9c5bc;--joint:#8f8a80;--beam:.5;
+  --panel1:#faf9f6;--panel2:#e3dfd7;
+  --fT:#4a4c4f;--fL:#3a3c3f;--fR:#222426;--fB:#18191b;
+  --ink:#15171a;--sub:#66645f;--track:#d6d1c7;
+  --dial1:#fffefb;--dial2:#e8e4db;
+  --void1:#e2e4e3;--void2:#a9adad;--stripe:.32;
+  --br1:#f7f8f8;--br2:#9da2a5;--brE:#5f6467;
+  --hand:#14171b;--handE:#4a5058;--lume:#f6f3ea;
+  --accent:#d2211a;--shade:.34;--glass:.2;
+}
+html[data-theme=night]{
+  --wall1:#23272d;--wall2:#0d0f12;--joint:#000;--beam:.05;
+  --panel1:#23282f;--panel2:#13161a;
+  --fT:#6a7078;--fL:#525860;--fR:#30353b;--fB:#23272c;
+  --ink:#ece8dc;--sub:#969a9e;--track:#343a42;
+  --dial1:#1d2733;--dial2:#0c1219;
+  --void1:#1c2126;--void2:#07090b;--stripe:.06;
+  --br1:#7d858c;--br2:#30363c;--brE:#0b0d0f;
+  --hand:#efebdf;--handE:#8f8c82;--lume:#7fe0c0;
+  --accent:#ff4b38;--shade:.6;--glass:.07;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--wall2)}
+body{position:relative;transition:background-color .6s}
+svg{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:hidden}
+#back{will-change:transform}
+stop{transition:stop-color .6s}
+text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
+.ink{fill:var(--ink);transition:fill .6s}
+.sub{fill:var(--sub);transition:fill .6s}
+.hand{fill:var(--hand);stroke:var(--handE);stroke-width:.8;transition:fill .6s,stroke .6s}
+.lume{fill:var(--lume);transition:fill .6s}
+.acc{fill:var(--accent);transition:fill .6s}
+.btn{cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent}
+.btn .hit{fill:transparent}
+.btn .track{fill:var(--track);stroke:transparent;stroke-width:3;transition:fill .6s,stroke .2s}
+.btn .knob{fill:var(--ink);transition:transform .35s cubic-bezier(.3,.8,.3,1),fill .6s}
+.btn text{font-size:18px;font-weight:500;text-anchor:middle;fill:var(--ink);transition:fill .3s}
+.btn .a{fill:var(--panel1)}
+.btn.on .knob{transform:translateX(74px)}
+.btn.on .a{fill:var(--ink)}
+.btn.on .b{fill:var(--panel1)}
+.btn:focus-visible .track{stroke:var(--accent)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Static architecture: wall, frame, panel, cast shadow -->
+<svg id="back" viewBox="-30 -30 1060 1060" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+  <defs>
+    <linearGradient id="gWall" gradientUnits="userSpaceOnUse" x1="-500" y1="-300" x2="1500" y2="1400">
+      <stop offset="0" style="stop-color:var(--wall1)"/><stop offset="1" style="stop-color:var(--wall2)"/>
+    </linearGradient>
+    <linearGradient id="gPanel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" style="stop-color:var(--panel1)"/><stop offset="1" style="stop-color:var(--panel2)"/>
+    </linearGradient>
+    <linearGradient id="gInTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="gInLeft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".24"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="fBeam" filterUnits="userSpaceOnUse" x="-1800" y="-1000" width="4600" height="3000"><feGaussianBlur stdDeviation="26"/></filter>
+    <filter id="fFrame" filterUnits="userSpaceOnUse" x="-120" y="-120" width="1260" height="1280">
+      <feDropShadow dx="5" dy="8" stdDeviation="6" flood-color="#000" flood-opacity=".3"/>
+      <feDropShadow dx="16" dy="30" stdDeviation="26" flood-color="#000" flood-opacity=".34"/>
+    </filter>
+    <filter id="fSoft" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1040"><feGaussianBlur stdDeviation="20"/></filter>
+    <filter id="fTight" filterUnits="userSpaceOnUse" x="0" y="0" width="1000" height="1040"><feGaussianBlur stdDeviation="5"/></filter>
+  </defs>
+  <rect x="-5000" y="-5000" width="11000" height="11000" fill="url(#gWall)"/>
+  <g style="opacity:var(--beam);transition:opacity .6s" fill="#fff" filter="url(#fBeam)">
+    <path d="M-900 -600H-560L340 1700H0Z"/><path d="M-480 -600H-330L570 1700H420Z"/><path d="M700 -600H1040L1940 1700H1600Z"/>
+  </g>
+  <g fill="none" style="stroke:var(--joint)" stroke-width="2" opacity=".5">
+    <path d="M-290 -5000V6000M1290 -5000V6000M-5000 -290H6000M-5000 1290H6000"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-width="1.4" opacity=".16">
+    <path d="M-288 -5000V6000M1292 -5000V6000M-5000 -288H6000M-5000 1292H6000"/>
+  </g>
+  <g id="ties"></g>
+  <g filter="url(#fFrame)"><rect x="14" y="14" width="972" height="972" fill="#222"/></g>
+  <g>
+    <path d="M14 14H986L966 34H34Z" style="fill:var(--fT)"/>
+    <path d="M14 14L34 34V966L14 986Z" style="fill:var(--fL)"/>
+    <path d="M986 14V986L966 966V34Z" style="fill:var(--fR)"/>
+    <path d="M14 986L34 966H966L986 986Z" style="fill:var(--fB)"/>
+    <path d="M14.7 985V14.7H985" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.2"/>
+  </g>
+  <rect x="34" y="34" width="932" height="932" fill="url(#gPanel)"/>
+  <rect x="34" y="34" width="932" height="30" fill="url(#gInTop)"/>
+  <rect x="34" y="34" width="24" height="932" fill="url(#gInLeft)"/>
+  <circle cx="514" cy="530" r="418" opacity=".34" filter="url(#fSoft)"/>
+  <circle cx="504" cy="509" r="423" opacity=".36" filter="url(#fTight)"/>
+</svg>
+
+<!-- Living clock -->
+<svg id="clock" viewBox="-30 -30 1060 1060" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Skeleton wall clock">
+  <defs id="defs">
+    <linearGradient id="gBezel" x1=".12" y1=".08" x2=".88" y2=".92">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".22" stop-color="#b4b9bd"/><stop offset=".45" stop-color="#eef0f1"/>
+      <stop offset=".68" stop-color="#777d82"/><stop offset=".86" stop-color="#c3c7ca"/><stop offset="1" stop-color="#4c5156"/>
+    </linearGradient>
+    <linearGradient id="gBevel" x1=".12" y1=".08" x2=".88" y2=".92">
+      <stop offset="0" stop-color="#44494e"/><stop offset=".5" stop-color="#9aa0a4"/><stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+    <linearGradient id="gLip" x1=".12" y1=".08" x2=".88" y2=".92">
+      <stop offset="0" stop-color="#6f4b17"/><stop offset=".45" stop-color="#d9ae58"/><stop offset="1" stop-color="#fff0c0"/>
+    </linearGradient>
+    <linearGradient id="gDial" x1=".1" y1=".05" x2=".9" y2=".95">
+      <stop offset="0" style="stop-color:var(--dial1)"/><stop offset="1" style="stop-color:var(--dial2)"/>
+    </linearGradient>
+    <radialGradient id="gVoid" cx=".4" cy=".34" r=".75">
+      <stop offset="0" style="stop-color:var(--void1)"/><stop offset="1" style="stop-color:var(--void2)"/>
+    </radialGradient>
+    <linearGradient id="gStripe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".9" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="pGeneva" width="30" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="30" height="30" fill="url(#gStripe)"/>
+    </pattern>
+    <linearGradient id="gBridge" gradientUnits="userSpaceOnUse" x1="-240" y1="-240" x2="240" y2="240">
+      <stop offset="0" style="stop-color:var(--br1)"/><stop offset=".35" style="stop-color:var(--br2)"/>
+      <stop offset=".6" style="stop-color:var(--br1)"/><stop offset="1" style="stop-color:var(--br2)"/>
+    </linearGradient>
+    <linearGradient id="gSteel" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#a5abb0"/><stop offset="1" stop-color="#535a60"/>
+    </linearGradient>
+    <linearGradient id="gGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#d3a044"/><stop offset="1" stop-color="#7b5218"/>
+    </linearGradient>
+    <radialGradient id="gRuby" cx=".36" cy=".3" r=".8">
+      <stop offset="0" stop-color="#ff9db0"/><stop offset=".35" stop-color="#d81c48"/><stop offset="1" stop-color="#5a0418"/>
+    </radialGradient>
+    <radialGradient id="gEdge" gradientUnits="userSpaceOnUse" cx="8" cy="14" r="300">
+      <stop offset=".8" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="1"/>
+    </radialGradient>
+    <linearGradient id="gGlass" x1="0" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <text id="digital" class="ink" x="62" y="94" font-size="25" font-weight="500">00:00:00</text>
+  <text id="date" class="sub" x="938" y="94" font-size="25" text-anchor="end"></text>
+
+  <g transform="translate(500 500)">
+    <circle r="288" fill="url(#gVoid)"/>
+    <circle r="288" fill="url(#pGeneva)" style="opacity:var(--stripe)"/>
+    <g id="bridges"></g>
+    <g id="movement"></g>
+    <circle r="288" fill="url(#gEdge)" style="opacity:var(--shade)" pointer-events="none"/>
+
+    <g fill-rule="evenodd">
+      <path fill="url(#gBezel)" d="M-424 0a424 424 0 1 0 848 0a424 424 0 1 0-848 0ZM-410 0a410 410 0 1 0 820 0a410 410 0 1 0-820 0Z"/>
+      <path fill="url(#gBevel)" d="M-410.5 0a410.5 410.5 0 1 0 821 0a410.5 410.5 0 1 0-821 0ZM-403 0a403 403 0 1 0 806 0a403 403 0 1 0-806 0Z"/>
+      <path fill="url(#gDial)" d="M-403.5 0a403.5 403.5 0 1 0 807 0a403.5 403.5 0 1 0-807 0ZM-290 0a290 290 0 1 0 580 0a290 290 0 1 0-580 0Z"/>
+      <path fill="url(#gLip)" d="M-290.5 0a290.5 290.5 0 1 0 581 0a290.5 290.5 0 1 0-581 0ZM-284 0a284 284 0 1 0 568 0a284 284 0 1 0-568 0Z"/>
+    </g>
+    <circle r="423.4" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/>
+    <g id="ticks" class="ink"></g>
+    <g id="numerals" class="ink" font-size="54" font-weight="500" text-anchor="middle"></g>
+
+    <g id="hands"></g>
+    <path d="M-402 0A402 402 0 0 1 284 -284C120 -250 -190 -60 -300 268A402 402 0 0 1 -402 0Z" fill="url(#gGlass)" style="opacity:var(--glass)" pointer-events="none"/>
+  </g>
+
+  <g id="modeBtn" class="btn" role="switch" tabindex="0" aria-checked="false" aria-label="Hold hands at 10:10" transform="translate(58 894)">
+    <rect class="hit" x="-18" y="-22" width="190" height="86"/>
+    <rect class="track" width="156" height="46" rx="23"/>
+    <rect class="knob" x="4" y="4" width="74" height="38" rx="19"/>
+    <text class="a" x="41" y="29.5">Live</text><text class="b" x="115" y="29.5">10:10</text>
+  </g>
+  <g id="themeBtn" class="btn" role="switch" tabindex="0" aria-checked="false" aria-label="Night dial" transform="translate(786 894)">
+    <rect class="hit" x="-16" y="-22" width="190" height="86"/>
+    <rect class="track" width="156" height="46" rx="23"/>
+    <rect class="knob" x="4" y="4" width="74" height="38" rx="19"/>
+    <text class="a" x="41" y="29.5">Day</text><text class="b" x="115" y="29.5">Night</text>
+  </g>
+</svg>
+
+<script>
+(function(){
+'use strict';
+var NS='http://www.w3.org/2000/svg', TAU=Math.PI*2, RAD=Math.PI/180;
+var $=function(id){return document.getElementById(id);};
+function el(name,attrs,parent){
+  var n=document.createElementNS(NS,name);
+  for(var k in attrs) n.setAttribute(k,attrs[k]);
+  if(parent) parent.appendChild(n);
+  return n;
+}
+function f2(v){return v.toFixed(2);}
+function pt(r,a){return f2(r*Math.cos(a))+' '+f2(r*Math.sin(a));}
+
+/* ---------- safe storage ---------- */
+function load(k){try{return window.localStorage.getItem(k);}catch(e){return null;}}
+function save(k,v){try{window.localStorage.setItem(k,v);}catch(e){}}
+
+/* ---------- wall tie holes ---------- */
+[-160,1160].forEach(function(x){[180,820].forEach(function(y){
+  el('circle',{cx:x,cy:y,r:13,fill:'#000','fill-opacity':.2},$('ties'));
+  el('circle',{cx:x+1.5,cy:y+2.5,r:10.5,fill:'#fff','fill-opacity':.1},$('ties'));
+});});
+
+/* ---------- dial: 60 ticks, 12 numerals ---------- */
+for(var i=0;i<60;i++){
+  var major=i%5===0, w=major?7:2.4, len=major?27:15;
+  el('rect',{x:-w/2,y:-396,width:w,height:len,transform:'rotate('+i*6+')'},$('ticks'));
+}
+for(var h=1;h<=12;h++){
+  var ha=(h*30-90)*RAD, R=331;
+  el('text',{x:f2(R*Math.cos(ha)),y:f2(R*Math.sin(ha)+54*.358)},$('numerals')).textContent=h;
+}
+
+/* ---------- gear geometry ---------- */
+function gearPath(n,m,o){
+  var r=n*m/2, ro=r+m*.92, rr=r-m*1.2, p=TAU/n, d='';
+  var prof=[[rr,-.31],[r,-.235],[ro,-.12],[ro,.12],[r,.235],[rr,.31]];
+  for(var i=0;i<n;i++) for(var j=0;j<6;j++)
+    d+=(i||j?'L':'M')+pt(prof[j][0],(i+prof[j][1])*p);
+  d+='Z';
+  if(o&&o.spokes) d+=windows(rr-o.rim,o.hub,o.spokes,o.sw);
+  return d;
+}
+function windows(ri,hub,s,sw){
+  var d='', oa=Math.asin(sw/2/ri), ia=Math.asin(sw/2/hub);
+  for(var k=0;k<s;k++){
+    var a0=k*TAU/s, a1=(k+1)*TAU/s;
+    d+='M'+pt(ri,a0+oa)+'A'+ri+' '+ri+' 0 0 1 '+pt(ri,a1-oa)+
+       'L'+pt(hub,a1-ia)+'A'+hub+' '+hub+' 0 0 0 '+pt(hub,a0+ia)+'Z';
+  }
+  return d;
+}
+
+/* ---------- gear train ----------
+   S  centre seconds wheel, 1 rpm (96t) + pinion 12
+   T  third wheel 90t / pinion 12,  C  centre wheel 96t = 1 rev per hour
+   E  escape arbor, pinion 12 = 8 rpm -> 15 teeth -> 4 beats per second
+   W.., X.., Y..  auxiliary wheels in mesh with S
+   np = teeth on the driving side, n = teeth on this side              */
+var M=2.4, M1=2.7, M2=54*M1/51;
+var arb={
+  S:{x:0,y:0},
+  T:{p:'S',np:12,n:90,m:M2,dir:215},
+  C:{p:'T',np:12,n:96,m:M1,dir:35},
+  W:{p:'S',np:96,n:60,m:M,dir:-40},
+  W2:{p:'W',np:60,n:30,m:M,dir:205},
+  Y:{p:'W',np:60,n:36,m:M,dir:70},
+  Y2:{p:'Y',np:36,n:30,m:M,dir:75},
+  Y3:{p:'Y2',np:30,n:40,m:M,dir:110},
+  X:{p:'S',np:96,n:54,m:M,dir:138},
+  X2:{p:'X',np:54,n:24,m:M,dir:200},
+  E:{p:'S',np:96,n:12,m:M,dir:35}
+};
+var order=Object.keys(arb);
+order.forEach(function(k){
+  var a=arb[k]; a.a=0;
+  if(!a.p) return;
+  var q=arb[a.p], dist=(a.np+a.n)*a.m/2;
+  a.x=q.x+dist*Math.cos(a.dir*RAD);
+  a.y=q.y+dist*Math.sin(a.dir*RAD);
+});
+/* A tooth of the driver always faces a gap of the driven wheel */
+function solve(rootAngle){
+  arb.S.a=rootAngle;
+  for(var i=1;i<order.length;i++){
+    var a=arb[order[i]];
+    a.a=a.dir+180+180/a.n-(arb[a.p].a-a.dir)*a.np/a.n;
+  }
+}
+
+/* ---------- drawing the movement ---------- */
+var mv=$('movement'), spinners=[], gid=0;
+var tones={
+  brass:['#fff0bd','#d8a94c','#99691f','#ebc877','#80541a'],
+  gold:['#fff7d6','#e8c26a','#b1802f','#f7dd98','#94672a'],
+  rose:['#ffe2c6','#d59763','#94562f','#e9b384','#7a4323'],
+  steel:['#ffffff','#b9bfc4','#737a80','#dfe3e5','#565d63']
+};
+function tone(name,r){
+  var id='gg'+(gid++), g=el('linearGradient',{id:id,gradientUnits:'userSpaceOnUse',x1:f2(-r*.75),y1:f2(-r*.75),x2:f2(r*.75),y2:f2(r*.75)},$('defs'));
+  [0,.3,.55,.72,1].forEach(function(o,i){el('stop',{offset:o,'stop-color':tones[name][i]},g);});
+  return {node:g,url:'url(#'+id+')'};
+}
+/* Rotating part: flat shadow copy + body whose gradient counter-rotates,
+   so the light stays fixed in the room while the metal turns. */
+function part(arbor,d,r,toneName,o){
+  o=o||{};
+  var lift=o.lift||4, t=tone(toneName,r);
+  var sg=el('g',{transform:'translate('+f2(arbor.x+lift*.6)+' '+f2(arbor.y+lift*1.3)+')'},mv);
+  var sh=el('path',{d:d,'fill-rule':'evenodd',fill:'#000','fill-opacity':.24,stroke:'#000','stroke-opacity':.1,'stroke-width':3},sg);
+  var bg=el('g',{transform:'translate('+f2(arbor.x)+' '+f2(arbor.y)+')'},mv);
+  var body=el('g',{},bg);
+  el('path',{d:d,'fill-rule':'evenodd',fill:t.url,stroke:'#3d280a','stroke-opacity':.6,'stroke-width':.7,'stroke-linejoin':'round'},body);
+  (o.rings||[]).forEach(function(q){
+    el('circle',{r:f2(q),fill:'none',stroke:'#3d280a','stroke-opacity':.4,'stroke-width':.8},body);
+    el('circle',{r:f2(q-1),fill:'none',stroke:'#fff','stroke-opacity':.45,'stroke-width':.7},body);
+  });
+  spinners.push({arbor:arbor,off:o.off||0,nodes:[sh,body],grad:t.node});
+  return body;
+}
+function wheel(key,n,m,toneName,o){
+  var r=n*m/2, rr=r-m*1.2;
+  o.rings=[rr-o.rim*.45,o.hub*.72];
+  return part(arb[key],gearPath(n,m,o),r,toneName,o);
+}
+function pinion(key,n,m){return part(arb[key],gearPath(n,m),n*m/2,'steel',{lift:2});}
+function jewel(x,y,r,parent){
+  var g=el('g',{transform:'translate('+f2(x)+' '+f2(y)+')'},parent||mv);
+  el('circle',{r:r*1.55,fill:'url(#gGold)',stroke:'#3d280a','stroke-opacity':.5,'stroke-width':.6},g);
+  el('circle',{r:r,fill:'url(#gRuby)',stroke:'#3a0210','stroke-width':.6},g);
+  el('circle',{r:r*.32,fill:'#2b0610'},g);
+  el('circle',{cx:-r*.36,cy:-r*.42,r:r*.2,fill:'#fff','fill-opacity':.85},g);
+}
+function screw(x,y,r,rot,parent){
+  var g=el('g',{transform:'translate('+f2(x)+' '+f2(y)+') rotate('+rot+')'},parent);
+  el('circle',{r:r,fill:'url(#gSteel)',stroke:'#23282c','stroke-width':.8},g);
+  el('rect',{x:-r*.8,y:-r*.13,width:r*1.6,height:r*.26,fill:'#23282c'},g);
+}
+
+/* skeleton bridges behind the wheels */
+(function(){
+  var g=$('bridges'), d='', ends=[];
+  ['T','W','W2','X','X2','Y','Y2','Y3'].forEach(function(k){
+    var a=arb[k], t=Math.atan2(a.y,a.x);
+    d+='M0 0L'+pt(300,t); ends.push(t);
+  });
+  d+='M0 0V300';
+  el('path',{d:d,transform:'translate(4 8)',fill:'none',stroke:'#000','stroke-opacity':.2,'stroke-width':16},g);
+  el('circle',{r:168,fill:'none',stroke:'#000','stroke-opacity':.18,'stroke-width':14,transform:'translate(4 8)'},g);
+  [[15,'var(--brE)'],[12.6,'url(#gBridge)']].forEach(function(s){
+    el('path',{d:d,fill:'none','stroke-width':s[0],style:'stroke:'+s[1]},g);
+    el('circle',{r:168,fill:'none','stroke-width':s[0]-1,style:'stroke:'+s[1]},g);
+  });
+  ends.forEach(function(t,i){screw(274*Math.cos(t),274*Math.sin(t),5,i*47,g);});
+})();
+
+/* stacked bottom to top, like the real thing */
+wheel('C',96,M1,'rose',{spokes:5,hub:28,rim:12,sw:11,lift:3});
+pinion('T',12,M1);
+wheel('T',90,M2,'brass',{spokes:5,hub:22,rim:12,sw:10,lift:5});
+pinion('S',12,M2);
+wheel('W',60,M,'gold',{spokes:5,hub:16,rim:9,sw:7});
+wheel('W2',30,M,'rose',{spokes:4,hub:10,rim:6,sw:5});
+wheel('Y',36,M,'brass',{spokes:4,hub:11,rim:7,sw:5.5});
+wheel('Y2',30,M,'gold',{spokes:3,hub:10,rim:6,sw:5});
+wheel('Y3',40,M,'rose',{spokes:5,hub:12,rim:7,sw:5.5});
+wheel('X',54,M,'gold',{spokes:5,hub:15,rim:9,sw:6.5});
+wheel('X2',24,M,'steel',{spokes:3,hub:9,rim:5,sw:4.5});
+wheel('S',96,M,'brass',{spokes:6,hub:25,rim:10,sw:7.5,lift:5});
+pinion('E',12,M);
+
+/* ---------- Swiss lever escapement ---------- */
+var ER=46, bal={x:0,y:190}, E=arb.E;
+var alpha=Math.atan2(bal.y-E.y,bal.x-E.x)/RAD;
+var PD=ER/Math.cos(30*RAD);
+var pal={x:E.x+PD*Math.cos(alpha*RAD),y:E.y+PD*Math.sin(alpha*RAD)};
+solve(0);
+(function(){
+  var d='', rt=ER*.79;
+  for(var i=0;i<15;i++){
+    var c=i*24;
+    d+=(i?'L':'M')+pt(rt,(c+3)*RAD)+'L'+pt(ER,c*RAD)+'L'+pt(ER*.975,(c+3.5)*RAD)+'L'+pt(rt,(c+9.5)*RAD)+
+       'A'+f2(rt)+' '+f2(rt)+' 0 0 1 '+pt(rt,(c+27)*RAD);
+  }
+  d+='Z'+windows(rt-5,9,4,4.5);
+  /* phase: a tooth rests on the entry stone on every even beat */
+  part(E,d,ER,'steel',{off:alpha+30-E.a,rings:[rt-2],lift:5});
+})();
+var leverG=el('g',{},mv);
+el('path',{d:'M4 -5L-8 -27L-17 -24L-9 0L-17 24L-8 27L4 5L72 2.6L80 8L92 8L84 3V-3L92 -8L80 -8L72 -2.6Z',fill:'url(#gSteel)',stroke:'#2a3035','stroke-width':.9,'stroke-linejoin':'round'},leverG);
+[-1,1].forEach(function(s){
+  el('rect',{x:-4,y:-3,width:10,height:6,rx:1,fill:'url(#gRuby)',stroke:'#3a0210','stroke-width':.5,transform:'translate(-14 '+23*s+') rotate('+(-20*s)+')'},leverG);
+});
+jewel(pal.x,pal.y,4.2);
+
+/* balance wheel */
+var balShadow=el('g',{},mv), balG=el('g',{},mv), BR=78;
+(function(){
+  var ring='M'+-BR+' 0a78 78 0 1 0 156 0a78 78 0 1 0-156 0Z'+windows(BR-8,12,3,6);
+  el('path',{d:ring,'fill-rule':'evenodd',fill:'#000','fill-opacity':.26},balShadow);
+  el('path',{d:ring,'fill-rule':'evenodd',fill:'url(#gGold)',stroke:'#3d280a','stroke-opacity':.6,'stroke-width':.8},balG);
+  el('circle',{r:BR-4,fill:'none',stroke:'#fff','stroke-opacity':.4,'stroke-width':.9},balG);
+  for(var i=0;i<12;i++){
+    if(i%4===0) continue;
+    var a=i*30*RAD;
+    el('circle',{cx:f2((BR-4)*Math.cos(a)),cy:f2((BR-4)*Math.sin(a)),r:3,fill:'url(#gSteel)',stroke:'#3d280a','stroke-width':.6},balG);
+  }
+  el('circle',{r:17,fill:'url(#gSteel)',stroke:'#2a3035','stroke-width':.7},balG);
+  var p=(alpha+180)*RAD;
+  el('circle',{cx:f2(14*Math.cos(p)),cy:f2(14*Math.sin(p)),r:2.6,fill:'url(#gRuby)'},balG);
+})();
+var spring=el('path',{fill:'none',stroke:'#3f63a0','stroke-width':1.3,transform:'translate('+bal.x+' '+bal.y+')'},mv);
+function springPath(twist){
+  var d='', n=150;
+  for(var i=0;i<=n;i++){
+    var u=i/n, a=TAU*6*u+Math.PI/2+twist*RAD*(1-u), r=10+34*u;
+    d+=(i?'L':'M')+(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1);
+  }
+  return d;
+}
+/* balance cock */
+var cock='M-30 288C-23 252 -14 226 -14 190A14 14 0 0 1 14 190C14 226 23 252 30 288Z';
+el('path',{d:cock,fill:'#000','fill-opacity':.24,transform:'translate(4 7)'},mv);
+el('path',{d:cock,fill:'url(#gBridge)',style:'stroke:var(--brE)','stroke-width':1.2},mv);
+screw(0,264,7,28,mv);
+jewel(bal.x,bal.y,6);
+['T','W','W2','X','X2','Y','Y2','Y3','E'].forEach(function(k){
+  var a=arb[k]; jewel(a.x,a.y,k==='T'?6:(k==='W'||k==='X'?5:3.8));
+});
+
+/* ---------- hands ---------- */
+var handLayer=$('hands');
+function makeHand(d,cls,dx,dy){
+  var s=el('g',{transform:'translate('+dx+' '+dy+')'},handLayer);
+  var sr=el('g',{},s);
+  el('path',{d:d,fill:'#000','fill-opacity':.2,stroke:'#000','stroke-opacity':.1,'stroke-width':5,'stroke-linejoin':'round'},sr);
+  var b=el('g',{},handLayer);
+  el('path',{d:d,'class':cls},b);
+  return {shadow:sr,body:b};
+}
+var hHour=makeHand('M-7 54H7L10.5 -238L0 -256L-10.5 -238Z','hand',3,6);
+el('path',{d:'M-4.6 -92H4.6L6 -230L0 -241L-6 -230Z','class':'lume'},hHour.body);
+el('circle',{r:21,'class':'hand'},hHour.body);
+var hMin=makeHand('M-5.5 68H5.5L7.5 -358L0 -378L-7.5 -358Z','hand',4,9);
+el('path',{d:'M-2.8 -150H2.8L3.8 -346L0 -356L-3.8 -346Z','class':'lume'},hMin.body);
+el('circle',{r:16,'class':'hand'},hMin.body);
+var hSec=makeHand('M-2.4 62H2.4L1 -395H-1Z','acc',5,12);
+el('circle',{cy:74,r:12,fill:'none',style:'stroke:var(--accent)','stroke-width':4.5},hSec.body);
+el('circle',{r:10,'class':'acc'},hSec.body);
+el('circle',{r:3.6,fill:'url(#gSteel)'},handLayer);
+var hands=[hHour,hMin,hSec];
+
+/* ---------- time ---------- */
+function daySeconds(d){return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000;}
+function handAngles(t){return [t/120,t/10,t*6];}
+var POSE=10*3600+10*60;
+var mode=load('skeleton-clock-mode')==='pose'?'pose':'live';
+var reduce=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+var shown=handAngles(mode==='pose'?POSE:daySeconds(new Date()));
+var glide=null, GLIDE=1.1;
+function target(t){return handAngles(mode==='pose'?POSE:t);}
+function startGlide(){
+  if(reduce){glide=null;return;}
+  var t0=target(daySeconds(new Date()));
+  glide={q:0,from:shown.slice(),t0:t0,d:t0.map(function(v,i){
+    return ((v-shown[i])%360+540)%360-180;   /* shortest way round */
+  })};
+}
+function easeIO(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;}
+
+/* ---------- controls ---------- */
+var modeBtn=$('modeBtn'), themeBtn=$('themeBtn'), theme=load('skeleton-clock-theme');
+if(theme!=='day'&&theme!=='night'){
+  var hr=new Date().getHours(); theme=hr>=7&&hr<19?'day':'night';
+}
+function paintMode(){
+  modeBtn.classList.toggle('on',mode==='pose');
+  modeBtn.setAttribute('aria-checked',String(mode==='pose'));
+}
+function paintTheme(){
+  document.documentElement.setAttribute('data-theme',theme);
+  themeBtn.classList.toggle('on',theme==='night');
+  themeBtn.setAttribute('aria-checked',String(theme==='night'));
+}
+function bind(btn,fn){
+  btn.addEventListener('click',fn);
+  btn.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '||e.key==='Spacebar'){e.preventDefault();if(!e.repeat)fn();}
+  });
+}
+bind(modeBtn,function(){
+  mode=mode==='live'?'pose':'live';
+  save('skeleton-clock-mode',mode); paintMode(); startGlide(); lastText='';
+});
+bind(themeBtn,function(){
+  theme=theme==='day'?'night':'day';
+  save('skeleton-clock-theme',theme); paintTheme();
+});
+
+/* ---------- frame ---------- */
+var lastText='', lastDate='', digital=$('digital'), dateEl=$('date');
+function two(n){return (n<10?'0':'')+n;}
+function rot(a){return 'rotate('+(a%360).toFixed(3)+')';}
+
+function draw(dt){
+  var now=new Date(), t=daySeconds(now);
+
+  /* the train advances in 4 beats per second, released by the escapement */
+  var t4=t*4, n=Math.floor(t4), e=Math.min(1,(t4-n)/.35);
+  e=1-Math.pow(1-e,3);
+  solve((n-1+e)*1.5);
+  for(var i=0;i<spinners.length;i++){
+    var s=spinners[i], a=s.arbor.a+s.off, r=rot(a);
+    s.nodes[0].setAttribute('transform',r);
+    s.nodes[1].setAttribute('transform',r);
+    s.grad.setAttribute('gradientTransform',rot(-a));
+  }
+  var side=(n%2===0?1:-1)*(2*e-1)*5;
+  leverG.setAttribute('transform','translate('+f2(pal.x)+' '+f2(pal.y)+') rotate('+f2(alpha+side)+')');
+  var b=-120*Math.sin(Math.PI*(t4%2));
+  balG.setAttribute('transform','translate('+bal.x+' '+bal.y+') rotate('+f2(b)+')');
+  balShadow.setAttribute('transform','translate('+(bal.x+4)+' '+(bal.y+8)+') rotate('+f2(b)+')');
+  spring.setAttribute('d',springPath(b));
+
+  /* hands */
+  var goal=target(t);
+  if(glide){
+    glide.q=Math.min(1,glide.q+dt/GLIDE);
+    var k=easeIO(glide.q);
+    shown=goal.map(function(v,i){return glide.from[i]+(glide.d[i]+v-glide.t0[i])*k;});
+    if(glide.q>=1){glide=null;shown=goal;}
+  }else shown=goal;
+  for(var j=0;j<3;j++){
+    var hr=rot(shown[j]);
+    hands[j].shadow.setAttribute('transform',hr);
+    hands[j].body.setAttribute('transform',hr);
+  }
+
+  /* readouts */
+  var txt=mode==='pose'?'10:10:00':two(now.getHours())+':'+two(now.getMinutes())+':'+two(now.getSeconds());
+  if(txt!==lastText){
+    lastText=txt; digital.textContent=txt;
+    var ds=now.toDateString();
+    if(ds!==lastDate){
+      lastDate=ds;
+      dateEl.textContent=now.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+    }
+  }
+}
+
+var last=null;
+function frame(ts){
+  var dt=last===null?0:Math.min(.1,Math.max(0,(ts-last)/1000));   /* never negative, never a leap */
+  last=ts;
+  draw(dt);
+  requestAnimationFrame(frame);
+}
+paintMode(); paintTheme(); draw(0);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

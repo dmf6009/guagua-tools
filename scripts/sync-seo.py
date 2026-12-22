@@ -16,7 +16,13 @@ OG_IMAGE = f"{SITE_URL}/assets/og-card.png"
 ADSENSE_CLIENT = "ca-pub-3191558815455000"
 
 COMPARE_MATCHUPS = [
-    ("gemini-helium", "gpt-6-3-astra", "Launch showdown: brand-new Google Gemini Helium (Gemini 4 Helium) vs OpenAI GPT-6.3 Astra across all 6 live 1-shot visual, pure SVG, and 3D suites."),
+    ("claude-opus-5-6", "claude-sonnet-5-6", "Dec 22 launch showdown: Anthropic Claude Opus 5.6 vs Claude Sonnet 5.6 across all 7 live 1-shot suites — including Sonnet 5.6 outshining Opus 5.6 on Black Hole WebGL and Opus 5.6 dominating Christmas Supercar 3D."),
+    ("claude-opus-5-6", "gemini-helium", "Frontier clash: Anthropic Claude Opus 5.6 vs Google Gemini Helium across all 7 zero-CDN visual, pure SVG, 3D supercar, and WebGL black hole suites."),
+    ("claude-opus-5-6", "gpt-6-3-astra", "Anthropic Claude Opus 5.6 vs OpenAI GPT-6.3 Astra across all 7 live 1-shot HTML, SVG, Canvas, and WebGL benchmarks."),
+    ("claude-opus-5-6", "claude-opus-5-5", "Generational Anthropic upgrade test: Claude Opus 5.6 vs Claude Opus 5.5 across Pelican 2D, Hexagon Physics, Arcade Games, and UI Craft."),
+    ("claude-sonnet-5-6", "gemini-helium", "Anthropic Claude Sonnet 5.6 vs Google Gemini Helium across all 7 live 1-shot suites — Black Hole WebGL, Supercar 3D, Pelican 2D, and Pure SVG."),
+    ("claude-sonnet-5-6", "gpt-6-3-astra", "Anthropic Claude Sonnet 5.6 vs OpenAI GPT-6.3 Astra across all 7 visual coding & WebGL shader benchmarks."),
+    ("gemini-helium", "gpt-6-3-astra", "Launch showdown: brand-new Google Gemini Helium (Gemini 4 Helium) vs OpenAI GPT-6.3 Astra across all 7 live 1-shot visual, pure SVG, and WebGL suites."),
     ("gemini-helium", "deepseek-v4-1-flash-1214", "Google Gemini Helium vs DeepSeek V4.1-Flash-1214 across all 6 live 1-shot suites — Pelican 2D, Hexagon, Arcade, UI Craft, Pure SVG & Christmas Supercar."),
     ("gemini-helium", "claude-opus-5-5", "Google Gemini Helium vs Anthropic Claude Opus 5.5 across 2D animation, spinning hexagon physics, playable arcade, and interactive UI craft."),
     ("gemini-helium", "gemini-4-neon", "Google intra-family showdown: new Gemini Helium vs Gemini 4 Neon across all 6 live HTML, pure SVG, and Canvas suites."),
@@ -40,6 +46,8 @@ COMPARE_MATCHUPS = [
 ]
 
 MODEL_SEO_ALIASES = {
+    "claude-opus-5-6": "Claude Opus 5.6 Benchmark (Dec 22 Launch · All 7 Suites)",
+    "claude-sonnet-5-6": "Claude Sonnet 5.6 Benchmark (Dec 22 Launch · All 7 Suites)",
     "gemini-helium": "Gemini Helium Benchmark (Gemini 4 Helium · Dec 19 Launch)",
     "deepseek-v4-1-flash-1214": "DeepSeek V4.1-Flash-1214 Benchmark (Dec 14 Release)",
     "gemini-4-neon": "Gemini Neon Benchmark",
@@ -221,14 +229,14 @@ SUITE_SEO = {
     },
     "black-hole-shader": {
         "title": "Black Hole Gravitational Lensing WebGL Shader LLM Benchmark | Guagua Bench",
-        "description": "Compare 7 frontier LLMs — GPT-6.3 Astra, Gemini Helium, GPT-6.2 Astra, Qwen4-Max, Gemini 4 Neon, Gemini 4 Argon & DeepSeek 1214 — coding a real-time WebGL/GLSL black hole in 1 shot.",
+        "description": "Compare 9 frontier LLMs — Claude Opus 5.6, Sonnet 5.6, Gemini Helium, GPT-6.3 Astra, Qwen4-Max & DeepSeek 1214 — coding a WebGL/GLSL black hole in 1 shot.",
         "h1_html": "Black Hole <em>Gravitational Lensing (WebGL / GLSL)</em>",
         "rubric_heading": "Why relativistic black hole shaders separate true graphics coders.",
         "rubric_copy": "Raytracing a Schwarzschild black hole in pure native WebGL/GLSL (zero Three.js, zero textures) demands geodesic ray deflection, equatorial disk intersection, relativistic Doppler beaming, photon-ring precision, and filmic tone mapping all in one shot.",
         "next_href": "/pelican-bicycle",
         "next_label": "Back to Flagship: Pelican 2D →",
-        "table_heading": "7-Model Black Hole WebGL / GLSL Real 1-Shot Capture Log",
-        "table_intro": "Unedited first-try single-file native WebGL / GLSL fragment shaders (zero libraries, zero textures) captured on December 21, 2026 — drag any sandbox to orbit in real time.",
+        "table_heading": "9-Model Black Hole WebGL / GLSL Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try single-file native WebGL / GLSL fragment shaders (zero libraries, zero textures) captured in December 2026 — including Claude Opus 5.6 & Sonnet 5.6 launch runs.",
         "faqs": [
             (
                 "What is the Black Hole Gravitational Lensing WebGL LLM benchmark?",
@@ -236,7 +244,7 @@ SUITE_SEO = {
             ),
             (
                 "Did every model write real native WebGL / GLSL shaders without Three.js?",
-                "Yes. All 7 models on this page — GPT-6.3 Astra, Gemini Helium (1,359-line 6-pass HDR geodesic raytracer), GPT-6.2 Astra, Qwen4-Max, Gemini 4 Neon, Gemini 4 Argon, and DeepSeek V4.1-Flash-1214 — compiled and rendered pure native WebGL/GLSL shaders with zero external scripts or textures.",
+                "Yes. All 9 models on this page — Claude Opus 5.6, Claude Sonnet 5.6 (standout Einstein-ring starfield & twin blue lensed arcs), GPT-6.3 Astra, Gemini Helium (1,359-line 6-pass HDR geodesic raytracer), GPT-6.2 Astra, Qwen4-Max, Gemini 4 Neon, Gemini 4 Argon, and DeepSeek V4.1-Flash-1214 — compiled and rendered pure native WebGL/GLSL shaders with zero external scripts or textures.",
             ),
             (
                 "Can I interact with the black hole simulations?",
@@ -253,7 +261,7 @@ HOME_FAQS = [
     ),
     (
         "Are all outputs on Guagua Bench real model generations?",
-        "Yes. Every single one of the 78 live sandboxes across all 7 suites is a real, unedited 1-Shot Capture from frontier models including Gemini Helium, Claude Opus 5.5, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3.",
+        "Yes. Every single one of the 92 live sandboxes across all 7 suites is a real, unedited 1-Shot Capture from frontier models including Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, Claude Opus 5.5, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3.",
     ),
     (
         "Why don't you display synthetic AI-generated 1-to-10 scores?",
@@ -634,7 +642,7 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
 
     title = "Guagua Bench: Real 1-Shot AI Coding & Visual LLM Benchmarks"
     description = (
-        f"Compare {total_runs} real 1-shot HTML, SVG & WebGL captures from {total_models} LLMs — Gemini Helium, GPT-6.3 Astra, DeepSeek 1214, Opus 5.5 & Qwen4-Max."
+        f"Compare {total_runs} real 1-shot HTML, SVG & WebGL captures from {total_models} LLMs — Claude Opus 5.6, Sonnet 5.6, Gemini Helium, GPT-6.3 Astra & DeepSeek 1214."
     )
     canonical = f"{SITE_URL}/"
 
@@ -730,12 +738,12 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
         <div>
           <p class="eyebrow"><span></span> Live Visual LLM Benchmark · Sandboxed Side-by-Side</p>
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
-          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Google Gemini Helium (Dec 19 launch), GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Claude Opus 5.5, Gemini 4 Neon, Qwen4-Max, GLM-5.4, and Kimi K3.1 Pro</strong> live on one screen.</p>
+          <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Anthropic Claude Opus 5.6 &amp; Sonnet 5.6 (Dec 22 launch), Google Gemini Helium, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Qwen4-Max, and GLM-5.4</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/black-hole-shader">NEW: Black Hole WebGL Shader →</a>
-            <a class="btn" href="/models/gemini-helium">Gemini Helium (7/7 Suites)</a>
-            <a class="btn" href="/compare/gemini-helium-vs-gpt-6-3-astra">Helium vs GPT-6.3 Astra</a>
-            <a class="btn" href="/christmas-supercar">Christmas Supercar 3D</a>
+            <a class="btn btn-primary" href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">NEW: Opus 5.6 vs Sonnet 5.6 →</a>
+            <a class="btn" href="/models/claude-opus-5-6">Claude Opus 5.6 (7/7)</a>
+            <a class="btn" href="/models/claude-sonnet-5-6">Claude Sonnet 5.6 (7/7)</a>
+            <a class="btn" href="/black-hole-shader">Black Hole WebGL (9 LLMs)</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">

@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Guagua Bench",
-    "updated": "2026-12-21"
+    "updated": "2026-12-22"
   },
   "providers": {
     "Anthropic": {
@@ -67,6 +67,34 @@
         }
       ],
       "models": [
+        {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/pelican-bicycle/claude-opus-5-6.html",
+          "codeLines": 771,
+          "latencySec": 217.8,
+          "artifactTitle": "Coastal Fish-Basket Pelican",
+          "note": "Unedited 771-line 1-shot 2D animation from Anthropic Claude Opus 5.6 with expressive pelican anatomy, flowing red striped scarf, woven handlebar basket holding a fish tail, webbed feet locked on pedals, and coastal lighthouse parallax."
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/pelican-bicycle/claude-sonnet-5-6.html",
+          "codeLines": 666,
+          "latencySec": 113.9,
+          "artifactTitle": "Teal-Scarf Coastal Pelican",
+          "note": "Unedited 666-line 1-shot 2D animation from Anthropic Claude Sonnet 5.6 (113.9s) with crisp spoked wheels, chainring-to-pedal kinematics, teal flowing scarf, rolling coastal waves, and lighthouse backdrop."
+        },
         {
           "id": "gemini-helium",
           "name": "Gemini Helium",
@@ -331,6 +359,34 @@
       ],
       "models": [
         {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/spinning-hexagon/claude-opus-5-6.html",
+          "codeLines": 583,
+          "latencySec": 88.0,
+          "artifactTitle": "Billiard Brass Hexagon",
+          "note": "Unedited 583-line 1-shot 2D physics simulation from Anthropic Claude Opus 5.6 styled as an emerald billiard table inside a brass hexagon with 24 striped rolling balls and live Rotation, Gravity, Bounce, and Friction sliders."
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/spinning-hexagon/claude-sonnet-5-6.html",
+          "codeLines": 473,
+          "latencySec": 57.4,
+          "artifactTitle": "Neon Indigo Trail Hexagon",
+          "note": "Fast 57.4s unedited 473-line 1-shot 2D physics simulation from Anthropic Claude Sonnet 5.6 with glowing neon-indigo walls, 28 glossy 3D-shaded balls with motion trails, drag-to-fling, and Shift+click burst."
+        },
+        {
           "id": "gemini-helium",
           "name": "Gemini Helium",
           "provider": "Google",
@@ -552,6 +608,34 @@
       ],
       "models": [
         {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/one-shot-arcade/claude-opus-5-6.html",
+          "codeLines": 965,
+          "latencySec": 296.2,
+          "artifactTitle": "MOTHLIGHT",
+          "note": "Unedited 965-line 1-shot vertical pixel-art shmup (MOTHLIGHT) from Anthropic Claude Opus 5.6 with glowing butterfly waves, dithered violet moon, pine skyline, NOVA charge bar, and live attract-mode demo."
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/one-shot-arcade/claude-sonnet-5-6.html",
+          "codeLines": 830,
+          "latencySec": 136.6,
+          "artifactTitle": "VOLTWING",
+          "note": "Unedited 830-line 1-shot retro-CRT dash-and-dodge swarm arcade game (VOLTWING) from Anthropic Claude Sonnet 5.6 with mouse/touch/WASD controls, combo multipliers, and live attract-mode demo."
+        },
+        {
           "id": "gemini-helium",
           "name": "Gemini Helium",
           "provider": "Google",
@@ -758,6 +842,34 @@
         }
       ],
       "models": [
+        {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML + CSS + Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/ui-dashboard/claude-opus-5-6.html",
+          "codeLines": 678,
+          "latencySec": 166.1,
+          "artifactTitle": "Solar Daylight Ephemeris",
+          "note": "Unedited 678-line 1-shot interactive solar daylight ephemeris from Anthropic Claude Opus 5.6 featuring live elevation curve, sunrise/sunset azimuths, full-year daylight heatmap (Jan-Dec), and Now / Play day / Play year controls."
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML + CSS + SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/ui-dashboard/claude-sonnet-5-6.html",
+          "codeLines": 526,
+          "latencySec": 108.2,
+          "artifactTitle": "Slowpour Coffee Timer",
+          "note": "Unedited 526-line 1-shot V60 pour-over coffee guide (Slowpour) from Anthropic Claude Sonnet 5.6 with animated gooseneck kettle & carafe SVG, live gram scale & timer, 10x preview, Chime toggle, and Night theme."
+        },
         {
           "id": "gemini-helium",
           "name": "Gemini Helium",
@@ -966,6 +1078,34 @@
       ],
       "models": [
         {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "Pure Inline SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/svg-precision/claude-opus-5-6.html",
+          "codeLines": 553,
+          "latencySec": 275.5,
+          "artifactTitle": "Brushed-Steel Gallery Skeleton Clock",
+          "note": "Unedited 553-line pure inline SVG mechanical skeleton clock from Anthropic Claude Opus 5.6 with gallery wall frame, exposed golden involute gear train, ruby bearings, blue hairspring balance wheel, and Live/10:10 + Day/Night switches."
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "Pure Inline SVG",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/svg-precision/claude-sonnet-5-6.html",
+          "codeLines": 458,
+          "latencySec": 159.6,
+          "artifactTitle": "Helvara Squelette 17-Rubis",
+          "note": "Unedited 458-line pure inline SVG Roman-numeral skeleton clock (HELVARA SQUELETTE · DIX-SEPT RUBIS) from Anthropic Claude Sonnet 5.6 with curved silver bridges, blued screws, ruby jewels, and SHOW 10:10 / NIGHT DIAL controls."
+        },
+        {
           "id": "gemini-helium",
           "name": "Gemini Helium",
           "provider": "Google",
@@ -1145,6 +1285,34 @@
       ],
       "models": [
         {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas 3D",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/christmas-supercar/claude-opus-5-6.html",
+          "codeLines": 952,
+          "latencySec": 572.1,
+          "artifactTitle": "XMAS 25 Wet-Asphalt Run",
+          "note": "Unedited 952-line 1-shot Christmas supercar scene from Anthropic Claude Opus 5.6 with mirror-like wet-asphalt taillight reflections, motion-blurred snowy pines, overhead festive star lights, Chase cam, and Snow toggle."
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas 3D",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/christmas-supercar/claude-sonnet-5-6.html",
+          "codeLines": 1017,
+          "latencySec": 308.8,
+          "artifactTitle": "NOEL 26 Santa Sleigh Run",
+          "note": "Unedited 1,017-line 1-shot Christmas supercar from Anthropic Claude Sonnet 5.6 featuring wet-road reflections, candy-cane streetlamps with wreaths, and Santa sleigh & reindeer flying across the moonlit sky (minor headlight bloom ring artifact on horizon)."
+        },
+        {
           "id": "gpt-6-3-astra",
           "name": "GPT-6.3 Astra",
           "provider": "OpenAI",
@@ -1295,6 +1463,34 @@
         }
       ],
       "models": [
+        {
+          "id": "claude-opus-5-6",
+          "name": "Claude Opus 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/black-hole-shader/claude-opus-5-6.html",
+          "codeLines": 781,
+          "latencySec": 265.9,
+          "artifactTitle": "Gargantua Volumetric Horizon",
+          "note": "Unedited 781-line 1-shot native WebGL/GLSL shader from Anthropic Claude Opus 5.6 (effort=high) featuring volumetric Gargantua accretion disk, strong left-side Doppler brightening, crisp photon ring, and Spin/Lensing HUD."
+        },
+        {
+          "id": "claude-sonnet-5-6",
+          "name": "Claude Sonnet 5.6",
+          "provider": "Anthropic",
+          "release": "Dec 2026",
+          "tech": "WebGL / GLSL",
+          "status": "captured",
+          "capturedAt": "2026-12-22",
+          "file": "/benchmarks/black-hole-shader/claude-sonnet-5-6.html",
+          "codeLines": 728,
+          "latencySec": 143.6,
+          "artifactTitle": "Schwarzschild Einstein Ring",
+          "note": "Standout 728-line 1-shot native WebGL/GLSL shader from Anthropic Claude Sonnet 5.6 (143.6s) with curved gravitational starfield streaks, twin blue lensed galaxy arcs, multi-band Doppler accretion disk, and SCHWARZSCHILD HUD — visually outshining Opus 5.6 on this prompt."
+        },
         {
           "id": "gpt-6-3-astra",
           "name": "GPT-6.3 Astra",

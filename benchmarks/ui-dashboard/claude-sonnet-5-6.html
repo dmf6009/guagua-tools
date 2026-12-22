@@ -1,0 +1,526 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slowpour · Pour-over companion</title>
+<style>
+:root{
+  --bg:#e7ded1;--card:#fbf8f3;--panel:#f4eee4;--ink:#261d17;--mute:#7d6e62;--line:#e0d5c6;
+  --accent:#b4502c;--accent-ink:#fff8f2;--soft:#f1ddd0;--coffee:#5a3119;--grounds:#3b2417;--water:#b98a62;--stream:#6f9fb3;--metal:#43372f;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+[data-theme="dark"]{
+  --bg:#0f0c0a;--card:#1a1512;--panel:#211b17;--ink:#f1e9df;--mute:#a39486;--line:#372d26;
+  --accent:#e07a4f;--accent-ink:#1d0f08;--soft:#3a251b;--coffee:#7a4526;--grounds:#4d3020;--water:#9c6c45;--stream:#8cc1d6;--metal:#cbbcad;
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.45 var(--sans);background:var(--bg);color:var(--ink);padding:clamp(0px,1.8vw,24px);min-height:100vh;min-height:100dvh;transition:background .4s,color .4s;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.app{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 70px -40px rgba(50,25,10,.45);display:grid;overflow:hidden;
+  grid-template-columns:minmax(260px,300px) minmax(0,1fr) minmax(270px,320px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"head head head" "recipe stage plan";
+  height:calc(100vh - 2 * clamp(0px,1.8vw,24px));height:calc(100dvh - 2 * clamp(0px,1.8vw,24px));min-height:580px;transition:background .4s,border-color .4s}
+header{grid-area:head;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:baseline;gap:12px;min-width:0}
+h1{font:600 23px/1 var(--serif);letter-spacing:-.01em}
+.brand span{color:var(--mute);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tools{display:flex;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;border-radius:99px;padding:6px 12px;font-size:12px;font-weight:550;transition:.2s;white-space:nowrap}
+.chip:hover{border-color:var(--mute)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--card)}
+h2{font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+
+.recipe{grid-area:recipe;border-right:1px solid var(--line);padding:22px 24px;overflow:auto}
+fieldset{border:0;min-width:0;display:flex;flex-direction:column;gap:20px;transition:opacity .35s}
+fieldset:disabled{opacity:.42}
+fieldset:disabled *{cursor:not-allowed!important}
+.lockmsg{font-size:12px;color:var(--accent);max-height:0;opacity:0;overflow:hidden;transition:.35s}
+.lockmsg.on{max-height:40px;opacity:1;margin-top:14px}
+.row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.val{font:500 20px var(--serif);font-variant-numeric:tabular-nums}
+.val small{font:12px var(--sans);color:var(--mute);margin-left:2px}
+.dose{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;text-align:center;margin:6px 0 4px}
+.dose output{font:400 54px/1 var(--serif);font-variant-numeric:tabular-nums}
+.dose output small{font:13px var(--sans);color:var(--mute);margin-left:4px}
+.round{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--panel);font-size:20px;line-height:1;transition:.15s}
+.round:hover{border-color:var(--accent);color:var(--accent)}
+.round:active{transform:scale(.92)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;background:transparent;height:22px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,0%),var(--line) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--card);border:4px solid var(--accent);transition:transform .15s}
+input[type=range]:active::-webkit-slider-thumb{transform:scale(1.25)}
+input[type=range]::-moz-range-track{height:4px;border-radius:4px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:4px;border-radius:4px;background:var(--accent)}
+input[type=range]::-moz-range-thumb{width:8px;height:8px;border-radius:50%;background:var(--card);border:4px solid var(--accent)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);position:relative;background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:3px;margin-top:8px}
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:8px;background:var(--card);box-shadow:0 1px 4px rgba(40,20,5,.18);transform:translateX(calc(var(--i,1) * 100%));transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.seg label{position:relative;text-align:center;padding:6px 2px;font-size:12.5px;color:var(--mute);cursor:pointer;transition:color .2s}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){color:var(--ink);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--accent);border-radius:8px}
+.hint{font-size:12px;color:var(--mute);margin-top:7px;min-height:35px}
+
+.stage{grid-area:stage;display:flex;flex-direction:column;align-items:center;min-height:0;min-width:0;padding:18px 24px 20px;background:radial-gradient(ellipse at 50% 38%,var(--panel),transparent 72%)}
+.cue{text-align:center}
+.cue strong{display:block;font:italic 400 clamp(20px,2.2vw,28px)/1.2 var(--serif)}
+.cue span{color:var(--mute);font-size:12.5px;font-variant-numeric:tabular-nums}
+.cue.flash{animation:rise .5s ease}
+@keyframes rise{from{opacity:0;transform:translateY(7px)}}
+.art{flex:1 1 0;min-height:150px;width:100%;margin:6px 0}
+.art svg{width:100%;height:100%;display:block;overflow:visible}
+#kettle{transform-origin:235px 65px;transform:translate(16px,-10px) rotate(14deg);transition:transform .7s cubic-bezier(.4,0,.2,1),opacity .5s}
+#kettle.pouring{transform:none}
+#kettle.away{opacity:0;transform:translate(45px,-25px) rotate(14deg)}
+#dripper{transition:transform .9s cubic-bezier(.4,0,.2,1)}
+#dripper.lifted{transform:translateY(-34px)}
+#stream{stroke-dasharray:14 3;animation:flow .3s linear infinite;transition:opacity .2s}
+@keyframes flow{to{stroke-dashoffset:-17}}
+.steam{opacity:0;transition:opacity 1s}
+.steam.on{opacity:.55}
+.steam path{animation:steam 2.8s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:-.9s}.steam path:nth-child(3){animation-delay:-1.8s}
+@keyframes steam{0%{opacity:0;transform:translateY(8px)}50%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+.readout{display:grid;grid-template-columns:1fr 1px 1fr;gap:clamp(16px,3vw,36px);width:100%;max-width:420px;text-align:center}
+.readout i{background:var(--line)}
+.readout b{display:block;font:400 clamp(34px,4vw,48px)/1.1 var(--serif);font-variant-numeric:tabular-nums}
+.readout b small{font:13px var(--sans);color:var(--mute);margin-left:3px}
+.timeline{position:relative;width:100%;max-width:460px;margin:8px 0 14px}
+.timeline input{display:block;position:relative;z-index:1}
+.ticks{position:absolute;left:8px;right:8px;top:0;height:22px;pointer-events:none;z-index:2}
+.ticks i{position:absolute;top:6px;width:2px;height:10px;margin-left:-1px;border-radius:2px;background:var(--mute);opacity:.6}
+.transport{display:flex;gap:10px;align-items:center}
+.primary{min-width:160px;border:0;border-radius:99px;background:var(--accent);color:var(--accent-ink);padding:13px 28px;font-weight:650;box-shadow:0 10px 22px -12px var(--accent);transition:transform .15s,filter .2s,background .3s}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.primary:active{transform:scale(.97)}
+.ghost{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:11px 17px;font-weight:550;transition:.2s}
+.ghost:hover{border-color:var(--mute)}
+.ghost:disabled{opacity:.35;cursor:default;border-color:var(--line)}
+
+.plan{grid-area:plan;border-left:1px solid var(--line);padding:22px 20px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:14px;flex:none}
+.stats div{padding:11px 4px;text-align:center}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font:500 21px var(--serif);font-variant-numeric:tabular-nums}
+.stats span{font-size:11px;color:var(--mute)}
+ol{list-style:none;display:flex;flex-direction:column;gap:6px}
+.step{width:100%;display:grid;grid-template-columns:28px 1fr auto;gap:11px;align-items:center;text-align:left;background:transparent;border:1px solid transparent;border-radius:13px;padding:9px 11px;position:relative;overflow:hidden;transition:background .3s,border-color .3s,opacity .3s}
+.step:hover{background:var(--panel)}
+.step .n{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font:13px var(--serif);transition:.3s}
+.step b{display:block;font-weight:600;font-size:13px}
+.step em{font-style:normal;color:var(--mute);font-size:11.5px;font-variant-numeric:tabular-nums}
+.step .g{text-align:right;font:17px var(--serif);font-variant-numeric:tabular-nums}
+.step .g em{display:block;font-family:var(--sans)}
+.step .bar{position:absolute;left:0;bottom:0;height:2px;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left}
+.step.active{background:var(--soft);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.step.active .n{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.step.done{opacity:.55}
+.step.done .n{background:var(--ink);border-color:var(--ink);color:var(--card)}
+.step.done .bar{opacity:0}
+.tip{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+kbd{font:10.5px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+
+@media (min-width:1080px) and (max-height:780px){
+  .recipe,.plan{padding-top:15px;padding-bottom:15px}
+  fieldset{gap:12px}.hint{display:none}.dose output{font-size:40px}
+  .step{padding-top:6px;padding-bottom:6px}.plan{gap:12px}
+  .stage{padding-top:12px;padding-bottom:12px}.readout b{font-size:32px}
+}
+@media (max-width:1079px){
+  .app{height:auto;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;grid-template-areas:"head head" "stage stage" "recipe plan"}
+  .stage{height:max(600px,calc(100dvh - 90px));max-height:820px;border-bottom:1px solid var(--line)}
+  .plan{border-left:0}
+}
+@media (max-width:660px){
+  body{padding:0}
+  .app{border:0;border-radius:0;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "stage" "recipe" "plan";min-height:100dvh}
+  header{padding:12px 16px}.brand span{display:none}
+  .stage{height:calc(100dvh - 58px);min-height:560px;max-height:760px;padding:16px}
+  .recipe{border-right:0;border-bottom:1px solid var(--line)}
+  .primary{min-width:0;padding-left:22px;padding-right:22px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div class="brand"><h1>Slowpour</h1><span>A patient guide to a better cup</span></div>
+    <div class="tools">
+      <button type="button" class="chip" id="speed" aria-pressed="false" title="Run the timer ten times faster">10× preview</button>
+      <button type="button" class="chip" id="sound" aria-pressed="false">Chime off</button>
+      <button type="button" class="chip" id="theme">Night</button>
+    </div>
+  </header>
+
+  <section class="recipe" aria-label="Recipe">
+    <fieldset id="form">
+      <div>
+        <h2>Coffee</h2>
+        <div class="dose">
+          <button type="button" class="round" id="less" aria-label="Less coffee">−</button>
+          <output><span id="doseOut">18</span><small>g</small></output>
+          <button type="button" class="round" id="more" aria-label="More coffee">+</button>
+        </div>
+        <input type="range" id="dose" min="12" max="40" value="18" aria-label="Coffee dose in grams">
+      </div>
+      <div>
+        <div class="row"><h2>Ratio</h2><span class="val" id="ratioOut">1 : 15</span></div>
+        <input type="range" id="ratio" min="13" max="18" step="0.5" value="15" aria-label="Water to coffee ratio">
+      </div>
+      <div>
+        <h2>Roast</h2>
+        <div class="seg" data-key="roast">
+          <label><input type="radio" name="roast" value="0">Light</label>
+          <label><input type="radio" name="roast" value="1">Medium</label>
+          <label><input type="radio" name="roast" value="2">Dark</label>
+        </div>
+      </div>
+      <div>
+        <h2>Flavour</h2>
+        <div class="seg" data-key="taste">
+          <label><input type="radio" name="taste" value="0">Sweeter</label>
+          <label><input type="radio" name="taste" value="1">Even</label>
+          <label><input type="radio" name="taste" value="2">Brighter</label>
+        </div>
+        <p class="hint" id="tasteHint"></p>
+      </div>
+      <div>
+        <h2>Body</h2>
+        <div class="seg" data-key="body">
+          <label><input type="radio" name="body" value="0">Light</label>
+          <label><input type="radio" name="body" value="1">Medium</label>
+          <label><input type="radio" name="body" value="2">Full</label>
+        </div>
+      </div>
+    </fieldset>
+    <p class="lockmsg" id="lock">Recipe is locked while brewing. Reset to edit.</p>
+  </section>
+
+  <section class="stage" aria-label="Brew timer">
+    <div class="cue" id="cue" aria-live="polite"><strong id="cueMain"></strong><span id="cueSub"></span></div>
+    <div class="art">
+      <svg viewBox="0 0 310 352" role="img" aria-label="Kettle pouring into a dripper over a glass carafe">
+        <defs>
+          <clipPath id="cone"><path d="M82 112H218L168 188H132Z"/></clipPath>
+          <clipPath id="jar"><path id="jarShape" d="M118 203H182V222C182 233 222 260 224 300V326Q224 342 208 342H92Q76 342 76 326V300C78 260 118 233 118 222Z"/></clipPath>
+        </defs>
+        <ellipse cx="150" cy="346" rx="100" ry="6" fill="var(--ink)" opacity=".08"/>
+        <g clip-path="url(#jar)">
+          <rect id="cup" x="70" y="342" width="160" height="0" fill="var(--coffee)"/>
+          <rect id="cupTop" x="70" y="342" width="160" height="0" fill="var(--water)"/>
+        </g>
+        <use href="#jarShape" fill="none" stroke="var(--metal)" stroke-width="2.5"/>
+        <path d="M91 303Q92 275 111 254" fill="none" stroke="var(--card)" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+        <circle id="drop" cx="150" cy="200" r="3" fill="var(--coffee)" opacity="0"/>
+        <g class="steam" id="steam" fill="none" stroke="var(--mute)" stroke-width="2" stroke-linecap="round">
+          <path d="M136 196q-8-9 0-18t0-18"/><path d="M150 196q8-9 0-18t0-18"/><path d="M164 196q-8-9 0-18t0-18"/>
+        </g>
+        <g id="dripper">
+          <g clip-path="url(#cone)">
+            <rect x="70" y="100" width="160" height="100" fill="var(--panel)"/>
+            <rect id="bed" x="70" y="156" width="160" height="40" fill="var(--grounds)"/>
+            <rect id="held" x="70" y="156" width="160" height="0" fill="var(--water)" opacity=".85"/>
+          </g>
+          <path d="M80 110L131 189H169L220 110" fill="none" stroke="var(--metal)" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M74 110H226" stroke="var(--metal)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M206 123C236 122 232 160 182 167" fill="none" stroke="var(--metal)" stroke-width="5" stroke-linecap="round"/>
+          <rect x="104" y="189" width="92" height="9" rx="4" fill="var(--accent)"/>
+        </g>
+        <path id="stream" d="M152 62V150" stroke="var(--stream)" stroke-width="3.5" fill="none" opacity="0"/>
+        <g id="kettle">
+          <path d="M204 80C176 82 186 45 167 46Q153 47 152 62" fill="none" stroke="var(--metal)" stroke-width="5" stroke-linecap="round"/>
+          <path d="M264 46C298 40 300 82 270 82" fill="none" stroke="var(--metal)" stroke-width="7" stroke-linecap="round"/>
+          <path d="M209 39H261L272 86Q273 92 266 92H204Q197 92 198 86Z" fill="var(--metal)"/>
+          <path d="M214 39Q235 26 256 39" fill="var(--accent)"/>
+          <circle cx="235" cy="29" r="5" fill="var(--accent)"/>
+        </g>
+      </svg>
+    </div>
+    <div class="readout">
+      <div><h2>Elapsed</h2><b id="time">0:00</b></div><i></i>
+      <div><h2>On the scale</h2><b><span id="scale">0</span><small>g</small></b></div>
+    </div>
+    <div class="timeline">
+      <input type="range" id="seek" min="0" max="210" step="0.5" value="0" aria-label="Scrub through brew">
+      <div class="ticks" id="ticks"></div>
+    </div>
+    <div class="transport">
+      <button type="button" class="ghost" id="reset">Reset</button>
+      <button type="button" class="primary" id="go">Start brew</button>
+      <button type="button" class="ghost" id="skip">Next ›</button>
+    </div>
+  </section>
+
+  <section class="plan" aria-label="Pour plan">
+    <div class="stats">
+      <div><b id="water"></b><span>water, g</span></div>
+      <div><b id="temp"></b><span>kettle</span></div>
+      <div><b id="yield"></b><span>in cup, ml</span></div>
+    </div>
+    <h2>Pour plan</h2>
+    <ol id="steps"></ol>
+    <p class="tip"><span id="grind"></span><br><br><kbd>Space</kbd> start or pause · <kbd>→</kbd> next · <kbd>R</kbd> reset</p>
+  </section>
+</main>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const END = 210, TAU = 12;
+const S = {dose:18, ratio:15, roast:1, taste:1, body:1};
+try {
+  const saved = JSON.parse(localStorage.getItem('slowpour') || '{}');
+  const ok = (k, lo, hi) => { if (Number.isFinite(saved[k]) && saved[k] >= lo && saved[k] <= hi) S[k] = saved[k]; };
+  ok('dose',12,40); ok('ratio',13,18); ok('roast',0,2); ok('taste',0,2); ok('body',0,2);
+} catch (e) {}
+
+let t = 0, running = false, last = 0, speed = 1, sound = false, audio = null;
+let pours = [], water = 0, steps = [], cueKey = '';
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+const fmt = s => `${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
+
+const tweens = new WeakMap();
+function tween(el, to, suffix = '') {
+  const st = tweens.get(el) || {v: to};
+  cancelAnimationFrame(st.raf);
+  const from = st.v, t0 = performance.now();
+  tweens.set(el, st);
+  const frame = now => {
+    const k = clamp((now - t0) / 300, 0, 1);
+    st.v = from + (to - from) * (1 - (1-k) ** 3);
+    el.textContent = Math.round(st.v) + suffix;
+    if (k < 1) st.raf = requestAnimationFrame(frame);
+  };
+  frame(t0);
+}
+
+function build() {
+  water = Math.round(S.dose * S.ratio);
+  const first = [.42,.5,.58][S.taste];
+  const n = S.body + 1;
+  const fractions = [.4*first, .4*(1-first), ...Array(n).fill(.6/n)];
+  const times = [0, 45, ...[[90],[90,135],[90,130,170]][S.body]];
+  let sum = 0, prev = 0;
+  pours = fractions.map((f, i) => {
+    sum += f;
+    const to = i === fractions.length - 1 ? water : Math.round(water * sum);
+    const g = to - prev; prev = to;
+    return {at: times[i], g, to, dur: clamp(g / 6.5, 7, 22)};
+  });
+
+  tween($('doseOut'), S.dose);
+  tween($('water'), water);
+  tween($('temp'), [95,92,87][S.roast], '°C');
+  tween($('yield'), Math.round(water - S.dose * 2));
+  $('ratioOut').textContent = `1 : ${S.ratio}`;
+  $('dose').value = S.dose; $('ratio').value = S.ratio;
+  $('dose').style.setProperty('--p', (S.dose-12)/28*100 + '%');
+  $('ratio').style.setProperty('--p', (S.ratio-13)/5*100 + '%');
+  document.querySelectorAll('.seg').forEach(seg => {
+    const k = seg.dataset.key;
+    seg.style.setProperty('--i', S[k]);
+    seg.querySelectorAll('input')[S[k]].checked = true;
+  });
+  $('tasteHint').textContent = [
+    'A smaller first pour draws out more sweetness.',
+    'Two matched opening pours for a rounded cup.',
+    'A larger first pour lifts fruit and acidity.'][S.taste];
+  $('grind').textContent = [
+    'Grind medium-fine. Light roasts like the extra heat and surface.',
+    'Grind medium-coarse, about the texture of coarse sand.',
+    'Grind coarse. Cooler water keeps bitterness in check.'][S.roast];
+
+  const rows = [...pours, {at: END, finish: true}];
+  if (steps.length !== rows.length) {
+    $('steps').innerHTML = rows.map(() => '<li><button type="button" class="step"><span class="n"></span><span><b></b><em></em></span><span class="g"></span><span class="bar"></span></button></li>').join('');
+    steps = [...$('steps').querySelectorAll('.step')];
+  }
+  rows.forEach((p, i) => {
+    const el = steps[i];
+    el.querySelector('b').textContent = p.finish ? 'Lift & serve' : i === 0 ? 'Bloom pour' : `Pour ${i+1}`;
+    el.querySelector('em').textContent = fmt(p.at);
+    el.querySelector('.g').innerHTML = p.finish ? '' : `+${p.g}<em>to ${p.to} g</em>`;
+    el.onclick = () => seek(p.at);
+  });
+  $('ticks').innerHTML = pours.map(p => `<i style="left:${p.at/END*100}%"></i>`).join('');
+  try { localStorage.setItem('slowpour', JSON.stringify(S)); } catch (e) {}
+  render();
+}
+
+function simulate(time) {
+  let poured = 0, held = 0, pouring = false;
+  for (const p of pours) {
+    const x = time - p.at;
+    if (x <= 0) continue;
+    const rate = p.g / p.dur;
+    poured += rate * Math.min(x, p.dur);
+    held += rate * TAU * (1 - Math.exp(-Math.min(x, p.dur)/TAU)) * Math.exp(-Math.max(0, x - p.dur)/TAU);
+    if (x < p.dur) pouring = true;
+  }
+  const drained = poured - held;
+  return {poured, held, pouring, cup: Math.max(0, drained - S.dose * 2)};
+}
+
+function render() {
+  const sim = simulate(t), done = t >= END;
+  const idx = done ? pours.length : pours.reduce((a, p, i) => t >= p.at ? i : a, 0);
+  const started = t > 0 || running;
+
+  $('time').textContent = fmt(t);
+  $('scale').textContent = Math.round(sim.poured);
+  $('seek').value = t;
+  $('seek').style.setProperty('--p', t/END*100 + '%');
+  $('seek').setAttribute('aria-valuetext', fmt(t));
+  $('go').textContent = done ? 'Brew again' : running ? 'Pause' : t > 0 ? 'Resume' : 'Start brew';
+  $('reset').disabled = !started;
+  $('skip').disabled = done;
+  $('form').disabled = started;
+  $('lock').classList.toggle('on', started);
+
+  let main, sub, key;
+  const p = pours[idx], next = pours[idx+1] ? pours[idx+1].at : END;
+  if (done) { key = 'done'; main = 'Your cup is ready'; sub = 'Lift the dripper, give it a swirl, and enjoy.'; }
+  else if (!started) { key = 'idle'; main = 'Rinse the filter, add coffee'; sub = `Tare the scale with ${S.dose} g in the dripper.`; }
+  else if (sim.pouring) { key = 'pour' + idx; main = `Pour gently to ${p.to} g`; sub = idx === 0 ? 'Circle from the centre and wet all the grounds.' : 'Slow spirals, away from the paper.'; }
+  else {
+    key = 'wait' + idx; main = idx === pours.length - 1 ? 'Let it draw down' : 'Wait and let it settle';
+    sub = `${idx === pours.length - 1 ? 'Finishes' : 'Next pour'} in ${fmt(Math.ceil(next - t))}`;
+  }
+  if (!running && started && !done) sub = 'Paused · ' + sub;
+  $('cueMain').textContent = main;
+  $('cueSub').textContent = sub;
+  if (key !== cueKey) {
+    cueKey = key;
+    const c = $('cue'); c.classList.remove('flash'); void c.offsetWidth; c.classList.add('flash');
+  }
+
+  steps.forEach((el, i) => {
+    const active = started && i === idx && !done;
+    const complete = done || i < idx;
+    el.classList.toggle('active', active);
+    el.classList.toggle('done', complete);
+    el.querySelector('.n').textContent = complete ? '✓' : i + 1;
+    const end = pours[i+1] ? pours[i+1].at : END;
+    el.querySelector('.bar').style.transform = `scaleX(${active ? clamp((t - pours[i].at)/(end - pours[i].at), 0, 1) : 0})`;
+    el.setAttribute('aria-current', active ? 'step' : 'false');
+  });
+
+  const bedTop = 188 - (16 + S.dose * .85);
+  const h = clamp(sim.held * .4, 0, bedTop - 115);
+  $('bed').setAttribute('y', bedTop);
+  $('bed').setAttribute('height', 190 - bedTop);
+  $('held').setAttribute('y', bedTop - h);
+  $('held').setAttribute('height', h);
+  const fill = sim.cup / Math.max(420, (water - S.dose*2) * 1.15);
+  const level = 342 - fill * 125;
+  $('cup').setAttribute('y', level);
+  $('cup').setAttribute('height', 342 - level);
+  $('cupTop').setAttribute('y', level);
+  $('cupTop').setAttribute('height', sim.cup > 0 ? 3 : 0);
+
+  const flowing = sim.pouring && running;
+  $('kettle').classList.toggle('pouring', sim.pouring && !done);
+  $('kettle').classList.toggle('away', done);
+  $('stream').setAttribute('d', `M152 62Q150 85 150 ${bedTop - h}`);
+  $('stream').style.opacity = sim.pouring ? 1 : 0;
+  $('stream').style.animationPlayState = flowing ? 'running' : 'paused';
+  $('dripper').classList.toggle('lifted', done);
+  $('steam').classList.toggle('on', done);
+
+  const dripping = running && !done && sim.held > 2 && sim.cup > 0;
+  const phase = (performance.now() % 550) / 550;
+  $('drop').setAttribute('cy', 199 + phase * phase * Math.max(0, level - 201));
+  $('drop').setAttribute('opacity', dripping ? 1 : 0);
+}
+
+function chime(final) {
+  if (!sound || !audio) return;
+  (final ? [523, 659, 784] : [660, 880]).forEach((f, i) => {
+    const o = audio.createOscillator(), g = audio.createGain(), at = audio.currentTime + i * .16;
+    o.frequency.value = f;
+    g.gain.setValueAtTime(.0001, at);
+    g.gain.exponentialRampToValueAtTime(.12, at + .02);
+    g.gain.exponentialRampToValueAtTime(.0001, at + .7);
+    o.connect(g).connect(audio.destination);
+    o.start(at); o.stop(at + .75);
+  });
+}
+
+function loop(now) {
+  if (!running) return;
+  const before = t;
+  t = Math.min(END, t + Math.max(0, now - last) / 1000 * speed);
+  last = now;
+  if (t >= END) { running = false; chime(true); }
+  else if (pours.some(p => p.at > before && p.at <= t)) chime(false);
+  render();
+  if (running) requestAnimationFrame(loop);
+}
+
+function toggle() {
+  if (running) { running = false; render(); return; }
+  if (t >= END) t = 0;
+  if (t === 0) chime(false);
+  running = true;
+  last = performance.now();
+  render();
+  requestAnimationFrame(loop);
+}
+function seek(v) {
+  t = clamp(v, 0, END);
+  if (t >= END) running = false;
+  last = performance.now();
+  render();
+}
+function reset() { running = false; t = 0; render(); }
+function skip() { const p = pours.find(p => p.at > t + .01); seek(p ? p.at : END); }
+function setDose(v) { if ($('form').disabled) return; S.dose = clamp(v, 12, 40); build(); }
+
+$('go').onclick = toggle;
+$('reset').onclick = reset;
+$('skip').onclick = skip;
+$('seek').oninput = e => seek(+e.target.value);
+$('less').onclick = () => setDose(S.dose - 1);
+$('more').onclick = () => setDose(S.dose + 1);
+$('dose').oninput = e => setDose(+e.target.value);
+$('ratio').oninput = e => { S.ratio = +e.target.value; build(); };
+$('form').addEventListener('change', e => {
+  if (e.target.type === 'radio') { S[e.target.name] = +e.target.value; build(); }
+});
+$('speed').onclick = e => {
+  speed = speed === 1 ? 10 : 1;
+  e.currentTarget.setAttribute('aria-pressed', speed > 1);
+};
+$('sound').onclick = e => {
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  sound = !sound;
+  if (sound) { audio = audio || new AC(); audio.resume(); chime(false); }
+  e.currentTarget.setAttribute('aria-pressed', sound);
+  e.currentTarget.textContent = sound ? 'Chime on' : 'Chime off';
+};
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  $('theme').textContent = dark ? 'Day' : 'Night';
+}
+setTheme(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
+$('theme').onclick = () => setTheme(document.documentElement.dataset.theme !== 'dark');
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const tag = e.target.tagName;
+  if (e.code === 'Space' && tag !== 'BUTTON' && tag !== 'INPUT') { e.preventDefault(); if (!e.repeat) toggle(); }
+  else if (e.key === 'ArrowRight' && tag !== 'INPUT') { e.preventDefault(); skip(); }
+  else if (e.key.toLowerCase() === 'r') reset();
+});
+
+build();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pelican on a Coastal Ride</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #8fd0e6; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="A white pelican with a red scarf rides a red bicycle along a breezy coastal road"></canvas>
+<script>
+(() => {
+  'use strict';
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  const TAU = Math.PI * 2;
+  const INK = '#22324a';
+
+  // ---------- Viewport: a 900-unit-tall world that extends to fill any aspect ratio ----------
+  let K = 1, VW = 1600, TOP = 0, BOT = 900, OFFY = 0;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = Math.max(1, window.innerWidth), h = Math.max(1, window.innerHeight);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const s = Math.min(w / 1050, h / 900);
+    VW = w / s;
+    const VH = h / s;
+    OFFY = (VH - 900) * 0.55;
+    TOP = -OFFY;
+    BOT = VH - OFFY;
+    K = s * dpr;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // ---------- Helpers ----------
+  const hash = n => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  // Repeat objects forever across a parallax layer
+  function each(dist, par, spacing, margin, fn) {
+    const off = dist * par;
+    const a = Math.floor((off - margin) / spacing), b = Math.ceil((off + VW + margin) / spacing);
+    for (let i = a; i <= b; i++) fn(i * spacing - off, i);
+  }
+
+  function capsule(x1, y1, r1, x2, y2, r2) {
+    const p = new Path2D();
+    const d = Math.max(0.01, Math.hypot(x2 - x1, y2 - y1));
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    const o = Math.acos(Math.max(-1, Math.min(1, (r1 - r2) / d)));
+    p.arc(x1, y1, r1, a + o, a - o + TAU);
+    p.arc(x2, y2, r2, a - o, a + o);
+    p.closePath();
+    return p;
+  }
+
+  // Two-bone inverse kinematics; bend = -1 or +1 picks the side of the joint
+  function ik(ax, ay, bx, by, l1, l2, bend) {
+    const dx = bx - ax, dy = by - ay;
+    const d = Math.min(Math.hypot(dx, dy), l1 + l2 - 0.01);
+    const a = Math.atan2(dy, dx);
+    const c = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d);
+    const g = a + bend * Math.acos(Math.max(-1, Math.min(1, c)));
+    return { x: ax + Math.cos(g) * l1, y: ay + Math.sin(g) * l1 };
+  }
+
+  function line(x1, y1, x2, y2) {
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+  function disc(x, y, r, fill) {
+    ctx.fillStyle = fill; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+  }
+  // Draw several shapes with one shared outline so they read as a single form
+  function union(paths, fill, w) {
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = INK; ctx.lineWidth = w;
+    for (const p of paths) ctx.stroke(p);
+    ctx.fillStyle = fill;
+    for (const p of paths) ctx.fill(p);
+  }
+
+  // ---------- Background ----------
+  const HORIZON = 430;
+
+  function sky(t, dist) {
+    const g = ctx.createLinearGradient(0, Math.min(TOP, 0), 0, HORIZON);
+    g.addColorStop(0, '#2f93cf');
+    g.addColorStop(0.55, '#7cc7e4');
+    g.addColorStop(0.88, '#cdebea');
+    g.addColorStop(1, '#fdeccb');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, TOP, VW, HORIZON - TOP + 2);
+
+    const sx = VW * 0.16, sy = 135;
+    const s = ctx.createRadialGradient(sx, sy, 20, sx, sy, 270);
+    s.addColorStop(0, 'rgba(255,247,205,.95)');
+    s.addColorStop(0.2, 'rgba(255,240,185,.5)');
+    s.addColorStop(1, 'rgba(255,240,185,0)');
+    ctx.fillStyle = s;
+    ctx.fillRect(sx - 270, sy - 270, 540, 540);
+    disc(sx, sy, 46, '#fff6cf');
+
+    const drift = dist + t * 260;
+    each(drift, 0.022, 430, 260, (x, i) => cloud(x + hash(i) * 160, 235 + hash(i + 9) * 95, 0.5 + hash(i + 3) * 0.25, 0.65));
+    each(drift, 0.045, 640, 340, (x, i) => cloud(x + hash(i + 50) * 260, 75 + hash(i + 70) * 120, 0.9 + hash(i + 30) * 0.5, 0.92));
+  }
+
+  function cloud(x, y, s, alpha) {
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s, s); ctx.globalAlpha = alpha;
+    const puffs = [[-85, 4, 26], [-48, -14, 38], [0, -30, 50], [50, -14, 40], [92, 3, 27]];
+    for (const pass of [['#cfe3ee', 7], ['#ffffff', 0]]) {
+      ctx.fillStyle = pass[0];
+      ctx.beginPath();
+      for (const [px, py, r] of puffs) { ctx.moveTo(px + r, py + pass[1]); ctx.arc(px, py + pass[1], r, 0, TAU); }
+      ctx.rect(-88, -8 + pass[1], 184, 36);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function ridge(off, base, bottom, color, f) {
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.moveTo(0, bottom);
+    for (let x = 0; x <= VW + 14; x += 14) ctx.lineTo(x, base - Math.max(0, f(x + off)));
+    ctx.lineTo(VW + 14, bottom); ctx.closePath(); ctx.fill();
+  }
+
+  function sea(t, dist) {
+    ridge(dist * 0.02, HORIZON + 2, HORIZON + 2, '#9cc3d3', x => 26 + 30 * Math.sin(x * 0.0042) + 13 * Math.sin(x * 0.011 + 1));
+    ridge(dist * 0.045, HORIZON + 2, HORIZON + 2, '#6fa5b0', x => -8 + 42 * Math.sin(x * 0.0031 + 2) + 12 * Math.sin(x * 0.013));
+
+    const g = ctx.createLinearGradient(0, HORIZON, 0, 640);
+    g.addColorStop(0, '#2f8fb5');
+    g.addColorStop(0.45, '#2aa3bd');
+    g.addColorStop(1, '#7fd8cf');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, HORIZON, VW, 230);
+
+    ctx.lineCap = 'round';
+    for (let r = 0; r < 13; r++) {
+      const q = r / 12, y = HORIZON + 6 + q * q * 140;
+      ctx.lineWidth = 1.2 + q * 2.4;
+      each(dist + t * 70, 0.05 + q * 0.24, 95 + q * 100, 120, (x, i) => {
+        const h = hash(i * 3.1 + r * 17);
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.18 + 0.38 * (0.5 + 0.5 * Math.sin(t * 2 + h * 20))).toFixed(3) + ')';
+        const len = 14 + h * 40 * (0.5 + q), px = x + h * 70, py = y + Math.sin(t * 1.7 + h * 9) * 1.8;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.quadraticCurveTo(px + len / 2, py - 2 - q * 4, px + len, py); ctx.stroke();
+      });
+    }
+
+    each(dist, 0.07, 760, 120, (x, i) => sailboat(x + hash(i + 5) * 380, HORIZON + 24 + hash(i + 8) * 20, 0.7 + hash(i) * 0.4, t + i, i));
+    each(dist, 0.12, 2300, 460, x => headland(x + 1250, t));
+  }
+
+  function sailboat(x, y, s, t, i) {
+    ctx.save();
+    ctx.translate(x, y + Math.sin(t * 1.4) * 2);
+    ctx.rotate(-0.07 + Math.sin(t * 1.1) * 0.035);
+    ctx.scale(s, s);
+    ctx.fillStyle = '#fffdf4';
+    ctx.beginPath(); ctx.moveTo(2, -68); ctx.quadraticCurveTo(-34, -34, -32, -10); ctx.lineTo(2, -10); ctx.fill();
+    ctx.fillStyle = i % 2 ? '#f08a5d' : '#f4c95d';
+    ctx.beginPath(); ctx.moveTo(6, -60); ctx.quadraticCurveTo(26, -32, 29, -10); ctx.lineTo(6, -10); ctx.fill();
+    ctx.strokeStyle = '#6b4a37'; ctx.lineWidth = 2.5; line(4, -72, 4, 0);
+    ctx.fillStyle = '#34495e';
+    ctx.beginPath(); ctx.moveTo(-36, -5); ctx.lineTo(38, -5); ctx.quadraticCurveTo(28, 9, 18, 9); ctx.lineTo(-24, 9); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function headland(x, t) {
+    ctx.save();
+    ctx.translate(x, HORIZON + 34);
+    ctx.fillStyle = '#c4a57e';
+    ctx.beginPath(); ctx.moveTo(-330, 6);
+    ctx.bezierCurveTo(-250, -30, -190, -50, -120, -72); ctx.lineTo(90, -82);
+    ctx.bezierCurveTo(130, -74, 142, -30, 172, 6); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#6fa564';
+    ctx.beginPath(); ctx.moveTo(-330, 6);
+    ctx.bezierCurveTo(-250, -40, -190, -66, -110, -82); ctx.quadraticCurveTo(0, -100, 96, -84);
+    ctx.quadraticCurveTo(60, -58, 10, -64); ctx.quadraticCurveTo(-130, -54, -330, 6); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(-325, 8);
+    for (let i = -320; i <= 176; i += 12) ctx.lineTo(i, 8 + Math.sin(i * 0.1 + t * 2) * 1.8);
+    ctx.stroke();
+    // lighthouse
+    ctx.translate(28, -90);
+    const half = y => 17 + y * 0.052;
+    for (let i = 0; i < 5; i++) {
+      const y0 = -i * 23, y1 = y0 - 23;
+      ctx.fillStyle = i % 2 ? '#fffaf0' : '#df5146';
+      ctx.beginPath(); ctx.moveTo(-half(y0), y0); ctx.lineTo(half(y0), y0); ctx.lineTo(half(y1), y1); ctx.lineTo(-half(y1), y1); ctx.fill();
+    }
+    ctx.fillStyle = '#34495e'; ctx.fillRect(-16, -120, 32, 5);
+    ctx.fillStyle = '#ffe58a'; ctx.fillRect(-9, -136, 18, 16);
+    ctx.fillStyle = '#c23f36'; ctx.beginPath(); ctx.moveTo(-14, -136); ctx.lineTo(0, -152); ctx.lineTo(14, -136); ctx.fill();
+    ctx.restore();
+  }
+
+  const duneTop = u => 22 * Math.sin(u * 0.0047) + 11 * Math.sin(u * 0.0113 + 2) + 4 * Math.sin(u * 0.031);
+
+  function shore(t, dist) {
+    // rolling surf
+    for (let k = 0; k < 2; k++) {
+      ctx.fillStyle = k ? 'rgba(255,255,255,.92)' : 'rgba(255,255,255,.4)';
+      ctx.beginPath(); ctx.moveTo(0, 660);
+      const off = dist * 0.32;
+      for (let x = 0; x <= VW + 12; x += 12) {
+        const u = x + off;
+        ctx.lineTo(x, 582 + k * 11 + 5 * Math.sin(u * 0.018 + t) + 3 * Math.sin(u * 0.047 - t * 1.6) + Math.sin(t * 0.9) * 5);
+      }
+      ctx.lineTo(VW + 12, 660); ctx.closePath(); ctx.fill();
+    }
+    ridge(dist * 0.34, 606, 720, '#f0d9a6', x => 6 + 4 * Math.sin(x * 0.01));
+
+    each(dist, 0.42, 1150, 160, (x, i) => umbrella(x + hash(i + 21) * 400, 640, i, t));
+    each(dist, 0.5, 830, 260, (x, i) => palm(x + hash(i + 40) * 330, 668, 0.85 + hash(i + 2) * 0.35, t + i * 1.7));
+
+    const off = dist * 0.62;
+    ridge(off, 648, 720, '#e2c489', duneTop);
+    each(dist, 0.62, 58, 40, (x, i) => {
+      const px = x + hash(i + 300) * 40;
+      grass(px, 652 - Math.max(0, duneTop(px + off)), 20 + hash(i) * 18, '#7f9f56', t, i, 5);
+    });
+  }
+
+  function umbrella(x, y, i, t) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(-0.16 + Math.sin(t * 2 + i) * 0.015);
+    ctx.strokeStyle = '#f7f3e8'; ctx.lineWidth = 4; line(0, 0, 0, -84);
+    const c = i % 2 ? ['#f2695c', '#fff4de'] : ['#3a8fb7', '#fff4de'];
+    for (let k = 0; k < 6; k++) {
+      ctx.fillStyle = c[k % 2];
+      ctx.beginPath(); ctx.moveTo(0, -112);
+      ctx.quadraticCurveTo(lerp(-52, 52, k / 6), -106, lerp(-56, 56, k / 6), -72);
+      ctx.lineTo(lerp(-56, 56, (k + 1) / 6), -72);
+      ctx.quadraticCurveTo(lerp(-52, 52, (k + 1) / 6), -106, 0, -112); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function palm(x, y, s, t) {
+    const sway = Math.sin(t * 1.3) * 7 + Math.sin(t * 2.9) * 3;
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(s, s);
+    const tx = -52 + sway, ty = -250;
+    ctx.lineCap = 'round';
+    ctx.fillStyle = '#93704e';
+    ctx.beginPath(); ctx.moveTo(-11, 0); ctx.quadraticCurveTo(10, -130, tx - 5, ty);
+    ctx.lineTo(tx + 6, ty); ctx.quadraticCurveTo(28, -130, 13, 0); ctx.fill();
+    ctx.strokeStyle = 'rgba(70,45,30,.35)'; ctx.lineWidth = 2.5;
+    for (let i = 1; i < 11; i++) {
+      const q = i / 11, u = 1 - q;
+      const cx = 2 * u * q * 19 + q * q * tx, cy = 2 * u * q * -130 + q * q * ty;
+      line(cx - 7 + q * 2, cy, cx + 7 - q * 2, cy + 3);
+    }
+    const fr = [[95, -26], [70, -72], [18, -88], [-48, -78], [-104, -48], [-122, 4], [-88, 48], [48, 34]];
+    fr.forEach(([fx, fy], i) => {
+      const f = Math.sin(t * 3 + i * 1.1) * 7;
+      const ex = tx + fx - 14 + sway, ey = ty + fy + 22 + f;
+      const mx = tx + fx * 0.5, my = ty + fy * 0.85 - 26;
+      ctx.fillStyle = i % 2 ? '#4f9355' : '#3d7f4b';
+      ctx.beginPath(); ctx.moveTo(tx, ty);
+      ctx.quadraticCurveTo(mx, my - 9, ex, ey);
+      ctx.quadraticCurveTo(mx + 4, my + 24, tx, ty); ctx.fill();
+    });
+    disc(tx - 6, ty + 7, 7, '#7a5334'); disc(tx + 7, ty + 8, 7, '#694529');
+    ctx.restore();
+  }
+
+  function grass(x, y, h, color, t, seed, n) {
+    const w = -9 - 6 * Math.sin(t * 3.1 + seed * 0.7 + x * 0.004);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let k = 0; k < n; k++) {
+      const bx = x + (k - (n - 1) / 2) * 5, hh = h * (0.65 + 0.35 * hash(seed * 7 + k));
+      const tipx = bx + w * (hh / 26) + (k - (n - 1) / 2) * 3;
+      ctx.moveTo(bx - 2.5, y + 3);
+      ctx.quadraticCurveTo(bx - 1, y - hh * 0.6, tipx, y - hh);
+      ctx.quadraticCurveTo(bx + 3, y - hh * 0.5, bx + 2.5, y + 3);
+    }
+    ctx.fill();
+  }
+
+  function road(t, dist) {
+    ctx.fillStyle = '#86ad5c'; ctx.fillRect(0, 672, VW, 44);
+    ctx.fillStyle = '#769c50'; ctx.fillRect(0, 696, VW, 20);
+
+    // rope fence
+    const sp = 170;
+    each(dist, 0.86, sp, 200, x => {
+      ctx.strokeStyle = '#b08d5e'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(x, 641); ctx.quadraticCurveTo(x + sp / 2, 666 + Math.sin(t * 2.4 + x * 0.002) * 3, x + sp, 641); ctx.stroke();
+    });
+    each(dist, 0.86, sp, 200, x => {
+      ctx.fillStyle = '#fbf6e9'; ctx.fillRect(x - 7, 628, 14, 68);
+      ctx.fillStyle = '#d5cfc0'; ctx.fillRect(x + 2, 628, 5, 68);
+      ctx.fillStyle = '#df5146'; ctx.fillRect(x - 7, 634, 14, 8);
+    });
+    each(dist, 0.88, 74, 40, (x, i) => grass(x + hash(i + 77) * 50, 702, 15 + hash(i + 4) * 13, '#5f8d45', t, i, 5));
+
+    const g = ctx.createLinearGradient(0, 704, 0, 858);
+    g.addColorStop(0, '#737d88'); g.addColorStop(1, '#59626e');
+    ctx.fillStyle = g; ctx.fillRect(0, 704, VW, 156);
+    ctx.fillStyle = '#c9c4b4'; ctx.fillRect(0, 702, VW, 5);
+    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(0, 718, VW, 4);
+    for (let r = 0; r < 6; r++) {
+      const y = 734 + r * 20;
+      ctx.fillStyle = r % 2 ? 'rgba(255,255,255,.14)' : 'rgba(20,28,40,.2)';
+      each(dist, 0.94 + r * 0.024, 88, 20, (x, i) => ctx.fillRect(x + hash(i + r * 31) * 80, y + hash(i * 2 + r) * 14, 5 + hash(i + r) * 9, 2));
+    }
+    ctx.fillStyle = '#f7d774';
+    each(dist, 1.05, 210, 140, x => {
+      ctx.beginPath(); ctx.moveTo(x + 4, 818); ctx.lineTo(x + 108, 818); ctx.lineTo(x + 104, 828); ctx.lineTo(x, 828); ctx.fill();
+    });
+  }
+
+  function foreground(t, dist) {
+    ctx.fillStyle = '#5b8a41'; ctx.fillRect(0, 862, VW, Math.max(0, BOT - 862) + 2);
+    ctx.fillStyle = '#d8d1bd'; ctx.fillRect(0, 856, VW, 7);
+    each(dist, 1.28, 46, 60, (x, i) => {
+      const px = x + hash(i + 11) * 30;
+      grass(px, 884, 26 + hash(i) * 24, i % 2 ? '#4d7c39' : '#6a9a48', t, i, 6);
+      if (hash(i + 500) > 0.66) {
+        const h = 34 + hash(i + 9) * 16, fx = px - 12 - 7 * Math.sin(t * 3.1 + i * 0.7), fy = 884 - h;
+        ctx.strokeStyle = '#4d7c39'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(px, 886); ctx.quadraticCurveTo(px, fy + 14, fx, fy); ctx.stroke();
+        const col = ['#ff8fa3', '#fff3c9', '#ffb648'][Math.floor(hash(i + 600) * 3)];
+        for (let k = 0; k < 5; k++) disc(fx + Math.cos(k * TAU / 5) * 5, fy + Math.sin(k * TAU / 5) * 5, 4, col);
+        disc(fx, fy, 3.2, '#e08a1e');
+      }
+    });
+  }
+
+  function gulls(t) {
+    for (let i = 0; i < 4; i++) {
+      const span = VW + 300;
+      const x = span - ((t * (32 + i * 9) + i * 470) % span) - 150;
+      const y = 120 + i * 47 + Math.sin(t * 0.9 + i * 2) * 14, s = 0.75 + (i % 3) * 0.22;
+      const f = Math.sin(t * 5 + i * 1.9) * 10;
+      ctx.strokeStyle = '#3b5068'; ctx.lineWidth = 3.4 * s; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(x - 27 * s, y - f * s);
+      ctx.quadraticCurveTo(x - 13 * s, y - (13 + f * 0.4) * s, x, y);
+      ctx.quadraticCurveTo(x + 13 * s, y - (13 + f * 0.4) * s, x + 27 * s, y - f * s);
+      ctx.stroke();
+    }
+  }
+
+  function windLines(t) {
+    ctx.lineCap = 'round'; ctx.lineWidth = 3;
+    for (let i = 0; i < 6; i++) {
+      const span = VW + 700, cyc = t * (430 + i * 45) + i * 610;
+      const x = span - (cyc % span) - 300, y = 190 + hash(i + Math.floor(cyc / span) * 13) * 400;
+      const len = 120 + i * 16;
+      const g = ctx.createLinearGradient(x, 0, x + len, 0);
+      g.addColorStop(0, 'rgba(255,255,255,.6)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = g;
+      ctx.beginPath(); ctx.moveTo(x + len, y);
+      ctx.bezierCurveTo(x + len * 0.65, y - 12, x + len * 0.35, y + 12, x, y);
+      if (i % 2) ctx.bezierCurveTo(x - 24, y - 9, x - 16, y - 28, x - 2, y - 19);
+      ctx.stroke();
+    }
+  }
+
+  // ---------- Bicycle (origin on the ground between the wheels, y is negative upward) ----------
+  const R = 104, REAR = { x: -150, y: -R }, FRONT = { x: 160, y: -R }, BB = { x: -22, y: -98 };
+  const CRANK = 36, RING = 27, RATIO = 1.7, COG = RING / RATIO;
+  const HIP = { x: -48, y: -312 }, THIGH = 113, SHANK = 127;
+  const GRIP = { x: 110, y: -337 };
+
+  function wheel(c, a) {
+    ctx.save();
+    ctx.translate(c.x, c.y); ctx.rotate(a);
+    ctx.strokeStyle = INK; ctx.lineWidth = 13;
+    ctx.beginPath(); ctx.arc(0, 0, R - 6.5, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = '#f4e6c8'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, R - 13, 0, TAU); ctx.stroke();
+    ctx.strokeStyle = '#a9b6c2'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, R - 17, 0, TAU); ctx.stroke();
+    // crossed tangential spokes
+    ctx.lineWidth = 1.7;
+    const n = 24;
+    for (let i = 0; i < n; i++) {
+      const o = i * TAU / n, h = o + (i % 2 ? 1.15 : -1.15);
+      ctx.strokeStyle = i % 2 ? '#f5f9fc' : '#c3d0db';
+      line(Math.cos(h) * 9, Math.sin(h) * 9, Math.cos(o) * (R - 19), Math.sin(o) * (R - 19));
+    }
+    // reflectors and valve make the spin easy to read
+    ctx.lineCap = 'round'; ctx.lineWidth = 8;
+    for (const [o, col] of [[0.4, '#ff9d2e'], [0.4 + Math.PI, '#ff9d2e']]) {
+      ctx.strokeStyle = col;
+      ctx.beginPath(); ctx.arc(0, 0, R - 38, o - 0.13, o + 0.13); ctx.stroke();
+    }
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.5; line(0, R - 19, 0, R - 29);
+    disc(0, 0, 11, INK); disc(0, 0, 7, '#dbe4ec'); disc(0, 0, 3, INK);
+    ctx.restore();
+  }
+
+  function crankArm(a, near) {
+    const px = BB.x + Math.cos(a) * CRANK, py = BB.y + Math.sin(a) * CRANK;
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = INK; ctx.lineWidth = 13; line(BB.x, BB.y, px, py);
+    ctx.strokeStyle = near ? '#dbe4ec' : '#8593a1'; ctx.lineWidth = 7; line(BB.x, BB.y, px, py);
+    ctx.save();
+    ctx.translate(px, py); ctx.rotate(footAngle(a));
+    ctx.fillStyle = INK; ctx.fillRect(-18, -5, 36, 11);
+    ctx.fillStyle = '#ff9d2e'; ctx.fillRect(-14, -1.5, 6, 4); ctx.fillRect(8, -1.5, 6, 4);
+    ctx.restore();
+  }
+
+  function drivetrain(crank) {
+    // chain loop, dash offset locked to the chainring's surface speed
+    ctx.beginPath();
+    ctx.moveTo(REAR.x, REAR.y - COG);
+    ctx.lineTo(BB.x, BB.y - RING);
+    ctx.arc(BB.x, BB.y, RING, -Math.PI / 2, Math.PI / 2);
+    ctx.lineTo(REAR.x, REAR.y + COG);
+    ctx.arc(REAR.x, REAR.y, COG, Math.PI / 2, Math.PI * 1.5);
+    ctx.lineCap = 'butt';
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.stroke();
+    ctx.setLineDash([4, 5]); ctx.lineDashOffset = -(crank * RING) % 9;
+    ctx.strokeStyle = '#c6d0d9'; ctx.lineWidth = 2.4; ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.save();
+    ctx.translate(BB.x, BB.y); ctx.rotate(crank);
+    ctx.strokeStyle = '#c6d0d9'; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, RING - 5, 0, TAU); ctx.stroke();
+    ctx.lineWidth = 4;
+    for (let i = 0; i < 5; i++) line(0, 0, Math.cos(i * TAU / 5) * (RING - 6), Math.sin(i * TAU / 5) * (RING - 6));
+    ctx.restore();
+  }
+
+  function frame() {
+    const tubes = [
+      [BB.x, BB.y, REAR.x, REAR.y, 7], [-58, -246, REAR.x, REAR.y, 7],
+      [BB.x, BB.y, -64, -268, 11], [-57, -242, 104, -270, 11],
+      [BB.x, BB.y, 111, -244, 12], [101, -290, 114, -234, 14]
+    ];
+    const fork = new Path2D('M114 -234 C124 -190 136 -150 160 -104');
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = INK;
+    for (const [a, b, c, d, w] of tubes) { ctx.lineWidth = w + 6; line(a, b, c, d); }
+    ctx.lineWidth = 15; ctx.stroke(fork);
+    ctx.strokeStyle = '#e5483d';
+    for (const [a, b, c, d, w] of tubes) { ctx.lineWidth = w; line(a, b, c, d); }
+    ctx.lineWidth = 9; ctx.stroke(fork);
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2.5;
+    line(-48, -246, 94, -271); line(-10, -112, 98, -233);
+    disc(REAR.x, REAR.y, 6, '#dbe4ec'); disc(FRONT.x, FRONT.y, 6, '#dbe4ec');
+
+    // saddle
+    ctx.strokeStyle = INK; ctx.lineWidth = 9; line(-64, -266, -67, -284);
+    ctx.fillStyle = '#7b4a2d'; ctx.lineWidth = 5; ctx.lineJoin = 'round';
+    const sd = new Path2D('M-112 -296 C-110 -276 -84 -274 -62 -277 C-44 -279 -30 -280 -18 -285 C-26 -298 -84 -302 -112 -296 Z');
+    ctx.stroke(sd); ctx.fill(sd);
+
+    // stem and swept-back handlebar
+    const bar = new Path2D('M101 -290 L98 -308 C142 -304 142 -342 104 -337');
+    ctx.strokeStyle = INK; ctx.lineWidth = 13; ctx.stroke(bar);
+    ctx.strokeStyle = '#dbe4ec'; ctx.lineWidth = 7; ctx.stroke(bar);
+    ctx.strokeStyle = '#7b4a2d'; ctx.lineWidth = 13; line(94, -335, 118, -338);
+  }
+
+  function basket(t) {
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; line(108, -262, 156, -270);
+    // a fish for later
+    ctx.save();
+    ctx.translate(184, -314); ctx.rotate(0.15 + Math.sin(t * 5) * 0.05);
+    const fish = new Path2D('M-13 14 C-15 -10 -8 -22 -3 -30 L-18 -50 Q0 -44 3 -38 Q10 -46 24 -46 L8 -27 C15 -16 16 0 13 14 Z');
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.stroke(fish);
+    ctx.fillStyle = '#6fb3cf'; ctx.fill(fish);
+    ctx.restore();
+    const b = new Path2D('M142 -318 L222 -318 L210 -260 L154 -260 Z');
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.stroke(b);
+    ctx.fillStyle = '#d9a35f'; ctx.fill(b);
+    ctx.strokeStyle = '#a8733a'; ctx.lineWidth = 2.5;
+    for (let i = 1; i < 6; i++) line(lerp(142, 222, i / 6), -316, lerp(154, 210, i / 6), -262);
+    for (let i = 1; i < 4; i++) line(142 + i * 3.2, -318 + i * 14.5, 222 - i * 3.2, -318 + i * 14.5);
+    ctx.strokeStyle = '#efc384'; ctx.lineWidth = 6; line(143, -317, 221, -317);
+  }
+
+  // ---------- Pelican ----------
+  const footAngle = a => 0.1 + 0.2 * Math.sin(a - 0.5);
+
+  // Solve a leg from hip to pedal; bx,by is the pelican's body offset
+  function solveLeg(a, bx, by) {
+    const fa = footAngle(a), c = Math.cos(fa), s = Math.sin(fa);
+    const px = BB.x + Math.cos(a) * CRANK - bx, py = BB.y + Math.sin(a) * CRANK - by;
+    const ax = px - (16 * c - 20 * s), ay = py - (16 * s + 20 * c);
+    return { ax, ay, fa, knee: ik(HIP.x, HIP.y, ax, ay, THIGH, SHANK, -1) };
+  }
+
+  const FOOT = new Path2D('M-7 -6 C-13 4 -14 14 -9 18 L8 18 Q16 27 27 30 Q32 23 45 25 Q44 16 53 12 Q30 6 8 -6 Z');
+
+  function shankAndFoot(L, near) {
+    const col = near ? '#f79a2b' : '#c9752a';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = INK; ctx.lineWidth = 18; line(L.knee.x, L.knee.y, L.ax, L.ay);
+    ctx.save();
+    ctx.translate(L.ax, L.ay); ctx.rotate(L.fa);
+    ctx.lineJoin = 'round'; ctx.lineWidth = 6; ctx.stroke(FOOT);
+    ctx.fillStyle = col; ctx.fill(FOOT);
+    ctx.strokeStyle = near ? '#c96a14' : '#97541b'; ctx.lineWidth = 2.6; // toes with webbing between
+    line(4, 4, 26, 27); line(6, 2, 43, 23); line(8, 0, 49, 12);
+    ctx.restore();
+    ctx.strokeStyle = col; ctx.lineWidth = 12; line(L.knee.x, L.knee.y, L.ax, L.ay);
+    if (near) {
+      ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 3;
+      line(lerp(L.knee.x, L.ax, 0.2) + 2, lerp(L.knee.y, L.ay, 0.2), lerp(L.knee.x, L.ax, 0.85) + 2, lerp(L.knee.y, L.ay, 0.85));
+    }
+  }
+
+  function feather(x, y, ang, len, w, base, tip) {
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(ang);
+    const p = new Path2D();
+    p.moveTo(0, -w * 0.6);
+    p.quadraticCurveTo(len * 0.6, -w * 1.1, len, 0);
+    p.quadraticCurveTo(len * 0.6, w * 1.1, 0, w * 0.6);
+    p.closePath();
+    ctx.strokeStyle = INK; ctx.lineWidth = 5; ctx.lineJoin = 'round'; ctx.stroke(p);
+    const g = ctx.createLinearGradient(0, 0, len, 0);
+    g.addColorStop(0, base); g.addColorStop(0.42, base); g.addColorStop(0.6, tip); g.addColorStop(1, tip);
+    ctx.fillStyle = g; ctx.fill(p);
+    ctx.restore();
+  }
+
+  function scarfTail(x, y, t, phase, len, drop) {
+    const top = [], bot = [];
+    for (let i = 0; i <= 16; i++) {
+      const q = i / 16;
+      const sx = x - q * len, sy = y + drop * q + Math.sin(t * 9 + phase - i * 0.52) * 13 * q;
+      const w = 9 + q * 6;
+      top.push([sx, sy - w]); bot.push([sx, sy + w]);
+    }
+    const p = new Path2D();
+    top.forEach(([a, b], i) => i ? p.lineTo(a, b) : p.moveTo(a, b));
+    for (let i = 16; i >= 0; i--) p.lineTo(bot[i][0], bot[i][1]);
+    p.closePath();
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.lineJoin = 'round'; ctx.stroke(p);
+    ctx.fillStyle = '#e5483d'; ctx.fill(p);
+    ctx.fillStyle = '#fff1d6';
+    for (const i of [10, 13]) {
+      ctx.beginPath(); ctx.moveTo(...top[i]); ctx.lineTo(...top[i + 1]); ctx.lineTo(...bot[i + 1]); ctx.lineTo(...bot[i]); ctx.fill();
+    }
+  }
+
+  function buildNeck(hx, hy) {
+    const P = [[12, -395], [80, -440], [-20, -490], [hx - 2, hy + 2]];
+    const L = [], Rr = [], n = 22;
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, u = 1 - t;
+      const f = k => u * u * u * P[0][k] + 3 * u * u * t * P[1][k] + 3 * u * t * t * P[2][k] + t * t * t * P[3][k];
+      const d = k => 3 * u * u * (P[1][k] - P[0][k]) + 6 * u * t * (P[2][k] - P[1][k]) + 3 * t * t * (P[3][k] - P[2][k]);
+      const dx = d(0), dy = d(1), m = Math.hypot(dx, dy) || 1, w = 20 + 26 * u * u;
+      L.push([f(0) + dy / m * w, f(1) - dx / m * w]);
+      Rr.push([f(0) - dy / m * w, f(1) + dx / m * w]);
+    }
+    const path = new Path2D();
+    L.forEach(([a, b], i) => i ? path.lineTo(a, b) : path.moveTo(a, b));
+    for (let i = n; i >= 0; i--) path.lineTo(Rr[i][0], Rr[i][1]);
+    path.closePath();
+    return { path, L, R: Rr };
+  }
+
+  function farWing(bx, by) {
+    const sx = 14, sy = -392, gx = GRIP.x + 14 - bx, gy = GRIP.y - 5 - by;
+    const e = ik(sx, sy, gx, gy, 74, 72, 1);
+    union([capsule(sx, sy, 26, e.x, e.y, 17), capsule(e.x, e.y, 17, gx, gy, 10)], '#b9c8d6', 6);
+  }
+
+  function nearWing(bx, by, t) {
+    const sx = -10, sy = -396, gx = GRIP.x - 3 - bx, gy = GRIP.y - by;
+    const e = ik(sx, sy, gx, gy, 80, 76, 1);
+    // trailing flight feathers, dark-tipped and ruffled by the breeze
+    const N = 9;
+    for (let i = N - 1; i >= 0; i--) {
+      const q = i / (N - 1);
+      let x, y;
+      if (q < 0.62) { const k = q / 0.62; x = lerp(sx - 14, e.x, k); y = lerp(sy + 8, e.y, k); }
+      else { const k = (q - 0.62) / 0.38 * 0.62; x = lerp(e.x, gx, k); y = lerp(e.y, gy, k); }
+      const ang = lerp(2.86, 1.95, q) + Math.sin(t * 7 + i * 0.8) * 0.045;
+      feather(x, y, ang, lerp(112, 42, q), lerp(13, 9, q), '#eef4f8', '#33435a');
+    }
+    const g = ctx.createLinearGradient(0, -430, 0, -300);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#dbe6ee');
+    union([capsule(sx, sy, 33, e.x, e.y, 22), capsule(e.x, e.y, 22, gx, gy, 12)], g, 6);
+    // covert feather scallops
+    ctx.strokeStyle = '#a9bccb'; ctx.lineWidth = 2.6; ctx.lineCap = 'round';
+    for (let i = 0; i < 5; i++) {
+      const k = i / 4, x = lerp(sx - 8, e.x + 4, k), y = lerp(sy + 8, e.y - 2, k);
+      ctx.beginPath(); ctx.arc(x, y, 10, 0.9, 2.9); ctx.stroke();
+    }
+    // wingtip feathers curled around the grip
+    for (let i = 0; i < 3; i++) {
+      const fx = gx - 7 + i * 8;
+      union([capsule(fx, gy - 9, 5.5, fx + 3, gy + 11, 4.5)], i === 2 ? '#e3ebf1' : '#ffffff', 4.5);
+    }
+  }
+
+  function headAndBeak(hx, hy, rot, t, wob) {
+    ctx.save();
+    ctx.translate(hx, hy); ctx.rotate(rot);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+
+    // throat pouch
+    const pouch = new Path2D();
+    pouch.moveTo(8, 12);
+    pouch.bezierCurveTo(14, 52 + wob, 58, 86 + wob * 1.6, 104, 66 + wob);
+    pouch.bezierCurveTo(150, 46 + wob * 0.5, 186, 22, 216, 10);
+    pouch.lineTo(24, 2);
+    pouch.closePath();
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(pouch);
+    const pg = ctx.createLinearGradient(0, 0, 0, 82);
+    pg.addColorStop(0, '#f58a2c'); pg.addColorStop(0.6, '#ffb545'); pg.addColorStop(1, '#ffcf70');
+    ctx.fillStyle = pg; ctx.fill(pouch);
+    ctx.strokeStyle = 'rgba(200,95,20,.5)'; ctx.lineWidth = 2.4;
+    for (let i = 0; i < 4; i++) {
+      const q = i * 27;
+      ctx.beginPath(); ctx.moveTo(38 + q, 14);
+      ctx.quadraticCurveTo(38 + q, 34 - i * 2, 54 + q, 54 - i * 8 + wob); ctx.stroke();
+    }
+
+    // long upper bill with hooked nail
+    const bill = new Path2D('M20 -15 C70 -15 150 -7 216 0 Q230 4 224 20 Q217 11 206 12 C140 13 70 11 20 10 Z');
+    ctx.strokeStyle = INK; ctx.lineWidth = 6; ctx.stroke(bill);
+    const bg = ctx.createLinearGradient(20, 0, 226, 0);
+    bg.addColorStop(0, '#ffd66b'); bg.addColorStop(0.75, '#ffbf47'); bg.addColorStop(1, '#ef6f3a');
+    ctx.fillStyle = bg; ctx.fill(bill);
+    ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(42, -8); ctx.quadraticCurveTo(120, -5, 190, 3); ctx.stroke();
+
+    // bare facial skin and eye
+    ctx.fillStyle = '#ffd98a';
+    ctx.beginPath(); ctx.moveTo(26, 9); ctx.quadraticCurveTo(-2, 8, 0, -9); ctx.quadraticCurveTo(8, -25, 26, -13); ctx.fill();
+    const bt = t % 3.7, open = bt < 0.16 ? Math.abs(bt - 0.08) / 0.08 : 1;
+    if (open > 0.25) {
+      ctx.fillStyle = INK;
+      ctx.beginPath(); ctx.ellipse(11, -8, 7, 7.5 * open, 0, 0, TAU); ctx.fill();
+      disc(13.5, -10.5 * open - 0.4, 2.5, '#ffffff');
+    } else {
+      ctx.strokeStyle = INK; ctx.lineWidth = 3; line(4, -7, 18, -7);
+    }
+    ctx.strokeStyle = INK; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(2, -20); ctx.quadraticCurveTo(10, -25, 19, -20); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,130,110,.35)';
+    ctx.beginPath(); ctx.ellipse(-2, 9, 9, 6, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+
+  function rider(t, dist) {
+    const wheelA = dist / R, crank = wheelA / RATIO;
+    const bx = Math.sin(crank) * 1.6;
+    const by = Math.sin(crank * 2 + 0.6) * 3.2;
+    const near = solveLeg(crank, bx, by), far = solveLeg(crank + Math.PI, bx, by);
+    const hx = 62 + Math.sin(crank * 2 - 0.3) * 2.4, hy = -545 + Math.sin(crank * 2 - 0.5) * 2.6;
+    const headRot = 0.13 + Math.sin(crank * 2 - 0.9) * 0.022 + Math.sin(t * 0.7) * 0.025;
+    const wob = Math.sin(crank * 2 - 1.8) * 4 + Math.sin(t * 6.3) * 1.2;
+
+    ctx.fillStyle = 'rgba(20,28,45,.28)';
+    ctx.beginPath(); ctx.ellipse(-5, 3, 265, 12, 0, 0, TAU); ctx.fill();
+
+    // far side
+    crankArm(crank + Math.PI, false);
+    ctx.save(); ctx.translate(bx, by);
+    shankAndFoot(far, false);
+    union([capsule(HIP.x + 6, HIP.y, 32, far.knee.x, far.knee.y, 13)], '#b9c8d6', 6);
+    farWing(bx, by);
+    ctx.restore();
+
+    // bike
+    wheel(REAR, wheelA);
+    wheel(FRONT, wheelA + 0.7);
+    drivetrain(crank);
+    frame();
+    basket(t);
+    crankArm(crank, true);
+    disc(BB.x, BB.y, 5, INK);
+
+    // near side
+    ctx.save(); ctx.translate(bx, by);
+    for (let i = 0; i < 5; i++) {
+      feather(-122, -334 + i * 4, 3.32 - i * 0.17 + Math.sin(t * 6 + i) * 0.035, 66 - i * 4, 11, '#e7eef4', i < 2 ? '#33435a' : '#cfdbe5');
+    }
+    shankAndFoot(near, true);
+
+    const neck = buildNeck(hx, hy);
+    const sc = neck.L[9];
+    scarfTail(sc[0] + 10, sc[1] + 4, t, 1.8, 118, 30);
+    scarfTail(sc[0] + 10, sc[1], t, 0, 150, -6);
+
+    // wind-blown crest
+    for (const [w, col] of [[10, INK], [5, '#ffffff']]) {
+      ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round';
+      for (let i = 0; i < 3; i++) {
+        const f = Math.sin(t * 8 + i * 1.2) * 3;
+        ctx.beginPath(); ctx.moveTo(hx - 16, hy - 16 + i * 9);
+        ctx.quadraticCurveTo(hx - 38, hy - 24 + i * 11, hx - 55 + i * 4, hy - 17 + i * 14 + f); ctx.stroke();
+      }
+    }
+
+    const body = new Path2D();
+    body.ellipse(-50, -365, 101, 67, -0.38, 0, TAU);
+    const head = new Path2D();
+    head.ellipse(hx, hy, 35, 30, headRot, 0, TAU);
+    const g = ctx.createLinearGradient(0, -580, 0, -225);
+    g.addColorStop(0, '#fffdf2'); g.addColorStop(0.45, '#ffffff'); g.addColorStop(0.72, '#edf3f8'); g.addColorStop(1, '#bccddc');
+    union([body, neck.path, head, capsule(HIP.x, HIP.y, 37, near.knee.x, near.knee.y, 14)], g, 6);
+
+    // haunch crease and chest feather marks
+    ctx.strokeStyle = '#a9bccb'; ctx.lineWidth = 2.8; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.arc(HIP.x, HIP.y, 37, 3.0, 4.5); ctx.stroke();
+    for (const [x, y] of [[38, -372], [27, -352], [46, -394]]) {
+      ctx.beginPath(); ctx.arc(x, y, 8, 0.5, 2.5); ctx.stroke();
+    }
+
+    // scarf wrap
+    const wrap = new Path2D();
+    const A = neck.L[7], B = neck.L[11], C = neck.R[11], D = neck.R[7];
+    wrap.moveTo(A[0] - 3, A[1]);
+    wrap.quadraticCurveTo((A[0] + B[0]) / 2 - 9, (A[1] + B[1]) / 2, B[0] - 3, B[1]);
+    wrap.quadraticCurveTo((B[0] + C[0]) / 2, (B[1] + C[1]) / 2 + 9, C[0] + 3, C[1]);
+    wrap.quadraticCurveTo((C[0] + D[0]) / 2 + 9, (C[1] + D[1]) / 2, D[0] + 3, D[1]);
+    wrap.quadraticCurveTo((A[0] + D[0]) / 2, (A[1] + D[1]) / 2 + 11, A[0] - 3, A[1]);
+    wrap.closePath();
+    union([wrap], '#e5483d', 6);
+    union([capsule(sc[0] + 5, sc[1] + 3, 10, sc[0] + 9, sc[1] + 6, 9)], '#cf3a31', 5);
+
+    headAndBeak(hx, hy, headRot, t, wob);
+    nearWing(bx, by, t);
+    ctx.restore();
+  }
+
+  // ---------- Main loop ----------
+  const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const RATE = calm ? 0.4 : 1;
+  const SPEED = 640; // road units per second; wheels, crank and chain all derive from distance
+  let time = 0, dist = 0, last = null;
+
+  function tick(now) {
+    const dt = last === null ? 0 : Math.min(0.05, Math.max(0, (now - last) / 1000)) * RATE;
+    last = now;
+    time += dt;
+    dist += dt * SPEED * (1 + 0.06 * Math.sin(time * 0.6));
+
+    ctx.setTransform(K, 0, 0, K, 0, OFFY * K);
+    sky(time, dist);
+    sea(time, dist);
+    gulls(time);
+    shore(time, dist);
+    road(time, dist);
+    ctx.save();
+    ctx.translate(VW * 0.47 + Math.sin(time * 0.5) * 14, 780);
+    rider(time, dist);
+    ctx.restore();
+    windLines(time);
+    foreground(time, dist);
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

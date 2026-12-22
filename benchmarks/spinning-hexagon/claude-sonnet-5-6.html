@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spinning Hexagon: Bouncing Balls</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #070913; }
+  body { font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: #cfd6ee; }
+  canvas { display: block; width: 100vw; height: 100vh; touch-action: none; cursor: crosshair; }
+  #panel {
+    position: fixed; top: 12px; left: 12px; width: 210px; padding: 12px;
+    background: rgba(16, 20, 38, .82); border: 1px solid rgba(140, 160, 255, .18);
+    border-radius: 10px; user-select: none;
+  }
+  #panel summary { cursor: pointer; font-weight: 600; font-size: 13px; color: #fff; }
+  label { display: block; margin-top: 8px; }
+  label span { float: right; color: #8fa2ff; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 100%; accent-color: #7c8cff; }
+  .row { display: flex; gap: 6px; margin-top: 10px; }
+  button {
+    flex: 1; padding: 5px 0; border-radius: 6px; cursor: pointer; color: #e6eaff;
+    background: #222a4d; border: 1px solid #38437a; font: inherit;
+  }
+  button:hover { background: #2d3766; }
+  #info { margin-top: 10px; color: #8890b5; font-size: 11px; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<details id="panel" open>
+  <summary>Controls</summary>
+  <label>Rotation <span id="vSpin"></span>
+    <input id="sSpin" type="range" min="-3" max="3" step="0.05" value="0.7"></label>
+  <label>Gravity <span id="vGrav"></span>
+    <input id="sGrav" type="range" min="0" max="3000" step="50" value="1400"></label>
+  <label>Bounciness <span id="vRest"></span>
+    <input id="sRest" type="range" min="0.2" max="0.98" step="0.01" value="0.82"></label>
+  <label>Friction <span id="vFric"></span>
+    <input id="sFric" type="range" min="0" max="1" step="0.01" value="0.25"></label>
+  <div class="row">
+    <button id="bPause">Pause</button>
+    <button id="bTrail">Trails: on</button>
+  </div>
+  <div class="row">
+    <button id="bAdd">Add 10</button>
+    <button id="bReset">Reset</button>
+  </div>
+  <div id="info">
+    <div id="stats"></div>
+    Click to spawn, drag to fling, Shift+click for a burst.<br>
+    Space: pause · R: reset · T: trails
+  </div>
+</details>
+
+<script>
+"use strict";
+
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+// World units: the origin is the hexagon centre, so resizing never disturbs the physics.
+const R = 400;                              // circumradius
+const APOTHEM = R * Math.cos(Math.PI / 6);  // centre-to-wall distance
+const HEX_AREA = 1.5 * Math.sqrt(3) * R * R;
+const WALL = 10;                            // drawn wall thickness
+const STEP = 1 / 480;                       // fixed physics step (s)
+const MAX_BALLS = 220;
+const MAX_FILL = 0.55;                      // largest fraction of the hexagon covered by balls
+const TRAIL_LEN = 14;
+const MAX_SPEED = 3000;
+
+const settings = { spin: 0.7, gravity: 1400, restitution: 0.82, friction: 0.25, trails: true };
+
+let balls = [];
+let theta = 0;
+let paused = false;
+let width = 0, height = 0, scale = 1, dpr = 1;
+let drag = null;
+let hueSeed = Math.random() * 360;
+
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+
+/* ---------- Balls ---------- */
+
+const sprites = new Map();
+
+function sprite(hue) {
+  let s = sprites.get(hue);
+  if (s) return s;
+  s = document.createElement("canvas");
+  s.width = s.height = 96;
+  const g = s.getContext("2d");
+  const grad = g.createRadialGradient(34, 30, 3, 48, 48, 48);
+  grad.addColorStop(0, `hsl(${hue}, 100%, 88%)`);
+  grad.addColorStop(0.35, `hsl(${hue}, 90%, 63%)`);
+  grad.addColorStop(1, `hsl(${hue}, 80%, 34%)`);
+  g.fillStyle = grad;
+  g.beginPath();
+  g.arc(48, 48, 48, 0, Math.PI * 2);
+  g.fill();
+  sprites.set(hue, s);
+  return s;
+}
+
+// Pushes a ball back inside the hexagon without changing its velocity.
+function contain(b) {
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 0; i < 6; i++) {
+      const a = theta + Math.PI / 6 + i * Math.PI / 3;
+      const ox = Math.cos(a), oy = Math.sin(a);
+      const pen = b.x * ox + b.y * oy + b.r - APOTHEM;
+      if (pen > 0) { b.x -= ox * pen; b.y -= oy * pen; }
+    }
+  }
+}
+
+function spawn(x, y, vx = rand(-220, 220), vy = rand(-220, 120)) {
+  const r = rand(11, 24);
+  // Hue steps by the golden angle so neighbouring spawns contrast strongly.
+  hueSeed = (hueSeed + 137.508) % 360;
+  const hue = Math.round(hueSeed / 6) * 6 % 360;
+  const b = { x, y, vx, vy, r, m: r * r, hue, angle: rand(0, 6.283), w: 0, trail: [] };
+  contain(b);
+  balls.push(b);
+
+  // Retire the oldest balls rather than letting the hexagon jam solid.
+  let area = 0;
+  for (const q of balls) area += Math.PI * q.r * q.r;
+  while (balls.length > MAX_BALLS || area > HEX_AREA * MAX_FILL) {
+    const old = balls.shift();
+    area -= Math.PI * old.r * old.r;
+  }
+}
+
+function spawnMany(n, x = 0, y = -80) {
+  for (let i = 0; i < n; i++) {
+    spawn(x + rand(-90, 90), y + rand(-90, 90), rand(-450, 450), rand(-450, 200));
+  }
+}
+
+function reset() {
+  balls = [];
+  spawnMany(28);
+}
+
+/* ---------- Physics ---------- */
+
+/*
+ * Every ball is a solid disc (I = m r² / 2), so tangential friction couples
+ * sliding and spin. Walls are kinematic: infinitely heavy, with surface
+ * velocity ω × position at the contact point.
+ */
+function collideWalls(b) {
+  const omega = settings.spin;
+  for (let i = 0; i < 6; i++) {
+    const a = theta + Math.PI / 6 + i * Math.PI / 3;
+    const ox = Math.cos(a), oy = Math.sin(a);   // outward wall normal
+    const pen = b.x * ox + b.y * oy + b.r - APOTHEM;
+    if (pen <= 0) continue;
+
+    b.x -= ox * pen;
+    b.y -= oy * pen;
+
+    const nx = -ox, ny = -oy;                   // inward normal
+    const cx = b.x + ox * b.r, cy = b.y + oy * b.r;
+    const wvx = -omega * cy, wvy = omega * cx;  // wall velocity at contact
+    const vn = (b.vx - wvx) * nx + (b.vy - wvy) * ny;
+    if (vn >= 0) continue;                      // already separating
+
+    // Slow contacts are inelastic, so resting balls don't jitter.
+    const e = vn < -60 ? settings.restitution : 0;
+    const jn = -(1 + e) * vn;
+    b.vx += nx * jn;
+    b.vy += ny * jn;
+
+    const tx = -ny, ty = nx;
+    const slip = (b.vx - wvx) * tx + (b.vy - wvy) * ty - b.w * b.r;
+    const limit = settings.friction * jn;       // Coulomb cone
+    const jt = clamp(-slip / 3, -limit, limit);
+    b.vx += tx * jt;
+    b.vy += ty * jt;
+    b.w -= 2 * jt / b.r;
+  }
+}
+
+function collidePair(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const min = a.r + b.r;
+  if (dx > min || dx < -min || dy > min || dy < -min) return;
+  const d2 = dx * dx + dy * dy;
+  if (d2 >= min * min) return;
+
+  const d = Math.sqrt(d2);
+  const nx = d > 1e-6 ? dx / d : 1;
+  const ny = d > 1e-6 ? dy / d : 0;
+  const ia = 1 / a.m, ib = 1 / b.m;
+  const inv = ia + ib;
+
+  // Separate the overlap in proportion to inverse mass.
+  const push = (min - d) * 0.8 / inv;
+  a.x -= nx * push * ia; a.y -= ny * push * ia;
+  b.x += nx * push * ib; b.y += ny * push * ib;
+
+  const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+  if (vn >= 0) return;
+
+  const e = vn < -60 ? settings.restitution : 0;
+  const jn = -(1 + e) * vn / inv;
+  a.vx -= nx * jn * ia; a.vy -= ny * jn * ia;
+  b.vx += nx * jn * ib; b.vy += ny * jn * ib;
+
+  const tx = -ny, ty = nx;
+  const slip = (b.vx - a.vx) * tx + (b.vy - a.vy) * ty - b.w * b.r - a.w * a.r;
+  const limit = settings.friction * 0.6 * jn;
+  const jt = clamp(-slip / (3 * inv), -limit, limit);
+  a.vx -= tx * jt * ia; a.vy -= ty * jt * ia;
+  b.vx += tx * jt * ib; b.vy += ty * jt * ib;
+  a.w -= 2 * jt * ia / a.r;
+  b.w -= 2 * jt * ib / b.r;
+}
+
+function step(dt) {
+  theta = (theta + settings.spin * dt) % (Math.PI * 2);
+
+  for (const b of balls) {
+    b.vy += settings.gravity * dt;
+    const speed = Math.hypot(b.vx, b.vy);
+    if (speed > MAX_SPEED) {
+      b.vx *= MAX_SPEED / speed;
+      b.vy *= MAX_SPEED / speed;
+    }
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.angle += b.w * dt;
+    b.w *= 0.9995;
+  }
+
+  for (let i = 0; i < balls.length; i++) {
+    for (let j = i + 1; j < balls.length; j++) collidePair(balls[i], balls[j]);
+  }
+
+  // Walls are solved last so containment always wins.
+  for (const b of balls) collideWalls(b);
+}
+
+/* ---------- Rendering ---------- */
+
+function hexPath(radius) {
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const a = theta + i * Math.PI / 3;
+    const x = Math.cos(a) * radius, y = Math.sin(a) * radius;
+    i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+}
+
+function drawTrails() {
+  ctx.lineCap = "round";
+  for (const b of balls) {
+    const t = b.trail;
+    if (t.length < 4) continue;
+    const n = t.length / 2;
+    ctx.strokeStyle = `hsl(${b.hue}, 90%, 62%)`;
+    for (let i = 1; i < n; i++) {
+      const k = i / n;                 // 0 = oldest, 1 = newest
+      ctx.globalAlpha = 0.28 * k * k;
+      ctx.lineWidth = b.r * 1.7 * k;
+      ctx.beginPath();
+      ctx.moveTo(t[i * 2 - 2], t[i * 2 - 1]);
+      ctx.lineTo(t[i * 2], t[i * 2 + 1]);
+      ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawBalls() {
+  for (const b of balls) {
+    ctx.drawImage(sprite(b.hue), b.x - b.r, b.y - b.r, b.r * 2, b.r * 2);
+    // A small off-centre dot makes spin visible.
+    ctx.fillStyle = "rgba(255,255,255,.65)";
+    ctx.beginPath();
+    ctx.arc(b.x + Math.cos(b.angle) * b.r * 0.58,
+            b.y + Math.sin(b.angle) * b.r * 0.58,
+            b.r * 0.13, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function render() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const bg = ctx.createRadialGradient(width / 2, height / 2, 0,
+                                      width / 2, height / 2, Math.max(width, height) * 0.7);
+  bg.addColorStop(0, "#141a36");
+  bg.addColorStop(1, "#05060d");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.translate(width / 2, height / 2);
+  ctx.scale(scale, scale);
+
+  hexPath(R);
+  ctx.fillStyle = "rgba(90, 110, 220, .07)";
+  ctx.fill();
+
+  ctx.save();
+  hexPath(R);
+  ctx.clip();
+  if (settings.trails) drawTrails();
+  drawBalls();
+  ctx.restore();
+
+  // Offset the stroke outward so its inner face matches the collision surface.
+  const outer = R + WALL / 2 / Math.cos(Math.PI / 6);
+  ctx.lineJoin = "round";
+  hexPath(outer);
+  ctx.strokeStyle = "rgba(124, 140, 255, .18)";
+  ctx.lineWidth = WALL * 2.6;
+  ctx.stroke();
+  hexPath(outer);
+  ctx.strokeStyle = "#9aa8ff";
+  ctx.lineWidth = WALL;
+  ctx.stroke();
+
+  for (let i = 0; i < 6; i++) {
+    const a = theta + i * Math.PI / 3;
+    ctx.fillStyle = i === 0 ? "#ffcf5c" : "#e9ecff";
+    ctx.beginPath();
+    ctx.arc(Math.cos(a) * outer, Math.sin(a) * outer, 8, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  if (drag && Math.hypot(drag.cx - drag.x, drag.cy - drag.y) > 8) {
+    ctx.strokeStyle = "rgba(255,255,255,.7)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([10, 8]);
+    ctx.beginPath();
+    ctx.moveTo(drag.x, drag.y);
+    ctx.lineTo(drag.cx, drag.cy);
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+}
+
+/* ---------- Main loop ---------- */
+
+let last = performance.now();
+let accumulator = 0;
+
+function frame(now) {
+  const elapsed = clamp((now - last) / 1000, 0, 0.05);
+  last = now;
+
+  if (!paused) {
+    accumulator += elapsed;
+    let moved = false;
+    while (accumulator >= STEP) {
+      step(STEP);
+      accumulator -= STEP;
+      moved = true;
+    }
+    if (moved) {
+      for (const b of balls) {
+        b.trail.push(b.x, b.y);
+        if (b.trail.length > TRAIL_LEN * 2) b.trail.splice(0, 2);
+      }
+    }
+  }
+
+  render();
+  document.getElementById("stats").textContent = `Balls: ${balls.length}`;
+  requestAnimationFrame(frame);
+}
+
+/* ---------- Input ---------- */
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  width = window.innerWidth;
+  height = window.innerHeight;
+  canvas.width = Math.round(width * dpr);
+  canvas.height = Math.round(height * dpr);
+  scale = Math.min(width, height) / (R * 2.18);
+}
+
+function toWorld(ev) {
+  return { x: (ev.clientX - width / 2) / scale, y: (ev.clientY - height / 2) / scale };
+}
+
+canvas.addEventListener("pointerdown", ev => {
+  if (ev.button !== 0) return;
+  const p = toWorld(ev);
+  canvas.setPointerCapture(ev.pointerId);
+  drag = { id: ev.pointerId, x: p.x, y: p.y, cx: p.x, cy: p.y };
+});
+
+canvas.addEventListener("pointermove", ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const p = toWorld(ev);
+  drag.cx = p.x;
+  drag.cy = p.y;
+});
+
+canvas.addEventListener("pointerup", ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const p = toWorld(ev);
+  const dx = p.x - drag.x, dy = p.y - drag.y;
+  if (ev.shiftKey) spawnMany(8, drag.x, drag.y);
+  else if (Math.hypot(dx, dy) > 8) spawn(drag.x, drag.y, dx * 5, dy * 5);
+  else spawn(drag.x, drag.y);
+  drag = null;
+});
+
+canvas.addEventListener("pointercancel", () => { drag = null; });
+
+function bindSlider(id, out, key, format) {
+  const input = document.getElementById(id);
+  const label = document.getElementById(out);
+  const update = () => {
+    settings[key] = parseFloat(input.value);
+    label.textContent = format(settings[key]);
+  };
+  input.addEventListener("input", update);
+  update();
+}
+
+bindSlider("sSpin", "vSpin", "spin", v => v.toFixed(2) + " rad/s");
+bindSlider("sGrav", "vGrav", "gravity", v => String(v));
+bindSlider("sRest", "vRest", "restitution", v => v.toFixed(2));
+bindSlider("sFric", "vFric", "friction", v => v.toFixed(2));
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById("bPause").textContent = paused ? "Resume" : "Pause";
+}
+
+function toggleTrails() {
+  settings.trails = !settings.trails;
+  document.getElementById("bTrail").textContent = "Trails: " + (settings.trails ? "on" : "off");
+}
+
+document.getElementById("bPause").addEventListener("click", togglePause);
+document.getElementById("bTrail").addEventListener("click", toggleTrails);
+document.getElementById("bAdd").addEventListener("click", () => spawnMany(10));
+document.getElementById("bReset").addEventListener("click", reset);
+
+window.addEventListener("keydown", ev => {
+  if (ev.ctrlKey || ev.metaKey || ev.altKey) return;
+  if (ev.code === "Space") {
+    ev.preventDefault();
+    if (document.activeElement) document.activeElement.blur();
+    if (!ev.repeat) togglePause();
+  } else if (ev.code === "KeyR") {
+    reset();
+  } else if (ev.code === "KeyT") {
+    toggleTrails();
+  }
+});
+
+window.addEventListener("resize", resize);
+
+if (window.innerWidth < 700) document.getElementById("panel").open = false;
+resize();
+reset();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
