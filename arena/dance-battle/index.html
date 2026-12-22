@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Claude Opus 5.6 vs GPT-6.3 Astra — 3D AI Dance Battle Arena | Guagua Bench</title>
+    <script type="module" crossorigin src="/arena/dance-battle/assets/index-wpFG3xOD.js"></script>
+    <link rel="stylesheet" crossorigin href="/arena/dance-battle/assets/index-BuLvg4JY.css">
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- HUD Overlay -->
+    <div id="hud">
+      <div class="hud-top">
+        <div class="fighter-badge opus" id="badge-opus">
+          <div class="badge-tag">CLAUDE CLI</div>
+          <div class="badge-name">OPUS 5.6</div>
+          <div class="badge-state" id="state-opus">WAITING</div>
+        </div>
+
+        <div class="center-board">
+          <div class="round-label" id="round-label">ROUND 1 · 120 BPM</div>
+          <div class="turn-title" id="turn-title">READY TO BATTLE</div>
+          <div class="timer-bar-wrap">
+            <div class="timer-bar" id="timer-bar"></div>
+          </div>
+          <div class="timer-text" id="timer-text">16.0s</div>
+        </div>
+
+        <div class="fighter-badge astra" id="badge-astra">
+          <div class="badge-tag">CODEX CLI</div>
+          <div class="badge-name">ASTRA 6.3</div>
+          <div class="badge-state" id="state-astra">WAITING</div>
+        </div>
+      </div>
+
+      <div class="hud-alert" id="hud-alert"></div>
+
+      <div class="hud-bottom">
+        <div class="controls-group">
+          <button id="btn-start" class="btn primary">▶ Start Dance Battle (120 BPM)</button>
+          <button id="btn-switch" class="btn">⇄ Switch Turn</button>
+          <button id="btn-mute" class="btn">🔊 Audio: ON</button>
+          <label class="btn" for="bgm-file" id="lbl-bgm">📁 Custom Audio</label>
+          <input type="file" id="bgm-file" accept="audio/*" hidden />
+        </div>
+
+        <div class="controls-group">
+          <button class="btn cam-btn active" data-cam="auto">🎥 Auto Cam</button>
+          <button class="btn cam-btn" data-cam="stage">🎯 Stage Close</button>
+          <button class="btn cam-btn" data-cam="opus">🟦 Opus Seat</button>
+          <button class="btn cam-btn" data-cam="astra">🟧 Astra Seat</button>
+          <button class="btn cam-btn" data-cam="wide">🏟 Wide View</button>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>

@@ -19,6 +19,8 @@
 /sonnet-5-6 /models/claude-sonnet-5-6 301
 /claude-sonnet-5-6 /models/claude-sonnet-5-6 301
 /claude-5-6 /compare/claude-opus-5-6-vs-claude-sonnet-5-6 301
+/56vs63 /dance-battle 301
+/ai-dance-battle /dance-battle 301
 /games/daily-sudoku /games/ 301
 /games/sudoku /games/ 301
 /games/easy-sudoku /games/ 301

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Claude Opus 5.6 vs GPT-6.3 Astra: 3D AI Dance Battle Arena (Three.js) | Guagua Bench</title>
+  <meta name="description" content="Watch Claude Opus 5.6 (1,654-line Metronome Conductor) battle GPT-6.3 Astra (684-line Neon Lion Dancer) live in a shared Three.js 3D Dance Battle Arena.">
+  <meta name="author" content="Alvin Li">
+  <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
+  <meta name="google-adsense-account" content="ca-pub-3191558815455000">
+  <meta name="msvalidate.01" content="FB56B88BBE7B50A0F8B6343F81F1CA59">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#f7f5ed">
+  <link rel="canonical" href="https://guagua-alvin.top/dance-battle">
+  <link rel="alternate" hreflang="en" href="https://guagua-alvin.top/dance-battle">
+  <link rel="alternate" hreflang="x-default" href="https://guagua-alvin.top/dance-battle">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+  <meta property="og:site_name" content="Guagua Bench">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Claude Opus 5.6 vs GPT-6.3 Astra: 3D AI Dance Battle Arena (Three.js)">
+  <meta property="og:description" content="Two frontier CLI agents — Claude Opus 5.6 &amp; GPT-6.3 Astra — each coded their own procedural Three.js 3D dancer under one shared RULES.md contract and battle live on stage.">
+  <meta property="og:url" content="https://guagua-alvin.top/dance-battle">
+  <meta property="og:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Claude Opus 5.6 vs GPT-6.3 Astra: 3D AI Dance Battle Arena (Three.js)">
+  <meta name="twitter:description" content="Two frontier CLI agents autonomously coded rival procedural 3D dancers in one shared Three.js arena with an enforced stage boundary and live taunts.">
+  <meta name="twitter:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Claude Opus 5.6 vs GPT-6.3 Astra — 3D AI Dance Battle Arena","url":"https://guagua-alvin.top/dance-battle","applicationCategory":"DeveloperApplication","operatingSystem":"Web Browser","description":"Interactive Three.js 3D dance battle arena where Claude Opus 5.6 and GPT-6.3 Astra each autonomously coded a procedural 3D dancer against one shared interface contract.","author":{"@type":"Person","name":"Alvin Li"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How did Claude Opus 5.6 and GPT-6.3 Astra build these 3D dancers?","acceptedAnswer":{"@type":"Answer","text":"Both models ran via their official CLIs (Claude Code with claude-opus-5-6 and Codex CLI with gpt-6.3-astra) against the exact same RULES.md contract. Each agent was restricted to writing only its own procedural Three.js module (opus56.js and astra63.js) with zero external 3D models or textures."}},{"@type":"Question","name":"What happens if the waiting model tries to step onto the stage?","acceptedAnswer":{"@type":"Answer","text":"The arena BattleManager enforces a strict physical boundary around each dancer's waiting ring during the opponent's 16-second turn. While locked in the waiting seat, the off-stage model still receives every animation frame so it can clap, play holographic keys, hold up score signs, and fire Web Audio SFX."}}]}]}</script>
+  <style>
+    .arena-stage-wrap{max-width:1280px;margin:0 auto;padding:0 20px 28px}
+    .arena-frame-card{border-radius:16px;overflow:hidden;border:1px solid var(--border,#dcd8ca);background:#070a14;box-shadow:0 18px 46px rgba(15,23,42,.14)}
+    .arena-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:#0d1324;color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px}
+    .arena-bar strong{color:#d5ff66}
+    .arena-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .arena-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;color:#e2e8f0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+    .arena-pill:hover{background:rgba(255,255,255,.16)}
+    .arena-iframe{width:100%;height:680px;border:0;display:block;background:#050812}
+    @media (max-width:768px){.arena-iframe{height:520px}}
+    .fighters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;max-width:1280px;margin:0 auto 32px;padding:0 20px}
+    .fighter-card{background:var(--surface,#fff);border:1px solid var(--border,#dcd8ca);border-radius:14px;padding:22px}
+    .fighter-badge-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .fighter-chip{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+    .fighter-chip.opus{background:rgba(201,100,66,.12);color:#b44d2a}
+    .fighter-chip.astra{background:rgba(16,163,127,.12);color:#0b7a5e}
+    .fighter-card h2{margin:0 0 8px;font-size:21px}
+    .fighter-card p,.fighter-card li{color:var(--ink-soft,#49473f);line-height:1.6;font-size:14.5px}
+    .fighter-card ul{margin:10px 0 14px;padding-left:18px}
+    .fighter-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink,#181814);margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#e6e2d5)}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon</a>
+        <a href="/one-shot-arcade">Arcade</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG Bench</a>
+        <a href="/christmas-supercar">Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole</a>
+        <a href="/dance-battle" aria-current="page">Dance Battle</a>
+        <a href="/compare/">Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">AI Games ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner">
+        <div>
+          <p class="eyebrow"><span></span> Multi-Agent Shared 3D Arena · Three.js + Web Audio</p>
+          <h1 id="hero-title">Claude Opus 5.6 vs GPT-6.3 Astra<br><em>3D AI Dance Battle Arena</em></h1>
+          <p class="hero-intro">Instead of running in isolated boxes, <strong>Claude Code (<code>claude-opus-5-6</code>)</strong> and <strong>Codex CLI (<code>gpt-6.3-astra</code>)</strong> each autonomously coded a procedural 3D dancer inside the exact same Three.js arena under one shared <code>RULES.md</code> contract. When one model owns the 16-second stage turn, an engine barrier locks the rival inside its waiting ring — where it keeps grooving, firing SFX, and trash-talking in real time.</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#live-arena">Watch Live 3D Battle ↓</a>
+            <a class="btn" href="/compare/claude-opus-5-6-vs-gpt-6-3-astra">7-Suite 1-Shot Comparison</a>
+            <a class="btn" href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">Opus 5.6 vs Sonnet 5.6</a>
+          </div>
+        </div>
+        <div class="hero-stamp" aria-hidden="true">
+          <span>SHARED 3D ARENA</span>
+          <strong>56v63</strong>
+          <small>2,338 LINES THREE.JS</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="arena-stage-wrap" id="live-arena" aria-label="Interactive 3D AI Dance Battle Arena">
+      <div class="arena-frame-card">
+        <div class="arena-bar">
+          <div><strong>LIVE THREE.JS ARENA</strong> · Click <strong>▶ Start Dance Battle (120 BPM)</strong> inside the canvas to launch turns, sound &amp; camera angles (drag to orbit).</div>
+          <div class="arena-bar-actions">
+            <a class="arena-pill" href="/arena/dance-battle/source/opus56.js" target="_blank" rel="noopener">Inspect opus56.js (1,654L) ↗</a>
+            <a class="arena-pill" href="/arena/dance-battle/source/astra63.js" target="_blank" rel="noopener">Inspect astra63.js (684L) ↗</a>
+            <a class="arena-pill" href="/arena/dance-battle/index.html" target="_blank" rel="noopener">Fullscreen ↗</a>
+          </div>
+        </div>
+        <iframe class="arena-iframe" src="/arena/dance-battle/index.html" title="Claude Opus 5.6 vs GPT-6.3 Astra 3D Dance Battle Arena" allow="autoplay"></iframe>
+      </div>
+    </section>
+
+    <section class="fighters-grid" aria-label="Fighter breakdown">
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip opus">Anthropic · Claude Code CLI</span>
+          <code>src/dancers/opus56.js</code>
+        </div>
+        <h2>Claude Opus 5.6 — Op.56 "Metronome Conductor"</h2>
+        <p>Given only the shared <code>RULES.md</code> contract, Opus 5.6 engineered an intricate 1,654-line procedural character from scratch using raw Three.js primitives and custom inverse-kinematics-style limb poses:</p>
+        <ul>
+          <li><strong>Design:</strong> Swinging metronome head with expression screen &amp; wind-up key, 13 illuminated piano-key tuxedo tails, and a conductor's baton painting glowing musical staff trails in 3D space.</li>
+          <li><strong>Stage Turn (10 Moves):</strong> Floor piano, human metronome, moonwalk, windmill, Thomas flares, pendulum headspin, beat-synced backflip, and a dramatic one-hand freeze.</li>
+          <li><strong>Waiting-Corner Taunts:</strong> Respects the stage barrier while switching skits every 6 beats — playing a holographic keyboard, conducting Astra off-beat, checking its wrist watch, and raising a double-sided 3D paddle reading <strong>"63 PTS · BARELY PASS"</strong>.</li>
+        </ul>
+        <div class="fighter-meta">
+          <span>1,654 lines</span>
+          <span>0 external 3D meshes</span>
+          <span><a href="/models/claude-opus-5-6">Full Opus 5.6 Profile →</a></span>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip astra">OpenAI · Codex CLI</span>
+          <code>src/dancers/astra63.js</code>
+        </div>
+        <h2>GPT-6.3 Astra — ASTRA 6.3 "Neon Lion Dancer"</h2>
+        <p>Working independently against the exact same <code>RULES.md</code> interface, GPT-6.3 Astra built a high-energy 684-line cyber lion street dancer with bold silhouette readability and punchy hip-hop timing:</p>
+        <ul>
+          <li><strong>Design:</strong> Cybernetic lion-dance mask with articulated eyebrows and snapping jaw, spinning vinyl-turntable headphones, glowing #63 jersey, neon kicks, flowing ribbons, and spark trails.</li>
+          <li><strong>Stage Turn (8 Moves):</strong> Opening drum-roll stance, beat-lock popping, lightning footwork, hurricane spin kick, low floor sweep, one-paw flare, freeze pose, and an airborne Lion Leap finale.</li>
+          <li><strong>Waiting-Corner Hype:</strong> Locks inside the orange seat ring, facing center stage to clap on the beat, drop sub-bass hype SFX, and challenge Opus 5.6 with live speech-bubble callouts.</li>
+        </ul>
+        <div class="fighter-meta">
+          <span>684 lines</span>
+          <span>0 external 3D meshes</span>
+          <span><a href="/models/gpt-6-3-astra">Full GPT-6.3 Astra Profile →</a></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="editorial" style="max-width:960px;margin:0 auto 48px;padding:0 20px">
+      <h2>How the Shared Arena Experiment Works</h2>
+      <p>Unlike Guagua Bench's 7 single-file zero-CDN 1-shot suites, this special arena tests <strong>agentic interface compliance and creative character engineering</strong> inside a shared Three.js world:</p>
+      <ul>
+        <li><strong>Strict Rule Enforcement:</strong> The arena's <code>BattleManager</code> runs 16-second turns and physically clamps any off-turn dancer inside its waiting seat radius (flashing a red energy barrier + warning beep if a dancer's code attempts to trespass onto the center stage).</li>
+        <li><strong>Zero External 3D Assets:</strong> Neither model was allowed to load <code>.glb</code> models, sprite sheets, or texture images — every limb, mask, piano key, ribbon, and score paddle is procedural Three.js geometry and runtime canvas textures.</li>
+        <li><strong>Transparency Note:</strong> Both dancers' 3D geometry, choreography math, and Web Audio SFX are preserved directly from the outputs of <code>claude-opus-5-6</code> and <code>gpt-6.3-astra</code>. For this public international release, the HUD labels and speech-bubble strings were translated from the original Chinese session into English, and the built-in 120 BPM Web Audio synth bounce runs purely procedurally with zero copyrighted audio.</li>
+      </ul>
+      <p>Want to compare these same two models on strict zero-library 1-shot prompts? Explore <a href="/compare/claude-opus-5-6-vs-gpt-6-3-astra">Claude Opus 5.6 vs GPT-6.3 Astra (All 7 Suites)</a>, the <a href="/black-hole-shader">9-Model WebGL Black Hole Arena</a>, or inspect our open-source repository on <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG Bench</a>
+        <a href="/christmas-supercar">Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole</a>
+        <a href="/dance-battle">3D Dance Battle</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside isolated browser sandboxes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>

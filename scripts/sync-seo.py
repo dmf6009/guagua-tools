@@ -364,6 +364,7 @@ def render_header(active_path: str) -> str:
         ("/svg-precision", "SVG Bench"),
         ("/christmas-supercar", "Supercar 3D"),
         ("/black-hole-shader", "Black Hole"),
+        ("/dance-battle", "Dance Battle"),
         ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
@@ -740,9 +741,9 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
           <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Anthropic Claude Opus 5.6 &amp; Sonnet 5.6 (Dec 22 launch), Google Gemini Helium, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Qwen4-Max, and GLM-5.4</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">NEW: Opus 5.6 vs Sonnet 5.6 →</a>
-            <a class="btn" href="/models/claude-opus-5-6">Claude Opus 5.6 (7/7)</a>
-            <a class="btn" href="/models/claude-sonnet-5-6">Claude Sonnet 5.6 (7/7)</a>
+            <a class="btn btn-primary" href="/dance-battle">NEW: Opus 5.6 vs Astra 6.3 3D Dance Battle →</a>
+            <a class="btn" href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">Opus 5.6 vs Sonnet 5.6 (7/7)</a>
+            <a class="btn" href="/models/claude-opus-5-6">Claude Opus 5.6</a>
             <a class="btn" href="/black-hole-shader">Black Hole WebGL (9 LLMs)</a>
           </div>
         </div>
@@ -1664,6 +1665,7 @@ def build_sitemap(data: dict, p_ids: list[str], matchups: list[tuple[str, str, s
     updated = data["site"]["updated"]
     urls = [
         (f"{SITE_URL}/", "1.0", "weekly"),
+        (f"{SITE_URL}/dance-battle", "0.95", "weekly"),
         *[(f"{SITE_URL}{s['permalink']}", "0.95" if s.get("featured") else "0.9", "weekly") for s in data["suites"]],
         (f"{SITE_URL}/best-open-source-coding-llm", "0.92", "weekly"),
         (f"{SITE_URL}/compare/", "0.85", "weekly"),
@@ -1700,6 +1702,7 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
         "",
         "## Featured Landing Pages",
         "",
+        f"- [Claude Opus 5.6 vs GPT-6.3 Astra 3D Dance Battle Arena]({SITE_URL}/dance-battle): Interactive shared Three.js arena where Claude Opus 5.6 (1,654-line Metronome Conductor) and GPT-6.3 Astra (684-line Neon Lion Dancer) battle turn by turn with engine-enforced boundaries.",
         f"- [Best Open-Source LLM for Coding Benchmark]({SITE_URL}/best-open-source-coding-llm): Live visual coding comparison of Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4.",
         f"- [Guagua AI Arcade](https://games.guagua-alvin.top/): Playable AI-built mini-games including Pixel Brick Breaker (Gemini 4 Neon, GPT-6.3 Astra, Qwen4-Max) and Pixel Ore Spirits (Claude Opus 5.5).",
         "",
@@ -1768,7 +1771,7 @@ def main() -> None:
 
     (ROOT / "sitemap.xml").write_text(build_sitemap(data, p_ids, matchups), encoding="utf-8")
     (ROOT / "llms.txt").write_text(build_llms_txt(data, models_index, p_ids, matchups), encoding="utf-8")
-    total_pages = 1 + len(data["suites"]) + 1 + 1 + len(p_ids) + 1 + len(matchups) + 6
+    total_pages = 1 + 1 + len(data["suites"]) + 1 + 1 + len(p_ids) + 1 + len(matchups) + 6
     print(f"Synced {total_pages} sitemap pages: home, {len(data['suites'])} suites, open-source page, {len(p_ids)} model profiles, {len(matchups)} 1v1 comparisons, sitemap.xml, and llms.txt.")
 
 
