@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cathedral of Ice</title>
+<style>
+*{box-sizing:border-box}html,body,main{width:100%;height:100%;margin:0;overflow:hidden}body{background:#051a25;color:#e2f6f5;font-family:Arial,Helvetica,sans-serif}main{position:relative;isolation:isolate}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}.frame{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(1,12,19,.77),transparent 23%,transparent 88%,rgba(1,12,19,.3)),radial-gradient(ellipse at 50% 43%,transparent 49%,rgba(1,12,20,.36) 100%)}header,footer{position:absolute;left:4.3%;right:4.3%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header{top:5%}.label,.index,.small,button{font:10px/1.4 "Courier New",monospace;letter-spacing:.18em;text-transform:uppercase}.label{display:flex;align-items:center;gap:11px}.mark{width:22px;height:26px}.index{color:#a7c5ca;font-size:9px}.index b{display:inline-block;width:5px;height:5px;border-radius:50%;background:#8af5d3;box-shadow:0 0 10px #7fffe3;margin:0 8px 1px 0}footer{bottom:5.4%;align-items:flex-end}.small{color:#9de2db;font-size:9px;display:flex;align-items:center;gap:11px}.small:before{content:"";width:31px;height:1px;background:#8acac4}h1{font:normal clamp(33px,5vw,76px)/1 Georgia,"Times New Roman",serif;letter-spacing:-.05em;margin:11px 0 0;text-shadow:0 2px 24px #072530}h1 i{font-weight:normal;color:#c3e9e5}button{pointer-events:auto;cursor:pointer;color:#d4eae7;border:1px solid #a6dedb50;border-radius:30px;background:#09293299;padding:9px 13px;font-size:9px;letter-spacing:.1em}button:hover,button:focus-visible{background:#20515d}button span{color:#91edcf}@media(max-width:550px){.index{font-size:8px}.label{font-size:8px}.small{font-size:8px}button{font-size:8px;padding:7px 9px}}
+</style>
+</head>
+<body><main><canvas aria-label="A luminous blue whale swimming between vaulted glacial arches"></canvas><div class="frame"></div><header><div class="label"><svg class="mark" viewBox="0 0 24 30" fill="none" stroke="#b4e4de" stroke-width="1"><path d="M12 1 22 16 12 29 2 16Z M12 1v28M2 16l10-6 10 6-10 5Z"/></svg>Polar Observatory</div><div class="index"><b></b>Live study &nbsp;/&nbsp; 01</div></header><footer><div><div class="small">Pelagic archive &nbsp;·&nbsp; No. 001</div><h1>Cathedral <i>of Ice</i></h1></div><button id="motion" aria-pressed="true">Drift <span>●</span></button></footer></main>
+<script>
+(()=>{'use strict';
+const canvas=document.querySelector('canvas'),gl=canvas.getContext('webgl',{alpha:false,antialias:true,powerPreference:'high-performance'});if(!gl)return;
+let seed=14873;const rand=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296,pi=Math.PI,tau=2*pi;
+const add=(a,b)=>a.map((v,i)=>v+b[i]),sub=(a,b)=>a.map((v,i)=>v-b[i]),mul=(a,k)=>a.map(v=>v*k),cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],unit=a=>mul(a,1/(Math.hypot(...a)||1)),mix=(a,b,k)=>add(mul(a,1-k),mul(b,k));
+const vertex=`precision highp float;
+attribute vec3 p,n,c;attribute float k;
+uniform vec3 eye,R,U,F;uniform float aspect,t,mirror,zoom;varying vec3 P,N,C,L;varying float K,D;
+void main(){vec3 q=p;vec3 normal=n;L=p;
+if(k>1.5&&k<4.5){float w=clamp((p.x+.8)/8.,0.,1.);float phase=t*1.35-p.x*.39;
+q.y+=sin(phase)*w*w*1.3;q.z+=cos(phase)*w*w*.36;normal.x-=normal.y*cos(phase)*w*w*.38;
+float a=.13*sin(t*.19)-.17;mat2 rot=mat2(cos(a),sin(a),-sin(a),cos(a));q.xz=rot*q.xz;normal.xz=rot*normal.xz;
+q+=vec3(-.45+1.05*sin(t*.16),6.5+.28*sin(t*.48),-2.+1.65*cos(t*.17));}
+if(k>6.5&&k<7.5){q.y=mod(p.y-t*(.11+c.r*.15),19.);q.x+=.5*sin(t*.3+p.z);}
+P=q;N=normal;C=c;K=k;q.y*=mirror;vec3 v=q-eye;D=dot(v,F);gl_Position=vec4(dot(v,R)*zoom/aspect,dot(v,U)*zoom,D*1.002-.20,D);
+gl_PointSize=clamp((1.2+c.r*2.)*17./max(D,4.),1.,4.5);}`;
+const fragment=`precision highp float;
+varying vec3 P,N,C,L;varying float K,D;uniform vec3 eye;uniform float t,mirror;
+float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+float fb(vec2 p){return noise(p)*.55+noise(p*2.13)*.29+noise(p*4.37)*.16;}
+void main(){vec3 col=C;float alpha=1.;vec3 norm=normalize(N+vec3(.00001));vec3 view=normalize(eye-P);float rim=pow(1.-abs(dot(norm,view)),2.3);
+if(K<1.5){vec2 uv=vec2(P.x+P.z*.71,P.y*.32+P.z*.13);float grain=fb(uv*2.4);float streak=pow(noise(vec2(uv.x*8.+.9*sin(P.y*.7+P.z),uv.y*.8)),4.);
+float light=.58+.46*dot(norm,normalize(vec3(-.5,.6,.65)));col=C*(light+grain*.49)+vec3(.10,.48,.49)*(rim*.65+streak*.50);
+col+=vec3(.10,.33,.32)*pow(abs(dot(norm,normalize(vec3(.35,.3,.88)))),13.);}
+else if(K<2.5){vec2 uv=vec2(L.x*1.8,L.z*2.+L.y*2.6);float g=fb(uv*2.);float band=pow(1.-abs(sin(uv.x*2.1+uv.y+5.*g+t*.25)),5.);
+col=C*(.79+.30*dot(norm,normalize(vec3(-.4,.9,.6)))+.27*g)+vec3(.09,.40,.46)*(rim*.9+band*.18);
+float stars=smoothstep(.965,.998,hash(floor(uv*14.)))*smoothstep(.1,.7,g);col+=vec3(.42,.83,.85)*stars;}
+else if(K<4.5){col=C*(.93+.12*sin(L.x*2.+t));}
+else if(K<5.5){vec2 uv=P.xz;float f=fb(uv*vec2(.65,2.6));float line=abs(sin(uv.x*.73+uv.y*.36+5.*fb(uv*.30)));float crack=1.-smoothstep(.003,.035,line);
+col=vec3(.035,.22,.27)+vec3(.04,.24,.25)*f+crack*vec3(.17,.41,.42);alpha=.50+.16*f;}
+else if(K<6.5){float s=L.x;alpha=.055*pow(max(0.,sin(s*piPLACE)),1.7)*smoothstep(0.,8.,P.y);col=C;}
+else if(K<7.5){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;alpha=(1.-d)*.82;col=vec3(.63,.96,1.);}
+else{float h=L.y;float wave=fb(vec2(P.x*.2+P.z*.07+t*.05,P.y*.12));col=mix(vec3(.012,.083,.133),vec3(.09,.54,.54),wave*wave*1.8);col+=vec3(.03,.26,.19)*pow(.5+.5*sin(P.x*.85+P.z*.31+wave*7.+t*.18),5.);}
+float fog=1.-exp(-max(D-9.,0.)*.013);col=mix(col,vec3(.095,.28,.33),fog*.73);if(mirror<0.)col*=vec3(.50,.75,.81);
+gl_FragColor=vec4(col,alpha);}`.replace('piPLACE','3.14159');
+function shader(type,s){const sh=gl.createShader(type);gl.shaderSource(sh,s);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(sh));return sh}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vertex));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fragment));gl.linkProgram(prog);gl.useProgram(prog);
+const attrs=['p','n','c','k'].map(s=>gl.getAttribLocation(prog,s)),un={};for(const s of ['eye','R','U','F','aspect','t','mirror','zoom'])un[s]=gl.getUniformLocation(prog,s);
+let data=[],groups={};function vert(p,n,c,k){data.push(...p,...n,...c,k)}function tri(a,b,c,color,k=1){const n=unit(cross(sub(b,a),sub(c,a)));for(const p of [a,b,c])vert(p,n,color,k)}
+function quad(a,b,c,d,color,k){tri(a,b,c,color,k);tri(a,c,d,color,k)}
+function save(name){const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);groups[name]=[buf,data.length/10];data=[]}
+function tube(path,r,color,sides=6,k=1){let prev;for(let j=0;j<path.length;j++){const axis=unit(sub(path[Math.min(j+1,path.length-1)],path[Math.max(0,j-1)])),u=unit(cross(axis,Math.abs(axis[2])<.88?[0,0,1]:[1,0,0])),v=cross(axis,u),rad=typeof r==='function'?r(j/(path.length-1)):r;
+const ring=Array.from({length:sides},(_,i)=>add(path[j],mul(add(mul(u,Math.cos(tau*i/sides)),mul(v,Math.sin(tau*i/sides))),rad)));
+if(prev)for(let i=0;i<sides;i++){const h=(i+1)%sides;quad(prev[i],prev[h],ring[h],ring[i],mul(color,.83+.24*(i%3)/2),k)}prev=ring}}
+const ice=[.10,.42,.49],pale=[.27,.69,.70],deep=[.052,.25,.34];
+function arch(A,B,height,r,color){const mid=mix(A,B,.5);for(const side of [A,B]){let pts=[];for(let j=0;j<=17;j++){let a=j/17*1.12,f=(1-Math.cos(a))/(1-Math.cos(1.12)),q=mix(side,mid,f);q[1]+=height*Math.sin(a)/Math.sin(1.12);pts.push(q)}tube(pts,r,color)}}
+function shard(x,z,h,r,base=0){let pts=[];for(let i=0;i<5;i++){let a=i*tau/5;pts.push([x+r*Math.cos(a),base,z+r*Math.sin(a)])}const top=[x+r*(rand()-.5),base+h,z+r*(rand()-.5)];for(let i=0;i<5;i++)tri(pts[i],pts[(i+1)%5],top,mul(pale,.5+rand()*.65))}
+for(let j=0;j<9;j++){let z=14-j*7;
+for(const s of [-1,1]){let x=s*8.6;
+for(let i=0;i<9;i++){let a=tau*i/9,x1=x+Math.cos(a)*.68,z1=z+Math.sin(a)*.68;tube([[x1,0,z1],[x1,.55,z1],[x1,1.2,z1],[x1,9.1,z1],[x1,10.4,z1]],u=>u===0?.66:u<.3?.51:.34,i%3===0?pale:ice,5)}
+for(let i=0;i<12;i++){let a=rand()*tau,d=.85+rand()*1.05;shard(x+Math.cos(a)*d,z+Math.sin(a)*d,1+rand()*3,.15+rand()*.55)}
+if(j<8){arch([x,6.8,z],[x,6.8,z-7],6,.37,ice);arch([x,7.1,z],[x,7.1,z-7],5.25,.13,pale);
+for(let h=0;h<2;h++){let za=z-h*3.5;arch([x+s*.28,5,za],[x+s*.28,5,za-3.5],5.1,.13,pale);tube([[x+s*.28,.1,za],[x+s*.28,5,za]],.14,ice)}
+arch([x,10,z],[-x,10,z-7],7.7,.21,ice)}
+}
+arch([-8.6,9.7,z],[8.6,9.7,z],8.5,.55,ice);
+for(const dz of [-.46,.46])arch([-8.05,9.35,z+dz],[8.05,9.35,z+dz],8.36,.17,pale);
+for(let s of [-1,1])for(let i=0;i<8;i++){let f=rand()*.91,x=s*(8.2-8.2*f),y=9.6+8.3*Math.sqrt(f);tri([x-.12,y,z+.3],[x+.13,y,z+.3],[x,y-.5-rand()*1.65,z+.31],pale)}
+}
+tube([[0,18.1,15],[0,18.1,-44]],.24,pale);
+for(let s of [-1,1])for(let i=0;i<100;i++){let z=19-rand()*69;shard(s*(10+rand()*5),z,4+rand()*13,.65+rand()*1.4)}
+// Traceried circular window at the end of the nave.
+for(let r of [1.35,4,4.3]){let pts=[];for(let i=0;i<=64;i++)pts.push([r*Math.cos(i*tau/64),10+r*Math.sin(i*tau/64),-42]);tube(pts,.11,pale)}
+for(let i=0;i<12;i++){let a=i*tau/12,pts=[];for(let j=0;j<=32;j++){let b=j*tau/32,r=2.55+1.38*Math.cos(b),w=.58*Math.sin(b);pts.push([r*Math.cos(a)-w*Math.sin(a),10+r*Math.sin(a)+w*Math.cos(a),-42])}tube(pts,.085,pale,5)}
+save('stone');
+quad([-68,0,-49],[68,0,-49],[68,40,-49],[-68,40,-49],ice,8);quad([-45,19,30],[45,19,30],[45,19,-50],[-45,19,-50],ice,8);save('sky');
+/* Spline-lofted whale with separate flukes, pectorals and ventral grooves. */
+const profile=[[-6.5,.04,.08,.18],[-6.23,.54,.72,.19],[-5.65,.86,1.15,.17],[-4.5,1.17,1.5,.10],[-3,1.48,1.61,.04],[-1.3,1.57,1.54,0],[.3,1.41,1.31,.02],[2,1.04,.95,.07],[3.8,.68,.57,.12],[5.4,.38,.31,.14],[6.7,.24,.21,.16],[7.15,.08,.1,.16]];
+function shape(x){let i=0;while(i<profile.length-2&&profile[i+1][0]<x)i++;const a=profile[i],b=profile[i+1],m=profile[Math.max(0,i-1)],n=profile[Math.min(profile.length-1,i+2)],u=(x-a[0])/(b[0]-a[0]),d=b[0]-a[0];return [1,2,3].map(j=>(2*u**3-3*u*u+1)*a[j]+(u**3-2*u*u+u)*d*(b[j]-m[j])/(b[0]-m[0])+(-2*u**3+3*u*u)*b[j]+(u**3-u*u)*d*(n[j]-a[j])/(n[0]-a[0]))}
+function skin(x,a,pad=0){const [h,w,y]=shape(x);return [x,y+(h+pad)*Math.sin(a),(w+pad)*Math.cos(a)]}
+function whaleV(x,a){let q=skin(x,a),normal=unit(cross(sub(skin(x+.001,a),q),sub(skin(x,a+.001),q))),belly=Math.max(0,Math.min(1,(-Math.sin(a)+.14)*1.48)),color=mix([.075,.38,.49],[.57,.84,.82],belly);vert(q,normal,color,2)}
+for(let i=0;i<74;i++)for(let j=0;j<48;j++){let x=-6.5+13.65*i/74,y=x+13.65/74,a=tau*j/48,b=a+tau/48;for(const e of [[x,a],[y,a],[y,b],[x,a],[y,b],[x,b]])whaleV(...e)}
+for(let s of [-1,1]){
+for(let i=0;i<13;i++){let pts=[],a=-.19-i*.106;for(let j=0;j<=37;j++){let u=j/37,x=-6.28+u*(5.6+i*.09),q=skin(x,a-.26*Math.sin(u*pi)-.30*u,.012);q[2]*=s;pts.push(q)}tube(pts,.012,[.24,.53,.58],4,3)}
+let pts=[];for(let j=0;j<33;j++){let u=j/32,q=skin(-6.44+3.23*u,-.13-.19*Math.sin(u*pi)+.12*u,.024);q[2]*=s;pts.push(q)}tube(pts,.037,[.048,.17,.23],5,3);
+function ell(x,y,z,rx,ry,rz,col){for(let i=0;i<10;i++)for(let j=0;j<16;j++){const v=(a,b)=>[x+rx*Math.cos(a)*Math.cos(b),y+ry*Math.sin(a),z+rz*Math.cos(a)*Math.sin(b)];let a=-pi/2+i*pi/10,b=j*tau/16;quad(v(a,b),v(a+pi/10,b),v(a+pi/10,b+tau/16),v(a,b+tau/16),col,3)}}
+let q=skin(-3.46,.085);ell(q[0],q[1],s*q[2],.19,.152,.08,[.38,.7,.71]);ell(q[0]-.016,q[1],s*(q[2]+.061),.121,.105,.055,[.012,.067,.093]);ell(q[0]-.052,q[1]+.04,s*(q[2]+.113),.03,.027,.013,[.85,1,.97]);
+}
+function fin(root,tip,lead,trail,height){const curve=(a,b,c,u)=>add(add(mul(a,(1-u)**2),mul(b,2*u*(1-u))),mul(c,u*u));let prev;
+for(let j=0;j<=32;j++){let u=j/32,l=curve(root,lead,tip,u),r=curve(root,trail,tip,u),ring=[];for(let i=0;i<16;i++){let a=i*tau/16,q=mix(l,r,.5+.5*Math.cos(a));q[1]+=height*Math.sin(a)*Math.sin(pi*u);ring.push(q)}if(prev)for(let i=0;i<16;i++)quad(prev[i],prev[(i+1)%16],ring[(i+1)%16],ring[i],i<8?[.16,.51,.57]:[.39,.69,.71],2);prev=ring}}
+for(let s of [-1,1]){fin([-2.45,-.33,s*1.06],[.58,-1.66,s*4.18],[-2.58,-1.45,s*3.41],[.36,-.74,s*2.8],.21);
+fin([6.38,.15,0],[7.75,.51,s*2.86],[5.94,.05,s*1.72],[8.13,.23,s*1.23],.14)}
+fin([1.36,1.12,0],[2.68,1.94,.05],[2.15,1.51,0],[2.84,.40,0],.09);
+for(let i=0;i<740;i++){let x=-6.22+rand()*12.48,a=rand()*tau;if(Math.sin(a)<-.22)continue;let q=skin(x,a,.017),r=.009+rand()**3*.048;tri(add(q,[-r,0,0]),add(q,[r,.25*r,0]),add(q,[0,r*Math.cos(a),-r*Math.sin(a)]),mul([.53,.92,.9],.6+.4*rand()),3)}
+save('whale');
+quad([-80,-.015,40],[80,-.015,40],[80,-.015,-80],[-80,-.015,-80],ice,5);save('floor');
+for(let i=0;i<56;i++){let x=rand()*25-12,z=12-rand()*54,w=.18+rand()*1.05,shift=-3-rand()*6;for(const [s,y] of [[0,19],[1,19],[1,.2],[0,19],[1,.2],[0,.2]]){let q=[x+s*w+(19-y)/19*shift,y,z+(19-y)*.15];vert(q,[0,0,1],[.51,.97,.88],6);data[data.length-10]=q[0];}}
+save('rays');
+// Beam profile uses a separate scalar carried by the normal attribute.
+let rays=groups.rays;gl.bindBuffer(gl.ARRAY_BUFFER,rays[0]);
+for(let i=0;i<800;i++)vert([rand()*31-15.5,rand()*19,18-rand()*59],[0,1,0],[rand(),1,1],7);save('snow');
+let yaw=0,pitch=0,targetYaw=0,targetPitch=0,drag=null,drift=true;
+canvas.onpointerdown=e=>{drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{if(drag){targetYaw=Math.max(-.53,Math.min(.53,targetYaw+(e.clientX-drag[0])*.003));targetPitch=Math.max(-.17,Math.min(.19,targetPitch+(e.clientY-drag[1])*.002));drag=[e.clientX,e.clientY]}};
+canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+const btn=document.querySelector('button');btn.onclick=()=>{drift=!drift;btn.setAttribute('aria-pressed',drift);btn.innerHTML='Drift <span>'+(drift?'●':'○')+'</span>'};
+function draw(name,mode=gl.TRIANGLES){const [buf,count]=groups[name];gl.bindBuffer(gl.ARRAY_BUFFER,buf);for(let i=0;i<4;i++){gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],i===3?1:3,gl.FLOAT,false,40,12*i)}gl.drawArrays(mode,0,count)}
+gl.clearColor(.036,.13,.19,1);gl.enable(gl.DEPTH_TEST);let last=null,t=3,ct=0;
+function frame(now){let dt=last===null?0:Math.min(.065,Math.max(0,(now-last)/1000));last=now;t+=dt;if(drift)ct+=dt;let w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,1.65,Math.sqrt(2200000/Math.max(1,w*h)));let pw=Math.max(1,Math.round(w*dpr)),ph=Math.max(1,Math.round(h*dpr));if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph}gl.viewport(0,0,pw,ph);let aspect=pw/ph;
+yaw+=(targetYaw-yaw)*(1-Math.exp(-6*dt));pitch+=(targetPitch-pitch)*(1-Math.exp(-6*dt));let theta=.17+yaw+.061*Math.sin(ct*.13),dist=Math.max(17.8,16.5/aspect),eye=[Math.sin(theta)*dist,4.8+pitch*dist+.45*Math.sin(ct*.18),-2+Math.cos(theta)*dist],f=unit(sub([0,6.6,-2.7],eye)),r=unit(cross(f,[0,1,0])),u=cross(r,f);
+for(const [name,v] of [['eye',eye],['F',f],['R',r],['U',u]])gl.uniform3fv(un[name],v);gl.uniform1f(un.aspect,aspect);gl.uniform1f(un.zoom,1.77);gl.uniform1f(un.t,t);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniform1f(un.mirror,1);draw('sky');gl.uniform1f(un.mirror,-1);draw('stone');draw('whale');gl.uniform1f(un.mirror,1);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);draw('floor');gl.disable(gl.BLEND);draw('stone');draw('whale');gl.enable(gl.BLEND);gl.depthMask(false);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);draw('rays');draw('snow',gl.POINTS);gl.depthMask(true);gl.disable(gl.BLEND);requestAnimationFrame(frame)}requestAnimationFrame(frame)
+})();
+</script></body></html>

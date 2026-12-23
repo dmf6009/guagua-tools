@@ -1,9 +1,9 @@
 # Guagua Bench
 
-> Independent visual AI coding & LLM benchmarks comparing 20 frontier models side by side via 92 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
+> Independent visual AI coding & LLM benchmarks comparing 20 frontier models side by side via 97 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
 
 Canonical URL: https://guagua-alvin.top/
-Last updated: 2026-12-22
+Last updated: 2026-12-23
 
 ## Featured Landing Pages
 
@@ -48,6 +48,11 @@ Last updated: 2026-12-22
 - Compared models (9): Claude Opus 5.6 (Anthropic), Claude Sonnet 5.6 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini Helium (Google), GPT-6.2 Astra (OpenAI), Qwen4-Max (Alibaba), Gemini 4 Neon (Google), Gemini 4 Argon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek)
 - Exact shared prompt: Create a single self-contained HTML file rendering a real-time cinematic black hole with relativistic gravitational lensing and a swirling glowing accretion disk. Requirements: zero external libraries, zero CDN scripts, zero external textures or fonts (use pure native WebGL / GLSL fragment shaders or HTML5 Canvas math). Show a pitch-black event horizon encircled by a razor-thin photon ring, gravitational bending of a deep starry background and Einstein ring distortion, a luminous volumetric-style swirling accretion disk with warm-white inner core fading to fiery orange-gold and subtle Doppler beaming (brighter on the approaching side), smooth mouse/touch orbit or subtle automatic camera drift, and an optional unobtrusive corner HUD (spin speed or lensing toggle). Start animating immediately at 60fps with no blocking splash screen, fit cleanly inside any responsive iframe (width: 100%; height: 100%; overflow: hidden), clamp requestAnimationFrame dt >= 0, and guard any localStorage with try/catch.
 
+### 08. [Cathedral of Ice & Whale (3D WebGL)](https://guagua-alvin.top/cathedral-of-ice)
+- Category: 3D Architecture · Native WebGL & Canvas
+- Compared models (5): GPT-6.3 Astra (OpenAI), Gemini Helium (Google), GPT-6.2 Astra (OpenAI), DeepSeek V4.1-Flash-1214 (DeepSeek), Gemini 4 Neon (Google)
+- Exact shared prompt: Create a single self-contained HTML file rendering a real-time cinematic 3D scene of a vast arctic Cathedral of Ice with a majestic translucent whale swimming gracefully through the vaulted ice arches. Requirements: zero external libraries, zero CDN scripts, zero external textures or fonts (use pure native WebGL / GLSL shaders or HTML5 Canvas 3D projection math). Show soaring gothic glacial ice pillars and ribbed arches refracting turquoise-blue light, volumetric god-rays / aurora shimmer streaming from above, drifting snow/ice-crystal particles, a glowing reflective frozen floor, and an articulated whale gliding smoothly through the nave with subtle bioluminescent shimmer and tail undulation. Support smooth mouse/touch orbit or subtle cinematic camera drift and an optional unobtrusive corner HUD (Aurora / Whale Speed / Camera toggle). Start animating immediately at 60fps with no blocking splash screen, fit cleanly inside any responsive iframe (width: 100%; height: 100%; overflow: hidden), clamp requestAnimationFrame dt >= 0, and guard any localStorage with try/catch.
+
 ## Head-to-Head 1v1 Comparisons
 
 - [Claude Opus 5.6 vs Claude Sonnet 5.6](https://guagua-alvin.top/compare/claude-opus-5-6-vs-claude-sonnet-5-6): Dec 22 launch showdown: Anthropic Claude Opus 5.6 vs Claude Sonnet 5.6 across all 7 live 1-shot suites — including Sonnet 5.6 outshining Opus 5.6 on Black Hole WebGL and Opus 5.6 dominating Christmas Supercar 3D.
@@ -81,12 +86,12 @@ Last updated: 2026-12-22
 
 - [Claude Opus 5.6 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-6): 7 real 1-shot captures
 - [Claude Sonnet 5.6 (Anthropic)](https://guagua-alvin.top/models/claude-sonnet-5-6): 7 real 1-shot captures
-- [Gemini Helium (Google)](https://guagua-alvin.top/models/gemini-helium): 7 real 1-shot captures
+- [Gemini Helium (Google)](https://guagua-alvin.top/models/gemini-helium): 8 real 1-shot captures
 - [Claude Opus 5.5 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-5): 4 real 1-shot captures
-- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 7 real 1-shot captures
-- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 7 real 1-shot captures
-- [DeepSeek V4.1-Flash-1214 (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214): 7 real 1-shot captures
-- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 7 real 1-shot captures
+- [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 8 real 1-shot captures
+- [Gemini 4 Neon (Google)](https://guagua-alvin.top/models/gemini-4-neon): 8 real 1-shot captures
+- [DeepSeek V4.1-Flash-1214 (DeepSeek)](https://guagua-alvin.top/models/deepseek-v4-1-flash-1214): 8 real 1-shot captures
+- [GPT-6.2 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-astra): 8 real 1-shot captures
 - [GPT-6.2 Sol (OpenAI)](https://guagua-alvin.top/models/gpt-6-2-sol): 3 real 1-shot captures
 - [Gemini 4 Argon (Google)](https://guagua-alvin.top/models/gemini-4-argon): 7 real 1-shot captures
 - [Qwen4-Max (Alibaba)](https://guagua-alvin.top/models/qwen4-max): 7 real 1-shot captures

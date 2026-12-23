@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cathedral of Ice &amp; Whale — Gemini 4 Neon</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#030b16;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#e6f7ff}
+  canvas{width:100%;height:100%;display:block;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .hud{position:fixed;left:14px;bottom:14px;z-index:10;display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;background:rgba(4,16,32,.66);border:1px solid rgba(125,232,255,.26);backdrop-filter:blur(8px);font-size:12px}
+  .hud button{appearance:none;border:1px solid rgba(125,232,255,.32);background:rgba(14,45,74,.55);color:#dff8ff;padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;cursor:pointer;transition:.16s}
+  .hud button:hover{background:rgba(40,125,165,.62)}
+  .hud button.on{background:rgba(56,214,242,.26);border-color:#7beeff;color:#fff}
+  .label{font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8ee8ff;font-size:10.5px;margin-right:4px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud">
+  <span class="label">Cathedral of Ice</span>
+  <button id="btnAurora" class="on" type="button">Aurora: On</button>
+  <button id="btnSpeed" type="button">Whale: 1.0x</button>
+  <button id="btnCam" type="button">Cam: Drift</button>
+</div>
+<script>
+(() => {
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = canvas.clientWidth || window.innerWidth;
+    H = canvas.clientHeight || window.innerHeight;
+    canvas.width = Math.max(1, Math.floor(W * DPR));
+    canvas.height = Math.max(1, Math.floor(H * DPR));
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // State & controls
+  let auroraOn = true;
+  let speedIdx = 1;
+  const SPEEDS = [0.5, 1.0, 1.8];
+  let camMode = 0; // 0: drift, 1: low-nave, 2: whale-follow
+  const btnAurora = document.getElementById('btnAurora');
+  const btnSpeed = document.getElementById('btnSpeed');
+  const btnCam = document.getElementById('btnCam');
+  try {
+    const saved = localStorage.getItem('ice_cathedral_neon_v1');
+    if (saved) {
+      const s = JSON.parse(saved);
+      if (typeof s.auroraOn === 'boolean') auroraOn = s.auroraOn;
+    }
+  } catch {}
+  function save() {
+    try { localStorage.setItem('ice_cathedral_neon_v1', JSON.stringify({ auroraOn })); } catch {}
+  }
+  btnAurora.classList.toggle('on', auroraOn);
+  btnAurora.textContent = auroraOn ? 'Aurora: On' : 'Aurora: Off';
+  btnAurora.onclick = () => {
+    auroraOn = !auroraOn;
+    btnAurora.classList.toggle('on', auroraOn);
+    btnAurora.textContent = auroraOn ? 'Aurora: On' : 'Aurora: Off';
+    save();
+  };
+  btnSpeed.onclick = () => {
+    speedIdx = (speedIdx + 1) % SPEEDS.length;
+    btnSpeed.textContent = `Whale: ${SPEEDS[speedIdx].toFixed(1)}x`;
+  };
+  btnCam.onclick = () => {
+    camMode = (camMode + 1) % 3;
+    btnCam.textContent = ['Cam: Drift', 'Cam: Low Nave', 'Cam: Follow'][camMode];
+  };
+
+  // Pointer orbit
+  let yawOff = 0, pitchOff = 0, dragging = false, lastX = 0, lastY = 0;
+  canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+  window.addEventListener('pointerup', () => { dragging = false; });
+  window.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    yawOff = Math.max(-0.7, Math.min(0.7, yawOff + (e.clientX - lastX) * 0.004));
+    pitchOff = Math.max(-0.35, Math.min(0.35, pitchOff + (e.clientY - lastY) * 0.003));
+    lastX = e.clientX; lastY = e.clientY;
+  });
+
+  // 3D projection helpers
+  const cam = { x: 0, y: 3.4, z: -15.5, yaw: 0, pitch: -0.04, fov: 560 };
+  function project(x, y, z) {
+    let dx = x - cam.x, dy = y - cam.y, dz = z - cam.z;
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const rx = dx * cy - dz * sy;
+    const rz = dx * sy + dz * cy;
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const ry = dy * cp - rz * sp;
+    const fz = dy * sp + rz * cp;
+    if (fz < 0.6) return null;
+    const scale = cam.fov / fz;
+    return { x: W * 0.5 + rx * scale, y: H * 0.52 - ry * scale, s: scale, z: fz };
+  }
+
+  // Ice crystals & snow particles
+  const snow = Array.from({ length: 170 }, (_, i) => ({
+    x: (Math.sin(i * 12.9898) * 43758.5453 % 1) * 28 - 14,
+    y: ((i * 73.13) % 16) + 0.3,
+    z: ((i * 19.7) % 52) - 10,
+    vy: 0.4 + (i % 7) * 0.14,
+    vx: Math.sin(i) * 0.25,
+    r: 1.0 + (i % 4) * 0.65,
+    tw: i * 1.7
+  }));
+
+  // Bioluminescent wake motes behind whale
+  const wake = Array.from({ length: 65 }, (_, i) => ({
+    x: 0, y: 5, z: -4 + i * 0.2, life: (i / 65), size: 1.5 + (i % 4) * 0.7
+  }));
+
+  function drawAurora(t) {
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#020814');
+    sky.addColorStop(0.45, '#072038');
+    sky.addColorStop(0.75, '#082740');
+    sky.addColorStop(1, '#031222');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Arctic stars above vault
+    ctx.fillStyle = 'rgba(205,245,255,0.6)';
+    for (let i = 0; i < 65; i++) {
+      const sx = ((Math.sin(i * 91.7) * 0.5 + 0.5) * W);
+      const sy = ((Math.cos(i * 47.3) * 0.5 + 0.5) * H * 0.46);
+      const tw = 0.35 + 0.65 * Math.sin(t * 2.1 + i * 3.1);
+      ctx.globalAlpha = tw * 0.65;
+      ctx.fillRect(sx, sy, 1.5, 1.5);
+    }
+    ctx.globalAlpha = 1;
+
+    if (!auroraOn) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let band = 0; band < 3; band++) {
+      const grad = ctx.createLinearGradient(0, H * 0.02, 0, H * 0.56);
+      if (band === 0) {
+        grad.addColorStop(0, 'rgba(46,245,210,0)');
+        grad.addColorStop(0.4, 'rgba(46,245,210,0.22)');
+        grad.addColorStop(1, 'rgba(20,115,215,0)');
+      } else if (band === 1) {
+        grad.addColorStop(0, 'rgba(110,160,255,0)');
+        grad.addColorStop(0.45, 'rgba(105,190,255,0.18)');
+        grad.addColorStop(1, 'rgba(165,95,255,0)');
+      } else {
+        grad.addColorStop(0, 'rgba(120,255,190,0)');
+        grad.addColorStop(0.5, 'rgba(72,235,255,0.15)');
+        grad.addColorStop(1, 'rgba(30,120,220,0)');
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      const baseY = H * (0.14 + band * 0.06);
+      ctx.moveTo(0, 0);
+      for (let x = 0; x <= W; x += 28) {
+        const u = x / W;
+        const y = baseY + Math.sin(u * 5.2 + t * (0.45 + band * 0.14) + band * 2.1) * 42
+                        + Math.cos(u * 9.0 - t * 0.32 + band) * 18;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, H * 0.58);
+      ctx.lineTo(0, H * 0.58);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawFloorAndGodRays(t) {
+    // Reflective frozen floor polygon
+    const fl = project(-16, 0, -4), fr = project(16, 0, -4);
+    const bl = project(-22, 0, 48), br = project(22, 0, 48);
+    if (fl && fr && bl && br) {
+      const g = ctx.createLinearGradient(0, bl.y, 0, H);
+      g.addColorStop(0, 'rgba(24,112,155,0.34)');
+      g.addColorStop(0.35, 'rgba(9,45,76,0.82)');
+      g.addColorStop(1, 'rgba(3,16,32,0.96)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(bl.x, bl.y); ctx.lineTo(br.x, br.y);
+      ctx.lineTo(W + 40, H + 40); ctx.lineTo(-40, H + 40);
+      ctx.closePath();
+      ctx.fill();
+
+      // Glowing frozen floor hairline fractures / grid seams
+      ctx.strokeStyle = 'rgba(130,235,255,0.13)';
+      ctx.lineWidth = 1;
+      for (let z = -2; z <= 42; z += 4) {
+        const p1 = project(-11, 0, z), p2 = project(11, 0, z);
+        if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
+      }
+      for (let x = -8; x <= 8; x += 4) {
+        const p1 = project(x, 0, -2), p2 = project(x, 0, 42);
+        if (p1 && p2) { ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke(); }
+      }
+    }
+
+    // Volumetric turquoise god rays streaming down the cathedral nave
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (let i = 0; i < 6; i++) {
+      const rz = 4 + i * 7.2;
+      const top = project(-2.4 + Math.sin(t * 0.25 + i) * 1.4, 15.5, rz);
+      const botL = project(-4.6 + i * 0.4, 0, rz - 1.5);
+      const botR = project(2.6 + i * 0.35, 0, rz + 1.5);
+      if (!top || !botL || !botR) continue;
+      const rg = ctx.createLinearGradient(top.x, top.y, (botL.x + botR.x) * 0.5, botL.y);
+      const alpha = (auroraOn ? 0.14 : 0.08) * (0.75 + 0.25 * Math.sin(t * 0.9 + i * 1.6));
+      rg.addColorStop(0, `rgba(145,250,255,${alpha})`);
+      rg.addColorStop(0.65, `rgba(48,185,235,${alpha * 0.45})`);
+      rg.addColorStop(1, 'rgba(20,100,160,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath();
+      ctx.moveTo(top.x - 16, top.y);
+      ctx.lineTo(top.x + 28, top.y);
+      ctx.lineTo(botR.x, botR.y);
+      ctx.lineTo(botL.x, botL.y);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawArchAndPillars(z, depthFade, t) {
+    const naveX = 6.2;
+    const pillarH = 8.4;
+    const apexY = 13.8;
+
+    // Gothic pointed ribbed arch
+    const steps = 14;
+    const leftPts = [], rightPts = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const lx = -naveX * (1 - u * u * 0.96);
+      const ly = pillarH + (apexY - pillarH) * Math.sin(u * Math.PI * 0.5);
+      const rx = naveX * (1 - u * u * 0.96);
+      const pL = project(lx, ly, z), pR = project(rx, ly, z);
+      if (pL) leftPts.push(pL);
+      if (pR) rightPts.push(pR);
+    }
+
+    // Translucent ice arch ribbon
+    if (leftPts.length > 2 && rightPts.length > 2) {
+      ctx.save();
+      ctx.strokeStyle = `rgba(148,238,255,${0.48 * depthFade})`;
+      ctx.lineWidth = Math.max(1.2, (leftPts[0].s || 20) * 0.28);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      leftPts.forEach((p, idx) => idx ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+      for (let i = rightPts.length - 1; i >= 0; i--) ctx.lineTo(rightPts[i].x, rightPts[i].y);
+      ctx.stroke();
+
+      // Inner crystal highlight rib
+      ctx.strokeStyle = `rgba(225,252,255,${0.62 * depthFade})`;
+      ctx.lineWidth = Math.max(0.8, (leftPts[0].s || 20) * 0.09);
+      ctx.stroke();
+
+      // Icicles hanging under apex
+      const apex = project(0, apexY, z);
+      const apexLow = project(0, apexY - 1.5, z);
+      if (apex && apexLow) {
+        ctx.fillStyle = `rgba(185,248,255,${0.55 * depthFade})`;
+        ctx.beginPath();
+        ctx.moveTo(apex.x - apex.s * 0.16, apex.y);
+        ctx.lineTo(apex.x + apex.s * 0.16, apex.y);
+        ctx.lineTo(apexLow.x, apexLow.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // Twin faceted glacial pillars + floor reflections
+    for (const side of [-1, 1]) {
+      const px = side * naveX;
+      const bOut = project(px + side * 0.75, 0, z);
+      const bMid = project(px, 0, z - 0.55);
+      const bIn = project(px - side * 0.55, 0, z);
+      const tOut = project(px + side * 0.62, pillarH + 0.6, z);
+      const tMid = project(px, pillarH + 0.9, z - 0.55);
+      const tIn = project(px - side * 0.45, pillarH + 0.5, z);
+      if (!bOut || !bMid || !bIn || !tOut || !tMid || !tIn) continue;
+
+      // Outer shaded crystal face
+      const g1 = ctx.createLinearGradient(tOut.x, tOut.y, bMid.x, bMid.y);
+      g1.addColorStop(0, `rgba(130,232,255,${0.52 * depthFade})`);
+      g1.addColorStop(0.5, `rgba(42,148,196,${0.62 * depthFade})`);
+      g1.addColorStop(1, `rgba(12,68,112,${0.78 * depthFade})`);
+      ctx.fillStyle = g1;
+      ctx.beginPath();
+      ctx.moveTo(bOut.x, bOut.y); ctx.lineTo(bMid.x, bMid.y);
+      ctx.lineTo(tMid.x, tMid.y); ctx.lineTo(tOut.x, tOut.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Inner luminous turquoise refraction face
+      const g2 = ctx.createLinearGradient(tIn.x, tIn.y, bMid.x, bMid.y);
+      g2.addColorStop(0, `rgba(205,252,255,${0.72 * depthFade})`);
+      g2.addColorStop(0.55, `rgba(74,205,235,${0.56 * depthFade})`);
+      g2.addColorStop(1, `rgba(22,110,162,${0.72 * depthFade})`);
+      ctx.fillStyle = g2;
+      ctx.beginPath();
+      ctx.moveTo(bMid.x, bMid.y); ctx.lineTo(bIn.x, bIn.y);
+      ctx.lineTo(tIn.x, tIn.y); ctx.lineTo(tMid.x, tMid.y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Crisp crystal ridge specular
+      ctx.strokeStyle = `rgba(235,254,255,${0.58 * depthFade})`;
+      ctx.lineWidth = Math.max(0.8, bMid.s * 0.04);
+      ctx.beginPath(); ctx.moveTo(bMid.x, bMid.y); ctx.lineTo(tMid.x, tMid.y); ctx.stroke();
+
+      // Mirror reflection downward into frozen floor
+      const rMid = project(px, -3.6, z - 0.55);
+      if (rMid) {
+        const rg = ctx.createLinearGradient(bMid.x, bMid.y, rMid.x, rMid.y);
+        rg.addColorStop(0, `rgba(92,222,252,${0.26 * depthFade})`);
+        rg.addColorStop(1, 'rgba(10,50,85,0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(bOut.x, bOut.y); ctx.lineTo(bIn.x, bIn.y);
+        ctx.lineTo(rMid.x, rMid.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawRoseWindow(t) {
+    const c = project(0, 7.6, 44);
+    if (!c) return;
+    const rad = c.s * 4.4;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    const g = ctx.createRadialGradient(c.x, c.y, rad * 0.08, c.x, c.y, rad * 1.45);
+    g.addColorStop(0, 'rgba(215,255,255,0.68)');
+    g.addColorStop(0.35, 'rgba(72,228,255,0.34)');
+    g.addColorStop(0.7, 'rgba(55,140,255,0.14)');
+    g.addColorStop(1, 'rgba(10,40,90,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(c.x, c.y, rad * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Gothic ice rosette tracery
+    ctx.strokeStyle = 'rgba(205,252,255,0.45)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(c.x, c.y, rad, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(c.x, c.y, rad * 0.52, 0, Math.PI * 2); ctx.stroke();
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + t * 0.05;
+      ctx.beginPath();
+      ctx.moveTo(c.x + Math.cos(a) * rad * 0.16, c.y + Math.sin(a) * rad * 0.16);
+      ctx.lineTo(c.x + Math.cos(a) * rad, c.y + Math.sin(a) * rad);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Translucent articulated humpback-style crystal whale gliding along a figure-8 path down the nave
+  function getWhalePose(wt) {
+    const z = 11.5 + Math.sin(wt * 0.42) * 11.0;
+    const x = Math.sin(wt * 0.84) * 2.15;
+    const y = 5.4 + Math.cos(wt * 0.65) * 1.1;
+    const dz = Math.cos(wt * 0.42) * 11.0 * 0.42;
+    const dx = Math.cos(wt * 0.84) * 2.15 * 0.84;
+    const dy = -Math.sin(wt * 0.65) * 1.1 * 0.65;
+    const heading = Math.atan2(dx, dz);
+    const pitch = Math.atan2(dy, Math.hypot(dx, dz));
+    return { x, y, z, heading, pitch };
+  }
+
+  function drawWhale(t, wt, reflect = false) {
+    const pose = getWhalePose(wt);
+    const ch = Math.cos(pose.heading), sh = Math.sin(pose.heading);
+    const cp = Math.cos(pose.pitch), sp = Math.sin(pose.pitch);
+
+    function toWorld(lx, ly, lz) {
+      // Undulate body vertically along spine (tail lags head)
+      const tailFactor = Math.max(0, (1.8 - lz) / 6.8);
+      const undul = Math.sin(wt * 3.1 - lz * 0.68) * 0.58 * tailFactor * tailFactor;
+      const sway = Math.cos(wt * 1.55 - lz * 0.4) * 0.18 * tailFactor;
+      let px = lx + sway, py = ly + undul, pz = lz;
+      // Pitch then heading
+      const y1 = py * cp + pz * sp;
+      const z1 = -py * sp + pz * cp;
+      const wx = pose.x + px * ch + z1 * sh;
+      const wz = pose.z - px * sh + z1 * ch;
+      const wy = pose.y + y1;
+      return { x: wx, y: reflect ? -wy * 0.92 : wy, z: wz };
+    }
+
+    // Build spine cross-sections from nose (lz = +2.8) to tail fluke (lz = -4.6)
+    const segs = 22;
+    const rings = [];
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs; // 0 = nose, 1 = tail tip
+      const lz = 2.8 - u * 7.2;
+      // Sculpted humpback silhouette profile
+      let radX, radY;
+      if (u < 0.24) {
+        const k = Math.sin((u / 0.24) * Math.PI * 0.5);
+        radX = 0.18 + 1.02 * k;
+        radY = 0.15 + 0.86 * k;
+      } else {
+        const k = (u - 0.24) / 0.76;
+        radX = 1.2 * Math.pow(1 - k, 1.45) + 0.08;
+        radY = 1.01 * Math.pow(1 - k, 1.38) + 0.07;
+      }
+      const center = toWorld(0, 0, lz);
+      const top = toWorld(0, radY, lz);
+      const bot = toWorld(0, -radY * 0.88, lz);
+      const left = toWorld(-radX, 0, lz);
+      const right = toWorld(radX, 0, lz);
+      rings.push({ u, center, top, bot, left, right, pC: project(center.x, center.y, center.z),
+        pT: project(top.x, top.y, top.z), pB: project(bot.x, bot.y, bot.z),
+        pL: project(left.x, left.y, left.z), pR: project(right.x, right.y, right.z) });
+    }
+
+    ctx.save();
+    ctx.globalCompositeOperation = reflect ? 'screen' : 'source-over';
+    const alphaScale = reflect ? 0.22 : 1.0;
+
+    // Pectoral fins (graceful sweeping translucent wings)
+    for (const side of [-1, 1]) {
+      const flap = Math.sin(wt * 2.1 + side * 0.4) * 0.55;
+      const f0 = toWorld(side * 0.95, -0.25, 1.15);
+      const f1 = toWorld(side * 3.45, -0.55 + flap, -0.15);
+      const f2 = toWorld(side * 2.55, -0.45 + flap * 0.7, -1.15);
+      const f3 = toWorld(side * 0.85, -0.28, -0.35);
+      const pts = [f0, f1, f2, f3].map((p) => project(p.x, p.y, p.z));
+      if (pts.every(Boolean)) {
+        const fg = ctx.createLinearGradient(pts[0].x, pts[0].y, pts[1].x, pts[1].y);
+        fg.addColorStop(0, `rgba(110,235,255,${0.55 * alphaScale})`);
+        fg.addColorStop(1, `rgba(190,255,255,${0.20 * alphaScale})`);
+        ctx.fillStyle = fg;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y); ctx.lineTo(pts[1].x, pts[1].y);
+        ctx.lineTo(pts[2].x, pts[2].y); ctx.lineTo(pts[3].x, pts[3].y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = `rgba(210,255,255,${0.55 * alphaScale})`;
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+    }
+
+    // Tail fluke
+    const tfBase = toWorld(0, 0, -4.25);
+    const tfL = toWorld(-2.05, 0.15, -5.35);
+    const tfMid = toWorld(0, 0.02, -4.85);
+    const tfR = toWorld(2.05, 0.15, -5.35);
+    const tfPts = [tfBase, tfL, tfMid, tfR].map((p) => project(p.x, p.y, p.z));
+    if (tfPts.every(Boolean)) {
+      ctx.fillStyle = `rgba(120,240,255,${0.58 * alphaScale})`;
+      ctx.beginPath();
+      ctx.moveTo(tfPts[0].x, tfPts[0].y);
+      ctx.lineTo(tfPts[1].x, tfPts[1].y);
+      ctx.lineTo(tfPts[2].x, tfPts[2].y);
+      ctx.lineTo(tfPts[3].x, tfPts[3].y);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = `rgba(220,255,255,${0.7 * alphaScale})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    // Sort spine segments back-to-front by camera depth
+    const quads = [];
+    for (let i = 0; i < rings.length - 1; i++) {
+      const a = rings[i], b = rings[i + 1];
+      if (!a.pC || !b.pC || !a.pT || !b.pT || !a.pB || !b.pB || !a.pL || !b.pL || !a.pR || !b.pR) continue;
+      quads.push({ a, b, z: (a.pC.z + b.pC.z) * 0.5, i });
+    }
+    quads.sort((q1, q2) => q2.z - q1.z);
+
+    for (const q of quads) {
+      const { a, b, i } = q;
+      const shimmer = 0.5 + 0.5 * Math.sin(t * 3.4 - i * 0.45);
+      // Translucent crystal body envelope (left/right & top/bottom)
+      const bodyGrad = ctx.createLinearGradient(a.pT.x, a.pT.y, a.pB.x, a.pB.y);
+      bodyGrad.addColorStop(0, `rgba(175,250,255,${(0.54 + 0.18 * shimmer) * alphaScale})`);
+      bodyGrad.addColorStop(0.5, `rgba(54,196,238,${0.48 * alphaScale})`);
+      bodyGrad.addColorStop(1, `rgba(130,245,235,${(0.42 + 0.2 * shimmer) * alphaScale})`);
+      ctx.fillStyle = bodyGrad;
+
+      // Top-left & top-right shell facets
+      for (const [p1, p2, p3, p4] of [
+        [a.pT, b.pT, b.pL, a.pL],
+        [a.pT, b.pT, b.pR, a.pR],
+        [a.pL, b.pL, b.pB, a.pB],
+        [a.pR, b.pR, b.pB, a.pB],
+      ]) {
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y);
+        ctx.lineTo(p3.x, p3.y); ctx.lineTo(p4.x, p4.y);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Bioluminescent crystal rib rings
+      ctx.strokeStyle = `rgba(180,255,250,${(0.35 + 0.35 * shimmer) * alphaScale})`;
+      ctx.lineWidth = Math.max(0.8, a.pC.s * 0.032);
+      ctx.beginPath();
+      ctx.moveTo(a.pT.x, a.pT.y); ctx.lineTo(a.pR.x, a.pR.y);
+      ctx.lineTo(a.pB.x, a.pB.y); ctx.lineTo(a.pL.x, a.pL.y);
+      ctx.closePath();
+      ctx.stroke();
+    }
+
+    // Soft bioluminescent aura around whale core
+    const headP = rings[4]?.pC;
+    if (headP) {
+      ctx.globalCompositeOperation = 'screen';
+      const glowR = headP.s * 2.9;
+      const aura = ctx.createRadialGradient(headP.x, headP.y, 2, headP.x, headP.y, glowR);
+      aura.addColorStop(0, `rgba(175,255,255,${0.36 * alphaScale})`);
+      aura.addColorStop(0.5, `rgba(56,220,255,${0.16 * alphaScale})`);
+      aura.addColorStop(1, 'rgba(20,120,220,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(headP.x, headP.y, glowR, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    if (!reflect) {
+      // Update wake motes from tail position
+      const tail = toWorld(0, 0, -4.6);
+      wake.forEach((m, idx) => {
+        m.life -= 0.012 * SPEEDS[speedIdx];
+        if (m.life <= 0) {
+          m.life = 1;
+          m.x = tail.x + (Math.sin(t * 7 + idx) * 0.9);
+          m.y = tail.y + (Math.cos(t * 5 + idx) * 0.55);
+          m.z = tail.z + (Math.sin(idx * 3.1) * 0.5);
+        }
+      });
+    }
+    return pose;
+  }
+
+  let t = 0, wt = 0, lastTs = performance.now();
+  function frame(ts) {
+    const dt = Math.max(0, Math.min(0.05, (ts - lastTs) / 1000));
+    lastTs = ts;
+    t += dt;
+    wt += dt * SPEEDS[speedIdx];
+
+    // Camera modes
+    const wp = getWhalePose(wt);
+    if (camMode === 0) {
+      cam.x = Math.sin(t * 0.22) * 2.2;
+      cam.y = 3.6 + Math.sin(t * 0.35) * 0.45;
+      cam.z = -12.8 + Math.cos(t * 0.18) * 1.4;
+      cam.yaw = -cam.x * 0.045 + yawOff;
+      cam.pitch = -0.05 + pitchOff;
+    } else if (camMode === 1) {
+      cam.x = Math.sin(t * 0.18) * 0.9;
+      cam.y = 1.45;
+      cam.z = -11.5;
+      cam.yaw = yawOff;
+      cam.pitch = 0.14 + pitchOff;
+    } else {
+      cam.x = wp.x * 0.55 - 2.4;
+      cam.y = wp.y + 1.1;
+      cam.z = wp.z - 12.0;
+      cam.yaw = Math.atan2(wp.x - cam.x, wp.z - cam.z) * 0.5 + yawOff;
+      cam.pitch = -0.04 + pitchOff;
+    }
+    cam.fov = Math.min(W, H) * 0.95;
+
+    drawAurora(t);
+    drawRoseWindow(t);
+    drawFloorAndGodRays(t);
+
+    // Draw whale floor reflection before ice pillars
+    drawWhale(t, wt, true);
+
+    // Painter's order: draw arches from back (z=40) to front (z=-2), inserting whale at its Z depth!
+    const archZs = [];
+    for (let z = 40; z >= -2; z -= 5.2) archZs.push(z);
+    let whaleDrawn = false;
+    for (const az of archZs) {
+      if (!whaleDrawn && wp.z > az) {
+        drawWhale(t, wt, false);
+        whaleDrawn = true;
+      }
+      const depthFade = Math.max(0.18, Math.min(1, 1 - (az + 2) / 50));
+      drawArchAndPillars(az, depthFade, t);
+    }
+    if (!whaleDrawn) drawWhale(t, wt, false);
+
+    // Bioluminescent whale wake particles
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    for (const m of wake) {
+      const p = project(m.x, m.y, m.z);
+      if (!p) continue;
+      const r = Math.max(0.8, (m.size * p.s) / 42);
+      ctx.fillStyle = `rgba(145,252,255,${m.life * 0.72})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Drifting snow / diamond-dust ice crystals
+    for (const s of snow) {
+      s.y -= s.vy * dt;
+      s.x += (s.vx + Math.sin(t + s.tw) * 0.18) * dt;
+      if (s.y < 0.1) { s.y = 15.8; s.z = ((s.z + 10) % 50) - 10; }
+      const p = project(s.x, s.y, s.z);
+      if (!p) continue;
+      const rad = Math.max(0.7, (s.r * p.s) / 68);
+      const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 3.0 + s.tw));
+      ctx.fillStyle = `rgba(220,250,255,${a})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, rad, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,2185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cathedral of Ice</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html,body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#040d1e;
+    color:#e4f9ff;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    user-select:none;
+    -webkit-user-select:none;
+    touch-action:none;
+  }
+  #scene{
+    position:fixed;
+    inset:0;
+    width:100%;
+    height:100%;
+    display:block;
+    cursor:grab;
+  }
+  #scene:active{cursor:grabbing}
+  .title-badge{
+    position:fixed;
+    top:18px;
+    left:22px;
+    pointer-events:none;
+    z-index:4;
+    text-shadow:0 2px 18px rgba(10,165,210,0.45);
+    transition:opacity .4s ease;
+  }
+  .title-badge h1{
+    font-size:13px;
+    font-weight:600;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:rgba(220,250,255,0.88);
+  }
+  .title-badge p{
+    margin-top:4px;
+    font-size:10px;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:rgba(130,224,242,0.58);
+  }
+  .hud{
+    position:fixed;
+    right:18px;
+    bottom:18px;
+    z-index:5;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+    max-width:calc(100vw - 36px);
+  }
+  .pill{
+    appearance:none;
+    -webkit-appearance:none;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:7px 12px;
+    border-radius:999px;
+    border:1px solid rgba(110,235,255,0.22);
+    background:rgba(5,20,38,0.46);
+    backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
+    color:rgba(220,248,255,0.88);
+    font-size:11px;
+    font-weight:500;
+    letter-spacing:0.06em;
+    cursor:pointer;
+    outline:none;
+    box-shadow:0 6px 24px rgba(0,8,20,0.35),inset 0 1px 0 rgba(180,245,255,0.12);
+    transition:background .2s ease,border-color .2s ease,transform .16s ease,color .2s ease;
+  }
+  .pill:hover{
+    background:rgba(14,44,72,0.62);
+    border-color:rgba(110,242,255,0.48);
+    color:#fff;
+  }
+  .pill:active{transform:scale(0.96)}
+  .pill svg{
+    width:13px;
+    height:13px;
+    stroke:currentColor;
+    fill:none;
+    stroke-width:1.7;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    opacity:0.85;
+    flex-shrink:0;
+  }
+  .pill .label{
+    color:rgba(130,224,242,0.7);
+    text-transform:uppercase;
+    font-size:9.5px;
+    letter-spacing:0.12em;
+  }
+  .pill .val{
+    color:#d8fcff;
+    font-weight:600;
+    min-width:44px;
+    text-align:left;
+  }
+  .pill.dim .val{color:rgba(160,200,220,0.6)}
+  .hint{
+    position:fixed;
+    left:22px;
+    bottom:22px;
+    z-index:4;
+    pointer-events:none;
+    font-size:10px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:rgba(155,228,245,0.46);
+    transition:opacity 1.1s ease;
+  }
+  .hint.hide{opacity:0}
+  @media (max-width:560px){
+    .title-badge{top:12px;left:14px}
+    .title-badge h1{font-size:11px;letter-spacing:0.22em}
+    .title-badge p{display:none}
+    .hud{right:10px;bottom:10px;gap:5px;max-width:calc(100vw - 20px)}
+    .pill{padding:6px 9px;font-size:10px;gap:5px}
+    .pill .label{display:none}
+    .pill .val{min-width:auto}
+    .hint{display:none}
+  }
+  .fallback{
+    position:fixed;
+    inset:0;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:24px;
+    background:radial-gradient(circle at 50% 35%,#103a5c,#040d1e 75%);
+    color:#d2f6ff;
+    font-size:14px;
+    letter-spacing:0.06em;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="title-badge">
+  <h1>Cathedral of Ice</h1>
+  <p>Arctic Nave &middot; Bioluminescent Passage</p>
+</div>
+<div class="hint" id="hint">Drag to orbit &middot; Scroll to zoom</div>
+<div class="hud" role="group" aria-label="Scene Controls">
+  <button class="pill" id="btnAurora" type="button" title="Cycle Aurora Intensity">
+    <svg viewBox="0 0 24 24"><path d="M3 16c3-7 6-9 9-4s6 3 9-6"/><path d="M3 20c3-5 6-6 9-2s6 2 9-4" opacity="0.55"/></svg>
+    <span class="label">Aurora</span>
+    <span class="val" id="valAurora">Vivid</span>
+  </button>
+  <button class="pill" id="btnSpeed" type="button" title="Cycle Whale Speed">
+    <svg viewBox="0 0 24 24"><path d="M3 13c3-4 8-5 13-2 2 1.2 4 0.5 5-1.5-0.8 3.2-2.2 5.3-5.2 5.5C11 15.3 6.5 16.5 3 13z"/><path d="M18.5 10.5c1.5-2.2 2.8-2.8 3.5-2.5"/></svg>
+    <span class="label">Whale</span>
+    <span class="val" id="valSpeed">Graceful</span>
+  </button>
+  <button class="pill" id="btnCam" type="button" title="Cycle Camera Mode">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z"/></svg>
+    <span class="label">Camera</span>
+    <span class="val" id="valCam">Drift</span>
+  </button>
+</div>
+<div class="fallback" id="fallback">WebGL is required to render the Cathedral of Ice.</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Safe storage & preferences ---------- */
+var STORE_KEY = "cathedral_of_ice_prefs_v1";
+var AURORA_MODES = [
+  { name: "Vivid", val: 1.0 },
+  { name: "Soft",  val: 0.48 },
+  { name: "Off",   val: 0.0 }
+];
+var SPEED_MODES = [
+  { name: "Graceful", mul: 1.0 },
+  { name: "Swift",    mul: 1.75 },
+  { name: "Slow",     mul: 0.48 }
+];
+var CAM_MODES = ["Drift", "Follow", "Orbit"];
+
+var state = {
+  auroraIdx: 0,
+  speedIdx: 0,
+  camIdx: 0
+};
+
+function loadPrefs(){
+  try{
+    var raw = window.localStorage.getItem(STORE_KEY);
+    if(!raw) return;
+    var p = JSON.parse(raw);
+    if(p && typeof p.auroraIdx === "number" && p.auroraIdx >= 0 && p.auroraIdx < AURORA_MODES.length) state.auroraIdx = p.auroraIdx;
+    if(p && typeof p.speedIdx === "number" && p.speedIdx >= 0 && p.speedIdx < SPEED_MODES.length) state.speedIdx = p.speedIdx;
+    if(p && typeof p.camIdx === "number" && p.camIdx >= 0 && p.camIdx < CAM_MODES.length) state.camIdx = p.camIdx;
+  }catch(e){}
+}
+function savePrefs(){
+  try{
+    window.localStorage.setItem(STORE_KEY, JSON.stringify({
+      auroraIdx: state.auroraIdx,
+      speedIdx: state.speedIdx,
+      camIdx: state.camIdx
+    }));
+  }catch(e){}
+}
+loadPrefs();
+
+/* ---------- DOM ---------- */
+var canvas = document.getElementById("scene");
+var btnAurora = document.getElementById("btnAurora");
+var btnSpeed = document.getElementById("btnSpeed");
+var btnCam = document.getElementById("btnCam");
+var valAurora = document.getElementById("valAurora");
+var valSpeed = document.getElementById("valSpeed");
+var valCam = document.getElementById("valCam");
+var hintEl = document.getElementById("hint");
+
+function updateHud(){
+  valAurora.textContent = AURORA_MODES[state.auroraIdx].name;
+  btnAurora.classList.toggle("dim", AURORA_MODES[state.auroraIdx].val < 0.05);
+  valSpeed.textContent = SPEED_MODES[state.speedIdx].name;
+  valCam.textContent = CAM_MODES[state.camIdx];
+}
+updateHud();
+
+/* ---------- WebGL setup ---------- */
+var gl = null;
+try{
+  var opts = { antialias: true, stencil: true, alpha: false, depth: true, powerPreference: "high-performance" };
+  gl = canvas.getContext("webgl", opts) || canvas.getContext("experimental-webgl", opts);
+}catch(e){ gl = null; }
+
+if(!gl){
+  document.getElementById("fallback").style.display = "flex";
+  canvas.style.display = "none";
+  return;
+}
+
+var contextLost = false;
+canvas.addEventListener("webglcontextlost", function(ev){ ev.preventDefault(); contextLost = true; }, false);
+canvas.addEventListener("webglcontextrestored", function(){ contextLost = false; }, false);
+
+var DPR = 1;
+var viewW = 1, viewH = 1;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  var w = Math.max(1, window.innerWidth || canvas.clientWidth || 1);
+  var h = Math.max(1, window.innerHeight || canvas.clientHeight || 1);
+  viewW = Math.floor(w * DPR);
+  viewH = Math.floor(h * DPR);
+  if(canvas.width !== viewW || canvas.height !== viewH){
+    canvas.width = viewW;
+    canvas.height = viewH;
+  }
+}
+window.addEventListener("resize", resize);
+resize();
+
+/* ---------- Math helpers (column-major Float32Array) ---------- */
+function mat4Create(){ return new Float32Array(16); }
+function mat4Identity(out){
+  out[0]=1;out[1]=0;out[2]=0;out[3]=0;
+  out[4]=0;out[5]=1;out[6]=0;out[7]=0;
+  out[8]=0;out[9]=0;out[10]=1;out[11]=0;
+  out[12]=0;out[13]=0;out[14]=0;out[15]=1;
+  return out;
+}
+function mat4Mul(out, a, b){
+  var a00=a[0],a01=a[1],a02=a[2],a03=a[3],
+      a10=a[4],a11=a[5],a12=a[6],a13=a[7],
+      a20=a[8],a21=a[9],a22=a[10],a23=a[11],
+      a30=a[12],a31=a[13],a32=a[14],a33=a[15];
+  var b0,b1,b2,b3;
+  for(var i=0;i<4;i++){
+    var c=i*4;
+    b0=b[c]; b1=b[c+1]; b2=b[c+2]; b3=b[c+3];
+    out[c]   = b0*a00 + b1*a10 + b2*a20 + b3*a30;
+    out[c+1] = b0*a01 + b1*a11 + b2*a21 + b3*a31;
+    out[c+2] = b0*a02 + b1*a12 + b2*a22 + b3*a32;
+    out[c+3] = b0*a03 + b1*a13 + b2*a23 + b3*a33;
+  }
+  return out;
+}
+function mat4Perspective(out, fovy, aspect, near, far){
+  var f = 1.0 / Math.tan(fovy * 0.5);
+  var nf = 1.0 / (near - far);
+  out[0]=f/aspect; out[1]=0; out[2]=0; out[3]=0;
+  out[4]=0; out[5]=f; out[6]=0; out[7]=0;
+  out[8]=0; out[9]=0; out[10]=(far+near)*nf; out[11]=-1;
+  out[12]=0; out[13]=0; out[14]=(2*far*near)*nf; out[15]=0;
+  return out;
+}
+function mat4LookAt(out, ex,ey,ez, tx,ty,tz, ux,uy,uz){
+  var zx = ex-tx, zy = ey-ty, zz = ez-tz;
+  var zl = Math.hypot(zx,zy,zz) || 1;
+  zx/=zl; zy/=zl; zz/=zl;
+  var xx = uy*zz - uz*zy, xy = uz*zx - ux*zz, xz = ux*zy - uy*zx;
+  var xl = Math.hypot(xx,xy,xz) || 1;
+  xx/=xl; xy/=xl; xz/=xl;
+  var yx = zy*xz - zz*xy, yy = zz*xx - zx*xz, yz = zx*xy - zy*xx;
+  out[0]=xx; out[1]=yx; out[2]=zx; out[3]=0;
+  out[4]=xy; out[5]=yy; out[6]=zy; out[7]=0;
+  out[8]=xz; out[9]=yz; out[10]=zz; out[11]=0;
+  out[12]=-(xx*ex+xy*ey+xz*ez);
+  out[13]=-(yx*ex+yy*ey+yz*ez);
+  out[14]=-(zx*ex+zy*ey+zz*ez);
+  out[15]=1;
+  return out;
+}
+function mat4ScaleY(out, s){
+  mat4Identity(out);
+  out[5] = s;
+  return out;
+}
+function mat4TRS_YPR(out, tx,ty,tz, yaw, pitch, roll){
+  var cy=Math.cos(yaw), sy=Math.sin(yaw);
+  var cx=Math.cos(pitch), sx=Math.sin(pitch);
+  var cz=Math.cos(roll), sz=Math.sin(roll);
+  // M = T * Ry(yaw) * Rx(pitch) * Rz(roll)
+  out[0] = cy*cz + sy*sx*sz;
+  out[1] = cx*sz;
+  out[2] = -sy*cz + cy*sx*sz;
+  out[3] = 0;
+  out[4] = -cy*sz + sy*sx*cz;
+  out[5] = cx*cz;
+  out[6] = sy*sz + cy*sx*cz;
+  out[7] = 0;
+  out[8] = sy*cx;
+  out[9] = -sx;
+  out[10]= cy*cx;
+  out[11]= 0;
+  out[12]= tx;
+  out[13]= ty;
+  out[14]= tz;
+  out[15]= 1;
+  return out;
+}
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function lerp(a,b,t){ return a + (b-a)*t; }
+function v3norm(v){
+  var l = Math.hypot(v[0],v[1],v[2]) || 1;
+  return [v[0]/l, v[1]/l, v[2]/l];
+}
+function v3cross(a,b){
+  return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
+}
+function v3sub(a,b){ return [a[0]-b[0], a[1]-b[1], a[2]-b[2]]; }
+function v3add(a,b){ return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+
+/* ---------- Shader compiler ---------- */
+var PREC = "#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n";
+
+function compileShader(type, src){
+  var s = gl.createShader(type);
+  gl.shaderSource(s, src);
+  gl.compileShader(s);
+  if(!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+    var msg = gl.getShaderInfoLog(s);
+    gl.deleteShader(s);
+    throw new Error("Shader error: " + msg);
+  }
+  return s;
+}
+function makeProgram(vsSrc, fsSrc, attribs, uniforms){
+  var p = gl.createProgram();
+  var vs = compileShader(gl.VERTEX_SHADER, vsSrc);
+  var fs = compileShader(gl.FRAGMENT_SHADER, PREC + fsSrc);
+  gl.attachShader(p, vs);
+  gl.attachShader(p, fs);
+  gl.linkProgram(p);
+  if(!gl.getProgramParameter(p, gl.LINK_STATUS)){
+    throw new Error("Link error: " + gl.getProgramInfoLog(p));
+  }
+  gl.deleteShader(vs);
+  gl.deleteShader(fs);
+  var a = {}, u = {};
+  for(var i=0;i<attribs.length;i++) a[attribs[i]] = gl.getAttribLocation(p, attribs[i]);
+  for(var j=0;j<uniforms.length;j++) u[uniforms[j]] = gl.getUniformLocation(p, uniforms[j]);
+  return { p: p, a: a, u: u };
+}
+
+/* ---------- GLSL Libraries ---------- */
+var GLSL_NOISE = [
+  "float hash21(vec2 p){",
+  "  p = fract(p * vec2(123.34, 456.21));",
+  "  p += dot(p, p + 45.32);",
+  "  return fract(p.x * p.y);",
+  "}",
+  "float hash31(vec3 p){",
+  "  p = fract(p * vec3(443.897, 441.423, 437.195));",
+  "  p += dot(p, p.yzx + 19.19);",
+  "  return fract((p.x + p.y) * p.z);",
+  "}",
+  "float vnoise2(vec2 p){",
+  "  vec2 i = floor(p), f = fract(p);",
+  "  f = f * f * (3.0 - 2.0 * f);",
+  "  float a = hash21(i);",
+  "  float b = hash21(i + vec2(1.0, 0.0));",
+  "  float c = hash21(i + vec2(0.0, 1.0));",
+  "  float d = hash21(i + vec2(1.0, 1.0));",
+  "  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);",
+  "}",
+  "float fbm2(vec2 p){",
+  "  float v = 0.0, a = 0.5;",
+  "  mat2 m = mat2(0.8, 0.6, -0.6, 0.8);",
+  "  for(int i=0;i<3;i++){ v += a * vnoise2(p); p = m * p * 2.07; a *= 0.5; }",
+  "  return v;",
+  "}"
+].join("\n");
+
+/* ---------- 1. Sky Dome Shader ---------- */
+var progSky = makeProgram(
+  [
+    "attribute vec3 aPos;",
+    "uniform mat4 uVP;",
+    "varying vec3 vDir;",
+    "void main(){",
+    "  vDir = aPos;",
+    "  gl_Position = uVP * vec4(aPos * 220.0, 1.0);",
+    "}"
+  ].join("\n"),
+  [
+    "uniform float uTime;",
+    "uniform float uAurora;",
+    "varying vec3 vDir;",
+    GLSL_NOISE,
+    "void main(){",
+    "  vec3 d = normalize(vDir + 1e-6);",
+    "  float h = clamp(d.y, 0.0, 1.0);",
+    "  vec3 zenith = vec3(0.015, 0.048, 0.115);",
+    "  vec3 midSky = vec3(0.032, 0.145, 0.255);",
+    "  vec3 horizon = vec3(0.055, 0.24, 0.365);",
+    "  vec3 col = mix(horizon, midSky, pow(max(h, 0.0001), 0.45));",
+    "  col = mix(col, zenith, pow(max(h, 0.0001), 1.35));",
+    "  // Back-end apse radiant glow behind rose window (-Z)",
+    "  float apse = max(dot(d, normalize(vec3(0.0, 0.14, -1.0))), 0.0);",
+    "  col += vec3(0.06, 0.34, 0.46) * pow(max(apse, 0.0001), 6.0);",
+    "  col += vec3(0.18, 0.58, 0.68) * pow(max(apse, 0.0001), 24.0);",
+    "  // Subtle atmospheric aurora wash in sky dome",
+    "  if(uAurora > 0.01){",
+    "    vec2 ap = d.xz / (h + 0.32);",
+    "    float band = sin(ap.x * 1.45 + uTime * 0.14 + fbm2(ap * 1.2 + uTime * 0.03) * 3.1);",
+    "    float band2 = cos(ap.y * 1.05 - uTime * 0.09 + fbm2(ap * 1.8 - uTime * 0.025) * 2.6);",
+    "    float mask = smoothstep(0.05, 0.68, h) * (1.0 - smoothstep(0.82, 1.0, h));",
+    "    float intensity = pow(max(0.5 + 0.5 * band, 0.0001), 3.2) * (0.55 + 0.45 * band2);",
+    "    vec3 aCol = mix(vec3(0.08, 0.88, 0.68), vec3(0.45, 0.36, 0.96), clamp(h * 1.4 - 0.15, 0.0, 1.0));",
+    "    col += aCol * intensity * mask * 0.36 * uAurora;",
+    "  }",
+    "  // Crisp stars in upper dome",
+    "  vec2 sc = floor(vec2(atan(d.x, d.z) * 52.0, asin(clamp(d.y, -1.0, 1.0)) * 52.0));",
+    "  float sr = hash21(sc);",
+    "  if(sr > 0.987 && h > 0.08){",
+    "    float tw = 0.55 + 0.45 * sin(uTime * (2.0 + sr * 4.0) + sr * 60.0);",
+    "    float sb = smoothstep(0.987, 0.999, sr) * tw * smoothstep(0.08, 0.3, h);",
+    "    col += vec3(0.75, 0.95, 1.0) * sb * 0.9;",
+    "  }",
+    "  gl_FragColor = vec4(col, 1.0);",
+    "}"
+  ].join("\n"),
+  ["aPos"],
+  ["uVP","uTime","uAurora"]
+);
+
+/* ---------- 2. Cathedral Ice Shader (pillars, arches, ribs, rose tracery) ---------- */
+var progIce = makeProgram(
+  [
+    "attribute vec3 aPos;",
+    "attribute vec3 aNorm;",
+    "attribute vec2 aUV;",
+    "attribute float aMat;",
+    "uniform mat4 uVP;",
+    "uniform vec3 uOffset;",
+    "varying vec3 vWPos;",
+    "varying vec3 vWNorm;",
+    "varying vec2 vUV;",
+    "varying float vMat;",
+    "void main(){",
+    "  vec3 wp = aPos + uOffset;",
+    "  vWPos = wp;",
+    "  vWNorm = aNorm;",
+    "  vUV = aUV;",
+    "  vMat = aMat;",
+    "  gl_Position = uVP * vec4(wp, 1.0);",
+    "}"
+  ].join("\n"),
+  [
+    "uniform vec3 uCamPos;",
+    "uniform float uTime;",
+    "uniform float uAurora;",
+    "uniform float uScrollZ;",
+    "uniform float uAlpha;",
+    "uniform vec3 uWhalePos;",
+    "varying vec3 vWPos;",
+    "varying vec3 vWNorm;",
+    "varying vec2 vUV;",
+    "varying float vMat;",
+    GLSL_NOISE,
+    "void main(){",
+    "  vec3 N = normalize(vWNorm + 1e-6);",
+    "  if(!gl_FrontFacing) N = -N;",
+    "  vec3 V = normalize(uCamPos - vWPos + 1e-6);",
+    "  float ndv = clamp(dot(N, V), 0.0, 1.0);",
+    "  float fres = pow(max(1.0 - ndv, 0.0001), 2.6);",
+    "  float fresSharp = pow(max(1.0 - ndv, 0.0001), 4.8);",
+    "  // Multi-scale procedural glacial ice facets & internal fracture glow",
+    "  vec2 texCoord = vUV * vec2(2.2, 1.4) + vec2(0.0, vWPos.y * 0.08);",
+    "  float crack = fbm2(texCoord * 2.7 + vec2(vMat * 3.1, 0.0));",
+    "  float vein = smoothstep(0.68, 0.92, abs(sin((vWPos.y * 1.4 + crack * 5.2) * 1.5)));",
+    "  float micro = vnoise2(vWPos.xz * 1.3 + vWPos.y * 0.9);",
+    "  // Key lights: overhead aurora sky, distant rose apse light, upward frozen floor bounce, whale bioluminescence",
+    "  vec3 L_apse = normalize(vec3(0.0, 12.0, -86.0) - vWPos + 1e-6);",
+    "  vec3 L_sky = normalize(vec3(0.32, 0.92, -0.2));",
+    "  vec3 L_side = normalize(vec3(-0.78, 0.56, -0.25));",
+    "  float dSky = max(dot(N, L_sky), 0.0);",
+    "  float dApse = max(dot(N, L_apse), 0.0);",
+    "  float dSide = max(dot(N, L_side), 0.0);",
+    "  float dFloor = max(-N.y, 0.0) * exp(-vWPos.y * 0.14);",
+    "  // Subsurface scattering approximation (backlit translucency)",
+    "  float sssApse = pow(max(clamp(dot(V, -L_apse) * 0.5 + 0.5, 0.0, 1.0), 0.0001), 3.0);",
+    "  float sssSky  = pow(max(clamp(dot(V, -L_sky) * 0.5 + 0.5, 0.0, 1.0), 0.0001), 2.4);",
+    "  // Specular ice sheen",
+    "  vec3 H1 = normalize(L_sky + V + 1e-6);",
+    "  vec3 H2 = normalize(L_apse + V + 1e-6);",
+    "  float spec = pow(max(dot(N, H1), 0.0), 42.0) * 0.85 + pow(max(dot(N, H2), 0.0), 76.0) * 1.25;",
+    "  // Base glacial palette by material (0: pillar/stone-ice, 1: rib/arch, 2: vault glass, 3: crystal shard/icicle, 4: rose tracery)",
+    "  vec3 deepBase = vec3(0.042, 0.145, 0.255);",
+    "  vec3 midIce   = vec3(0.085, 0.34, 0.48);",
+    "  vec3 rimCol   = vec3(0.28, 0.90, 0.98);",
+    "  if(vMat > 0.5 && vMat < 1.5){ deepBase = vec3(0.055, 0.195, 0.33); midIce = vec3(0.11, 0.44, 0.58); rimCol = vec3(0.45, 0.96, 1.0); }",
+    "  if(vMat > 2.5 && vMat < 3.5){ deepBase = vec3(0.075, 0.28, 0.44); midIce = vec3(0.18, 0.62, 0.78); rimCol = vec3(0.65, 1.0, 1.0); }",
+    "  if(vMat > 3.5){ deepBase = vec3(0.09, 0.26, 0.42); midIce = vec3(0.22, 0.66, 0.82); rimCol = vec3(0.75, 1.0, 1.0); }",
+    "  vec3 col = deepBase * (0.65 + 0.35 * micro);",
+    "  col += midIce * (dSky * 0.55 + dApse * 0.72 + dSide * 0.32);",
+    "  // Subtle height gradient catching aurora light high in the vaulted arches",
+    "  float hGrad = clamp(vWPos.y / 22.0, 0.0, 1.0);",
+    "  float aurShimmer = 0.5 + 0.5 * sin(vWPos.z * 0.16 + uScrollZ * 0.1 + uTime * 0.45 + vWPos.x * 0.18);",
+    "  vec3 aurTint = mix(vec3(0.10, 0.88, 0.76), vec3(0.50, 0.38, 0.96), clamp(sin(uTime * 0.18 + vWPos.z * 0.05) * 0.5 + 0.5, 0.0, 1.0));",
+    "  col += aurTint * hGrad * (0.12 + 0.22 * aurShimmer) * uAurora * (0.35 + 0.65 * fres);",
+    "  // Floor bounce light illuminating undersides of arches & plinth bases",
+    "  col += vec3(0.09, 0.48, 0.58) * (dFloor * 0.48 + exp(-vWPos.y * 0.65) * 0.22);",
+    "  // Internal whale bioluminescent bounce as it glides past each bay",
+    "  float wd = length(vWPos - uWhalePos);",
+    "  float wGlow = exp(-wd * wd * 0.0085);",
+    "  col += vec3(0.18, 0.92, 1.0) * wGlow * 0.38;",
+    "  // SSS + internal crack veins + crisp Fresnel rim",
+    "  col += vec3(0.10, 0.66, 0.78) * (sssApse * 0.22 + sssSky * 0.18) * (0.45 + 0.55 * crack);",
+    "  col += vec3(0.32, 0.92, 0.98) * vein * 0.14 * (0.5 + 0.5 * fres);",
+    "  col += rimCol * fres * 0.78;",
+    "  col += vec3(0.86, 0.99, 1.0) * (spec * 0.85 + fresSharp * 0.38);",
+    "  // Aerial perspective distance fog",
+    "  float dist = length(uCamPos - vWPos);",
+    "  float fog = 1.0 - exp(-pow(max(dist * 0.0112, 0.0001), 1.48));",
+    "  vec3 fogCol = mix(vec3(0.036, 0.155, 0.265), vec3(0.055, 0.26, 0.39), clamp(-normalize(vWPos - uCamPos + 1e-6).z * 0.5 + 0.5, 0.0, 1.0));",
+    "  col = mix(col, fogCol, clamp(fog, 0.0, 0.92));",
+    "  float alpha = uAlpha;",
+    "  if(vMat > 1.5 && vMat < 2.5){",
+    "    alpha = mix(0.14, 0.44, fres) * (1.0 - fog * 0.45);",
+    "  }",
+    "  gl_FragColor = vec4(col, alpha);",
+    "}"
+  ].join("\n"),
+  ["aPos","aNorm","aUV","aMat"],
+  ["uVP","uOffset","uCamPos","uTime","uAurora","uScrollZ","uAlpha","uWhalePos"]
+);
+
+/* ---------- 3. Grand Rose Window Glowing Glass Disc ---------- */
+var progRoseGlass = makeProgram(
+  [
+    "attribute vec3 aPos;",
+    "attribute vec2 aUV;",
+    "uniform mat4 uVP;",
+    "uniform vec3 uOffset;",
+    "varying vec2 vUV;",
+    "varying vec3 vWPos;",
+    "void main(){",
+    "  vec3 wp = aPos + uOffset;",
+    "  vWPos = wp;",
+    "  vUV = aUV;",
+    "  gl_Position = uVP * vec4(wp, 1.0);",
+    "}"
+  ].join("\n"),
+  [
+    "uniform float uTime;",
+    "uniform float uAurora;",
+    "varying vec2 vUV;",
+    "varying vec3 vWPos;",
+    "void main(){",
+    "  vec2 p = vUV * 2.0 - 1.0;",
+    "  float r = length(p);",
+    "  if(r > 1.0) discard;",
+    "  float ang = atan(p.y, p.x);",
+    "  float petals = 0.5 + 0.5 * cos(ang * 12.0);",
+    "  float rings = 0.5 + 0.5 * sin(r * 16.0 - uTime * 0.8);",
+    "  float swirl = 0.5 + 0.5 * sin(ang * 6.0 + r * 5.0 - uTime * 0.45);",
+    "  vec3 core = vec3(0.76, 0.99, 1.0);",
+    "  vec3 cyan = vec3(0.12, 0.78, 0.94);",
+    "  vec3 em   = vec3(0.12, 0.95, 0.74);",
+    "  vec3 vio  = vec3(0.48, 0.34, 0.95);",
+    "  vec3 col = mix(core, cyan, smoothstep(0.08, 0.72, r));",
+    "  vec3 accent = mix(em, vio, swirl);",
+    "  col = mix(col, accent, smoothstep(0.32, 0.92, r) * (0.35 + 0.55 * uAurora) * (0.45 + 0.55 * petals));",
+    "  col *= 0.82 + 0.34 * petals * rings;",
+    "  float edge = smoothstep(1.0, 0.88, r);",
+    "  float radialBoost = exp(-r * r * 2.4) * 1.1 + 0.42;",
+    "  gl_FragColor = vec4(col * radialBoost, edge * 0.92);",
+    "}"
+  ].join("\n"),
+  ["aPos","aUV"],
+  ["uVP","uOffset","uTime","uAurora"]
+);
+
+/* ---------- 4. Reflective Glowing Frozen Floor Shader ---------- */
+var progFloor = makeProgram(
+  [
+    "attribute vec3 aPos;",
+    "uniform mat4 uVP;",
+    "varying vec3 vWPos;",
+    "void main(){",
+    "  vWPos = aPos;",
+    "  gl_Position = uVP * vec4(aPos, 1.0);",
+    "}"
+  ].join("\n"),
+  [
+    "uniform vec3 uCamPos;",
+    "uniform float uTime;",
+    "uniform float uScrollZ;",
+    "uniform float uAurora;",
+    "uniform vec3 uWhalePos;",
+    "varying vec3 vWPos;",
+    GLSL_NOISE,
+    "float voronoiEdge(vec2 x){",
+    "  vec2 n = floor(x);",
+    "  vec2 f = fract(x);",
+    "  float md1 = 8.0, md2 = 8.0;",
+    "  for(int j=-1;j<=1;j++){",
+    "    for(int i=-1;i<=1;i++){",
+    "      vec2 g = vec2(float(i), float(j));",
+    "      vec2 o = vec2(hash21(n + g), hash21(n + g + 17.3));",
+    "      o = 0.5 + 0.38 * sin(vec2(1.0, 2.1) + 6.2831 * o);",
+    "      vec2 r = g + o - f;",
+    "      float d = dot(r, r);",
+    "      if(d < md1){ md2 = md1; md1 = d; }",
+    "      else if(d < md2){ md2 = d; }",
+    "    }",
+    "  }",
+    "  return sqrt(md2) - sqrt(md1);",
+    "}",
+    "void main(){",
+    "  vec3 V = normalize(uCamPos - vWPos + 1e-6);",
+    "  float ndv = clamp(V.y, 0.0, 1.0);",
+    "  float fres = pow(max(1.0 - ndv, 0.0001), 2.4);",
+    "  // World-locked coordinates scrolling seamlessly beneath the swimming whale",
+    "  vec2 p = vec2(vWPos.x, vWPos.z - uScrollZ);",
+    "  float frost = fbm2(p * 0.24);",
+    "  float e1 = voronoiEdge(p * 0.28 + frost * 0.22);",
+    "  float e2 = voronoiEdge(p * 0.62 - frost * 0.14);",
+    "  float crackMajor = smoothstep(0.055, 0.0, e1);",
+    "  float crackMinor = smoothstep(0.04, 0.0, e2) * 0.45;",
+    "  // Drifting underwater caustics shining beneath the translucent ice sheet",
+    "  float c1 = sin(p.x * 0.42 + uTime * 0.55 + frost * 4.0);",
+    "  float c2 = cos(p.y * 0.36 - uTime * 0.42 + frost * 3.5);",
+    "  float caustic = pow(max(0.5 + 0.5 * c1 * c2, 0.0001), 3.6);",
+    "  // Deep abyssal glacier ice tint blended over the crisp stencil mirror reflection",
+    "  vec3 deepIce = vec3(0.018, 0.095, 0.185);",
+    "  vec3 glowCyan = vec3(0.16, 0.92, 0.98);",
+    "  vec3 glowEm = vec3(0.14, 0.96, 0.78);",
+    "  vec3 col = mix(deepIce, vec3(0.045, 0.22, 0.34), frost * 0.65);",
+    "  // Center nave glowing path & whale under-glow",
+    "  float navePath = exp(-vWPos.x * vWPos.x * 0.012);",
+    "  float wd = length(vWPos.xz - uWhalePos.xz);",
+    "  float wPool = exp(-wd * wd * 0.018);",
+    "  vec3 crackCol = mix(glowCyan, glowEm, 0.35 * uAurora * (0.5 + 0.5 * sin(uTime * 0.35 + p.y * 0.06)));",
+    "  col += crackCol * (crackMajor * 1.15 + crackMinor * 0.65) * (0.45 + 0.75 * navePath);",
+    "  col += vec3(0.12, 0.72, 0.88) * caustic * (0.14 + 0.16 * navePath) * (0.5 + 0.5 * uAurora);",
+    "  col += vec3(0.14, 0.88, 1.0) * wPool * 0.42;",
+    "  // Distant horizon ice mist blending smoothly",
+    "  float dist = length(uCamPos - vWPos);",
+    "  float fog = 1.0 - exp(-pow(max(dist * 0.0112, 0.0001), 1.48));",
+    "  vec3 fogCol = vec3(0.036, 0.165, 0.275);",
+    "  col = mix(col, fogCol, clamp(fog, 0.0, 0.92));",
+    "  // Crucial: lower alpha at grazing angles lets crisp mirror reflection shine through;",
+    "  // slightly higher frosted/crack opacity looking downward reveals glowing subsurface ice!",
+    "  float alpha = mix(0.60, 0.22, fres) + crackMajor * 0.32 + crackMinor * 0.12;",
+    "  alpha = clamp(mix(alpha, 0.52, fog * 0.85), 0.18, 0.92);",
+    "  gl_FragColor = vec4(col, alpha);",
+    "}"
+  ].join("\n"),
+  ["aPos"],
+  ["uVP","uCamPos","uTime","uScrollZ","uAurora","uWhalePos"]
+);
+
+/* ---------- 5. Aurora Borealis Ribbon Shader ---------- */
+var progAurora = makeProgram(
+  [
+    "attribute vec3 aPos;",
+    "attribute vec2 aUV;",
+    "attribute float aPhase;",
+    "uniform mat4 uVP;",
+    "uniform float uTime;",
+    "varying vec2 vUV;",
+    "varying float vWave;",
+    "varying float vPhase;",
+    "void main(){",
+    "  vec3 p = aPos;",
+    "  float t = uTime;",
+    "  float wave = sin(aUV.x * 7.5 + t * 0.48 + aPhase) * 3.8 + cos(aUV.x * 13.0 - t * 0.33 + aPhase * 1.7) * 1.7;",
+    "  p.x += wave * (0.45 + 0.55 * aUV.y);",
+    "  p.y += sin(aUV.x * 5.0 + t * 0.27 + aPhase * 2.1) * 1.2;",
+    "  vUV = aUV;",
+    "  vWave = wave;",
+    "  vPhase = aPhase;",
+    "  gl_Position = uVP * vec4(p, 1.0);",
+    "}"
+  ].join("\n"),
+  [
+    "uniform float uTime;",
+    "uniform float uAurora;",
+    "varying vec2 vUV;",
+    "varying float vWave;",
+    "varying float vPhase;",
+    "void main(){",
+    "  if(uAurora <= 0.005) discard;",
+    "  float x = vUV.x;",
+    "  float y = vUV.y;",
+    "  // Vertical striated luminous curtains",
+    "  float s1 = 0.5 + 0.5 * sin(x * 46.0 + uTime * 0.85 + vPhase * 3.0);",
+    "  float s2 = 0.5 + 0.5 * sin(x * 92.0 - uTime * 1.25 + vWave * 0.5);",
+    "  float s3 = 0.5 + 0.5 * sin(x * 17.0 + uTime * 0.35 + vPhase);",
+    "  float rays = pow(max(s1, 0.0001), 2.1) * (0.55 + 0.45 * s2) * (0.45 + 0.55 * s3);",
+    "  float vFade = smoothstep(0.0, 0.16, y) * pow(max(1.0 - y, 0.0001), 1.45);",
+    "  float hFade = smoothstep(0.0, 0.12, x) * smoothstep(1.0, 0.88, x);",
+    "  vec3 emerald = vec3(0.08, 0.96, 0.68);",
+    "  vec3 aqua    = vec3(0.12, 0.84, 1.0);",
+    "  vec3 violet  = vec3(0.62, 0.32, 0.98);",
+    "  vec3 col = mix(emerald, aqua, clamp(y * 1.15 + 0.2 * sin(x * 6.0 + uTime * 0.25), 0.0, 1.0));",
+    "  col = mix(col, violet, smoothstep(0.38, 0.92, y));",
+    "  float alpha = vFade * hFade * (0.28 + 0.72 * rays) * 0.46 * uAurora;",
+    "  gl_FragColor = vec4(col * alpha * 1.45, alpha);",
+    "}"
+  ].join("\n"),
+  ["aPos","aUV","aPhase"],
+  ["uVP","uTime","uAurora"]
+);
+
+/* ---------- 6. Volumetric God-Rays Shader ---------- */
+var progRay = makeProgram(
+  [
+    "attribute vec3 aPos;",
+    "attribute vec3 aNorm;",
+    "attribute vec2 aUV;",
+    "uniform mat4 uVP;",
+    "uniform vec3 uOffset;",
+    "varying vec3 vWPos;",
+    "varying vec3 vWNorm;",
+    "varying vec2 vUV;",
+    "void main(){",
+    "  vec3 wp = aPos + uOffset;",
+    "  vWPos = wp;",
+    "  vWNorm = aNorm;",
+    "  vUV = aUV;",
+    "  gl_Position = uVP * vec4(wp, 1.0);",
+    "}"
+  ].join("\n"),
+  [
+    "uniform vec3 uCamPos;",
+    "uniform float uTime;",
+    "uniform float uAurora;",
+    "uniform float uIntensity;",
+    "varying vec3 vWPos;",
+    "varying vec3 vWNorm;",
+    "varying vec2 vUV;",
+    "void main(){",
+    "  vec3 N = normalize(vWNorm + 1e-6);",
+    "  vec3 V = normalize(uCamPos - vWPos + 1e-6);",
+    "  // Soft cylindrical volume falloff so edges completely vanish",
+    "  float edge = pow(max(abs(dot(N, V)), 0.0001), 1.65);",
+    "  float lenFade = smoothstep(0.0, 0.22, vUV.y) * pow(max(1.0 - vUV.y, 0.0001), 1.25);",
+    "  float shimmer = 0.72 + 0.28 * sin(vUV.x * 18.85 + uTime * 0.55 + vUV.y * 4.0);",
+    "  float dist = length(uCamPos - vWPos);",
+    "  float camSoft = smoothstep(1.5, 9.0, dist);",
+    "  float fog = exp(-dist * 0.009);",
+    "  vec3 c1 = vec3(0.16, 0.88, 0.96);",
+    "  vec3 c2 = vec3(0.16, 0.95, 0.74);",
+    "  vec3 c3 = vec3(0.46, 0.44, 0.98);",
+    "  vec3 col = mix(c1, mix(c2, c3, 0.35 + 0.35 * sin(uTime * 0.22 + vWPos.z * 0.04)), clamp(uAurora * 0.65, 0.0, 0.8));",
+    "  float a = edge * lenFade * shimmer * camSoft * fog * uIntensity * (0.62 + 0.48 * uAurora);",
+    "  gl_FragColor = vec4(col * a, a);",
+    "}"
+  ].join("\n"),
+  ["aPos","aNorm","aUV"],
+  ["uVP","uOffset","uCamPos","uTime","uAurora","uIntensity"]
+);
+
+/* ---------- 7. Articulated Translucent Bioluminescent Whale Shader ---------- */
+var progWhale = makeProgram(
+  [
+    "attribute vec3 aPos;",
+    "attribute vec3 aNorm;",
+    "attribute vec2 aUV;",
+    "attribute vec3 aBodyT;", // x: spine t [0..1], y: fin/fluke span [0..1], z: part (0 body, 1 L-fin, 2 R-fin, 3 fluke)
+    "uniform mat4 uVP;",
+    "uniform mat4 uModel;",
+    "uniform float uSwimPhase;",
+    "varying vec3 vWPos;",
+    "varying vec3 vWNorm;",
+    "varying vec2 vUV;",
+    "varying vec3 vBodyT;",
+    "varying float vLocalY;",
+    "void main(){",
+    "  vec3 p = aPos;",
+    "  vec3 n = aNorm;",
+    "  float t = aBodyT.x;",
+    "  float span = aBodyT.y;",
+    "  float part = aBodyT.z;",
+    "  // Traveling majestic sinusoidal undulation from head to fluke",
+    "  float amp = 0.08 + 1.18 * pow(max(t, 0.0001), 2.05);",
+    "  float ph = uSwimPhase - t * 4.45;",
+    "  float wy = sin(ph) * amp;",
+    "  float dwdz = cos(ph) * amp * (4.45 / 11.0);",
+    "  // Slight vertical pitch-feather lag on the wide crescent tail fluke",
+    "  if(part > 2.5){",
+    "    float flukeFeather = cos(ph - 0.65) * 0.46 * (0.35 + 0.65 * span);",
+    "    wy += flukeFeather * max(p.z - 5.1, 0.0);",
+    "    dwdz += cos(ph - 0.65) * 0.36;",
+    "  }",
+    "  // Graceful wing-like pectoral flipper gliding articulation",
+    "  if(part > 0.5 && part < 2.5){",
+    "    float side = part < 1.5 ? -1.0 : 1.0;",
+    "    float flap = sin(uSwimPhase * 0.55 - 0.4) * 0.42 + cos(ph) * 0.16;",
+    "    p.y += flap * span * span;",
+    "    p.z += sin(uSwimPhase * 0.55 + 0.7) * 0.14 * span;",
+    "    n = normalize(n + vec3(-side * flap * 0.18, 0.0, 0.0) + 1e-6);",
+    "  }",
+    "  p.y += wy;",
+    "  // Tilt normal smoothly along traveling wave slope",
+    "  n = normalize(vec3(n.x, n.y - n.z * dwdz, n.z + n.y * dwdz) + 1e-6);",
+    "  vec4 wp = uModel * vec4(p, 1.0);",
+    "  vWPos = wp.xyz;",
+    "  vWNorm = normalize((uModel * vec4(n, 0.0)).xyz + 1e-6);",
+    "  vUV = aUV;",
+    "  vBodyT = aBodyT;",
+    "  vLocalY = aPos.y;",
+    "  gl_Position = uVP * wp;",
+    "}"
+  ].join("\n"),
+  [
+    "uniform vec3 uCamPos;",
+    "uniform float uTime;",
+    "uniform float uAurora;",
+    "uniform float uPass;", // 0: inner biolum core, 1: translucent back, 2: front iridescent skin
+    "varying vec3 vWPos;",
+    "varying vec3 vWNorm;",
+    "varying vec2 vUV;",
+    "varying vec3 vBodyT;",
+    "varying float vLocalY;",
+    GLSL_NOISE,
+    "void main(){",
+    "  vec3 N = normalize(vWNorm + 1e-6);",
+    "  vec3 V = normalize(uCamPos - vWPos + 1e-6);",
+    "  float ndv = clamp(abs(dot(N, V)), 0.0, 1.0);",
+    "  float fres = pow(max(1.0 - ndv, 0.0001), 2.15);",
+    "  float fresTight = pow(max(1.0 - ndv, 0.0001), 4.2);",
+    "  float t = vBodyT.x;",
+    "  float span = vBodyT.y;",
+    "  float part = vBodyT.z;",
+    "  // Inner glowing ethereal core",
+    "  if(uPass < 0.5){",
+    "    float pulse = 0.65 + 0.35 * sin(uTime * 1.9 - t * 9.0);",
+    "    float ribs = 0.55 + 0.45 * sin(t * 48.0);",
+    "    vec3 coreCol = mix(vec3(0.28, 0.96, 1.0), vec3(0.68, 0.58, 1.0), smoothstep(0.25, 0.85, t));",
+    "    float fade = smoothstep(0.0, 0.14, t) * smoothstep(1.0, 0.18, t);",
+    "    float a = pow(max(ndv, 0.0001), 1.45) * (0.26 + 0.34 * ribs) * pulse * fade;",
+    "    gl_FragColor = vec4(coreCol * a * 1.4, a);",
+    "    return;",
+    "  }",
+    "  // Lighting from overhead aurora & distant apse",
+    "  vec3 L_sky = normalize(vec3(0.25, 0.95, -0.18));",
+    "  vec3 L_apse = normalize(vec3(0.0, 0.25, -1.0));",
+    "  vec3 Nuse = uPass < 1.5 ? -N : N;",
+    "  float diff = 0.35 + 0.65 * max(dot(Nuse, L_sky), 0.0);",
+    "  float apse = max(dot(Nuse, L_apse), 0.0);",
+    "  float sss = pow(max(clamp(dot(V, -L_sky) * 0.5 + 0.5, 0.0, 1.0), 0.0001), 2.5);",
+    "  vec3 H = normalize(L_sky + V + 1e-6);",
+    "  float spec = pow(max(dot(Nuse, H), 0.0), 48.0);",
+    "  // Translucent bioluminescent markings & drifting shimmer veins",
+    "  float waveBand = sin(t * 22.0 - uTime * 2.1 + vUV.x * 12.566);",
+    "  float bioDots = smoothstep(0.72, 0.93, vnoise2(vec2(t * 16.0, vUV.x * 14.0)) * (0.65 + 0.35 * sin(uTime * 1.6 + t * 14.0)));",
+    "  float flankMask = smoothstep(-0.3, 0.45, 1.0 - abs(vLocalY) * 1.1);",
+    "  float finGlow = (part > 0.5 ? smoothstep(0.18, 0.95, span) : 0.0);",
+    "  float pulse = 0.7 + 0.3 * sin(uTime * 1.4 - t * 6.5);",
+    "  // Colors: deep arctic sapphire body, turquoise-aqua translucency, pearl-violet bioluminescence",
+    "  vec3 bodyDeep = vec3(0.032, 0.165, 0.325);",
+    "  vec3 bellyCol = vec3(0.09, 0.48, 0.64);",
+    "  vec3 rimCyan  = vec3(0.28, 0.95, 1.0);",
+    "  vec3 bioVio   = vec3(0.56, 0.44, 1.0);",
+    "  vec3 bioEm    = vec3(0.18, 0.98, 0.80);",
+    "  float isBelly = smoothstep(0.25, -0.55, vLocalY);",
+    "  vec3 col = mix(bodyDeep, bellyCol, isBelly * 0.65) * diff;",
+    "  // Subtle undulating underwater caustics across the whale's translucent back",
+    "  float caus = pow(max(0.5 + 0.5 * sin(t * 18.0 + uTime * 1.2 + vLocalY * 4.0) * cos(vUV.x * 18.0 - uTime * 0.9), 0.0001), 3.0);",
+    "  col += vec3(0.26, 0.94, 0.98) * caus * max(Nuse.y, 0.0) * 0.42;",
+    "  // Bioluminescent flank streams & shimmering fin/fluke edges",
+    "  vec3 bioCol = mix(bioEm, bioVio, clamp(t * 1.15 - 0.1 + 0.2 * sin(uTime * 0.5), 0.0, 1.0));",
+    "  float streamGlow = smoothstep(0.55, 0.98, 0.5 + 0.5 * waveBand) * flankMask * (1.0 - smoothstep(0.0, 0.12, 1.0 - t));",
+    "  col += bioCol * (bioDots * 0.9 + streamGlow * 0.28 + finGlow * 0.72) * pulse;",
+    "  col += vec3(0.14, 0.78, 0.92) * (sss * 0.45 + apse * 0.25);",
+    "  col += mix(rimCyan, vec3(0.84, 0.99, 1.0), fresTight) * fres * (uPass < 1.5 ? 0.55 : 1.05);",
+    "  col += vec3(0.92, 0.99, 1.0) * spec * (uPass < 1.5 ? 0.15 : 0.75);",
+    "  // Gentle aurora tint on dorsal silhouette",
+    "  col += mix(bioEm, bioVio, 0.5) * max(Nuse.y, 0.0) * 0.16 * uAurora;",
+    "  float dist = length(uCamPos - vWPos);",
+    "  float fog = 1.0 - exp(-pow(max(dist * 0.0095, 0.0001), 1.45));",
+    "  col = mix(col, vec3(0.045, 0.19, 0.30), clamp(fog, 0.0, 0.78));",
+    "  float alpha = uPass < 1.5 ? (0.18 + 0.32 * fres) : clamp(0.28 + 0.62 * fres + finGlow * 0.22 + bioDots * 0.2, 0.24, 0.92);",
+    "  gl_FragColor = vec4(col, alpha);",
+    "}"
+  ].join("\n"),
+  ["aPos","aNorm","aUV","aBodyT"],
+  ["uVP","uModel","uSwimPhase","uCamPos","uTime","uAurora","uPass"]
+);
+
+/* ---------- 8. Sparkling Snow / Ice-Crystal & Bioluminescent Wake Particles ---------- */
+var progParticles = makeProgram(
+  [
+    "attribute vec3 aPos;",
+    "attribute float aSize;",
+    "attribute float aAlpha;",
+    "attribute float aPhase;",
+    "attribute vec3 aCol;",
+    "uniform mat4 uVP;",
+    "uniform float uDPR;",
+    "uniform float uTime;",
+    "varying float vAlpha;",
+    "varying float vPhase;",
+    "varying vec3 vCol;",
+    "void main(){",
+    "  vec4 clip = uVP * vec4(aPos, 1.0);",
+    "  float d = max(clip.w, 1.0);",
+    "  float tw = 0.62 + 0.38 * sin(uTime * 2.8 + aPhase * 17.0);",
+    "  gl_PointSize = clamp((aSize * uDPR * 320.0) / d, 1.2, 28.0);",
+    "  gl_Position = clip;",
+    "  vAlpha = aAlpha * tw * clamp(1.0 - d * 0.0095, 0.0, 1.0);",
+    "  vPhase = aPhase;",
+    "  vCol = aCol;",
+    "}"
+  ].join("\n"),
+  [
+    "varying float vAlpha;",
+    "varying float vPhase;",
+    "varying vec3 vCol;",
+    "void main(){",
+    "  vec2 p = gl_PointCoord * 2.0 - 1.0;",
+    "  float r = length(p);",
+    "  if(r > 1.0) discard;",
+    "  float soft = pow(max(1.0 - r, 0.0001), 2.1);",
+    "  // Crisp icy diamond-dust sparkle cross",
+    "  float star = exp(-abs(p.x) * 8.0) * exp(-abs(p.y) * 2.6) + exp(-abs(p.y) * 8.0) * exp(-abs(p.x) * 2.6);",
+    "  float core = soft + star * 0.42 * smoothstep(0.95, 0.1, r);",
+    "  float a = clamp(core * vAlpha, 0.0, 1.0);",
+    "  gl_FragColor = vec4(vCol * a * 1.25, a);",
+    "}"
+  ].join("\n"),
+  ["aPos","aSize","aAlpha","aPhase","aCol"],
+  ["uVP","uDPR","uTime"]
+);
+
+/* ---------- 9. Subtle Cinematic Vignette Overlay ---------- */
+var progVig = makeProgram(
+  [
+    "attribute vec2 aPos;",
+    "varying vec2 vUV;",
+    "void main(){ vUV = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }"
+  ].join("\n"),
+  [
+    "varying vec2 vUV;",
+    "void main(){",
+    "  vec2 p = vUV * 2.0 - 1.0;",
+    "  float v = dot(p * vec2(0.86, 0.92), p * vec2(0.86, 0.92));",
+    "  float a = smoothstep(0.55, 1.92, v) * 0.52;",
+    "  gl_FragColor = vec4(0.01, 0.03, 0.07, a);",
+    "}"
+  ].join("\n"),
+  ["aPos"],
+  []
+);
+
+/* ---------- Geometry Builder Helper ---------- */
+function Builder(){
+  this.pos = []; this.norm = []; this.uv = []; this.mat = []; this.idx = [];
+}
+Builder.prototype.addVert = function(x,y,z, nx,ny,nz, u,v, m){
+  var id = this.pos.length / 3;
+  this.pos.push(x,y,z);
+  var nl = Math.hypot(nx,ny,nz) || 1;
+  this.norm.push(nx/nl, ny/nl, nz/nl);
+  this.uv.push(u||0, v||0);
+  this.mat.push(m||0);
+  return id;
+};
+Builder.prototype.addTri = function(a,b,c){ this.idx.push(a,b,c); };
+Builder.prototype.addQuad = function(a,b,c,d){ this.idx.push(a,b,c, a,c,d); };
+
+// Extrude polygon cross-section along 3D polyline pts
+Builder.prototype.addTube = function(pts, radii, sides, mat, closeLoop, fluted){
+  var n = pts.length;
+  var rings = [];
+  var prevN = null;
+  for(var i=0;i<n;i++){
+    var p = pts[i];
+    var pPrev = pts[i>0?i-1:0];
+    var pNext = pts[i<n-1?i+1:n-1];
+    var T = v3norm(v3sub(pNext, pPrev));
+    var N;
+    if(!prevN){
+      var up = Math.abs(T[1]) > 0.92 ? [1,0,0] : [0,1,0];
+      N = v3norm(v3cross(up, T));
+    }else{
+      var dot = prevN[0]*T[0] + prevN[1]*T[1] + prevN[2]*T[2];
+      N = v3norm([prevN[0]-T[0]*dot, prevN[1]-T[1]*dot, prevN[2]-T[2]*dot]);
+    }
+    prevN = N;
+    var B = v3norm(v3cross(T, N));
+    var r = typeof radii === "function" ? radii(i/(n-1)) : (Array.isArray(radii) ? radii[i] : radii);
+    var ring = [];
+    for(var j=0;j<=sides;j++){
+      var a = (j / sides) * Math.PI * 2;
+      var rf = r * (fluted ? (1.0 + fluted * Math.cos(a * (sides * 0.5))) : 1.0);
+      var ca = Math.cos(a), sa = Math.sin(a);
+      var dx = N[0]*ca + B[0]*sa;
+      var dy = N[1]*ca + B[1]*sa;
+      var dz = N[2]*ca + B[2]*sa;
+      ring.push(this.addVert(p[0]+dx*rf, p[1]+dy*rf, p[2]+dz*rf, dx, dy, dz, j/sides, i/(n-1), mat));
+    }
+    rings.push(ring);
+  }
+  for(var ri=0; ri<n-1; ri++){
+    for(var sj=0; sj<sides; sj++){
+      var a0 = rings[ri][sj], b0 = rings[ri][sj+1], c0 = rings[ri+1][sj], d0 = rings[ri+1][sj+1];
+      this.addTri(a0, b0, c0);
+      this.addTri(b0, d0, c0);
+    }
+  }
+};
+
+// Add tapered faceted crystal prism
+Builder.prototype.addCrystal = function(base, dir, len, rBase, rTip, sides, mat){
+  var T = v3norm(dir);
+  var up = Math.abs(T[1]) > 0.9 ? [1,0,0] : [0,1,0];
+  var N = v3norm(v3cross(up, T));
+  var B = v3norm(v3cross(T, N));
+  var midP = [base[0]+T[0]*len*0.76, base[1]+T[1]*len*0.76, base[2]+T[2]*len*0.76];
+  var tipP = [base[0]+T[0]*len, base[1]+T[1]*len, base[2]+T[2]*len];
+  var ring0 = [], ring1 = [];
+  for(var j=0;j<=sides;j++){
+    var a = (j/sides)*Math.PI*2;
+    var ca=Math.cos(a), sa=Math.sin(a);
+    var dx = N[0]*ca+B[0]*sa, dy = N[1]*ca+B[1]*sa, dz = N[2]*ca+B[2]*sa;
+    ring0.push(this.addVert(base[0]+dx*rBase, base[1]+dy*rBase, base[2]+dz*rBase, dx,dy,dz, j/sides,0, mat));
+    ring1.push(this.addVert(midP[0]+dx*rTip, midP[1]+dy*rTip, midP[2]+dz*rTip, dx+T[0]*0.15,dy+T[1]*0.15,dz+T[2]*0.15, j/sides,0.75, mat));
+  }
+  var tipV = this.addVert(tipP[0],tipP[1],tipP[2], T[0],T[1],T[2], 0.5,1, mat);
+  for(var k=0;k<sides;k++){
+    this.addTri(ring0[k], ring0[k+1], ring1[k]);
+    this.addTri(ring0[k+1], ring1[k+1], ring1[k]);
+    this.addTri(ring1[k], ring1[k+1], tipV);
+  }
+};
+
+Builder.prototype.toGL = function(){
+  var bPos = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bPos);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.pos), gl.STATIC_DRAW);
+  var bNorm = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bNorm);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.norm), gl.STATIC_DRAW);
+  var bUV = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bUV);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.uv), gl.STATIC_DRAW);
+  var bMat = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bMat);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(this.mat), gl.STATIC_DRAW);
+  var bIdx = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bIdx);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(this.idx), gl.STATIC_DRAW);
+  return { pos:bPos, norm:bNorm, uv:bUV, mat:bMat, idx:bIdx, count:this.idx.length };
+};
+
+/* ---------- Cathedral Architectural Constants ---------- */
+var HALF_W = 10.6;      // Half width of nave between main compound piers
+var OUTER_W = 15.6;     // Side aisle buttress pier distance
+var BAY = 13.0;         // Spacing between gothic bays
+var NUM_BAYS = 10;      // Seamless endless scrolling bays
+var TOTAL_LEN = BAY * NUM_BAYS;
+var FRONT_LEN = 42.0;   // Bays extend toward +Z behind camera before wrapping
+var Y_CAP = 10.6;       // Capital springing height
+var R_ARCH = 14.8;      // Pointed gothic arch radius
+var Y_APEX = Y_CAP + Math.sqrt(R_ARCH*R_ARCH - (R_ARCH - HALF_W)*(R_ARCH - HALF_W)); // ~24.8m
+var Y_SIDE_APEX = 16.4; // Longitudinal arcade arch apex
+
+function gothicArchY(x){
+  var ax = Math.min(Math.abs(x), HALF_W);
+  var dx = ax - (HALF_W - R_ARCH);
+  var sq = Math.max(0, R_ARCH*R_ARCH - dx*dx);
+  return Y_CAP + Math.sqrt(sq);
+}
+
+/* ---------- Build Single Cathedral Bay (Solid/Refractive Ice) ---------- */
+function buildCathedralBay(){
+  var b = new Builder();
+
+  // Compound gothic piers on left & right at z = 0
+  for(var s=-1; s<=1; s+=2){
+    var px = s * HALF_W;
+    // Stepped plinth base
+    b.addTube([[px,0,0],[px,0.55,0],[px,0.9,0],[px,1.55,0]], [1.85,1.72,1.38,1.22], 8, 0, false, 0);
+    // Main fluted central shaft
+    b.addTube([[px,1.4,0],[px,5.8,0],[px,Y_CAP-0.4,0]], [1.02,0.94,0.88], 10, 0, false, 0.08);
+    // 4 engaged slender colonnettes
+    var offs = [[0.78,0],[-0.78,0],[0,0.78],[0,-0.78]];
+    for(var c=0;c<4;c++){
+      var cx = px + offs[c][0], cz = offs[c][1];
+      b.addTube([[cx,1.3,cz],[cx,Y_CAP,cz]], [0.28,0.25], 6, 1, false, 0);
+    }
+    // Flared gothic capital
+    b.addTube([[px,Y_CAP-0.55,0],[px,Y_CAP-0.1,0],[px,Y_CAP+0.35,0],[px,Y_CAP+0.7,0]], [0.95,1.28,1.55,1.22], 8, 1, false, 0);
+    // Tall slender pinnacle shaft climbing above capital to cornice
+    b.addTube([[px,Y_CAP+0.5,0],[px,16.8,0]], [0.58,0.34], 6, 1, false, 0);
+    b.addCrystal([px,16.7,0], [0,1,0], 2.9, 0.34, 0.08, 6, 3);
+
+    // Outer side aisle buttress pier
+    var ox = s * OUTER_W;
+    b.addTube([[ox,0,0],[ox,1.3,0],[ox,11.6,0],[ox,14.0,0]], [1.55,1.15,0.92,0.52], 6, 0, false, 0);
+    b.addCrystal([ox,13.8,0], [0,1,0], 3.1, 0.44, 0.09, 6, 3);
+
+    // Sweeping flying buttress arch linking outer pier to main nave pier
+    var fbPts = [];
+    for(var f=0;f<=8;f++){
+      var ft = f/8;
+      var fx = lerp(ox, px, ft);
+      var fy = lerp(9.2, 12.6, ft) + Math.sin(ft*Math.PI)*1.55;
+      fbPts.push([fx, fy, 0]);
+    }
+    b.addTube(fbPts, 0.34, 6, 1, false, 0);
+    // Second lower aisle arch
+    var lbPts = [];
+    for(var lf=0;lf<=8;lf++){
+      var lt = lf/8;
+      lbPts.push([lerp(ox, px, lt), 6.2 + Math.sin(lt*Math.PI)*2.4, 0]);
+    }
+    b.addTube(lbPts, 0.28, 6, 1, false, 0);
+
+    // Longitudinal side arcade pointed arch from z=0 to z=BAY
+    var sidePts = [], sideHighPts = [];
+    var segs = 14;
+    for(var i=0;i<=segs;i++){
+      var u = i / segs;
+      var z = u * BAY;
+      var g = 1.0 - Math.abs(u*2 - 1); // linear peak at center
+      var curve = Math.sin(g * Math.PI * 0.5);
+      var sy = Y_CAP + (Y_SIDE_APEX - Y_CAP) * Math.pow(Math.max(curve, 0.0001), 0.76);
+      sidePts.push([px, sy, z]);
+      sideHighPts.push([px, sy + 0.55, z]);
+    }
+    b.addTube(sidePts, 0.42, 6, 1, false, 0);
+    b.addTube(sideHighPts, 0.20, 5, 1, false, 0);
+
+    // Outer crystalline floor ice shard clusters (keep clear of central mirror nave!)
+    b.addCrystal([px + s*1.1, 0, 1.5], [s*0.18, 0.96, 0.2], 3.1, 0.52, 0.14, 5, 3);
+    b.addCrystal([px + s*0.6, 0, -1.3], [-s*0.14, 0.98, -0.15], 2.2, 0.42, 0.12, 5, 3);
+    b.addCrystal([px + s*1.5, 0, BAY*0.5], [s*0.25, 0.94, 0.1], 2.6, 0.46, 0.12, 5, 3);
+    b.addCrystal([ox - s*0.8, 0, 2.2], [-s*0.22, 0.96, 0.12], 3.8, 0.65, 0.16, 5, 3);
+
+    // Delicate hanging glacial icicles along upper arcade
+    b.addCrystal([px, Y_SIDE_APEX - 0.1, BAY*0.5], [0, -1, 0], 1.75, 0.16, 0.03, 5, 3);
+    b.addCrystal([px, 13.8, BAY*0.25], [0, -1, 0], 1.25, 0.13, 0.025, 5, 3);
+    b.addCrystal([px, 13.8, BAY*0.75], [0, -1, 0], 1.4, 0.14, 0.025, 5, 3);
+    b.addCrystal([px + s*1.3, 10.2, 0.4], [0, -1, 0], 1.6, 0.16, 0.03, 5, 3);
+  }
+
+  // Transverse pointed gothic main arch at z = 0
+  var archSegs = 28;
+  var mainArchPts = [];
+  var mainArchR = [];
+  for(var ai=0;ai<=archSegs;ai++){
+    var au = ai / archSegs;
+    var ax = lerp(-HALF_W, HALF_W, au);
+    var ay = gothicArchY(ax);
+    mainArchPts.push([ax, ay, 0]);
+    mainArchR.push(lerp(0.56, 0.40, Math.sin(au * Math.PI)));
+  }
+  b.addTube(mainArchPts, mainArchR, 7, 1, false, 0.06);
+
+  // Diagonal cross-vault ribs (ogives) crisscrossing bay to central apex boss
+  var diagSegs = 22;
+  for(var dDir=-1; dDir<=1; dDir+=2){
+    var dPts = [];
+    for(var di=0;di<=diagSegs;di++){
+      var du = di / diagSegs;
+      var dx = lerp(-HALF_W*dDir, HALF_W*dDir, du);
+      var dz = lerp(0, BAY, du);
+      // Match gothic pointed profile scaled to apex
+      var dy = gothicArchY(dx);
+      dPts.push([dx, dy, dz]);
+    }
+    b.addTube(dPts, 0.30, 6, 1, false, 0);
+  }
+
+  // Longitudinal ridge rib along exact apex spine (0, Y_APEX, 0..BAY)
+  b.addTube([[0, Y_APEX, 0], [0, Y_APEX, BAY*0.5], [0, Y_APEX, BAY]], [0.28, 0.28, 0.28], 6, 1, false, 0);
+  // Decorative glowing diamond vault boss crystal at crossing
+  b.addCrystal([0, Y_APEX + 0.15, BAY*0.5], [0, -1, 0], 1.55, 0.56, 0.10, 6, 3);
+  b.addCrystal([0, Y_APEX + 0.05, 0], [0, -1, 0], 1.05, 0.42, 0.08, 6, 3);
+
+  return b.toGL();
+}
+
+/* ---------- Build Translucent Vault Webbing for 1 Bay ---------- */
+function buildVaultWebbing(){
+  var b = new Builder();
+  var nx = 18, nz = 12;
+  var grid = [];
+  for(var iz=0;iz<=nz;iz++){
+    var vz = iz / nz;
+    var z = vz * BAY;
+    var g = 1.0 - Math.abs(vz*2 - 1);
+    var ys = Y_CAP + (Y_SIDE_APEX - Y_CAP) * Math.pow(Math.max(Math.sin(g*Math.PI*0.5), 0.0001), 0.76);
+    var row = [];
+    for(var ix=0;ix<=nx;ix++){
+      var vx = ix / nx;
+      var x = lerp(-HALF_W, HALF_W, vx);
+      var u = Math.abs(x) / HALF_W;
+      var yt = gothicArchY(x);
+      var y = yt + (ys - Y_CAP) * Math.pow(Math.max(u, 0.0001), 1.38) + 0.34;
+      // Leave slight open luminous clerestory slits along outer edges for aurora to peek through!
+      var ny = 1.0;
+      var nxv = -Math.sign(x || 1) * u * 1.15;
+      row.push(b.addVert(x, y, z, nxv, ny, 0.0, vx, vz, 2));
+    }
+    grid.push(row);
+  }
+  for(var j=0;j<nz;j++){
+    for(var i=0;i<nx;i++){
+      // Skip outer lowest panels slightly to create dramatic open clerestory aurora windows
+      b.addQuad(grid[j][i], grid[j+1][i], grid[j+1][i+1], grid[j][i+1]);
+    }
+  }
+  return b.toGL();
+}
+
+/* ---------- Build Grand Gothic Rose Window (Far Apse) ---------- */
+function buildRoseWindow(){
+  var b = new Builder();
+  var rOuter = 8.4;
+  var rMid = 5.4;
+  var rInner = 2.15;
+  var cy = 11.4;
+
+  // Outer giant gothic frame arch enclosing rose window down to floor
+  var framePts = [];
+  for(var fi=0;fi<=32;fi++){
+    var fu = fi / 32;
+    var fx = lerp(-HALF_W, HALF_W, fu);
+    var fy = gothicArchY(fx);
+    framePts.push([fx, fy, 0]);
+  }
+  b.addTube(framePts, 0.72, 8, 4, false, 0);
+  // Left & right massive framing piers
+  b.addTube([[-HALF_W, 0, 0], [-HALF_W, Y_CAP, 0]], 0.92, 8, 4, false, 0);
+  b.addTube([[HALF_W, 0, 0], [HALF_W, Y_CAP, 0]], 0.92, 8, 4, false, 0);
+
+  // Concentric rose rings
+  var rings = [[rOuter, 0.42], [rMid, 0.24], [rInner, 0.20]];
+  for(var ri=0;ri<rings.length;ri++){
+    var rr = rings[ri][0], tr = rings[ri][1];
+    var rPts = [];
+    for(var a=0;a<=40;a++){
+      var ang = (a/40)*Math.PI*2;
+      rPts.push([Math.cos(ang)*rr, cy + Math.sin(ang)*rr, 0]);
+    }
+    b.addTube(rPts, tr, 6, 4, true, 0);
+  }
+  // 12 radial tracery spokes & lancet diamonds
+  for(var s=0;s<12;s++){
+    var sa = (s/12)*Math.PI*2;
+    var ca = Math.cos(sa), ssa = Math.sin(sa);
+    b.addTube([
+      [ca*rInner, cy + ssa*rInner, 0],
+      [ca*rOuter, cy + ssa*rOuter, 0]
+    ], 0.16, 5, 4, false, 0);
+    // Petite glowing petal arc in outer ring
+    var sa2 = sa + Math.PI / 12;
+    var mx = Math.cos(sa2) * (rMid + 1.55);
+    var my = cy + Math.sin(sa2) * (rMid + 1.55);
+    b.addCrystal([mx, my, 0], [Math.cos(sa2), Math.sin(sa2), 0], 1.35, 0.28, 0.06, 5, 3);
+  }
+  return b.toGL();
+}
+
+function buildRoseGlassDisc(){
+  var pos=[], uv=[], idx=[];
+  var r = 8.45, cy = 11.4, seg = 48;
+  pos.push(0, cy, -0.35); uv.push(0.5, 0.5);
+  for(var i=0;i<=seg;i++){
+    var a = (i/seg)*Math.PI*2;
+    var cx = Math.cos(a), sy = Math.sin(a);
+    pos.push(cx*r, cy+sy*r, -0.35);
+    uv.push(0.5+cx*0.5, 0.5+sy*0.5);
+  }
+  for(var k=1;k<=seg;k++) idx.push(0, k, k+1);
+  var bp=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bp); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+  var bu=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bu); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);
+  var bi=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return { pos:bp, uv:bu, idx:bi, count:idx.length };
+}
+
+/* ---------- Build Volumetric Light Shaft Cone ---------- */
+function buildLightShaft(p0, p1, r0, r1){
+  var b = new Builder();
+  var T = v3norm(v3sub(p1, p0));
+  var up = Math.abs(T[1]) > 0.9 ? [1,0,0] : [0,1,0];
+  var N = v3norm(v3cross(up, T));
+  var B = v3norm(v3cross(T, N));
+  var sides = 18, steps = 6;
+  var rings = [];
+  for(var i=0;i<=steps;i++){
+    var v = i / steps;
+    var px = lerp(p0[0], p1[0], v);
+    var py = lerp(p0[1], p1[1], v);
+    var pz = lerp(p0[2], p1[2], v);
+    var r = lerp(r0, r1, v);
+    var ring = [];
+    for(var j=0;j<=sides;j++){
+      var u = j / sides;
+      var a = u * Math.PI * 2;
+      var ca = Math.cos(a), sa = Math.sin(a);
+      var dx = N[0]*ca + B[0]*sa, dy = N[1]*ca + B[1]*sa, dz = N[2]*ca + B[2]*sa;
+      ring.push(b.addVert(px+dx*r, py+dy*r, pz+dz*r, dx, dy, dz, u, v, 0));
+    }
+    rings.push(ring);
+  }
+  for(var k=0;k<steps;k++){
+    for(var j=0;j<sides;j++){
+      b.addTri(rings[k][j], rings[k][j+1], rings[k+1][j]);
+      b.addTri(rings[k][j+1], rings[k+1][j+1], rings[k+1][j]);
+    }
+  }
+  return b.toGL();
+}
+
+/* ---------- Build Aurora Borealis Curtain Ribbons ---------- */
+function buildAuroraRibbons(){
+  var pos=[], uv=[], phase=[], idx=[];
+  var specs = [
+    { yBase: 26.5, height: 15.0, zStart: 30, zEnd: -105, xOff: -12.0, curve: 14.0, ph: 0.2 },
+    { yBase: 29.0, height: 18.0, zStart: 28, zEnd: -110, xOff:  10.0, curve: -13.0, ph: 1.8 },
+    { yBase: 32.0, height: 22.0, zStart: 20, zEnd: -118, xOff:  -2.0, curve:  16.0, ph: 3.4 },
+    { yBase: 24.5, height: 14.0, zStart: -75, zEnd: -108, xOff: 0.0, curve:  28.0, ph: 4.9, arc: true }
+  ];
+  var baseV = 0;
+  for(var s=0;s<specs.length;s++){
+    var sp = specs[s];
+    var segX = 48, segY = 5;
+    for(var iy=0;iy<=segY;iy++){
+      var vy = iy / segY;
+      for(var ix=0;ix<=segX;ix++){
+        var vx = ix / segX;
+        var px, py, pz;
+        if(sp.arc){
+          // Sweeping aurora arch right behind the apse Rose Window
+          var ang = lerp(-1.15, 1.15, vx);
+          px = Math.sin(ang) * 46.0;
+          pz = -98.0 - Math.cos(ang) * 14.0;
+          py = sp.yBase - 8.0 + Math.cos(ang) * 8.0 + vy * sp.height;
+        }else{
+          pz = lerp(sp.zStart, sp.zEnd, vx);
+          px = sp.xOff + Math.sin(vx * Math.PI * 2.2 + sp.ph) * sp.curve;
+          py = sp.yBase + vy * sp.height;
+        }
+        pos.push(px, py, pz);
+        uv.push(vx, vy);
+        phase.push(sp.ph);
+      }
+    }
+    var stride = segX + 1;
+    for(var jy=0;jy<segY;jy++){
+      for(var jx=0;jx<segX;jx++){
+        var a = baseV + jy*stride + jx;
+        var b = a + 1;
+        var c = a + stride;
+        var d = c + 1;
+        idx.push(a,b,c, b,d,c);
+      }
+    }
+    baseV += (segX+1)*(segY+1);
+  }
+  var bp=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bp); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+  var bu=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bu); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);
+  var bph=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bph); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(phase),gl.STATIC_DRAW);
+  var bi=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return { pos:bp, uv:bu, phase:bph, idx:bi, count:idx.length };
+}
+
+/* ---------- Build Articulated Majestic Whale Mesh ---------- */
+function smoothSample(arr, t){
+  var n = arr.length;
+  if(t <= arr[0][0]) return arr[0][1];
+  if(t >= arr[n-1][0]) return arr[n-1][1];
+  for(var i=0;i<n-1;i++){
+    var a=arr[i], b=arr[i+1];
+    if(t >= a[0] && t <= b[0]){
+      var u = (t - a[0]) / (b[0] - a[0]);
+      u = u * u * (3 - 2 * u);
+      return a[1] + (b[1] - a[1]) * u;
+    }
+  }
+  return arr[n-1][1];
+}
+
+function buildWhaleMesh(scaleCore){
+  var pos=[], norm=[], uv=[], bodyT=[], idx=[];
+  function pushV(x,y,z, nx,ny,nz, u,v, bt, sp, part){
+    var id = pos.length / 3;
+    pos.push(x,y,z);
+    var nl = Math.hypot(nx,ny,nz) || 1;
+    norm.push(nx/nl, ny/nl, nz/nl);
+    uv.push(u, v);
+    bodyT.push(bt, sp, part);
+    return id;
+  }
+
+  var Wprof = [[0,0.06],[0.04,0.52],[0.10,0.86],[0.20,1.12],[0.30,1.22],[0.45,1.08],[0.62,0.78],[0.78,0.44],[0.90,0.23],[1.0,0.11]];
+  var Ytop  = [[0,0.04],[0.05,0.40],[0.13,0.68],[0.24,0.88],[0.38,0.92],[0.54,0.78],[0.65,0.66],[0.76,0.50],[0.88,0.34],[1.0,0.13]];
+  var Ybot  = [[0,-0.06],[0.05,-0.52],[0.14,-0.96],[0.26,-1.28],[0.38,-1.22],[0.54,-0.88],[0.70,-0.52],[0.84,-0.30],[0.94,-0.18],[1.0,-0.10]];
+
+  var rings = scaleCore ? 26 : 46;
+  var segs  = scaleCore ? 16 : 28;
+  var sScale = scaleCore ? 0.62 : 1.0;
+  var zStart = -5.6, zEnd = 5.4;
+
+  var rGrid = [];
+  for(var i=0;i<=rings;i++){
+    var t = i / rings;
+    var z = lerp(zStart, zEnd, t);
+    var rx = smoothSample(Wprof, t) * sScale;
+    var yt = smoothSample(Ytop, t) * sScale;
+    var yb = smoothSample(Ybot, t) * sScale;
+    var yMid = (yt + yb) * 0.5;
+    var ry = (yt - yb) * 0.5;
+    var ring = [];
+    for(var j=0;j<=segs;j++){
+      var u = j / segs;
+      var a = u * Math.PI * 2;
+      var ca = Math.cos(a), sa = Math.sin(a);
+      var x = ca * rx;
+      var y = yMid + sa * ry;
+      if(!scaleCore){
+        // Graceful curved dorsal fin ridge around t = 0.64..0.71
+        if(sa > 0.72 && t > 0.56 && t < 0.75){
+          var df = Math.sin(((t - 0.56) / 0.19) * Math.PI);
+          var pinch = Math.pow(Math.max((sa - 0.72) / 0.28, 0.0), 2.1);
+          y += Math.pow(Math.max(df, 0.0), 1.65) * pinch * 0.54;
+        }
+        // Subtle throat ventral grooves/pleats along underside of jaw & chest
+        if(sa < -0.25 && t > 0.07 && t < 0.42){
+          var pf = Math.sin(((t - 0.07) / 0.35) * Math.PI);
+          var rib = Math.sin(ca * 22.0) * 0.028 * pf * Math.abs(sa);
+          y += rib;
+        }
+      }
+      var nx = ca / Math.max(rx, 0.08);
+      var ny = sa / Math.max(ry, 0.08);
+      var nz = (t < 0.08) ? -1.4*(1 - t/0.08) : ((t > 0.88) ? 0.6*(t-0.88)/0.12 : 0.0);
+      ring.push(pushV(x, y, z, nx, ny, nz, u, t, t, 0.0, 0.0));
+    }
+    rGrid.push(ring);
+  }
+  for(var ri=0;ri<rings;ri++){
+    for(var sj=0;sj<segs;sj++){
+      var a0=rGrid[ri][sj], b0=rGrid[ri][sj+1], c0=rGrid[ri+1][sj], d0=rGrid[ri+1][sj+1];
+      idx.push(a0,b0,c0, b0,d0,c0);
+    }
+  }
+
+  if(!scaleCore){
+    // Long graceful humpback-style sweeping pectoral flippers
+    for(var side=-1; side<=1; side+=2){
+      var partId = side < 0 ? 1.0 : 2.0;
+      var rootT = 0.31;
+      var rootX = side * 0.96, rootY = -0.34, rootZ = lerp(zStart, zEnd, rootT);
+      var sSteps = 16, cSteps = 12;
+      var fGrid = [];
+      for(var fi=0;fi<=sSteps;fi++){
+        var fu = fi / sSteps; // 0 root -> 1 tip
+        var fx = rootX + side * (fu * 3.15);
+        var fy = rootY - fu * 0.72 + Math.sin(fu * Math.PI) * 0.24;
+        var fz = rootZ + fu * 2.15 + fu * fu * 0.75;
+        var chord = (1.08 * (1.0 - fu * 0.78) + Math.sin(fu * Math.PI) * 0.32) * (1.0 - Math.pow(fu, 4.0)*0.65);
+        var thick = 0.22 * (1.0 - fu * 0.82);
+        var fRow = [];
+        for(var fc=0;fc<=cSteps;fc++){
+          var cv = fc / cSteps;
+          var ca2 = cv * Math.PI * 2;
+          // Foil cross-section: rounded leading edge, sharp trailing edge
+          var czOff = Math.cos(ca2) * chord * 0.52;
+          // Scalloped subtle leading edge tubercles
+          var bump = (Math.cos(ca2) < -0.5) ? Math.sin(fu * 24.0) * 0.055 * (1.0 - fu) : 0.0;
+          var cyOff = Math.sin(ca2) * thick * (0.65 + 0.35 * (1.0 - Math.cos(ca2)) * 0.5);
+          var nny = Math.sin(ca2);
+          var nnz = Math.cos(ca2) * 0.35;
+          fRow.push(pushV(fx, fy + cyOff, fz + czOff + bump, side*0.08, nny, nnz, cv, fu, rootT, fu, partId));
+        }
+        fGrid.push(fRow);
+      }
+      for(var ki=0;ki<sSteps;ki++){
+        for(var kj=0;kj<cSteps;kj++){
+          var p0=fGrid[ki][kj], p1=fGrid[ki][kj+1], p2=fGrid[ki+1][kj], p3=fGrid[ki+1][kj+1];
+          if(side > 0) idx.push(p0,p2,p1, p1,p2,p3);
+          else         idx.push(p0,p1,p2, p1,p3,p2);
+        }
+      }
+    }
+
+    // Majestic crescent bilobed tail fluke
+    var fxSteps = 28, fzSteps = 10;
+    var topGrid = [], botGrid = [];
+    var flukeZ0 = zEnd - 0.35;
+    for(var ix=0;ix<=fxSteps;ix++){
+      var ux = (ix / fxSteps) * 2.0 - 1.0; // -1 .. +1
+      var ax = Math.abs(ux);
+      var px = ux * 2.55;
+      // Graceful swept-back leading edge + notched curving trailing edge
+      var zLead = flukeZ0 + Math.pow(ax, 1.35) * 1.15;
+      var zTrail = flukeZ0 + 1.55 - 0.52 * Math.exp(-ax * ax * 18.0) + Math.pow(ax, 1.8) * 0.58;
+      var maxTh = (0.14 * (1.0 - ax * 0.86) + 0.015);
+      var rTop = [], rBot = [];
+      for(var iz=0;iz<=fzSteps;iz++){
+        var uz = iz / fzSteps;
+        var pz = lerp(zLead, zTrail, uz);
+        var foil = Math.sin(Math.pow(uz, 0.7) * Math.PI);
+        var th = maxTh * foil;
+        rTop.push(pushV(px, th, pz, ux*0.18, 1.0, (uz-0.4)*0.3, (ux+1)*0.5, uz, 0.96 + uz*0.04, ax, 3.0));
+        rBot.push(pushV(px, -th, pz, ux*0.18, -1.0, (uz-0.4)*0.3, (ux+1)*0.5, uz, 0.96 + uz*0.04, ax, 3.0));
+      }
+      topGrid.push(rTop);
+      botGrid.push(rBot);
+    }
+    for(var tx=0;tx<fxSteps;tx++){
+      for(var tz=0;tz<fzSteps;tz++){
+        // Top faces (+Y normal)
+        idx.push(topGrid[tx][tz], topGrid[tx][tz+1], topGrid[tx+1][tz]);
+        idx.push(topGrid[tx][tz+1], topGrid[tx+1][tz+1], topGrid[tx+1][tz]);
+        // Bottom faces (-Y normal)
+        idx.push(botGrid[tx][tz], botGrid[tx+1][tz], botGrid[tx][tz+1]);
+        idx.push(botGrid[tx][tz+1], botGrid[tx+1][tz], botGrid[tx+1][tz+1]);
+      }
+    }
+  }
+
+  var bp=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bp); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+  var bn=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bn); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(norm),gl.STATIC_DRAW);
+  var bu=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bu); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);
+  var bt=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bt); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(bodyT),gl.STATIC_DRAW);
+  var bi=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return { pos:bp, norm:bn, uv:bu, bodyT:bt, idx:bi, count:idx.length };
+}
+
+/* ---------- Build Sky Sphere, Floor Quad, Vignette Quad ---------- */
+function buildSkySphere(){
+  var pos=[], idx=[];
+  var lat=16, lon=28;
+  for(var i=0;i<=lat;i++){
+    var v = i / lat;
+    var theta = v * Math.PI;
+    var st = Math.sin(theta), ct = Math.cos(theta);
+    for(var j=0;j<=lon;j++){
+      var u = j / lon;
+      var phi = u * Math.PI * 2;
+      pos.push(Math.cos(phi)*st, ct, Math.sin(phi)*st);
+    }
+  }
+  var stride = lon + 1;
+  for(var r=0;r<lat;r++){
+    for(var c=0;c<lon;c++){
+      var a=r*stride+c, b=a+stride;
+      idx.push(a,b,a+1, a+1,b,b+1);
+    }
+  }
+  var bp=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bp); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+  var bi=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return { pos:bp, idx:bi, count:idx.length };
+}
+function buildFloorQuad(){
+  var S = 180;
+  var pos = new Float32Array([-S,0,-S, S,0,-S, S,0,S, -S,0,S]);
+  var idx = new Uint16Array([0,2,1, 0,3,2]);
+  var bp=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bp); gl.bufferData(gl.ARRAY_BUFFER,pos,gl.STATIC_DRAW);
+  var bi=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,bi); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,idx,gl.STATIC_DRAW);
+  return { pos:bp, idx:bi, count:6 };
+}
+function buildScreenQuad(){
+  var bp=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,bp);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1, 1,-1, -1,1, 1,1]),gl.STATIC_DRAW);
+  return { pos:bp };
+}
+
+/* ---------- Create All Scene Meshes ---------- */
+var meshSky = buildSkySphere();
+var meshFloor = buildFloorQuad();
+var meshBay = buildCathedralBay();
+var meshVault = buildVaultWebbing();
+var meshRose = buildRoseWindow();
+var meshRoseGlass = buildRoseGlassDisc();
+var meshAurora = buildAuroraRibbons();
+var meshWhale = buildWhaleMesh(false);
+var meshWhaleCore = buildWhaleMesh(true);
+var meshVig = buildScreenQuad();
+
+// Volumetric clerestory light shafts slanting dramatically into the nave
+var meshRayL = buildLightShaft([-10.2, 18.8, BAY*0.5], [3.6, 0.0, BAY*0.5 + 3.2], 2.1, 4.4);
+var meshRayR = buildLightShaft([10.2, 18.8, BAY*0.5], [-3.2, 0.0, BAY*0.5 + 3.2], 1.9, 4.1);
+var meshRoseBeam = buildLightShaft([0.0, 12.2, -83.5], [0.0, 4.2, -16.0], 6.4, 15.8);
+
+/* ---------- Drifting Snow / Ice-Crystal Particles ---------- */
+var SNOW_COUNT = 920;
+var snowPos = new Float32Array(SNOW_COUNT * 3);
+var snowSize = new Float32Array(SNOW_COUNT);
+var snowAlpha = new Float32Array(SNOW_COUNT);
+var snowPhase = new Float32Array(SNOW_COUNT);
+var snowCol = new Float32Array(SNOW_COUNT * 3);
+var snowVel = new Float32Array(SNOW_COUNT * 3);
+
+for(var i=0;i<SNOW_COUNT;i++){
+  snowPos[i*3]   = (Math.random() - 0.5) * 38.0;
+  snowPos[i*3+1] = Math.random() * 24.0 + 0.3;
+  snowPos[i*3+2] = -78.0 + Math.random() * 116.0;
+  snowSize[i] = 0.065 + Math.pow(Math.random(), 2.2) * 0.24;
+  snowAlpha[i] = 0.22 + Math.random() * 0.62;
+  snowPhase[i] = Math.random() * 100.0;
+  snowVel[i*3]   = (Math.random() - 0.5) * 0.45;
+  snowVel[i*3+1] = -0.25 - Math.random() * 0.55;
+  snowVel[i*3+2] = 0.8 + Math.random() * 0.35;
+  var tint = Math.random();
+  if(tint < 0.68){ snowCol[i*3]=0.74; snowCol[i*3+1]=0.96; snowCol[i*3+2]=1.0; }
+  else if(tint < 0.88){ snowCol[i*3]=0.38; snowCol[i*3+1]=0.98; snowCol[i*3+2]=0.88; }
+  else { snowCol[i*3]=0.72; snowCol[i*3+1]=0.68; snowCol[i*3+2]=1.0; }
+}
+var bufSnowPos = gl.createBuffer();
+var bufSnowSize = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufSnowSize); gl.bufferData(gl.ARRAY_BUFFER, snowSize, gl.STATIC_DRAW);
+var bufSnowAlpha = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufSnowAlpha); gl.bufferData(gl.ARRAY_BUFFER, snowAlpha, gl.STATIC_DRAW);
+var bufSnowPhase = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufSnowPhase); gl.bufferData(gl.ARRAY_BUFFER, snowPhase, gl.STATIC_DRAW);
+var bufSnowCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufSnowCol); gl.bufferData(gl.ARRAY_BUFFER, snowCol, gl.STATIC_DRAW);
+
+/* ---------- Bioluminescent Whale Wake Particles ---------- */
+var WAKE_COUNT = 220;
+var wakePos = new Float32Array(WAKE_COUNT * 3);
+var wakeSize = new Float32Array(WAKE_COUNT);
+var wakeAlpha = new Float32Array(WAKE_COUNT);
+var wakePhase = new Float32Array(WAKE_COUNT);
+var wakeCol = new Float32Array(WAKE_COUNT * 3);
+var wakeLife = new Float32Array(WAKE_COUNT);
+var wakeMaxLife = new Float32Array(WAKE_COUNT);
+var wakeDrift = new Float32Array(WAKE_COUNT * 3);
+var wakeCursor = 0;
+var wakeEmitAcc = 0;
+
+for(var w=0;w<WAKE_COUNT;w++){
+  wakeLife[w] = 0; wakeMaxLife[w] = 1; wakeAlpha[w] = 0;
+  wakeSize[w] = 0.14 + Math.random() * 0.22;
+  wakePhase[w] = Math.random() * 50.0;
+  var wt = Math.random();
+  wakeCol[w*3]   = lerp(0.18, 0.56, wt);
+  wakeCol[w*3+1] = lerp(0.98, 0.62, wt);
+  wakeCol[w*3+2] = lerp(0.92, 1.0, wt);
+}
+var bufWakePos = gl.createBuffer();
+var bufWakeSize = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufWakeSize); gl.bufferData(gl.ARRAY_BUFFER, wakeSize, gl.STATIC_DRAW);
+var bufWakeAlpha = gl.createBuffer();
+var bufWakePhase = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufWakePhase); gl.bufferData(gl.ARRAY_BUFFER, wakePhase, gl.STATIC_DRAW);
+var bufWakeCol = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufWakeCol); gl.bufferData(gl.ARRAY_BUFFER, wakeCol, gl.STATIC_DRAW);
+
+/* ---------- Camera & Orbit Controls ---------- */
+var camYaw = -0.56, camPitch = 0.08, camDist = 20.5;
+var targetYaw = camYaw, targetPitch = camPitch, targetDist = camDist;
+var userInteracted = false;
+var dragging = false, lastX = 0, lastY = 0;
+var activePointers = {};
+var pinchStartDist = 0, pinchStartZoom = 0;
+
+function markInteracted(){
+  if(!userInteracted){
+    userInteracted = true;
+    hintEl.classList.add("hide");
+  }
+}
+window.setTimeout(function(){ hintEl.classList.add("hide"); }, 7000);
+
+canvas.addEventListener("pointerdown", function(e){
+  canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+  activePointers[e.pointerId] = { x: e.clientX, y: e.clientY };
+  var keys = Object.keys(activePointers);
+  if(keys.length === 1){
+    dragging = true; lastX = e.clientX; lastY = e.clientY;
+  }else if(keys.length === 2){
+    dragging = false;
+    var p0 = activePointers[keys[0]], p1 = activePointers[keys[1]];
+    pinchStartDist = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+    pinchStartZoom = targetDist;
+  }
+  markInteracted();
+});
+canvas.addEventListener("pointermove", function(e){
+  if(!activePointers[e.pointerId]) return;
+  activePointers[e.pointerId].x = e.clientX;
+  activePointers[e.pointerId].y = e.clientY;
+  var keys = Object.keys(activePointers);
+  if(keys.length === 2){
+    var p0 = activePointers[keys[0]], p1 = activePointers[keys[1]];
+    var d = Math.hypot(p1.x - p0.x, p1.y - p0.y) || 1;
+    targetDist = clamp(pinchStartZoom * (pinchStartDist / d), 11.5, 36.0);
+    return;
+  }
+  if(!dragging) return;
+  var dx = e.clientX - lastX;
+  var dy = e.clientY - lastY;
+  lastX = e.clientX; lastY = e.clientY;
+  targetYaw -= dx * 0.0065;
+  targetPitch = clamp(targetPitch + dy * 0.0052, -0.24, 0.72);
+  if(state.camIdx === 0){
+    // Seamlessly let user take orbit control while keeping smooth drift feel
+  }
+});
+function endPtr(e){
+  delete activePointers[e.pointerId];
+  var keys = Object.keys(activePointers);
+  if(keys.length === 1){
+    dragging = true;
+    lastX = activePointers[keys[0]].x;
+    lastY = activePointers[keys[0]].y;
+  }else{
+    dragging = false;
+  }
+}
+canvas.addEventListener("pointerup", endPtr);
+canvas.addEventListener("pointercancel", endPtr);
+canvas.addEventListener("wheel", function(e){
+  e.preventDefault();
+  targetDist = clamp(targetDist + e.deltaY * 0.015, 11.5, 36.0);
+  markInteracted();
+}, { passive: false });
+
+btnAurora.addEventListener("click", function(){
+  state.auroraIdx = (state.auroraIdx + 1) % AURORA_MODES.length;
+  updateHud(); savePrefs();
+});
+btnSpeed.addEventListener("click", function(){
+  state.speedIdx = (state.speedIdx + 1) % SPEED_MODES.length;
+  updateHud(); savePrefs();
+});
+btnCam.addEventListener("click", function(){
+  state.camIdx = (state.camIdx + 1) % CAM_MODES.length;
+  if(state.camIdx === 1){ targetYaw = -0.34; targetPitch = 0.14; targetDist = 18.5; }
+  if(state.camIdx === 2){ targetYaw = 0.65; targetPitch = 0.18; targetDist = 24.5; }
+  if(state.camIdx === 0){ targetYaw = -0.56; targetPitch = 0.08; targetDist = 20.5; }
+  updateHud(); savePrefs();
+});
+
+/* ---------- Reusable Matrices & Attribute Binders ---------- */
+var matProj = mat4Create();
+var matView = mat4Create();
+var matVP = mat4Create();
+var matRefl = mat4Create(); mat4ScaleY(matRefl, -1.0);
+var matVPRefl = mat4Create();
+var matWhale = mat4Create();
+
+function bindAttr(loc, buf, size){
+  if(loc < 0) return;
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+}
+function disableAttr(loc){ if(loc >= 0) gl.disableVertexAttribArray(loc); }
+
+function drawIceMesh(mesh, vp, ox,oy,oz, camPos, simTime, auroraVal, scrollZ, alpha, whalePos){
+  gl.uniformMatrix4fv(progIce.u.uVP, false, vp);
+  gl.uniform3f(progIce.u.uOffset, ox, oy, oz);
+  gl.uniform3f(progIce.u.uCamPos, camPos[0], camPos[1], camPos[2]);
+  gl.uniform1f(progIce.u.uTime, simTime);
+  gl.uniform1f(progIce.u.uAurora, auroraVal);
+  gl.uniform1f(progIce.u.uScrollZ, scrollZ);
+  gl.uniform1f(progIce.u.uAlpha, alpha);
+  gl.uniform3f(progIce.u.uWhalePos, whalePos[0], whalePos[1], whalePos[2]);
+  bindAttr(progIce.a.aPos, mesh.pos, 3);
+  bindAttr(progIce.a.aNorm, mesh.norm, 3);
+  bindAttr(progIce.a.aUV, mesh.uv, 2);
+  bindAttr(progIce.a.aMat, mesh.mat, 1);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idx);
+  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+}
+
+function drawRayMesh(mesh, vp, ox,oy,oz, camPos, simTime, auroraVal, intensity){
+  gl.uniformMatrix4fv(progRay.u.uVP, false, vp);
+  gl.uniform3f(progRay.u.uOffset, ox, oy, oz);
+  gl.uniform3f(progRay.u.uCamPos, camPos[0], camPos[1], camPos[2]);
+  gl.uniform1f(progRay.u.uTime, simTime);
+  gl.uniform1f(progRay.u.uAurora, auroraVal);
+  gl.uniform1f(progRay.u.uIntensity, intensity);
+  bindAttr(progRay.a.aPos, mesh.pos, 3);
+  bindAttr(progRay.a.aNorm, mesh.norm, 3);
+  bindAttr(progRay.a.aUV, mesh.uv, 2);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idx);
+  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+}
+
+function drawWhaleMesh(mesh, vp, camPos, simTime, swimPhase, auroraVal, pass){
+  gl.uniformMatrix4fv(progWhale.u.uVP, false, vp);
+  gl.uniformMatrix4fv(progWhale.u.uModel, false, matWhale);
+  gl.uniform1f(progWhale.u.uSwimPhase, swimPhase);
+  gl.uniform3f(progWhale.u.uCamPos, camPos[0], camPos[1], camPos[2]);
+  gl.uniform1f(progWhale.u.uTime, simTime);
+  gl.uniform1f(progWhale.u.uAurora, auroraVal);
+  gl.uniform1f(progWhale.u.uPass, pass);
+  bindAttr(progWhale.a.aPos, mesh.pos, 3);
+  bindAttr(progWhale.a.aNorm, mesh.norm, 3);
+  bindAttr(progWhale.a.aUV, mesh.uv, 2);
+  bindAttr(progWhale.a.aBodyT, mesh.bodyT, 3);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mesh.idx);
+  gl.drawElements(gl.TRIANGLES, mesh.count, gl.UNSIGNED_SHORT, 0);
+}
+
+function drawParticles(vp, posBuf, sizeBuf, alphaBuf, phaseBuf, colBuf, count, simTime){
+  gl.uniformMatrix4fv(progParticles.u.uVP, false, vp);
+  gl.uniform1f(progParticles.u.uDPR, DPR);
+  gl.uniform1f(progParticles.u.uTime, simTime);
+  bindAttr(progParticles.a.aPos, posBuf, 3);
+  bindAttr(progParticles.a.aSize, sizeBuf, 1);
+  bindAttr(progParticles.a.aAlpha, alphaBuf, 1);
+  bindAttr(progParticles.a.aPhase, phaseBuf, 1);
+  bindAttr(progParticles.a.aCol, colBuf, 3);
+  gl.drawArrays(gl.POINTS, 0, count);
+}
+
+/* ---------- Shared World Pass (used for both Reflection & Main View) ---------- */
+function renderWorldPass(vp, isMirror, camPos, simTime, swimPhase, auroraVal, scrollZ, whalePos){
+  // 1. Sky dome (no depth write)
+  gl.useProgram(progSky.p);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.CULL_FACE);
+  gl.depthMask(false);
+  gl.uniformMatrix4fv(progSky.u.uVP, false, vp);
+  gl.uniform1f(progSky.u.uTime, simTime);
+  gl.uniform1f(progSky.u.uAurora, auroraVal);
+  bindAttr(progSky.a.aPos, meshSky.pos, 3);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, meshSky.idx);
+  gl.drawElements(gl.TRIANGLES, meshSky.count, gl.UNSIGNED_SHORT, 0);
+
+  // 2. Dancing Aurora Borealis curtains high above nave
+  if(auroraVal > 0.01){
+    gl.useProgram(progAurora.p);
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.ONE, gl.ONE);
+    gl.uniformMatrix4fv(progAurora.u.uVP, false, vp);
+    gl.uniform1f(progAurora.u.uTime, simTime);
+    gl.uniform1f(progAurora.u.uAurora, auroraVal);
+    bindAttr(progAurora.a.aPos, meshAurora.pos, 3);
+    bindAttr(progAurora.a.aUV, meshAurora.uv, 2);
+    bindAttr(progAurora.a.aPhase, meshAurora.phase, 1);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, meshAurora.idx);
+    gl.drawElements(gl.TRIANGLES, meshAurora.count, gl.UNSIGNED_SHORT, 0);
+  }
+
+  // 3. Far Apse Glowing Rose Glass Disc
+  gl.useProgram(progRoseGlass.p);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.uniformMatrix4fv(progRoseGlass.u.uVP, false, vp);
+  gl.uniform3f(progRoseGlass.u.uOffset, 0, 0, -84.0);
+  gl.uniform1f(progRoseGlass.u.uTime, simTime);
+  gl.uniform1f(progRoseGlass.u.uAurora, auroraVal);
+  bindAttr(progRoseGlass.a.aPos, meshRoseGlass.pos, 3);
+  bindAttr(progRoseGlass.a.aUV, meshRoseGlass.uv, 2);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, meshRoseGlass.idx);
+  gl.drawElements(gl.TRIANGLES, meshRoseGlass.count, gl.UNSIGNED_SHORT, 0);
+
+  // 4. Solid / Carved Refractive Ice Cathedral Bays & Rose Tracery
+  gl.useProgram(progIce.p);
+  gl.disable(gl.BLEND);
+  gl.depthMask(true);
+  gl.enable(gl.CULL_FACE);
+  gl.cullFace(gl.BACK);
+  gl.frontFace(isMirror ? gl.CW : gl.CCW);
+
+  // Rose window stone-ice tracery
+  drawIceMesh(meshRose, vp, 0, 0, -83.8, camPos, simTime, auroraVal, scrollZ, 1.0, whalePos);
+
+  var bayZs = [];
+  for(var bi=0; bi<NUM_BAYS; bi++){
+    var bz = ((bi * BAY + scrollZ) % TOTAL_LEN + TOTAL_LEN) % TOTAL_LEN - (TOTAL_LEN - FRONT_LEN);
+    bayZs.push(bz);
+    drawIceMesh(meshBay, vp, 0, 0, bz, camPos, simTime, auroraVal, scrollZ, 1.0, whalePos);
+  }
+
+  // 5. Translucent Vault Ceiling Webbing (double-sided, alpha blend)
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.disable(gl.CULL_FACE);
+  gl.depthMask(false);
+  for(var vi=0; vi<NUM_BAYS; vi++){
+    drawIceMesh(meshVault, vp, 0, 0, bayZs[vi], camPos, simTime, auroraVal, scrollZ, 0.32, whalePos);
+  }
+
+  // 6. Majestic Translucent Articulated Whale (3-layer ethereal depth: inner core -> back -> front)
+  gl.useProgram(progWhale.p);
+  gl.enable(gl.BLEND);
+  gl.depthMask(false);
+  gl.disable(gl.CULL_FACE);
+
+  // Pass 0: glowing bioluminescent inner spine core
+  gl.blendFunc(gl.ONE, gl.ONE);
+  drawWhaleMesh(meshWhaleCore, vp, camPos, simTime, swimPhase, auroraVal, 0.0);
+
+  // Pass 1: translucent far skin interior
+  gl.enable(gl.CULL_FACE);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.frontFace(isMirror ? gl.CW : gl.CCW);
+  gl.cullFace(gl.FRONT);
+  drawWhaleMesh(meshWhale, vp, camPos, simTime, swimPhase, auroraVal, 1.0);
+
+  // Pass 2: front iridescent skin shell
+  gl.cullFace(gl.BACK);
+  drawWhaleMesh(meshWhale, vp, camPos, simTime, swimPhase, auroraVal, 2.0);
+  gl.disable(gl.CULL_FACE);
+  gl.frontFace(gl.CCW);
+
+  // 7. Volumetric God-Rays & Apse Rose Beam (additive)
+  gl.useProgram(progRay.p);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  gl.depthMask(false);
+  drawRayMesh(meshRoseBeam, vp, 0, 0, 0, camPos, simTime, auroraVal, 0.095);
+  for(var ri=0; ri<NUM_BAYS; ri++){
+    var rz = bayZs[ri];
+    if(rz > -80.0 && rz < 34.0){
+      if(ri % 2 === 0){
+        drawRayMesh(meshRayL, vp, 0, 0, rz, camPos, simTime, auroraVal, 0.13);
+      }else{
+        drawRayMesh(meshRayR, vp, 0, 0, rz, camPos, simTime, auroraVal, 0.115);
+      }
+    }
+  }
+
+  // 8. Bioluminescent Whale Wake + Drifting Ice Crystal Snow
+  gl.useProgram(progParticles.p);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  drawParticles(vp, bufWakePos, bufWakeSize, bufWakeAlpha, bufWakePhase, bufWakeCol, WAKE_COUNT, simTime);
+  drawParticles(vp, bufSnowPos, bufSnowSize, bufSnowAlpha, bufSnowPhase, bufSnowCol, SNOW_COUNT, simTime);
+}
+
+/* ---------- Animation Loop ---------- */
+var simTime = 0;
+var scrollZ = 0;
+var swimPhase = 0;
+var auroraCur = AURORA_MODES[state.auroraIdx].val;
+var speedCur = SPEED_MODES[state.speedIdx].mul;
+var lastTime = performance.now();
+
+function spawnWake(wx, wy, wz, yaw, pitch, roll, forwardSpd, sp){
+  var id = wakeCursor;
+  wakeCursor = (wakeCursor + 1) % WAKE_COUNT;
+  // Emit alternating from fluke tips & pectoral tips
+  var pick = id % 4;
+  var lx = 0, ly = 0, lz = 0;
+  if(pick === 0){ lx = -2.35; ly = Math.sin(sp - 4.45)*1.2; lz = 6.2; }
+  else if(pick === 1){ lx = 2.35; ly = Math.sin(sp - 4.45)*1.2; lz = 6.2; }
+  else if(pick === 2){ lx = -3.65; ly = -0.75 + Math.sin(sp*0.55-0.4)*0.35; lz = 0.7; }
+  else { lx = 3.65; ly = -0.75 + Math.sin(sp*0.55-0.4)*0.35; lz = 0.7; }
+  // Approximate world offset with whale orientation
+  var cy = Math.cos(yaw), sy = Math.sin(yaw);
+  var rx = lx * cy + lz * sy;
+  var rz = -lx * sy + lz * cy;
+  wakePos[id*3]   = wx + rx + (Math.random()-0.5)*0.32;
+  wakePos[id*3+1] = wy + ly + (Math.random()-0.5)*0.32;
+  wakePos[id*3+2] = wz + rz + (Math.random()-0.5)*0.32;
+  wakeDrift[id*3]   = (Math.random()-0.5)*0.55;
+  wakeDrift[id*3+1] = (Math.random()-0.5)*0.45 + 0.12;
+  wakeDrift[id*3+2] = forwardSpd * (0.76 + Math.random()*0.18);
+  wakeMaxLife[id] = 2.6 + Math.random()*2.0;
+  wakeLife[id] = wakeMaxLife[id];
+}
+
+function frame(now){
+  requestAnimationFrame(frame);
+  if(contextLost) return;
+
+  // Strictly clamp dt >= 0 and <= 0.05s for stability across tab switches & iframes
+  var dt = Math.max(0, Math.min((now - lastTime) * 0.001, 0.05));
+  lastTime = now;
+
+  // Smoothly interpolate UI-driven parameters
+  auroraCur = lerp(auroraCur, AURORA_MODES[state.auroraIdx].val, Math.min(1, dt * 4.5));
+  speedCur = lerp(speedCur, SPEED_MODES[state.speedIdx].mul, Math.min(1, dt * 3.8));
+
+  simTime += dt;
+  var forwardSpeed = 5.4 * speedCur;
+  scrollZ += forwardSpeed * dt;
+  swimPhase += dt * (1.85 + 0.65 * speedCur);
+
+  // Whale graceful S-curve swimming inside safe central nave clearance
+  var wPhase = simTime * (0.52 + 0.25 * speedCur);
+  var wx = 2.4 * Math.sin(wPhase * 0.55);
+  var wy = 7.45 + 1.45 * Math.sin(wPhase * 0.78 + 0.65);
+  var wz = 0.0;
+  var vx = 2.4 * 0.55 * (0.52 + 0.25 * speedCur) * Math.cos(wPhase * 0.55);
+  var vy = 1.45 * 0.78 * (0.52 + 0.25 * speedCur) * Math.cos(wPhase * 0.78 + 0.65);
+  var yaw = -Math.atan2(vx, forwardSpeed) * 1.15;
+  var pitch = Math.atan2(vy, forwardSpeed) * 1.2;
+  var roll = -vx * 0.095;
+  var whalePos = [wx, wy, wz];
+  mat4TRS_YPR(matWhale, wx, wy, wz, yaw, pitch, roll);
+
+  // Update snow / ice crystal particles
+  for(var i=0;i<SNOW_COUNT;i++){
+    var ix=i*3;
+    snowPos[ix]   += (snowVel[ix] + Math.sin(simTime*0.6 + snowPhase[i])*0.22) * dt;
+    snowPos[ix+1] += snowVel[ix+1] * dt;
+    snowPos[ix+2] += (forwardSpeed * 0.86 + snowVel[ix+2]) * dt;
+    if(snowPos[ix+1] < 0.2){ snowPos[ix+1] = 24.0; snowPos[ix] = (Math.random()-0.5)*38.0; }
+    if(snowPos[ix+2] > 38.0){ snowPos[ix+2] = -78.0; snowPos[ix] = (Math.random()-0.5)*38.0; snowPos[ix+1] = 0.5 + Math.random()*23.5; }
+    if(snowPos[ix] > 19.0) snowPos[ix] = -19.0;
+    if(snowPos[ix] < -19.0) snowPos[ix] = 19.0;
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufSnowPos);
+  gl.bufferData(gl.ARRAY_BUFFER, snowPos, gl.DYNAMIC_DRAW);
+
+  // Emit & update bioluminescent whale wake particles
+  wakeEmitAcc += dt * (28.0 + 18.0 * speedCur);
+  while(wakeEmitAcc >= 1.0){
+    wakeEmitAcc -= 1.0;
+    spawnWake(wx, wy, wz, yaw, pitch, roll, forwardSpeed, swimPhase);
+  }
+  for(var w=0;w<WAKE_COUNT;w++){
+    if(wakeLife[w] > 0){
+      wakeLife[w] -= dt;
+      var wi=w*3;
+      wakePos[wi]   += (wakeDrift[wi] + Math.sin(simTime*1.3 + wakePhase[w])*0.28) * dt;
+      wakePos[wi+1] += wakeDrift[wi+1] * dt;
+      wakePos[wi+2] += wakeDrift[wi+2] * dt;
+      var u = clamp(wakeLife[w] / wakeMaxLife[w], 0.0, 1.0);
+      wakeAlpha[w] = Math.sin(u * Math.PI) * 0.78 * (1.0 - (1.0-u)*0.3);
+    }else{
+      wakeAlpha[w] = 0;
+    }
+  }
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufWakePos);
+  gl.bufferData(gl.ARRAY_BUFFER, wakePos, gl.DYNAMIC_DRAW);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufWakeAlpha);
+  gl.bufferData(gl.ARRAY_BUFFER, wakeAlpha, gl.DYNAMIC_DRAW);
+
+  // Camera logic: smooth spring-damped orbit + cinematic drift
+  var mode = CAM_MODES[state.camIdx];
+  if(!dragging){
+    if(mode === "Drift"){
+      targetYaw += dt * 0.015 * Math.sin(simTime * 0.22);
+      // Gentle swaying cathedral angle framing whale + soaring arches + rose window
+      var baseYaw = -0.52 + Math.sin(simTime * 0.16) * 0.28;
+      var basePitch = 0.06 + Math.sin(simTime * 0.19 + 1.0) * 0.08;
+      if(!userInteracted){
+        targetYaw = baseYaw;
+        targetPitch = basePitch;
+        targetDist = 20.5 + Math.sin(simTime * 0.14) * 2.2;
+      }
+    }else if(mode === "Follow"){
+      if(!userInteracted){
+        targetYaw = lerp(targetYaw, -0.32 + Math.sin(simTime * 0.18) * 0.18, dt * 1.2);
+        targetPitch = lerp(targetPitch, 0.12 + Math.sin(simTime * 0.25) * 0.05, dt * 1.2);
+      }
+    }else if(mode === "Orbit"){
+      targetYaw += dt * 0.11;
+    }
+  }
+  var damp = 1.0 - Math.exp(-dt * 6.5);
+  camYaw = lerp(camYaw, targetYaw, damp);
+  camPitch = lerp(camPitch, targetPitch, damp);
+  camDist = lerp(camDist, targetDist, damp);
+
+  var focusX = lerp(wx * 0.62, wx, mode === "Follow" ? 0.6 : 0.0);
+  var focusY = mode === "Follow" ? (wy + 1.2) : 7.8;
+  var focusZ = mode === "Follow" ? -3.0 : -1.8;
+
+  var camX = focusX + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+  var camY = focusY + Math.sin(camPitch) * camDist;
+  var camZ = focusZ + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+  // Keep camera inside cathedral floor & softly framed away from side pillars
+  camY = Math.max(camY, 1.55);
+  var camPos = [camX, camY, camZ];
+
+  var aspect = viewW / Math.max(1, viewH);
+  var fovy = aspect < 1.0 ? 1.08 : 0.96; // responsive FOV for narrow iframes
+  mat4Perspective(matProj, fovy, aspect, 0.35, 340.0);
+  mat4LookAt(matView, camX, camY, camZ, focusX, focusY + 1.0, focusZ - 4.5, 0, 1, 0);
+  mat4Mul(matVP, matProj, matView);
+  mat4Mul(matVPRefl, matVP, matRefl);
+
+  /* ---------- Render Frame ---------- */
+  gl.viewport(0, 0, viewW, viewH);
+  gl.clearColor(0.015, 0.05, 0.115, 1.0);
+  gl.clearStencil(0);
+  gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+
+  // STEP 1: Write stencil mask for the Reflective Ice Floor (y = 0)
+  gl.enable(gl.STENCIL_TEST);
+  gl.stencilFunc(gl.ALWAYS, 1, 0xFF);
+  gl.stencilOp(gl.KEEP, gl.KEEP, gl.REPLACE);
+  gl.colorMask(false, false, false, false);
+  gl.depthMask(false);
+  gl.disable(gl.CULL_FACE);
+  gl.disable(gl.BLEND);
+  gl.useProgram(progFloor.p);
+  gl.uniformMatrix4fv(progFloor.u.uVP, false, matVP);
+  bindAttr(progFloor.a.aPos, meshFloor.pos, 3);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, meshFloor.idx);
+  gl.drawElements(gl.TRIANGLES, meshFloor.count, gl.UNSIGNED_SHORT, 0);
+  gl.colorMask(true, true, true, true);
+  gl.depthMask(true);
+
+  // STEP 2: Render crisp mirrored scene strictly inside floor stencil mask
+  gl.stencilFunc(gl.EQUAL, 1, 0xFF);
+  gl.stencilOp(gl.KEEP, gl.KEEP, gl.KEEP);
+  renderWorldPass(matVPRefl, true, camPos, simTime, swimPhase, auroraCur, scrollZ, whalePos);
+  gl.disable(gl.STENCIL_TEST);
+
+  // STEP 3: Clear depth buffer so real floor & above-floor geometry depth-sort cleanly
+  gl.clear(gl.DEPTH_BUFFER_BIT);
+
+  // STEP 4: Blend glowing frosted frozen ice floor with subsurface Voronoi cracks over the mirror
+  gl.useProgram(progFloor.p);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  gl.depthMask(true);
+  gl.disable(gl.CULL_FACE);
+  gl.uniformMatrix4fv(progFloor.u.uVP, false, matVP);
+  gl.uniform3f(progFloor.u.uCamPos, camPos[0], camPos[1], camPos[2]);
+  gl.uniform1f(progFloor.u.uTime, simTime);
+  gl.uniform1f(progFloor.u.uScrollZ, scrollZ);
+  gl.uniform1f(progFloor.u.uAurora, auroraCur);
+  gl.uniform3f(progFloor.u.uWhalePos, whalePos[0], whalePos[1], whalePos[2]);
+  bindAttr(progFloor.a.aPos, meshFloor.pos, 3);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, meshFloor.idx);
+  gl.drawElements(gl.TRIANGLES, meshFloor.count, gl.UNSIGNED_SHORT, 0);
+
+  // STEP 5: Main above-floor Cathedral of Ice, Aurora, God-Rays, Translucent Whale & Particles
+  renderWorldPass(matVP, false, camPos, simTime, swimPhase, auroraCur, scrollZ, whalePos);
+
+  // STEP 6: Subtle cinematic vignette pass
+  gl.useProgram(progVig.p);
+  gl.disable(gl.DEPTH_TEST);
+  gl.depthMask(false);
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+  bindAttr(progVig.a.aPos, meshVig.pos, 2);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.depthMask(true);
+  gl.enable(gl.DEPTH_TEST);
+}
+
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

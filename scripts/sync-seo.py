@@ -74,7 +74,7 @@ OPEN_SOURCE_IDS = [
 
 SUITE_SEO = {
     "pelican-bicycle": {
-        "title": "Pelican Riding a Bicycle 2D Benchmark (14 LLMs) | Guagua Bench",
+        "title": "Pelican Riding a Bicycle 2D LLM Benchmark | Guagua Bench",
         "description": "Compare 14 real 1-shot AI captures — Claude Opus 5.5, GPT-6.3 Astra, Gemini 4 Neon, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M3.",
         "h1_html": "Pelican Riding a Bicycle <em>(2D Animation)</em>",
         "rubric_heading": "What makes a pelican on a bicycle hard for LLMs?",
@@ -178,7 +178,7 @@ SUITE_SEO = {
         ],
     },
     "svg-precision": {
-        "title": "Pure SVG Benchmark: Mechanical Clock & Qwen SVG Test | Guagua Bench",
+        "title": "Pure SVG Clock & Qwen SVG LLM Benchmark | Guagua Bench",
         "description": "Live pure-SVG LLM benchmark comparing Qwen4-Max (Qwen SVG), GPT-6.3 Astra, Gemini 4 Neon, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M4 on a Swiss skeleton clock.",
         "h1_html": "Pure SVG Precision <em>(Mechanical Skeleton Clock)</em>",
         "rubric_heading": "Why pure SVG analog clocks expose spatial math bugs.",
@@ -203,7 +203,7 @@ SUITE_SEO = {
         ],
     },
     "christmas-supercar": {
-        "title": "Christmas Night Red Supercar 3D & WebGL LLM Benchmark | Guagua Bench",
+        "title": "Christmas Supercar 3D & WebGL Benchmark | Guagua Bench",
         "description": "Watch 7 frontier LLMs — GPT-6.3 Astra, Gemini 4 Neon, DeepSeek V4.1-Flash-1214, Qwen4-Max (native WebGL), GLM-5.4, GPT-6.2 Astra & Gemini 4 Argon — render a red supercar driving home on Christmas night in one shot.",
         "h1_html": "Red Supercar on <em>Christmas Night (3D &amp; WebGL)</em>",
         "rubric_heading": "Why a snowy Christmas night highway exposes 3D lighting & shader gaps.",
@@ -228,13 +228,13 @@ SUITE_SEO = {
         ],
     },
     "black-hole-shader": {
-        "title": "Black Hole Gravitational Lensing WebGL Shader LLM Benchmark | Guagua Bench",
+        "title": "Black Hole WebGL Shader LLM Benchmark | Guagua Bench",
         "description": "Compare 9 frontier LLMs — Claude Opus 5.6, Sonnet 5.6, Gemini Helium, GPT-6.3 Astra, Qwen4-Max & DeepSeek 1214 — coding a WebGL/GLSL black hole in 1 shot.",
         "h1_html": "Black Hole <em>Gravitational Lensing (WebGL / GLSL)</em>",
         "rubric_heading": "Why relativistic black hole shaders separate true graphics coders.",
         "rubric_copy": "Raytracing a Schwarzschild black hole in pure native WebGL/GLSL (zero Three.js, zero textures) demands geodesic ray deflection, equatorial disk intersection, relativistic Doppler beaming, photon-ring precision, and filmic tone mapping all in one shot.",
-        "next_href": "/pelican-bicycle",
-        "next_label": "Back to Flagship: Pelican 2D →",
+        "next_href": "/cathedral-of-ice",
+        "next_label": "Next Suite: Cathedral of Ice 3D →",
         "table_heading": "9-Model Black Hole WebGL / GLSL Real 1-Shot Capture Log",
         "table_intro": "Unedited first-try single-file native WebGL / GLSL fragment shaders (zero libraries, zero textures) captured in December 2026 — including Claude Opus 5.6 & Sonnet 5.6 launch runs.",
         "faqs": [
@@ -252,6 +252,31 @@ SUITE_SEO = {
             ),
         ],
     },
+    "cathedral-of-ice": {
+        "title": "Cathedral of Ice & Whale 3D WebGL Benchmark | Guagua Bench",
+        "description": "Compare 5 real 1-shot native WebGL/GLSL & Canvas 3D renders of a Cathedral of Ice with a whale: GPT-6.3 Astra, Gemini Helium, GPT-6.2 Astra & DeepSeek 1214.",
+        "h1_html": "Cathedral of Ice <em>&amp; Swimming Whale (3D WebGL)</em>",
+        "rubric_heading": "Why gothic glacial architecture + an organic swimming whale breaks 3D shaders.",
+        "rubric_copy": "Rendering a vaulted ice cathedral without Three.js forces models to combine procedural gothic arch geometry, mirror floor reflections, volumetric aurora light, and an articulated organic 3D whale mesh inside a single zero-dependency file.",
+        "next_href": "/pelican-bicycle",
+        "next_label": "Back to Flagship: Pelican 2D →",
+        "table_heading": "Cathedral of Ice & Whale Real 1-Shot Capture Log",
+        "table_intro": "Unedited first-try single-file HTML outputs (zero external libraries or CDN scripts) captured on December 23, 2026 — pitting pure native WebGL/GLSL engines against HTML5 Canvas 3D projection math.",
+        "faqs": [
+            (
+                "What is the Cathedral of Ice & Whale 3D LLM benchmark?",
+                "Inspired by viral December 2026 3D generative shader comparisons on X, this suite tests whether frontier LLMs can build a real-time arctic Cathedral of Ice with vaulted gothic arches, aurora light, reflective frozen floor, and an articulated translucent whale swimming through the nave — using zero external libraries.",
+            ),
+            (
+                "Which models rendered pure native WebGL / GLSL without Three.js?",
+                "GPT-6.3 Astra (828 lines with sculpted humpback whale & two-pass mirror reflections), Gemini Helium (2,185-line 9-shader gothic cathedral with rose window & stencil reflections), GPT-6.2 Astra (compact 115-line / 15.8 KB Polar Observatory), and DeepSeek V4.1-Flash-1214 all compiled native WebGL/GLSL shaders from scratch, alongside Gemini 4 Neon's 630-line Canvas 3D engine.",
+            ),
+            (
+                "Can I orbit the camera and toggle Aurora or Whale Speed?",
+                "Yes. Drag inside any sandbox to orbit the cathedral nave, and use the corner HUD controls to toggle Aurora intensity, Whale swim speed, or Camera mode.",
+            ),
+        ],
+    },
 }
 
 HOME_FAQS = [
@@ -261,7 +286,7 @@ HOME_FAQS = [
     ),
     (
         "Are all outputs on Guagua Bench real model generations?",
-        "Yes. Every single one of the 92 live sandboxes across all 7 suites is a real, unedited 1-Shot Capture from frontier models including Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, Claude Opus 5.5, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3.",
+        "Yes. Every live sandbox across all 8 suites is a real, unedited 1-Shot Capture from frontier models including Claude Opus 5.6, Claude Sonnet 5.6, Gemini Helium, Claude Opus 5.5, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Gemini 4 Neon, GPT-6.2 Astra, GPT-6.2 Sol, GPT-6 Astra, Gemini 4 Argon, Gemini 3.8 Flash, Qwen4-Max, Qwen3.8-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M3.",
     ),
     (
         "Why don't you display synthetic AI-generated 1-to-10 scores?",
@@ -364,6 +389,7 @@ def render_header(active_path: str) -> str:
         ("/svg-precision", "SVG Bench"),
         ("/christmas-supercar", "Supercar 3D"),
         ("/black-hole-shader", "Black Hole"),
+        ("/cathedral-of-ice", "Ice Cathedral"),
         ("/dance-battle", "Dance Battle"),
         ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
@@ -434,6 +460,8 @@ def render_footer() -> str:
         <a href="/svg-precision">SVG Benchmark</a>
         <a href="/christmas-supercar">Christmas Supercar 3D</a>
         <a href="/black-hole-shader">Black Hole Shader</a>
+        <a href="/cathedral-of-ice">Cathedral of Ice 3D</a>
+        <a href="/dance-battle">3D Dance Battle</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
@@ -741,9 +769,9 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
           <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Anthropic Claude Opus 5.6 &amp; Sonnet 5.6 (Dec 22 launch), Google Gemini Helium, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Qwen4-Max, and GLM-5.4</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/dance-battle">NEW: 3-Way AI 3D Dance Battle (Opus · Astra · Helium) →</a>
+            <a class="btn btn-primary" href="/cathedral-of-ice">NEW: Cathedral of Ice &amp; Whale 3D (WebGL) →</a>
+            <a class="btn" href="/dance-battle">3-Way AI 3D Dance Battle</a>
             <a class="btn" href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">Opus 5.6 vs Sonnet 5.6 (7/7)</a>
-            <a class="btn" href="/models/claude-opus-5-6">Claude Opus 5.6</a>
             <a class="btn" href="/black-hole-shader">Black Hole WebGL (9 LLMs)</a>
           </div>
         </div>
@@ -824,7 +852,7 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
       <div class="section-header-row">
         <div>
           <p class="section-kicker">Benchmark Suites</p>
-          <h2 id="suites-heading">Five visual coding tests that numbers miss.</h2>
+          <h2 id="suites-heading">Eight visual coding tests that numbers miss.</h2>
         </div>
         <p>Every suite targets a distinct failure mode in frontier coding models—from biological anatomy and pure SVG mechanical geometry to collision math, playable game loops, and typographic taste. Each runs in an isolated sandbox with zero external libraries.</p>
       </div>
@@ -1016,7 +1044,7 @@ def build_models_index(data: dict, models_index: dict[str, dict], p_ids: list[st
     canonical = f"{SITE_URL}/models/"
     total_models = len(models_index)
     total_suites = len(data["suites"])
-    title = f"AI Coding Model Benchmark Directory ({total_models} Frontier LLMs) | Guagua Bench"
+    title = f"AI Coding Model Directory ({total_models} LLMs) | Guagua Bench"
     description = (
         f"Explore all {total_models} frontier AI models benchmarked on Guagua Bench — Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M4."
     )
@@ -1131,7 +1159,9 @@ def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str
     primary_engine = " / ".join(engines[:2])
 
     alias = MODEL_SEO_ALIASES.get(mid, f"{name} Benchmark")
-    title = f"{name} Benchmark ({len(runs)} Live 1-Shot AI Coding Tests) | Guagua Bench"
+    title = f"{name} Benchmark ({len(runs)} Live Tests) | Guagua Bench"
+    if len(title) > 64:
+        title = f"{name} Benchmark | Guagua Bench"
     description = (
         f"{alias}: inspect all {len(runs)} real 1-shot HTML, pure SVG & Canvas captures from {name} ({provider}) — {', '.join(r['suite']['shortTitle'] for r in runs)}."
     )
@@ -1270,7 +1300,7 @@ def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str
 def build_compare_index(data: dict, models_index: dict[str, dict]) -> str:
     canonical = f"{SITE_URL}/compare/"
     matchups = active_matchups(data, models_index)
-    title = f"1v1 AI Coding Model Benchmarks ({len(matchups)} Showdowns) | Guagua Bench"
+    title = f"1v1 AI Coding Benchmarks ({len(matchups)} Duels) | Guagua Bench"
     description = (
         "Side-by-side 1v1 AI coding & visual benchmark comparisons: Gemini 4 Neon vs Claude Opus 5.5, GPT-6.3 Astra vs Gemini 4 Neon, GLM-5.4 vs Qwen4-Max, MiniMax-M4 & more."
     )
@@ -1355,7 +1385,21 @@ def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_inde
         if ra and rb:
             shared_suites.append((s, ra, rb))
 
-    title = f"{ma['name']} vs {mb['name']} Benchmark (Live AI Coding Showdown) | Guagua Bench"
+    def _short_name(n: str) -> str:
+        return (
+            n.replace("DeepSeek V4.1-Flash-1214", "DeepSeek 1214")
+            .replace("DeepSeek-V4.1-Flash", "DeepSeek V4.1")
+            .replace("Claude Opus ", "Opus ")
+            .replace("Claude Sonnet ", "Sonnet ")
+        )
+
+    title = f"{ma['name']} vs {mb['name']} Benchmark | Guagua Bench"
+    if len(title) > 64:
+        title = f"{ma['name']} vs {mb['name']} | Guagua Bench"
+    if len(title) > 64:
+        title = f"{_short_name(ma['name'])} vs {_short_name(mb['name'])} Benchmark | Guagua Bench"
+    if len(title) > 64:
+        title = f"{_short_name(ma['name'])} vs {_short_name(mb['name'])} | Guagua Bench"
     description = (
         f"Side-by-side 1-shot benchmark of {ma['name']} ({ma['provider']}) vs {mb['name']} ({mb['provider']}) across {len(shared_suites)} live HTML, pure SVG & Canvas suites."
     )
@@ -1497,7 +1541,7 @@ def build_open_source_page(data: dict, models_index: dict[str, dict], p_ids: set
     oss_names = ", ".join(m["name"] for m in oss_models)
     total_oss_runs = sum(len(m["runs"]) for m in oss_models)
 
-    title = "Best Open-Source LLM for Coding Benchmark (2026 Live Visual Tests) | Guagua Bench"
+    title = "Best Open-Source Coding LLM Benchmark (2026) | Guagua Bench"
     description = (
         f"Compare the best open-source & open-weights coding LLMs side by side across {total_oss_runs} real 1-shot HTML, pure SVG & Canvas captures: {oss_names}."
     )
@@ -1564,8 +1608,8 @@ def build_open_source_page(data: dict, models_index: dict[str, dict], p_ids: set
         ],
     }
 
-    # Showcase live sandboxes grouped by our top coding suites (Black Hole Shader, Christmas Supercar, SVG Precision, Pelican 2D)
-    featured_suite_ids = ["black-hole-shader", "christmas-supercar", "svg-precision", "pelican-bicycle"]
+    # Showcase live sandboxes grouped by our top coding suites (Cathedral of Ice, Black Hole Shader, Christmas Supercar, SVG Precision, Pelican 2D)
+    featured_suite_ids = ["cathedral-of-ice", "black-hole-shader", "christmas-supercar", "svg-precision", "pelican-bicycle"]
     suite_map = {s["id"]: s for s in data["suites"]}
     oss_set = set(OPEN_SOURCE_IDS)
     sections_html = []

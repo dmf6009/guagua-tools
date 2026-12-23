@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Cathedral of Ice</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#031326}
+body{font-family:system-ui,sans-serif;color:#d9faff}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}
+canvas:active{cursor:grabbing}
+#controls{position:absolute;right:20px;bottom:19px;display:flex;align-items:center;gap:5px;padding:5px;border:1px solid #b0ecff25;border-radius:25px;background:#03162b50;backdrop-filter:blur(12px);opacity:.55;transition:opacity .35s;user-select:none}
+#controls:hover,#controls:focus-within{opacity:1}
+button{position:relative;display:grid;place-items:center;width:34px;height:34px;border:0;border-radius:50%;padding:0;background:transparent;color:#bdefff;cursor:pointer;transition:background .25s,color .25s}
+button:hover,button:focus-visible{background:#a2ecff22;outline:none;color:#fff}
+button[aria-pressed=false]{color:#688fa7}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.35;stroke-linecap:round;stroke-linejoin:round}
+button:after{content:attr(data-tip);position:absolute;bottom:45px;right:0;padding:6px 10px;border-radius:5px;font-size:10px;letter-spacing:.08em;white-space:nowrap;background:#051c30dd;color:#dbfaff;opacity:0;pointer-events:none;transition:opacity .2s}
+button:hover:after,button:focus-visible:after{opacity:1}
+#speedMark{position:absolute;right:3px;bottom:2px;font-size:8px;line-height:1}
+@media(max-width:500px){#controls{bottom:12px;right:12px;transform:scale(.9);transform-origin:bottom right}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="A luminous whale drifting through a cathedral of glacial ice" tabindex="0"></canvas>
+<div id="controls">
+<button id="aurora" aria-label="Toggle aurora" aria-pressed="true" data-tip="Aurora">
+<svg viewBox="0 0 24 24"><path d="M2 17C6 18 6 4 10 5S12 20 15 18 17 7 22 6M2 12C5 12 6 3 8 2M14 4C17 11 18 2 22 2M5 21C9 17 8 13 10 12M17 22Q20 19 22 13"/></svg>
+</button>
+<button id="speed" aria-label="Change whale speed" data-tip="Whale speed · 1×">
+<svg viewBox="0 0 24 24"><path d="M3 15Q4 8 12 10Q17 12 19 9L18 5Q21 6 21 9L23 8Q23 13 19 13C16 19 6 20 3 15ZM5 14h.2M10 17l3 3M8 7Q7 4 5 5M10 7Q11 3 13 4"/></svg><span id="speedMark"></span>
+</button>
+<button id="camera" aria-label="Toggle cinematic camera" aria-pressed="true" data-tip="Camera drift">
+<svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3M6 9h3"/></svg>
+</button>
+</div>
+<script>
+'use strict';
+(()=>{
+const canvas=document.getElementById('scene');
+const gl=canvas.getContext('webgl2',{alpha:false,antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:false});
+if(!gl){document.body.innerHTML='<div style="display:grid;place-items:center;height:100%;color:#a4dbea">WebGL 2 is required for this scene.</div>';return}
+const PI=Math.PI,TAU=PI*2,S=Math.sin,C=Math.cos;
+let seed=738125;
+function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const add=(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]];
+const mul=(a,t)=>[a[0]*t,a[1]*t,a[2]*t];
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const norm=a=>mul(a,1/(Math.hypot(...a)||1));
+const mix=(a,b,t)=>a+(b-a)*t;
+const lerp=(a,b,t)=>add(mul(a,1-t),mul(b,t));
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function matMul(a,b){
+ const m=new Float32Array(16);
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let k=0;k<4;k++)m[i*4+j]+=a[k*4+j]*b[i*4+k];
+ return m
+}
+function view(eye,target){
+ const z=norm(sub(eye,target)),x=norm(cross([0,1,0],z)),y=cross(z,x);
+ return new Float32Array([x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,eye),-dot(y,eye),-dot(z,eye),1])
+}
+function projection(fov,aspect){
+ const f=1/Math.tan(fov*.5),n=.12,b=125;
+ return new Float32Array([f/aspect,0,0,0,0,f,0,0,0,0,(b+n)/(n-b),-1,0,0,2*b*n/(n-b),0])
+}
+function shader(type,src){
+ const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
+ if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s
+}
+function program(v,f){
+ const p=gl.createProgram();gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);
+ if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ const loc={};for(let i=0;i<gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i++){let n=gl.getActiveUniform(p,i).name;loc[n]=gl.getUniformLocation(p,n)}
+ return {p,loc}
+}
+function mesh(data,stride=10){
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(data),gl.STATIC_DRAW);
+ const sizes=stride===10?[3,3,4]:[3,4];
+ let offset=0;sizes.forEach((s,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,s,gl.FLOAT,false,stride*4,offset*4);offset+=s});
+ gl.bindVertexArray(null);return {vao,n:data.length/stride}
+}
+function draw(m,mode=gl.TRIANGLES){gl.bindVertexArray(m.vao);gl.drawArrays(mode,0,m.n)}
+const noiseSize=256;
+const randomField=new Float32Array(noiseSize*noiseSize);
+for(let i=0;i<randomField.length;i++)randomField[i]=rand();
+function valueNoise(x,y,n){
+ const a=Math.floor(x),b=Math.floor(y);let u=x-a,v=y-b;u=u*u*(3-2*u);v=v*v*(3-2*v);
+ const at=(i,j)=>randomField[((j+n)%n)*256+(i+n)%n];
+ return mix(mix(at(a,b),at(a+1,b),u),mix(at(a,b+1),at(a+1,b+1),u),v)
+}
+const pixels=new Uint8Array(256*256*4);
+const cells=16,sites=[];
+for(let i=0;i<cells*cells;i++)sites.push([rand()*.8+.1,rand()*.8+.1]);
+for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+ let sum=0,amp=.52;
+ for(let k=4;k<=128;k*=2){sum+=amp*valueNoise(x*k/256,y*k/256,k);amp*=.5}
+ let xx=x/16,yy=y/16,ix=Math.floor(xx),iy=Math.floor(yy),d1=8,d2=8;
+ for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++){
+  const s=sites[((iy+j+16)%16)*16+(ix+i+16)%16],dx=ix+i+s[0]-xx,dy=iy+j+s[1]-yy,d=dx*dx+dy*dy;
+  if(d<d1){d2=d1;d1=d}else if(d<d2)d2=d
+ }
+ let o=(y*256+x)*4;
+ pixels[o]=Math.floor(sum*255);pixels[o+1]=Math.min(255,Math.floor((Math.sqrt(d2)-Math.sqrt(d1))*420));
+ pixels[o+2]=Math.floor(rand()*255);pixels[o+3]=Math.floor(255*valueNoise(x/8,y/8,32))
+}
+function texture(){
+ let t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+ gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t
+}
+const noiseTex=texture();
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,256,256,0,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
+const reflection=texture(),background=texture(),frame=gl.createFramebuffer(),depth=gl.createRenderbuffer();
+let W,H,RW,RH;
+function resize(){
+ let ratio=Math.min(window.devicePixelRatio||1.0,1.75,Math.sqrt(2350000/Math.max(1,innerWidth*innerHeight)));
+ let w=Math.max(1,Math.round(canvas.clientWidth*ratio)),h=Math.max(1,Math.round(canvas.clientHeight*ratio));
+ if(w===W&&h===H)return;
+ W=canvas.width=w;H=canvas.height=h;RW=Math.max(1,Math.floor(W*.58));RH=Math.max(1,Math.floor(H*.58));
+ gl.activeTexture(gl.TEXTURE0+1);gl.bindTexture(gl.TEXTURE_2D,reflection);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,RW,RH,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,frame);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,reflection,0);
+ gl.bindRenderbuffer(gl.RENDERBUFFER,depth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,RW,RH);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,depth);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ gl.activeTexture(gl.TEXTURE0+2);gl.bindTexture(gl.TEXTURE_2D,background);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);
+ gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,noiseTex)
+}
+const common=`#version 300 es
+precision highp float;
+uniform mat4 vp;
+uniform vec3 eye;
+uniform vec2 resolution;
+uniform float time,swim,mirrorPass,aurora;
+uniform sampler2D noiseMap;
+float noise2(vec2 p){return texture(noiseMap,p).r;}
+float grain(vec2 p){return texture(noiseMap,p).b;}
+float fb(vec2 p){return noise2(p)*.68+noise2(p*2.73+0.31)*.32;}
+float sat(float x){return clamp(x,0.,1.);}
+vec3 mist(vec3 col,vec3 pos){
+ float d=distance(pos,eye);
+ float h=smoothstep(0.,14.,pos.y);
+ float center=exp(-abs(pos.x)*.075);
+ vec3 fog=mix(vec3(.026,.165,.285),vec3(.135,.50,.64),center*.77+h*.2);
+ fog+=vec3(.07,.19,.21)*exp(-abs(pos.y-9.)*.19)*center;
+ float f=1.-exp(-max(0.,d-5.)*.024);
+ return mix(col,fog,f*.93);
+}
+`;
+const standardVertex=common+`
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec4 attr;
+out vec3 P,N;
+out vec4 A;
+void main(){
+ P=position;N=normal;A=attr;
+ gl_Position=vp*vec4(position.x,position.y*mirrorPass,position.z,1.);
+}`;
+const fullVertex=`#version 300 es
+precision highp float;
+out vec2 uv;
+void main(){
+ vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));
+ uv=p;gl_Position=vec4(p*2.-1.,1.,1.);
+}`;
+const sky=program(fullVertex,common+`
+in vec2 uv;
+out vec4 frag;
+uniform float cameraYaw;
+void main(){
+ vec2 p=uv;
+ if(mirrorPass<0.)p.y=1.-p.y;
+ float x=(p.x-.5)*resolution.x/resolution.y+cameraYaw*.72;
+ float y=p.y;
+ vec3 c=mix(vec3(.018,.094,.186),vec3(.062,.30,.45),smoothstep(.15,.88,y));
+ float bloom=exp(-x*x*3.7-3.8*(y-.72)*(y-.72));
+ c+=vec3(.16,.40,.43)*bloom;
+ float n=fb(vec2(x*.44+time*.004,y*.38));
+ c+=vec3(.08,.18,.20)*(n-.4);
+ float wave=.77+.12*sin(x*4.6+time*.13)+.045*sin(11.*x-time*.19);
+ float band=exp(-abs(y-wave)*5.)*smoothstep(.43,.85,y);
+ float rays=texture(noiseMap,vec2(x*.76+sin(y*2.+time*.13)*.08,time*.014+y*.048)).a;
+ c+=aurora*band*(.25+rays*rays)*mix(vec3(.015,.36,.28),vec3(.125,.20,.39),.5+.5*sin(x*5.+time*.12));
+ frag=vec4(c,1.);
+}`);
+const ice=program(standardVertex,common+`
+in vec3 P,N;
+in vec4 A;
+out vec4 frag;
+void main(){
+ vec3 v=normalize(eye-P);
+ vec3 n=normalize(N);
+ if(dot(n,v)<0.)n=-n;
+ float kind=A.x,id=A.w;
+ vec2 q=vec2(P.x*.56+P.z*.39+id*3.74,P.y*.16+P.z*.09);
+ float frost=fb(q*.28);
+ float g=texture(noiseMap,q*vec2(1.19,.23)).a;
+ float split=texture(noiseMap,q*.46+frost*.035).g;
+ float fissure=1.-smoothstep(.005,.063,split);
+ float fine=texture(noiseMap,q*vec2(2.4,.39)).r;
+ float edge=pow(1.-abs(dot(n,v)),2.5);
+ vec3 l=normalize(vec3(-P.x*.67,12.-P.y*.4,-4.-P.z*.12));
+ float light=dot(n,l)*.5+.5;
+ float facets=.5+.5*sin(id*231.2+n.x*8.+n.z*4.2);
+ float inner=.2+.8*pow(max(0.,1.-abs(P.x)*.055),2.);
+ float shade=.13+.46*light+.22*facets+.23*frost;
+ float h=smoothstep(0.,12.,P.y);
+ float caustic=pow(max(0.,1.-abs(fb(q*.56+vec2(time*.004,0.))-.52)*9.),3.);
+ vec3 dark=vec3(.012,.072,.154);
+ vec3 blue=vec3(.035,.34,.54);
+ vec3 clean=vec3(.24,.755,.84);
+ vec3 c=mix(dark,blue,sat((shade-.28)*1.35));
+ c=mix(c,clean,sat((shade-.68)*1.9+edge*.28));
+ c*=.53+.58*g+.36*fine;
+ c+=vec3(.045,.17,.20)*fissure*(.15+frost);
+ c+=vec3(.025,.14,.15)*caustic*(.4+light);
+ c+=vec3(.055,.23,.23)*h*inner;
+ c+=vec3(.06,.24,.32)*edge;
+ float shine=pow(max(dot(reflect(-l,n),v),0.),36.);
+ c+=vec3(.6,.93,1.)*shine*.88;
+ if(kind>.5&&kind<1.5){
+  c*=.89;
+  c+=vec3(.025,.15,.17)*light+vec3(.13,.34,.34)*pow(edge,2.);
+ }
+ if(kind>1.5&&kind<2.5){
+  c=mix(c,vec3(.49,.84,.90),.33+.21*light);
+  c+=vec3(.12,.24,.22)*(.5+.5*sin(id*61.));
+ }
+ if(kind>2.5&&kind<3.5){
+  c*=.35+.32*light;
+  c+=vec3(.012,.054,.074)*g;
+ }
+ if(kind>3.5&&kind<4.5){
+  c=mix(vec3(.07,.39,.56),vec3(.66,.98,1.),.24+.55*frost+.18*light);
+  c+=vec3(.07,.21,.18)*sin(P.y*.9+time*.25)*.45;
+ }
+ if(kind>4.5){
+  c=mix(c,vec3(.53,.79,.85),.48+.24*frost);
+  c+=vec3(.06,.14,.14)*light;
+ }
+ float topGlow=exp(-abs(P.x)*.28)*smoothstep(7.,15.,P.y);
+ c+=vec3(.09,.30,.28)*topGlow;
+ c=mist(c,P);
+ frag=vec4(c,1.);
+}`);
+let geo=[];
+function vertex(out,p,n,a){out.push(p[0],p[1],p[2],n[0],n[1],n[2],a[0],a[1],a[2],a[3])}
+function tri(a,b,c,k=0,id=0,out=geo){
+ const n=norm(cross(sub(b,a),sub(c,a))),u=[k,0,0,id];
+ vertex(out,a,n,u);vertex(out,b,n,u);vertex(out,c,n,u)
+}
+function quad(a,b,c,d,k=0,id=0,out=geo){tri(a,b,c,k,id,out);tri(a,c,d,k,id,out)}
+function tube(path,radius,sides,k=1,id=rand(),out=geo){
+ let prior=null,ref=null;
+ for(let j=0;j<path.length;j++){
+  let p=path[j],tangent=norm(sub(path[Math.min(path.length-1,j+1)],path[Math.max(0,j-1)]));
+  if(!ref)ref=norm(cross(tangent,Math.abs(tangent[2])<.8?[0,0,1]:[1,0,0]));
+  else ref=norm(sub(ref,mul(tangent,dot(ref,tangent))));
+  const b=norm(cross(tangent,ref)),ring=[],r=typeof radius==='function'?radius(j/(path.length-1)):radius;
+  for(let i=0;i<sides;i++){
+   let a=i*TAU/sides;ring.push(add(p,add(mul(ref,C(a)*r),mul(b,S(a)*r))))
+  }
+  if(prior)for(let i=0;i<sides;i++)quad(prior[i],prior[(i+1)%sides],ring[(i+1)%sides],ring[i],k,id+i*.071,out);
+  prior=ring
+ }
+}
+function shaft(x,z,y0,y1,r0,r1,sides,k=0,leanX=0,leanZ=0,irregular=.12){
+ const id=rand(),turn=rand()*TAU,low=[],high=[];
+ for(let i=0;i<sides;i++){
+  let a=i*TAU/sides+turn,r=1+irregular*(rand()-.5);
+  low.push([x+C(a)*r0*r,y0,z+S(a)*r0*r]);
+  high.push([x+leanX+C(a+.035)*r1*r,y1,z+leanZ+S(a+.035)*r1*r])
+ }
+ for(let i=0;i<sides;i++){
+  let j=(i+1)%sides;
+  quad(low[i],low[j],high[j],high[i],k,id+i*.027);
+  if(r1>.001)tri(high[i],high[j],[x+leanX,y1,z+leanZ],k,id+i*.027)
+ }
+}
+function crystal(x,z,y,h,r,dx,dz,k=0){
+ const id=rand(),turn=rand()*6.28,b=[],m=[],n=5+Math.floor(rand()*2);
+ for(let j=0;j<n;j++){
+  let a=turn+j*TAU/n,rr=r*(.75+rand()*.4);
+  b.push([x+C(a)*rr,y,z+S(a)*rr]);
+  m.push([x+dx*.72+C(a)*rr*.71,y+h*(.62+rand()*.20),z+dz*.72+S(a)*rr*.71])
+ }
+ const tip=[x+dx,y+h,z+dz];
+ for(let i=0;i<n;i++){let j=(i+1)%n;quad(b[i],b[j],m[j],m[i],k,id+.08*i);tri(m[i],m[j],tip,k,id+.09*i)}
+}
+function arch(a,b,rise,radius,k=1,steps=22){
+ let path=[];
+ for(let i=0;i<=steps;i++){
+  let t=i/steps,s=t<.5?t*2:(1-t)*2;
+  let u=1-C(s*1.185),f=u/(1-C(1.185));
+  let p=lerp(a,b,t<.5?f*.5:1-f*.5);
+  p[1]+=rise*S(s*1.185)/S(1.185);
+  path.push(p)
+ }
+ tube(path,t=>radius*(1+.26*Math.pow(Math.abs(t*2-1),3)),7,k);
+ return path
+}
+const bays=[8,1,-6,-13,-20,-27,-34,-41,-48];
+for(let j=0;j<bays.length;j++){
+ const z=bays[j],far=j>5;
+ for(let sign of [-1,1]){
+  const x=sign*7.8;
+  shaft(x,z,-.4,1.03,1.68,1.31,10,3);
+  shaft(x,z,.13,.29,1.78,1.72,12,2);
+  shaft(x,z,.34,.94,1.46,1.33,12,0);
+  shaft(x,z,.94,1.13,1.39,1.28,12,2);
+  shaft(x,z,1,8.73,1.11,.87,10,0);
+  shaft(x,z,8.27,8.93,.94,1.31,10,1);
+  shaft(x,z,8.65,8.83,1.29,1.35,12,2);
+  for(let i=0;i<10;i++){
+   let a=TAU*i/10+.1;
+   let rx=x+C(a)*.91,rz=z+S(a)*.91;
+   shaft(rx,rz,.72,8.77,.28,.20,6,i%3===0?1:0,-C(a)*.15,-S(a)*.15);
+   if(!far&&i%2===0)shaft(rx,rz,1.18,8.62,.046,.042,4,2,-C(a)*.12,-S(a)*.12)
+  }
+  for(let i=0;i<(far?6:18);i++){
+   let a=rand()*TAU,d=.95+rand()*1.51;
+   let h=.42+Math.pow(rand(),1.75)*3.1;
+   crystal(x+C(a)*d,z+S(a)*d,-.10,h,.13+rand()*.37,C(a)*h*.21,S(a)*h*.21,rand()>.8?2:0)
+  }
+  for(let i=0;i<(far?4:13);i++){
+   const a=rand()*TAU;
+   crystal(x+C(a)*1.04,z+S(a)*1.04,8.8,-(.35+rand()*1.69),.055+rand()*.14,C(a)*.09,S(a)*.09,1)
+  }
+  if(j<bays.length-1){
+   let zn=bays[j+1];
+   for(let offset of [-.33,.32]){
+    arch([x+offset,7.9,z],[x+offset,7.9,zn],4.3,.21,1);
+    arch([x+offset,8.15,z],[x+offset,8.15,zn],4.46,.066,2)
+   }
+   for(let i=0;i<3;i++){
+    let zz=z-1.55-i*1.96;
+    let xx=sign*11.85;
+    shaft(xx,zz,-.2,8.67,.42,.29,7,3);
+    arch([xx,5.44,zz+.86],[xx,5.44,zz-.86],3.9,.12,1,14);
+    const aa=[xx+sign*.26,.3,zz-.79],bb=[xx+sign*.26,.3,zz+.79];
+    quad(aa,bb,[bb[0],6.5,bb[2]],[aa[0],6.5,aa[2]],4,rand());
+    tri([aa[0],6.5,aa[2]],[bb[0],6.5,bb[2]],[xx+sign*.26,9.24,zz],4,rand());
+    shaft(xx,zz,.5,9.4,.048,.038,5,2)
+   }
+   for(let i=0;i<12;i++){
+    let zz=z-rand()*7;
+    crystal(sign*(12.3+rand()*3),zz,-1,7+rand()*13,.65+rand()*1.91,sign*(rand()-.5)*2,rand()-.5,3)
+   }
+   for(let i=0;i<7;i++){
+    let zz=z-rand()*7;
+    crystal(sign*(8.72+rand()*2.4),zz,-.2,.4+rand()*3.5,.25+rand()*.71,sign*(rand()-.5),rand()-.5,0)
+   }
+  }
+ }
+ for(let off of [-.45,0,.45]){
+  const r=off===0?.36:.155;
+  arch([-7.8,8.69,z+off],[7.8,8.69,z+off],7.34,r,1,30)
+ }
+ arch([-7.45,8.59,z-.54],[7.45,8.59,z-.54],7.13,.055,2,32);
+ arch([-7.45,8.59,z+.54],[7.45,8.59,z+.54],7.13,.055,2,32);
+ crystal(0,z,16.18,-1.24,.35,.02,.04,2);
+ if(j<bays.length-1){
+  for(let sign of [-1,1]){
+   for(let side of [-1,1]){
+    let p=[];
+    for(let i=0;i<=16;i++){
+     let t=i/16;
+     p.push([sign*7.8*(1-(1-C(t*1.185))/(1-C(1.185))),8.62+7.38*S(t*1.185)/S(1.185),z-3.5+side*3.5*(1-t)])
+    }
+    tube(p,.175,6,1)
+   }
+   let rings=[];
+   for(let a=0;a<=12;a++){
+    let t=a/12;
+    let x=sign*7.95*(1-(1-C(t*1.185))/(1-C(1.185)));
+    let y=9.1+7.4*S(t*1.185)/S(1.185);
+    rings.push([x,y])
+   }
+   for(let i=0;i<rings.length-1;i++){
+    let a=rings[i],b=rings[i+1];
+    for(let l=0;l<3;l++){
+     let z0=z-7*l/3,z1=z-7*(l+1)/3;
+     if(i<9||l!==1)quad([a[0],a[1]+rand()*.32,z0],[b[0],b[1],z0],[b[0],b[1]+.28,z1],[a[0],a[1]+.15,z1],3,rand())
+    }
+   }
+   for(let i=0;i<(j<5?11:3);i++){
+    let t=rand()*.91,xx=sign*7.8*(1-(1-C(t*1.185))/(1-C(1.185))),yy=8.75+7.34*S(t*1.185)/S(1.185);
+    crystal(xx,z+rand()*.42,yy,-(.18+rand()*.91),.045+rand()*.11,0,0,1)
+   }
+  }
+  tube([[0,16,z],[0,16,z-7]],.24,7,1)
+ }
+}
+for(let i=0;i<110;i++){
+ let x=(rand()-.5)*29,z=-48-rand()*5;
+ crystal(x,z,-1,4+rand()*18,.6+rand()*1.6,(rand()-.5)*2,rand()*2,0)
+}
+function ring(cx,cy,z,r,w,k){
+ const path=[];for(let i=0;i<=64;i++){let a=i*TAU/64;path.push([cx+r*C(a),cy+r*S(a),z])}
+ tube(path,w,6,k)
+}
+for(let r of [1.1,2.7,4.65,4.95])ring(0,9.7,-38,r,r>4?.15:.09,2);
+for(let i=0;i<16;i++){
+ const a=TAU*i/16,path=[];
+ for(let j=0;j<=18;j++){
+  let t=j/18,r=1.08+3.57*S(t*PI),aa=a+.19*S(t*TAU);
+  path.push([C(aa)*r,9.7+S(aa)*r,-38])
+ }
+ tube(path,.072,5,2);
+ tube([[C(a)*2.68,9.7+S(a)*2.68,-38],[C(a)*4.68,9.7+S(a)*4.68,-38]],.053,5,2)
+}
+for(let sign of [-1,1]){
+ for(let i=0;i<120;i++){
+  const x=sign*(5.1+rand()*2.6),z=10-rand()*53;
+  const h=.05+rand()*.37;
+  crystal(x,z,-.06,h,.11+rand()*.34,(rand()-.5)*.28,(rand()-.5)*.2,5)
+ }
+ for(let i=0;i<35;i++){
+  let x=sign*(5.8+rand()*2.5),z=9-rand()*25;
+  crystal(x,z,-.1,.3+rand()*1.9,.15+rand()*.44,sign*(rand()-.6)*.92,rand()*.41,0)
+ }
+}
+const cathedral=mesh(geo);geo=[];
+quad([-80,0,-90],[80,0,-90],[80,0,35],[-80,0,35]);
+const floorMesh=mesh(geo);geo=[];
+const floorProgram=program(standardVertex,common+`
+uniform sampler2D reflected;
+in vec3 P,N;
+in vec4 A;
+out vec4 frag;
+void main(){
+ vec2 uv=gl_FragCoord.xy/resolution;
+ vec2 p=P.xz;
+ vec2 s=p*.034;
+ vec4 tex=texture(noiseMap,s);
+ float broad=fb(s*.49);
+ vec2 offset=vec2(noise2(p*vec2(.042,.19))-.5,noise2(p*vec2(.018,.36)+.3)-.5);
+ offset*=vec2(.019,.025);
+ vec2 r=uv+offset*(.45+.65*tex.r);
+ vec3 ref=texture(reflected,r).rgb*.52;
+ ref+=texture(reflected,r+vec2(.0016,.0028)).rgb*.24;
+ ref+=texture(reflected,r-vec2(.0016,.0028)).rgb*.24;
+ vec3 v=normalize(eye-P);
+ float fres=pow(1.-max(0.,v.y),3.);
+ float d=length(eye-P);
+ float g=texture(noiseMap,p*.028+vec2(.014*broad,.013*tex.r)).g;
+ float g2=texture(noiseMap,p*.082+tex.r*.015).g;
+ float crack=(1.-smoothstep(.003,.035,g))*.53+(1.-smoothstep(.002,.021,g2))*.21;
+ float glow=exp(-abs(P.x)*.39);
+ float stria=texture(noiseMap,p*vec2(.023,.38)).a;
+ vec3 base=mix(vec3(.012,.084,.155),vec3(.075,.275,.38),broad);
+ vec3 c=mix(base,ref,.47+.31*fres);
+ c+=vec3(.016,.074,.092)*stria*glow;
+ c+=vec3(.13,.31,.35)*crack*(.22+.78*tex.r)*exp(-d*.03);
+ c+=vec3(.025,.135,.155)*glow*(.35+stria*.65);
+ float snow=smoothstep(4.7,8.,abs(P.x)+2.*(broad-.5));
+ c=mix(c,vec3(.30,.55,.65)*(.45+.68*tex.r),snow*.57);
+ c=mix(c,vec3(.06,.28,.39),smoothstep(22.,65.,d)*.7);
+ frag=vec4(c,1.);
+}`);
+const whaleV=common+`
+layout(location=0) in vec3 position;
+layout(location=1) in vec3 normal;
+layout(location=2) in vec4 attr;
+out vec3 P,N,local;
+out vec4 A;
+mat2 rot(float a){return mat2(cos(a),sin(a),-sin(a),cos(a));}
+vec3 deform(vec3 p){
+ float x=p.x;
+ float t=smoothstep(-1.3,5.8,x);
+ float beat=swim*1.24-x*.49;
+ float lift=.93*t*t*sin(beat)+.12*sin(swim*.69-x*.30);
+ float bend=.44*t*t*sin(beat*.78+.7);
+ float roll=.095*sin(swim*.53)+.05+.48*smoothstep(3.8,5.8,x)+.12*t*cos(beat);
+ p.yz=rot(roll)*p.yz;
+ if(attr.x>1.5&&attr.x<2.5){
+  float wing=smoothstep(.8,4.6,abs(p.z));
+  p.y+=wing*(.29*sin(swim*.87+.53*sign(p.z))-.03);
+  p.x+=wing*.17*cos(swim*.87);
+ }
+ p.y+=lift;
+ p.z+=bend;
+ p.xy=rot(.025+.032*sin(swim*.42))*p.xy;
+ p.xz=rot(-.275+.054*sin(swim*.37))*p.xz;
+ p*=1.115;
+ p+=vec3(.12+.66*sin(swim*.235),5.05+.32*sin(swim*.46),-.18+.67*cos(swim*.26));
+ return p;
+}
+void main(){
+ P=deform(position);local=position;A=attr;
+ vec3 n=normalize(normal);
+ vec3 a=normalize(cross(n,abs(n.y)<.9?vec3(0,1,0):vec3(1,0,0)));
+ vec3 b=cross(n,a);
+ N=normalize(cross(deform(position+a*.015)-P,deform(position+b*.015)-P));
+ gl_Position=vp*vec4(P.x,P.y*mirrorPass,P.z,1.);
+}`;
+const whaleP=program(whaleV,common+`
+uniform sampler2D behind;
+in vec3 P,N,local;
+in vec4 A;
+out vec4 frag;
+void main(){
+ vec3 n=normalize(N),v=normalize(eye-P);
+ if(dot(n,v)<0.)n=-n;
+ float facing=abs(dot(n,v));
+ float rim=pow(1.-facing,2.25);
+ vec3 l=normalize(vec3(-.36,.88,.33));
+ float diff=max(0.,dot(n,l));
+ float kind=A.x;
+ vec2 uv=vec2(local.x*.105+local.z*.039,local.y*.19+local.z*.114);
+ float cloud=fb(uv*.79+vec2(time*.004,0.));
+ float fine=texture(noiseMap,uv*2.6).a;
+ float veil=texture(noiseMap,uv*.94+cloud*.045+vec2(time*.003,0.)).g;
+ float web=pow(1.-smoothstep(.0,.18,veil),2.);
+ float glow=pow(max(0.,1.-abs(fb(uv*1.36+vec2(.0,time*.013))-.505)*10.),3.);
+ float belly=1.-smoothstep(-.54,-.15,A.z+.06*sin(local.x*.71)+.075*(cloud-.5));
+ vec3 deep=vec3(.012,.105,.225);
+ vec3 shallow=vec3(.035,.40,.56);
+ vec3 color=mix(deep,shallow,.28+.62*cloud+.18*diff);
+ color*=.69+.37*fine+.20*diff;
+ color+=vec3(.018,.087,.125)*web;
+ color+=vec3(.04,.15,.16)*glow*(.25+diff);
+ vec3 underside=mix(vec3(.20,.51,.62),vec3(.57,.84,.86),.25+.58*cloud);
+ if(kind<.5){
+  float pleats=sin(A.y*102.+local.x*.49+.18*sin(local.x*2.));
+  float grooves=pow(.5+.5*pleats,5.);
+  float groovesMask=belly*(1.-smoothstep(-1.6,1.75,local.x));
+  underside-=vec3(.085,.16,.16)*grooves*groovesMask;
+  underside+=vec3(.042,.067,.063)*sin(A.y*102.+local.x*.49+1.2)*groovesMask;
+  color=mix(color,underside,belly*.95);
+ }else if(kind<2.5){
+  color=mix(color,underside,.14+.40*belly);
+  color+=vec3(.035,.13,.14)*pow(abs(A.z),4.);
+ }
+ color+=vec3(.035,.23,.25)*diff*diff;
+ float sp=pow(max(0.,dot(reflect(-l,n),v)),32.);
+ color+=vec3(.36,.62,.65)*sp;
+ float dots=texture(noiseMap,uv*vec2(.87,1.33)).b;
+ float stars=smoothstep(.83,.988,dots)*(.45+.55*sin(3.*time+local.x*5.+fine*17.));
+ color+=vec3(.45,.97,1.)*stars*(1.-belly*.8);
+ color+=vec3(.15,.47,.51)*rim+vec3(.11,.26,.28)*pow(rim,3.);
+ color+=vec3(.008,.09,.105)*(.5+.5*cos(local.x*1.8-swim*.8))*cloud;
+ if(mirrorPass>0.){
+  vec2 texUV=gl_FragCoord.xy/resolution+n.xy*.021;
+  vec3 bg=texture(behind,texUV).rgb;
+  color=mix(color,bg*vec3(.66,1.02,1.07),(.09+.105*cloud+.07*rim)*(1.-belly*.42));
+ }
+ if(kind>2.5&&kind<3.5)color=vec3(.008,.054,.099)+vec3(.025,.087,.099)*rim;
+ if(kind>3.5&&kind<4.5)color=vec3(.40,.97,1.)*(.8+.2*sin(time*1.2+local.x));
+ if(kind>4.5&&kind<5.5)color=vec3(.002,.018,.041)+vec3(.01,.09,.12)*rim;
+ if(kind>5.5&&kind<6.5)color=mix(vec3(.17,.52,.60),vec3(.63,.93,.92),.28+diff*.45+rim*.20);
+ if(kind>6.5)color=vec3(.68,1.,1.);
+ color=mix(color,vec3(.08,.38,.49),.055);
+ frag=vec4(color,1.);
+}`);
+let whale=[];
+function surface(fn,nu,nv,kind,attrFn){
+ let rows=[];
+ for(let i=0;i<=nu;i++){
+  let u=i/nu,row=[];
+  for(let j=0;j<=nv;j++){
+   let v=j/nv,p=fn(u,v),du=sub(fn(Math.min(1,u+.0005),v),fn(Math.max(0,u-.0005),v));
+   let dv=sub(fn(u,v+.0005),fn(u,v-.0005));
+   let n=norm(cross(du,dv));if(dot(n,n)<.1)n=[0,1,0];
+   row.push({p,n,a:attrFn?attrFn(u,v):[kind,v,S(v*TAU),u]})
+  }
+  rows.push(row)
+ }
+ function emit(q){vertex(whale,q.p,q.n,q.a)}
+ for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){
+  let a=rows[i][j],b=rows[i+1][j],c=rows[i+1][j+1],d=rows[i][j+1];
+  emit(a);emit(b);emit(c);emit(a);emit(c);emit(d)
+ }
+}
+const profile=[
+ [-6.12,.012,.012,-.015],[-6.04,.26,.46,.005],[-5.82,.48,.79,.03],
+ [-5.43,.72,1.04,.055],[-4.82,.98,1.24,.09],[-4.02,1.19,1.39,.135],
+ [-3.05,1.38,1.48,.18],[-1.95,1.48,1.49,.20],[-.80,1.45,1.37,.19],
+ [.36,1.30,1.17,.16],[1.42,1.05,.92,.125],[2.43,.74,.65,.085],
+ [3.39,.48,.43,.045],[4.21,.34,.32,.01],[4.92,.275,.37,.0],
+ [5.37,.19,.43,.01],[5.63,.045,.19,.025],[5.72,.012,.012,.02]
+];
+function bodyInfo(x){
+ x=clamp(x,-6.12,5.72);
+ let i=0;while(i<profile.length-2&&profile[i+1][0]<x)i++;
+ let a=profile[Math.max(0,i-1)],b=profile[i],c=profile[i+1],d=profile[Math.min(profile.length-1,i+2)],h=c[0]-b[0],t=(x-b[0])/h;
+ return [1,2,3].map(k=>{
+  let m0=(c[k]-a[k])/(c[0]-a[0])*h,m1=(d[k]-b[k])/(d[0]-b[0])*h;
+  return (2*t*t*t-3*t*t+1)*b[k]+(t*t*t-2*t*t+t)*m0+(-2*t*t*t+3*t*t)*c[k]+(t*t*t-t*t)*m1
+ })
+}
+function bodyAt(x,a,scale=1){
+ const [h,w,y]=bodyInfo(x);
+ return [x,y+h*S(a)*scale,w*C(a)*scale]
+}
+surface((u,v)=>bodyAt(-6.12+11.84*(.5-.5*C(u*PI)),v*TAU),112,64,0,(u,v)=>[0,v,S(v*TAU),u]);
+function ball(center,r,kind,detail=9){
+ surface((u,v)=>{let a=(u-.5)*PI,b=v*TAU;return [center[0]+r[0]*C(a)*C(b),center[1]+r[1]*S(a),center[2]+r[2]*C(a)*S(b)]},detail,detail*2,kind)
+}
+function whaleTube(path,r,kind,sides=6){
+ let temp=[];tube(path,r,sides,kind,rand(),temp);
+ for(let i=0;i<temp.length;i+=10){temp[i+6]=kind;temp[i+7]=0;temp[i+8]=0;temp[i+9]=0}
+ for(let j=0;j<temp.length;j++)whale.push(temp[j])
+}
+for(let sign of [-1,1]){
+ surface((u,v)=>{
+  let a=v*TAU;
+  let half=(.75*Math.pow(Math.max(0,1-u),.56)+.035)*(.77+.32*S(u*PI));
+  let x=-2.27+2.17*u+.62*u*u+half*C(a);
+  let z=sign*(1.03+3.16*u+.19*S(PI*u));
+  let y=-.26-1.35*u-.38*S(u*PI)+.17*u*u+(.20*(1-u)+.035)*S(a)-.12*C(a);
+  if(C(a)<-.75)y+=.035*S(u*PI*13);
+  return [x,y,z]
+ },34,22,2,(u,v)=>[2,v,S(v*TAU),u]);
+ surface((u,v)=>{
+  let a=v*TAU;
+  let front=4.45+.66*u+1.39*u*u;
+  let back=5.50+1.30*Math.pow(u,.65)-.28*u*u;
+  let half=Math.max(.012,(back-front)*.5);
+  let x=(front+back)*.5+half*C(a);
+  let z=sign*(.025+2.47*u);
+  let y=.02+.10*S(u*PI)-.12*u*u+(.205*(1-u)+.016)*S(a)+.056*C(a);
+  return [x,y,z]
+ },32,20,1,(u,v)=>[1,v,S(v*TAU),u]);
+ const lip=[];
+ for(let j=0;j<=45;j++){
+  let t=j/45,x=-6.105+3.13*t,a=-.20-.22*S(t*PI)+.135*t;
+  const p=bodyAt(x,a,1.01);p[2]*=sign;lip.push(p)
+ }
+ whaleTube(lip,t=>.009+.026*Math.pow(Math.max(.001,S(t*PI)),.55),3);
+ const lower=[];
+ for(let j=0;j<=35;j++){
+  let t=j/35,x=-6.075+2.78*t,a=-.285-.21*S(t*PI)+.115*t;
+  const p=bodyAt(x,a,1.015);p[2]*=sign;lower.push(p)
+ }
+ whaleTube(lower,t=>.008+.016*S(PI*t),6);
+ let eyeP=bodyAt(-3.46,-.075,1.012);eyeP[2]*=sign;
+ ball(eyeP,[.185,.117,.073],3,8);
+ ball(add(eyeP,[0,.004,.041*sign]),[.112,.089,.052],4,8);
+ ball(add(eyeP,[-.009,.006,.071*sign]),[.078,.069,.046],5,8);
+ ball(add(eyeP,[-.032,.033,.109*sign]),[.022,.021,.014],7,6);
+ for(let j=0;j<12;j++){
+  let t=j/11,x=-5.91+1.91*t,a=.32+.14*S(PI*t)+rand()*.05;
+  let p=bodyAt(x,a,1.012);p[2]*=sign;
+  let r=.027+rand()*.046;
+  ball(p,[r*1.3,r,r],6,4)
+ }
+ for(let j=0;j<36;j++){
+  let x=-5.45+rand()*8.8,a=.03+rand()*.68,p=bodyAt(x,a,1.005);
+  p[2]*=sign;let r=.009+Math.pow(rand(),3)*.026;
+  ball(p,[r*1.45,r,r],4,3)
+ }
+ for(let j=0;j<9;j++){
+  let u=.13+j*.086;
+  let half=(.75*Math.pow(1-u,.56)+.035)*(.77+.32*S(u*PI));
+  let p=[-2.27+2.17*u+.62*u*u-half,-.26-1.35*u-.38*S(u*PI)+.17*u*u+.12,sign*(1.03+3.16*u+.19*S(PI*u))];
+  ball(p,[.055,.055,.073],6,4)
+ }
+}
+surface((u,v)=>{
+ const a=v*TAU,x=1.37+1.53*u;
+ const top=bodyInfo(x),b=top[0]+top[2]-.11;
+ const fin=.62*Math.pow(Math.max(.001,S(u*PI)),1.34)*(.55+u);
+ return [x+fin*.52,b+fin*(.5+.5*S(a)),.16*C(a)*Math.pow(Math.max(.001,S(u*PI)),.6)]
+},24,16,1);
+const whaleMesh=mesh(whale);whale=[];
+let rays=[];
+for(let i=0;i<42;i++){
+ let z=5-rand()*44,x=-6+rand()*13;
+ let w=.15+Math.pow(rand(),1.4)*2.06;
+ let slope=-.17-rand()*.26;
+ let yTop=15+rand()*3,yBottom=.25+rand()*3.5;
+ let drift=(yTop-yBottom)*slope;
+ let id=rand(),power=(.12+rand()*.21)*(z>1?.46:1);
+ const a=[x-w,yTop,z],b=[x+w,yTop,z],c=[x+drift+w*1.7,yBottom,z+.8],d=[x+drift-w*1.7,yBottom,z+.8];
+ for(let [p,u,v] of [[a,0,1],[b,1,1],[c,1,0],[a,0,1],[c,1,0],[d,0,0]])vertex(rays,p,[0,0,1],[u,v,id,power])
+}
+const rayMesh=mesh(rays);
+const rayProgram=program(standardVertex,common+`
+in vec3 P,N;
+in vec4 A;
+out vec4 frag;
+void main(){
+ float u=A.x,v=A.y,id=A.z;
+ float shape=pow(max(0.,sin(u*3.1415926)),1.85)*smoothstep(.0,.53,v)*(1.-smoothstep(.89,1.,v));
+ float n=texture(noiseMap,vec2(u*.14+id+time*.002,v*.047+id)).a;
+ float w=.70+.30*sin(time*.32+id*31.+v*.88);
+ float a=shape*A.w*w*(.48+.68*n);
+ vec3 col=mix(vec3(.13,.49,.69),vec3(.29,.88,.79),id);
+ col+=aurora*vec3(.03,.19,.12)*(.5+.5*sin(id*15.+time*.29));
+ frag=vec4(col*a,1.);
+}`);
+let particles=[];
+for(let i=0;i<2400;i++){
+ let p=[(rand()-.5)*25,rand()*17,11-rand()*52];
+ particles.push(...p,rand(),rand(),rand(),rand())
+}
+const snowMesh=mesh(particles,7);
+const snowProgram=program(common+`
+layout(location=0) in vec3 position;
+layout(location=1) in vec4 attr;
+out vec4 data;
+void main(){
+ vec3 p=position;
+ p.y=mod(p.y-time*(.048+.195*attr.y)+17.*20.,17.);
+ p.x+=.49*sin(time*.22+attr.x*31.+p.y*.41)+.22*cos(time*.14+p.z);
+ p.z+=.32*sin(time*.19+attr.w*18.);
+ float d=length(p-eye);
+ float sparkle=pow(.5+.5*sin(time*(.7+attr.y)+attr.z*78.),5.);
+ float size=(.018+.027*attr.w*attr.w)*resolution.y/max(d,1.);
+ gl_PointSize=clamp(size*(1.+.7*sparkle),1.,8.);
+ gl_Position=vp*vec4(p,1.);
+ data=vec4(attr.x,sparkle,clamp((d-1.)*.4,0.,1.)*exp(-d*.024),attr.w);
+}`,common+`
+in vec4 data;
+out vec4 frag;
+void main(){
+ vec2 p=gl_PointCoord-.5;
+ float r=length(p);
+ float a=1.-smoothstep(.03,.50,r);
+ float glint=exp(-abs(p.x*p.y)*138.)*(1.-smoothstep(.12,.50,r));
+ a=a*.82+glint*data.y*.46;
+ vec3 c=mix(vec3(.45,.81,.98),vec3(.91,1.,1.),data.x);
+ frag=vec4(c*a*(.29+.57*data.w+.55*data.y)*data.z,1.);
+}`);
+const overlay=program(fullVertex,common+`
+in vec2 uv;
+out vec4 frag;
+void main(){
+ vec2 p=uv-.5;
+ float vig=smoothstep(.25,.75,length(p*vec2(.94,1.02)));
+ float bars=smoothstep(.39,.57,abs(p.y));
+ float alpha=vig*.49+bars*.13;
+ frag=vec4(.003,.018,.055,alpha);
+}`);
+let time=0,swim=0,mirror=1,eye=[0,3.15,13.1],vp,yaw=0,auto=true,aurora=1,speed=1;
+function use(o){
+ gl.useProgram(o.p);const l=o.loc;
+ if(l.vp)gl.uniformMatrix4fv(l.vp,false,vp);
+ if(l.eye)gl.uniform3f(l.eye,eye[0],eye[1]*mirror,eye[2]);
+ if(l.resolution)gl.uniform2f(l.resolution,mirror<0?RW:W,mirror<0?RH:H);
+ if(l.time)gl.uniform1f(l.time,time);
+ if(l.swim)gl.uniform1f(l.swim,swim);
+ if(l.mirrorPass)gl.uniform1f(l.mirrorPass,mirror);
+ if(l.aurora)gl.uniform1f(l.aurora,aurora);
+ if(l.noiseMap)gl.uniform1i(l.noiseMap,0);
+ if(l.reflected)gl.uniform1i(l.reflected,1);
+ if(l.behind)gl.uniform1i(l.behind,2);
+ if(l.cameraYaw)gl.uniform1f(l.cameraYaw,yaw)
+}
+const empty=gl.createVertexArray();
+function screen(p){use(p);gl.bindVertexArray(empty);gl.drawArrays(gl.TRIANGLES,0,3)}
+let targetYaw=0,userYaw=0,pitch=0,targetPitch=0,drag=null,zoom=0,targetZoom=0,drift=0;
+canvas.addEventListener('pointerdown',e=>{
+ drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)
+});
+canvas.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ targetYaw=clamp(targetYaw-(e.clientX-drag.x)/canvas.clientWidth*1.48,-.8,.8);
+ targetPitch=clamp(targetPitch+(e.clientY-drag.y)/canvas.clientHeight*5.7,-1.9,3.6);
+ drag={x:e.clientX,y:e.clientY}
+});
+for(let ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,()=>drag=null);
+canvas.addEventListener('wheel',e=>{e.preventDefault();targetZoom=clamp(targetZoom+e.deltaY*.006,-2.2,7)},{passive:false});
+canvas.addEventListener('dblclick',()=>{targetYaw=targetPitch=targetZoom=0});
+const auroraBtn=document.getElementById('aurora'),speedBtn=document.getElementById('speed'),cameraBtn=document.getElementById('camera');
+let auroraOn=true,speedIndex=0;
+auroraBtn.onclick=()=>{auroraOn=!auroraOn;auroraBtn.setAttribute('aria-pressed',String(auroraOn))};
+cameraBtn.onclick=()=>{auto=!auto;cameraBtn.setAttribute('aria-pressed',String(auto))};
+speedBtn.onclick=()=>{
+ speedIndex=(speedIndex+1)%4;speed=[1,1.6,.5,0][speedIndex];
+ speedBtn.dataset.tip='Whale speed · '+speed+'×';
+ document.getElementById('speedMark').textContent=speed===1?'':speed===0?'Ⅱ':speed+'×'
+};
+function renderPass(reflect){
+ mirror=reflect?-1:1;
+ gl.bindFramebuffer(gl.FRAMEBUFFER,reflect?frame:null);
+ gl.viewport(0,0,reflect?RW:W,reflect?RH:H);
+ gl.depthMask(true);gl.clearColor(.03,.15,.26,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.disable(gl.BLEND);gl.disable(gl.DEPTH_TEST);
+ screen(sky);
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
+ use(ice);draw(cathedral);
+ if(!reflect){
+  use(floorProgram);draw(floorMesh);
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,background);
+  gl.copyTexSubImage2D(gl.TEXTURE_2D,0,0,0,0,0,W,H);
+  gl.activeTexture(gl.TEXTURE0)
+ }
+ use(whaleP);draw(whaleMesh);
+ gl.depthMask(false);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+ use(rayProgram);draw(rayMesh);
+ if(!reflect){
+  use(snowProgram);draw(snowMesh,gl.POINTS);
+  gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);screen(overlay)
+ }
+ gl.depthMask(true);gl.disable(gl.BLEND)
+}
+let last=performance.now();
+function animate(now){
+ const dt=Math.max(0,Math.min(.05,(now-last)*.001));last=now;
+ time+=dt;swim+=dt*speed;
+ if(auto&&!drag)drift+=dt;
+ aurora+=(Number(auroraOn)-aurora)*(1-Math.exp(-dt*2.8));
+ const f=1-Math.exp(-dt*5.1);
+ userYaw+=(targetYaw-userYaw)*f;pitch+=(targetPitch-pitch)*f;zoom+=(targetZoom-zoom)*f;
+ resize();
+ const ar=W/H;
+ yaw=userYaw+.093*S(drift*.119)+.028*S(drift*.251);
+ const distance=13.25+Math.max(0,1.42/ar-1)*11.6+.32*S(drift*.143)+zoom;
+ eye=[S(yaw)*distance,3.04+pitch+.19*S(drift*.163),C(yaw)*distance];
+ const target=[-.05+.12*S(drift*.111),5.02+.11*S(drift*.142)+pitch*.22,-1.22];
+ let fov=(53.2+Math.max(0,1.15-ar)*6.2)*PI/180;
+ vp=matMul(projection(fov,ar),view(eye,target));
+ renderPass(true);renderPass(false);
+ requestAnimationFrame(animate)
+}
+window.addEventListener('resize',resize);
+resize();requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
