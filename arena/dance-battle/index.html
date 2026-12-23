@@ -3,20 +3,25 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Claude Opus 5.6 vs GPT-6.3 Astra — 3D AI Dance Battle Arena | Guagua Bench</title>
-    <script type="module" crossorigin src="/arena/dance-battle/assets/index-CT2RKGaa.js"></script>
-    <link rel="stylesheet" crossorigin href="/arena/dance-battle/assets/index-BuLvg4JY.css">
+    <title>Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium — 3-Way 3D AI Dance Battle | Guagua Bench</title>
+    <script type="module" crossorigin src="/arena/dance-battle/assets/index-I5cHqawA.js"></script>
+    <link rel="stylesheet" crossorigin href="/arena/dance-battle/assets/index-zauof-dS.css">
   </head>
   <body>
     <div id="app"></div>
 
-    <!-- HUD Overlay -->
     <div id="hud">
       <div class="hud-top">
         <div class="fighter-badge opus" id="badge-opus">
           <div class="badge-tag">CLAUDE CLI</div>
           <div class="badge-name">OPUS 5.6</div>
           <div class="badge-state" id="state-opus">WAITING</div>
+        </div>
+
+        <div class="fighter-badge helium" id="badge-helium">
+          <div class="badge-tag">GEMINI (HIGH)</div>
+          <div class="badge-name">HELIUM</div>
+          <div class="badge-state" id="state-helium">WAITING</div>
         </div>
 
         <div class="center-board">
@@ -39,19 +44,20 @@
 
       <div class="hud-bottom">
         <div class="controls-group">
-          <button id="btn-start" class="btn primary">▶ Start Dance Battle (120 BPM)</button>
-          <button id="btn-switch" class="btn">⇄ Switch Turn</button>
+          <button id="btn-start" class="btn primary">▶ Start 3-Way Battle (120 BPM)</button>
+          <button id="btn-switch" class="btn">⇄ Next Dancer</button>
           <button id="btn-mute" class="btn">🔊 Audio: ON</button>
           <label class="btn" for="bgm-file" id="lbl-bgm">📁 Custom Audio</label>
           <input type="file" id="bgm-file" accept="audio/*" hidden />
         </div>
 
         <div class="controls-group">
-          <button class="btn cam-btn active" data-cam="auto">🎥 Auto Cam</button>
-          <button class="btn cam-btn" data-cam="stage">🎯 Stage Close</button>
-          <button class="btn cam-btn" data-cam="opus">🟦 Opus Seat</button>
-          <button class="btn cam-btn" data-cam="astra">🟧 Astra Seat</button>
-          <button class="btn cam-btn" data-cam="wide">🏟 Wide View</button>
+          <button class="btn cam-btn active" data-cam="auto">🎥 Auto</button>
+          <button class="btn cam-btn" data-cam="stage">🎯 Stage</button>
+          <button class="btn cam-btn" data-cam="opus">🟦 Opus</button>
+          <button class="btn cam-btn" data-cam="helium">🟩 Helium</button>
+          <button class="btn cam-btn" data-cam="astra">🟧 Astra</button>
+          <button class="btn cam-btn" data-cam="wide">🏟 Wide</button>
         </div>
       </div>
     </div>

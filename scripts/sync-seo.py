@@ -741,7 +741,7 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
           <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Anthropic Claude Opus 5.6 &amp; Sonnet 5.6 (Dec 22 launch), Google Gemini Helium, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Qwen4-Max, and GLM-5.4</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/dance-battle">NEW: Opus 5.6 vs Astra 6.3 3D Dance Battle →</a>
+            <a class="btn btn-primary" href="/dance-battle">NEW: 3-Way AI 3D Dance Battle (Opus · Astra · Helium) →</a>
             <a class="btn" href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">Opus 5.6 vs Sonnet 5.6 (7/7)</a>
             <a class="btn" href="/models/claude-opus-5-6">Claude Opus 5.6</a>
             <a class="btn" href="/black-hole-shader">Black Hole WebGL (9 LLMs)</a>
@@ -1702,7 +1702,7 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
         "",
         "## Featured Landing Pages",
         "",
-        f"- [Claude Opus 5.6 vs GPT-6.3 Astra 3D Dance Battle Arena]({SITE_URL}/dance-battle): Interactive shared Three.js arena where Claude Opus 5.6 (1,654-line Metronome Conductor) and GPT-6.3 Astra (684-line Neon Lion Dancer) battle turn by turn with engine-enforced boundaries.",
+        f"- [3-Way 3D AI Dance Battle Arena (Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium)]({SITE_URL}/dance-battle): Interactive shared Three.js arena (4,127 lines total) where Claude Opus 5.6 (1,654L Metronome Conductor), GPT-6.3 Astra (684L Neon Lion), and Google Gemini Helium (1,789L Zero-G Orbital Prism) battle turn by turn.",
         f"- [Best Open-Source LLM for Coding Benchmark]({SITE_URL}/best-open-source-coding-llm): Live visual coding comparison of Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4.",
         f"- [Guagua AI Arcade](https://games.guagua-alvin.top/): Playable AI-built mini-games including Pixel Brick Breaker (Gemini 4 Neon, GPT-6.3 Astra, Qwen4-Max) and Pixel Ore Spirits (Claude Opus 5.5).",
         "",

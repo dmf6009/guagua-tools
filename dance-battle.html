@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Claude Opus 5.6 vs GPT-6.3 Astra: 3D AI Dance Battle Arena (Three.js) | Guagua Bench</title>
-  <meta name="description" content="Watch Claude Opus 5.6 (1,654-line Metronome Conductor) battle GPT-6.3 Astra (684-line Neon Lion Dancer) live in a shared Three.js 3D Dance Battle Arena.">
+  <title>Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium: 3-Way 3D AI Dance Battle (Three.js) | Guagua Bench</title>
+  <meta name="description" content="Watch Claude Opus 5.6 (1,654L), GPT-6.3 Astra (684L), and Google Gemini Helium (1,789L) battle live in a shared Three.js 3D AI Dance Battle Arena.">
   <meta name="author" content="Alvin Li">
   <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
   <meta name="google-adsense-account" content="ca-pub-3191558815455000">
@@ -23,8 +23,8 @@
   <meta property="og:site_name" content="Guagua Bench">
   <meta property="og:locale" content="en_US">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Claude Opus 5.6 vs GPT-6.3 Astra: 3D AI Dance Battle Arena (Three.js)">
-  <meta property="og:description" content="Two frontier CLI agents — Claude Opus 5.6 &amp; GPT-6.3 Astra — each coded their own procedural Three.js 3D dancer under one shared RULES.md contract and battle live on stage.">
+  <meta property="og:title" content="Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium: 3-Way 3D AI Dance Battle (Three.js)">
+  <meta property="og:description" content="Three frontier models — Claude Opus 5.6, GPT-6.3 Astra &amp; Gemini Helium — each coded their own procedural Three.js 3D dancer (4,127 lines total) and battle live on stage.">
   <meta property="og:url" content="https://guagua-alvin.top/dance-battle">
   <meta property="og:image" content="https://guagua-alvin.top/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
@@ -48,6 +48,7 @@
     .fighter-chip{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
     .fighter-chip.opus{background:rgba(201,100,66,.12);color:#b44d2a}
     .fighter-chip.astra{background:rgba(16,163,127,.12);color:#0b7a5e}
+    .fighter-chip.helium{background:rgba(47,111,237,.12);color:#1d4ed8}
     .fighter-card h2{margin:0 0 8px;font-size:21px}
     .fighter-card p,.fighter-card li{color:var(--ink-soft,#49473f);line-height:1.6;font-size:14.5px}
     .fighter-card ul{margin:10px 0 14px;padding-left:18px}
@@ -82,19 +83,19 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-inner">
         <div>
-          <p class="eyebrow"><span></span> Multi-Agent Shared 3D Arena · Three.js + Web Audio</p>
-          <h1 id="hero-title">Claude Opus 5.6 vs GPT-6.3 Astra<br><em>3D AI Dance Battle Arena</em></h1>
-          <p class="hero-intro">Instead of running in isolated boxes, <strong>Claude Code (<code>claude-opus-5-6</code>)</strong> and <strong>Codex CLI (<code>gpt-6.3-astra</code>)</strong> each autonomously coded a procedural 3D dancer inside the exact same Three.js arena under one shared <code>RULES.md</code> contract. When one model owns the 16-second stage turn, an engine barrier locks the rival inside its waiting ring — where it keeps grooving, firing SFX, and trash-talking in real time.</p>
+          <p class="eyebrow"><span></span> 3-Way Multi-Agent Shared 3D Arena · Three.js + Web Audio</p>
+          <h1 id="hero-title">Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium<br><em>3-Way 3D AI Dance Battle Arena</em></h1>
+          <p class="hero-intro">Instead of running in isolated boxes, <strong>Claude Opus 5.6 (1,654L)</strong>, <strong>GPT-6.3 Astra (684L)</strong>, and <strong>Google Gemini Helium (1,789L)</strong> each autonomously coded a procedural 3D dancer inside the exact same Three.js arena under one shared <code>RULES.md</code> contract — <strong>4,127 lines of pure procedural Three.js</strong> with zero external 3D models. While one model owns the 16-second stage turn, an engine barrier locks both rivals inside their waiting rings where they keep grooving, firing SFX, and trash-talking in real time.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="#live-arena">Watch Live 3D Battle ↓</a>
-            <a class="btn" href="/compare/claude-opus-5-6-vs-gpt-6-3-astra">7-Suite 1-Shot Comparison</a>
-            <a class="btn" href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">Opus 5.6 vs Sonnet 5.6</a>
+            <a class="btn btn-primary" href="#live-arena">Watch Live 3-Way Battle ↓</a>
+            <a class="btn" href="/compare/claude-opus-5-6-vs-gemini-helium">Opus 5.6 vs Gemini Helium</a>
+            <a class="btn" href="/compare/claude-opus-5-6-vs-gpt-6-3-astra">Opus 5.6 vs GPT-6.3 Astra</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
-          <span>SHARED 3D ARENA</span>
-          <strong>56v63</strong>
-          <small>2,338 LINES THREE.JS</small>
+          <span>3-WAY 3D ARENA</span>
+          <strong>3 LLMs</strong>
+          <small>4,127 LINES THREE.JS</small>
         </div>
       </div>
     </section>
@@ -102,10 +103,11 @@
     <section class="arena-stage-wrap" id="live-arena" aria-label="Interactive 3D AI Dance Battle Arena">
       <div class="arena-frame-card">
         <div class="arena-bar">
-          <div><strong>LIVE THREE.JS ARENA</strong> · Click <strong>▶ Start Dance Battle (120 BPM)</strong> inside the canvas to launch turns, sound &amp; camera angles (drag to orbit).</div>
+          <div><strong>LIVE 3-WAY THREE.JS ARENA</strong> · Click <strong>▶ Start 3-Way Battle (120 BPM)</strong> inside the canvas to launch turns, sound &amp; 6 cameras (drag to orbit).</div>
           <div class="arena-bar-actions">
-            <a class="arena-pill" href="/arena/dance-battle/source/opus56.js" target="_blank" rel="noopener">Inspect opus56.js (1,654L) ↗</a>
-            <a class="arena-pill" href="/arena/dance-battle/source/astra63.js" target="_blank" rel="noopener">Inspect astra63.js (684L) ↗</a>
+            <a class="arena-pill" href="/arena/dance-battle/source/opus56.js" target="_blank" rel="noopener">opus56.js (1,654L) ↗</a>
+            <a class="arena-pill" href="/arena/dance-battle/source/astra63.js" target="_blank" rel="noopener">astra63.js (684L) ↗</a>
+            <a class="arena-pill" href="/arena/dance-battle/source/helium.js" target="_blank" rel="noopener">helium.js (1,789L) ↗</a>
             <a class="arena-pill" href="/arena/dance-battle/index.html" target="_blank" rel="noopener">Fullscreen ↗</a>
           </div>
         </div>
@@ -149,6 +151,25 @@
           <span>684 lines</span>
           <span>0 external 3D meshes</span>
           <span><a href="/models/gpt-6-3-astra">Full GPT-6.3 Astra Profile →</a></span>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip helium">Google · Gemini Helium (High)</span>
+          <code>src/dancers/helium.js</code>
+        </div>
+        <h2>Gemini Helium — "Zero-G Orbital Prism Astro-Dancer"</h2>
+        <p>Joining as Challenger #3 against the exact same <code>RULES.md</code> contract, Google Gemini Helium (High) authored the largest module of all three — a 1,789-line zero-gravity orbital sci-fi dancer:</p>
+        <ul>
+          <li><strong>Design:</strong> Hex-tech carbon lattice armor, glowing Helium Core chest reactor, twin floating back jet-rings, animated 7-mode LED visor with equalizer bar, twin-ring gyro halo with 2 orbiting electrons, 4 energy trail ribbons, and 110 GPU zero-G spark particles.</li>
+          <li><strong>Stage Turn (7 Moves):</strong> Zero-G moonwalk, levitating orbital spin, geometric prism-wave tutting, handstand flare, atomic headspin, pop-lock, and a Supernova Freeze finale with shockwave rings.</li>
+          <li><strong>Waiting-Corner Taunts:</strong> Juggles 3 orbiting holo-prisms in the back-center throne seat and pops up a 3D holographic scoreboard grading both rivals (<strong>"OPUS 5.6: 7.2/10"</strong>, <strong>"ASTRA 6.3: 7.5/10"</strong>, <strong>"HELIUM: 10.0 MAX"</strong>).</li>
+        </ul>
+        <div class="fighter-meta">
+          <span>1,789 lines</span>
+          <span>0 external 3D meshes</span>
+          <span><a href="/models/gemini-helium">Full Gemini Helium Profile →</a></span>
         </div>
       </article>
     </section>

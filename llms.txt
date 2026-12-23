@@ -7,7 +7,7 @@ Last updated: 2026-12-22
 
 ## Featured Landing Pages
 
-- [Claude Opus 5.6 vs GPT-6.3 Astra 3D Dance Battle Arena](https://guagua-alvin.top/dance-battle): Interactive shared Three.js arena where Claude Opus 5.6 (1,654-line Metronome Conductor) and GPT-6.3 Astra (684-line Neon Lion Dancer) battle turn by turn with engine-enforced boundaries.
+- [3-Way 3D AI Dance Battle Arena (Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium)](https://guagua-alvin.top/dance-battle): Interactive shared Three.js arena (4,127 lines total) where Claude Opus 5.6 (1,654L Metronome Conductor), GPT-6.3 Astra (684L Neon Lion), and Google Gemini Helium (1,789L Zero-G Orbital Prism) battle turn by turn.
 - [Best Open-Source LLM for Coding Benchmark](https://guagua-alvin.top/best-open-source-coding-llm): Live visual coding comparison of Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4.
 - [Guagua AI Arcade](https://games.guagua-alvin.top/): Playable AI-built mini-games including Pixel Brick Breaker (Gemini 4 Neon, GPT-6.3 Astra, Qwen4-Max) and Pixel Ore Spirits (Claude Opus 5.5).
 
