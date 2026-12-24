@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -179,7 +180,7 @@ SUITE_SEO = {
     },
     "svg-precision": {
         "title": "Pure SVG Clock & Qwen SVG LLM Benchmark | Guagua Bench",
-        "description": "Live pure-SVG LLM benchmark comparing Qwen4-Max (Qwen SVG), GPT-6.3 Astra, Gemini 4 Neon, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M4 on a Swiss skeleton clock.",
+        "description": "Compare pure-SVG mechanical skeleton clocks (zero Canvas) from Qwen4-Max, GPT-6.3 Astra, Claude 5.6, Gemini Helium, DeepSeek 1214 & GLM-5.4 live.",
         "h1_html": "Pure SVG Precision <em>(Mechanical Skeleton Clock)</em>",
         "rubric_heading": "Why pure SVG analog clocks expose spatial math bugs.",
         "rubric_copy": "Drawing a skeleton mechanical clock in pure SVG (zero <canvas>) forces an LLM to compute exact radial coordinates for 12 Roman numerals and 60 minute ticks, construct interlocking gear teeth, align live local-time hands, and layer metallic SVG gradients cleanly.",
@@ -204,7 +205,7 @@ SUITE_SEO = {
     },
     "christmas-supercar": {
         "title": "Christmas Supercar 3D & WebGL Benchmark | Guagua Bench",
-        "description": "Watch 7 frontier LLMs — GPT-6.3 Astra, Gemini 4 Neon, DeepSeek V4.1-Flash-1214, Qwen4-Max (native WebGL), GLM-5.4, GPT-6.2 Astra & Gemini 4 Argon — render a red supercar driving home on Christmas night in one shot.",
+        "description": "Compare 1-shot zero-CDN 3D & WebGL renders of a red supercar on Christmas night from Claude 5.6, GPT-6.3 Astra, Gemini Helium, Qwen4-Max & DeepSeek 1214.",
         "h1_html": "Red Supercar on <em>Christmas Night (3D &amp; WebGL)</em>",
         "rubric_heading": "Why a snowy Christmas night highway exposes 3D lighting & shader gaps.",
         "rubric_copy": "Inspired by viral X 1-shot driving comparisons, rendering a speeding red supercar on a wet winter highway without external libraries tests perspective math, volumetric headlights, taillight road reflections, falling snow depth, and cohesive holiday atmosphere all at once.",
@@ -355,6 +356,7 @@ def render_head(
   <link rel="alternate" hreflang="en" href="{esc(canonical)}">
   <link rel="alternate" hreflang="x-default" href="{esc(canonical)}">
   <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
@@ -1136,7 +1138,7 @@ def build_models_index(data: dict, models_index: dict[str, dict], p_ids: list[st
     total_suites = len(data["suites"])
     title = f"AI Coding Model Directory ({total_models} LLMs) | Guagua Bench"
     description = (
-        f"Explore all {total_models} frontier AI models benchmarked on Guagua Bench — Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5, Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro & MiniMax-M4."
+        f"Explore all {total_models} frontier AI coding models on Guagua Bench — Claude 5.6, GPT-6.3 Astra, Gemini Helium, DeepSeek 1214, Qwen4-Max & GLM-5.4."
     )
     json_ld = {
         "@context": "https://schema.org",
@@ -1253,7 +1255,42 @@ def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str
     if len(title) > 64:
         title = f"{name} Benchmark | Guagua Bench"
     description = (
-        f"{alias}: inspect all {len(runs)} real 1-shot HTML, pure SVG & Canvas captures from {name} ({provider}) — {', '.join(r['suite']['shortTitle'] for r in runs)}."
+        f"{name} ({provider}) visual coding benchmark: inspect {len(runs)} real 1-shot WebGL, SVG & Canvas sandboxes (~{avg_lines} lines avg) live."
+    )
+    if len(description) > 158:
+        description = (
+            f"{name} ({provider}) benchmark: inspect {len(runs)} real 1-shot HTML, SVG & WebGL sandboxes live with raw source code."
+        )
+
+    largest_run = max(runs, key=lambda r: r["model"]["codeLines"])
+    smallest_run = min(runs, key=lambda r: r["model"]["codeLines"])
+    webgl_count = sum(1 for r in runs if "webgl" in r["model"]["tech"].lower())
+    svg_count = sum(1 for r in runs if "svg" in r["model"]["tech"].lower())
+    canvas_count = len(runs) - webgl_count - svg_count
+    timed_runs = [r for r in runs if r["model"].get("latencySec") is not None]
+    fastest_clause = ""
+    if timed_runs:
+        fastest = min(timed_runs, key=lambda r: r["model"]["latencySec"])
+        fastest_clause = (
+            f" Its fastest timed capture completed in <strong>{fastest['model']['latencySec']:.1f}s</strong> "
+            f"on <a href=\"{esc(fastest['suite']['permalink'])}\" style=\"color:var(--green);text-decoration:underline\">{esc(fastest['suite']['shortTitle'])}</a> "
+            f"({fastest['model']['codeLines']} lines)."
+        )
+    engine_bits = []
+    if webgl_count:
+        engine_bits.append(f"{webgl_count} native WebGL/GLSL")
+    if svg_count:
+        engine_bits.append(f"{svg_count} pure SVG")
+    if canvas_count:
+        engine_bits.append(f"{canvas_count} HTML5 Canvas")
+    engine_summary = ", ".join(engine_bits)
+    model_insights_html = (
+        f"Across <strong>{len(runs)} unedited 1-shot benchmarks</strong>, <strong>{esc(name)}</strong> ({esc(provider)}) "
+        f"averaged <strong>{avg_lines} lines</strong> of self-contained zero-CDN code ({esc(engine_summary)}). "
+        f"Its most ambitious single-file build is <strong>{esc(largest_run['model'].get('artifactTitle') or largest_run['suite']['shortTitle'])}</strong> "
+        f"on <a href=\"{esc(largest_run['suite']['permalink'])}\" style=\"color:var(--green);text-decoration:underline\">{esc(largest_run['suite']['shortTitle'])}</a> "
+        f"(<strong>{largest_run['model']['codeLines']} lines</strong>), while its leanest passing capture was "
+        f"<strong>{smallest_run['model']['codeLines']} lines</strong> on {esc(smallest_run['suite']['shortTitle'])}.{fastest_clause}"
     )
 
     faqs = [
@@ -1349,6 +1386,7 @@ def build_model_profile(mid: str, info: dict, data: dict, models_index: dict[str
         <div class="stat-box"><span>Avg Latency</span><strong>{avg_lat}</strong></div>
         <div class="stat-box"><span>Engines Used</span><strong style="font-size:18px">{esc(primary_engine)}</strong></div>
       </div>
+      <p class="suite-hero-desc" style="margin-top:16px">{model_insights_html}</p>
     </section>
 
     <section class="arena-section" aria-label="Live model sandboxes">
@@ -1392,7 +1430,7 @@ def build_compare_index(data: dict, models_index: dict[str, dict]) -> str:
     matchups = active_matchups(data, models_index)
     title = f"1v1 AI Coding Benchmarks ({len(matchups)} Duels) | Guagua Bench"
     description = (
-        "Side-by-side 1v1 AI coding & visual benchmark comparisons: Gemini 4 Neon vs Claude Opus 5.5, GPT-6.3 Astra vs Gemini 4 Neon, GLM-5.4 vs Qwen4-Max, MiniMax-M4 & more."
+        f"Compare {len(matchups)} head-to-head 1v1 AI coding benchmarks side by side: Claude Opus 5.6 vs Sonnet 5.6, GPT-6.3 Astra, Gemini Helium & DeepSeek 1214."
     )
     json_ld = {
         "@context": "https://schema.org",
@@ -1491,7 +1529,38 @@ def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_inde
     if len(title) > 64:
         title = f"{_short_name(ma['name'])} vs {_short_name(mb['name'])} | Guagua Bench"
     description = (
-        f"Side-by-side 1-shot benchmark of {ma['name']} ({ma['provider']}) vs {mb['name']} ({mb['provider']}) across {len(shared_suites)} live HTML, pure SVG & Canvas suites."
+        f"{ma['name']} vs {mb['name']} benchmark: compare {len(shared_suites)} live 1-shot WebGL, SVG & Canvas captures side by side with raw HTML."
+    )
+    if len(description) > 158:
+        description = (
+            f"{_short_name(ma['name'])} vs {_short_name(mb['name'])}: compare {len(shared_suites)} live 1-shot WebGL, SVG & Canvas sandboxes side by side."
+        )
+
+    avg_a = round(sum(ra["codeLines"] for _, ra, _ in shared_suites) / len(shared_suites))
+    avg_b = round(sum(rb["codeLines"] for _, _, rb in shared_suites) / len(shared_suites))
+    lats_a = [ra["latencySec"] for _, ra, _ in shared_suites if ra.get("latencySec") is not None]
+    lats_b = [rb["latencySec"] for _, _, rb in shared_suites if rb.get("latencySec") is not None]
+    bigger_name = ma["name"] if avg_a >= avg_b else mb["name"]
+    smaller_name = mb["name"] if avg_a >= avg_b else ma["name"]
+    ratio = round(max(avg_a, avg_b) / max(1, min(avg_a, avg_b)), 1)
+    lat_note = ""
+    if lats_a and lats_b:
+        mean_la = sum(lats_a) / len(lats_a)
+        mean_lb = sum(lats_b) / len(lats_b)
+        faster_name = ma["name"] if mean_la <= mean_lb else mb["name"]
+        lat_note = (
+            f" On timed runs, <strong>{esc(faster_name)}</strong> generated faster on average "
+            f"(<strong>{mean_la:.1f}s</strong> for {esc(ma['name'])} vs <strong>{mean_lb:.1f}s</strong> for {esc(mb['name'])})."
+        )
+    top_a = max(shared_suites, key=lambda x: x[1]["codeLines"])
+    top_b = max(shared_suites, key=lambda x: x[2]["codeLines"])
+    compare_takeaway_html = (
+        f"Across <strong>{len(shared_suites)} shared single-shot suites</strong>, <strong>{esc(ma['name'])}</strong> averaged "
+        f"<strong>{avg_a} lines</strong> per file versus <strong>{avg_b} lines</strong> for <strong>{esc(mb['name'])}</strong> "
+        f"({esc(bigger_name)} writes ~{ratio}x longer single-file builds than {esc(smaller_name)}). "
+        f"{esc(ma['name'])}'s largest shared capture is <strong>{top_a[1]['codeLines']} lines</strong> on {esc(top_a[0]['shortTitle'])} "
+        f"({esc(top_a[1]['tech'])}), while {esc(mb['name'])} peaked at <strong>{top_b[2]['codeLines']} lines</strong> on "
+        f"{esc(top_b[0]['shortTitle'])} ({esc(top_b[2]['tech'])}).{lat_note}"
     )
 
     faqs = [
@@ -1580,6 +1649,7 @@ def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_inde
       <p class="section-kicker">1V1 HEAD-TO-HEAD · {len(shared_suites)} SHARED SUITES</p>
       <h1>{esc(ma['name'])} <em>vs</em> {esc(mb['name'])}</h1>
       <p class="suite-hero-desc">{esc(blurb)} Every pair below runs live from the exact same frozen single-shot prompt—inspect either sandbox or view full portfolios for <a href="/models/{esc(a_id)}" style="color:var(--green);text-decoration:underline">{esc(ma['name'])}</a> and <a href="/models/{esc(b_id)}" style="color:var(--green);text-decoration:underline">{esc(mb['name'])}</a>.</p>
+      <p class="suite-hero-desc" style="margin-top:12px">{compare_takeaway_html}</p>
     </section>
 
     <section class="arena-section">
@@ -1633,7 +1703,7 @@ def build_open_source_page(data: dict, models_index: dict[str, dict], p_ids: set
 
     title = "Best Open-Source Coding LLM Benchmark (2026) | Guagua Bench"
     description = (
-        f"Compare the best open-source & open-weights coding LLMs side by side across {total_oss_runs} real 1-shot HTML, pure SVG & Canvas captures: {oss_names}."
+        f"Compare {total_oss_runs} real 1-shot WebGL, SVG & Canvas coding captures from open-weights LLMs: DeepSeek 1214, Qwen4-Max, GLM-5.4, Kimi K3.1 & MiniMax-M4."
     )
 
     faqs = [
@@ -1876,6 +1946,98 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
     return "\n".join(lines)
 
 
+def build_rss_feed(data: dict) -> str:
+    updated = data["site"]["updated"]
+    items = [
+        (
+            "Cathedral of Ice & Whale (3D WebGL) — Suite 08 Launch",
+            f"{SITE_URL}/cathedral-of-ice",
+            "5 unedited 1-shot native WebGL & Canvas 3D renders from GPT-6.3 Astra, Gemini Helium (9 shaders), GPT-6.2 Astra (15.8 KB), DeepSeek V4.1-Flash-1214 & Gemini 4 Neon.",
+            "Wed, 23 Dec 2026 08:00:00 GMT",
+        ),
+        (
+            "3-Way 3D AI Dance Battle Arena: Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium",
+            f"{SITE_URL}/dance-battle",
+            "Interactive shared Three.js arena (4,127 lines of pure procedural code, zero 3D assets) pitting Claude Opus 5.6, GPT-6.3 Astra & Google Gemini Helium live on stage.",
+            "Tue, 22 Dec 2026 16:00:00 GMT",
+        ),
+        (
+            "Claude Opus 5.6 vs Claude Sonnet 5.6 Benchmark (7/7 Real 1-Shot Suites)",
+            f"{SITE_URL}/compare/claude-opus-5-6-vs-claude-sonnet-5-6",
+            "14 real unedited 1-shot captures comparing Anthropic Claude Opus 5.6 and Sonnet 5.6 across Black Hole WebGL, Christmas Supercar 3D, Pelican 2D, and Pure SVG.",
+            "Tue, 22 Dec 2026 06:00:00 GMT",
+        ),
+        (
+            "Black Hole Gravitational Lensing WebGL Shader Benchmark (9 Frontier LLMs)",
+            f"{SITE_URL}/black-hole-shader",
+            "Zero-CDN native WebGL/GLSL black hole raytracers from Claude 5.6, GPT-6.3 Astra, Gemini Helium (6-pass HDR), Qwen4-Max, and DeepSeek 1214.",
+            "Mon, 21 Dec 2026 08:00:00 GMT",
+        ),
+        (
+            "Google Gemini Helium (Gemini 4 Helium) Full 8-Suite Visual Benchmark Profile",
+            f"{SITE_URL}/models/gemini-helium",
+            "Inspect all 8 unedited 1-shot HTML, pure SVG, Canvas & multi-pass WebGL captures from Google Gemini Helium (High).",
+            "Sat, 19 Dec 2026 10:00:00 GMT",
+        ),
+        (
+            "Best Open-Source LLM for Coding Benchmark (DeepSeek 1214, Qwen4-Max, GLM-5.4)",
+            f"{SITE_URL}/best-open-source-coding-llm",
+            "Head-to-head real 1-shot visual coding evaluations for open-weights LLMs with live browser sandboxes and raw single-file HTML inspection.",
+            "Wed, 16 Dec 2026 10:00:00 GMT",
+        ),
+    ]
+    item_xml = "\n".join(
+        f"""    <item>
+      <title>{esc(t)}</title>
+      <link>{esc(u)}</link>
+      <guid isPermaLink="true">{esc(u)}</guid>
+      <description>{esc(d)}</description>
+      <pubDate>{pub}</pubDate>
+    </item>"""
+        for t, u, d, pub in items
+    )
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Guagua Bench — Visual AI Coding Benchmarks</title>
+    <link>{SITE_URL}/</link>
+    <description>Real unedited 1-shot HTML, SVG, Canvas &amp; WebGL benchmarks comparing frontier AI coding models side by side.</description>
+    <language>en-us</language>
+    <lastBuildDate>{updated}</lastBuildDate>
+    <atom:link href="{SITE_URL}/feed.xml" rel="self" type="application/rss+xml"/>
+{item_xml}
+  </channel>
+</rss>
+"""
+
+
+def sync_static_chrome() -> None:
+    """Keep header/footer navigation and RSS link synchronized across standalone static HTML pages."""
+    static_pages = [
+        ("dance-battle.html", "/dance-battle"),
+        ("methodology.html", "/methodology"),
+        ("about.html", "/about"),
+        ("contact.html", "/contact"),
+        ("privacy.html", "/privacy"),
+        ("terms.html", "/terms"),
+        ("cookies.html", "/cookies"),
+    ]
+    for fname, active in static_pages:
+        fp = ROOT / fname
+        if not fp.exists():
+            continue
+        txt = fp.read_text(encoding="utf-8")
+        txt = re.sub(r"  <header class=\"site-header\">.*?</header>", render_header(active), txt, count=1, flags=re.S)
+        txt = re.sub(r"  <footer class=\"site-footer\">.*?</footer>", render_footer(), txt, count=1, flags=re.S)
+        if 'href="/feed.xml"' not in txt and "</head>" in txt:
+            txt = txt.replace(
+                "</head>",
+                '  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">\n</head>',
+                1,
+            )
+        fp.write_text(txt, encoding="utf-8")
+
+
 def main() -> None:
     data = json.loads((ROOT / "data" / "benchmarks.json").read_text(encoding="utf-8"))
     models_index = collect_models(data)
@@ -1905,8 +2067,10 @@ def main() -> None:
 
     (ROOT / "sitemap.xml").write_text(build_sitemap(data, p_ids, matchups), encoding="utf-8")
     (ROOT / "llms.txt").write_text(build_llms_txt(data, models_index, p_ids, matchups), encoding="utf-8")
+    (ROOT / "feed.xml").write_text(build_rss_feed(data), encoding="utf-8")
+    sync_static_chrome()
     total_pages = 1 + 1 + len(data["suites"]) + 1 + 1 + len(p_ids) + 1 + len(matchups) + 6
-    print(f"Synced {total_pages} sitemap pages: home, {len(data['suites'])} suites, open-source page, {len(p_ids)} model profiles, {len(matchups)} 1v1 comparisons, sitemap.xml, and llms.txt.")
+    print(f"Synced {total_pages} sitemap pages + feed.xml + 7 static page headers/footers: home, {len(data['suites'])} suites, open-source page, {len(p_ids)} model profiles, {len(matchups)} 1v1 comparisons, sitemap.xml, and llms.txt.")
 
 
 if __name__ == "__main__":

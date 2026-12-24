@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Guagua Bench — Visual AI Coding Benchmarks</title>
+    <link>https://guagua-alvin.top/</link>
+    <description>Real unedited 1-shot HTML, SVG, Canvas &amp; WebGL benchmarks comparing frontier AI coding models side by side.</description>
+    <language>en-us</language>
+    <lastBuildDate>2026-12-23</lastBuildDate>
+    <atom:link href="https://guagua-alvin.top/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Cathedral of Ice &amp; Whale (3D WebGL) — Suite 08 Launch</title>
+      <link>https://guagua-alvin.top/cathedral-of-ice</link>
+      <guid isPermaLink="true">https://guagua-alvin.top/cathedral-of-ice</guid>
+      <description>5 unedited 1-shot native WebGL &amp; Canvas 3D renders from GPT-6.3 Astra, Gemini Helium (9 shaders), GPT-6.2 Astra (15.8 KB), DeepSeek V4.1-Flash-1214 &amp; Gemini 4 Neon.</description>
+      <pubDate>Wed, 23 Dec 2026 08:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>3-Way 3D AI Dance Battle Arena: Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium</title>
+      <link>https://guagua-alvin.top/dance-battle</link>
+      <guid isPermaLink="true">https://guagua-alvin.top/dance-battle</guid>
+      <description>Interactive shared Three.js arena (4,127 lines of pure procedural code, zero 3D assets) pitting Claude Opus 5.6, GPT-6.3 Astra &amp; Google Gemini Helium live on stage.</description>
+      <pubDate>Tue, 22 Dec 2026 16:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Claude Opus 5.6 vs Claude Sonnet 5.6 Benchmark (7/7 Real 1-Shot Suites)</title>
+      <link>https://guagua-alvin.top/compare/claude-opus-5-6-vs-claude-sonnet-5-6</link>
+      <guid isPermaLink="true">https://guagua-alvin.top/compare/claude-opus-5-6-vs-claude-sonnet-5-6</guid>
+      <description>14 real unedited 1-shot captures comparing Anthropic Claude Opus 5.6 and Sonnet 5.6 across Black Hole WebGL, Christmas Supercar 3D, Pelican 2D, and Pure SVG.</description>
+      <pubDate>Tue, 22 Dec 2026 06:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Black Hole Gravitational Lensing WebGL Shader Benchmark (9 Frontier LLMs)</title>
+      <link>https://guagua-alvin.top/black-hole-shader</link>
+      <guid isPermaLink="true">https://guagua-alvin.top/black-hole-shader</guid>
+      <description>Zero-CDN native WebGL/GLSL black hole raytracers from Claude 5.6, GPT-6.3 Astra, Gemini Helium (6-pass HDR), Qwen4-Max, and DeepSeek 1214.</description>
+      <pubDate>Mon, 21 Dec 2026 08:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Google Gemini Helium (Gemini 4 Helium) Full 8-Suite Visual Benchmark Profile</title>
+      <link>https://guagua-alvin.top/models/gemini-helium</link>
+      <guid isPermaLink="true">https://guagua-alvin.top/models/gemini-helium</guid>
+      <description>Inspect all 8 unedited 1-shot HTML, pure SVG, Canvas &amp; multi-pass WebGL captures from Google Gemini Helium (High).</description>
+      <pubDate>Sat, 19 Dec 2026 10:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Best Open-Source LLM for Coding Benchmark (DeepSeek 1214, Qwen4-Max, GLM-5.4)</title>
+      <link>https://guagua-alvin.top/best-open-source-coding-llm</link>
+      <guid isPermaLink="true">https://guagua-alvin.top/best-open-source-coding-llm</guid>
+      <description>Head-to-head real 1-shot visual coding evaluations for open-weights LLMs with live browser sandboxes and raw single-file HTML inspection.</description>
+      <pubDate>Wed, 16 Dec 2026 10:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

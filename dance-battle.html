@@ -28,10 +28,10 @@
   <meta property="og:url" content="https://guagua-alvin.top/dance-battle">
   <meta property="og:image" content="https://guagua-alvin.top/assets/og-card.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Claude Opus 5.6 vs GPT-6.3 Astra: 3D AI Dance Battle Arena (Three.js)">
-  <meta name="twitter:description" content="Two frontier CLI agents autonomously coded rival procedural 3D dancers in one shared Three.js arena with an enforced stage boundary and live taunts.">
+  <meta name="twitter:title" content="3-Way 3D AI Dance Battle: Opus 5.6, GPT-6.3 Astra &amp; Gemini Helium">
+  <meta name="twitter:description" content="Three frontier LLMs — Claude Opus 5.6 (1,654L), GPT-6.3 Astra (684L) &amp; Gemini Helium (1,789L) — coded procedural Three.js dancers in one shared arena.">
   <meta name="twitter:image" content="https://guagua-alvin.top/assets/og-card.png">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Claude Opus 5.6 vs GPT-6.3 Astra — 3D AI Dance Battle Arena","url":"https://guagua-alvin.top/dance-battle","applicationCategory":"DeveloperApplication","operatingSystem":"Web Browser","description":"Interactive Three.js 3D dance battle arena where Claude Opus 5.6 and GPT-6.3 Astra each autonomously coded a procedural 3D dancer against one shared interface contract.","author":{"@type":"Person","name":"Alvin Li"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How did Claude Opus 5.6 and GPT-6.3 Astra build these 3D dancers?","acceptedAnswer":{"@type":"Answer","text":"Both models ran via their official CLIs (Claude Code with claude-opus-5-6 and Codex CLI with gpt-6.3-astra) against the exact same RULES.md contract. Each agent was restricted to writing only its own procedural Three.js module (opus56.js and astra63.js) with zero external 3D models or textures."}},{"@type":"Question","name":"What happens if the waiting model tries to step onto the stage?","acceptedAnswer":{"@type":"Answer","text":"The arena BattleManager enforces a strict physical boundary around each dancer's waiting ring during the opponent's 16-second turn. While locked in the waiting seat, the off-stage model still receives every animation frame so it can clap, play holographic keys, hold up score signs, and fire Web Audio SFX."}}]}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"3-Way 3D AI Dance Battle Arena — Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium","url":"https://guagua-alvin.top/dance-battle","applicationCategory":"DeveloperApplication","operatingSystem":"Web Browser","description":"Interactive shared Three.js 3D dance battle arena (4,127 lines total) where Claude Opus 5.6, GPT-6.3 Astra, and Google Gemini Helium each coded a procedural 3D dancer against one shared interface contract.","author":{"@type":"Person","name":"Alvin Li"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How did Claude Opus 5.6, GPT-6.3 Astra, and Gemini Helium build these 3D dancers?","acceptedAnswer":{"@type":"Answer","text":"Each frontier model coded its own procedural Three.js dancer module (opus56.js, astra63.js, and helium.js — 4,127 lines total) against the exact same RULES.md contract with zero external 3D models or textures."}},{"@type":"Question","name":"What happens if a waiting model tries to step onto the stage?","acceptedAnswer":{"@type":"Answer","text":"The arena BattleManager enforces a strict physical boundary around each dancer's waiting ring during an opponent's 16-second turn. While locked in the waiting seat, off-stage models still receive every animation frame so they can clap, play holographic keys, hold up score signs, and fire Web Audio SFX."}}]}]}</script>
   <style>
     .arena-stage-wrap{max-width:1280px;margin:0 auto;padding:0 20px 28px}
     .arena-frame-card{border-radius:16px;overflow:hidden;border:1px solid var(--border,#dcd8ca);background:#070a14;box-shadow:0 18px 46px rgba(15,23,42,.14)}
@@ -54,6 +54,7 @@
     .fighter-card ul{margin:10px 0 14px;padding-left:18px}
     .fighter-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink,#181814);margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#e6e2d5)}
   </style>
+  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">
 </head>
 <body>
   <header class="site-header">
@@ -71,7 +72,9 @@
         <a href="/svg-precision">SVG Bench</a>
         <a href="/christmas-supercar">Supercar 3D</a>
         <a href="/black-hole-shader">Black Hole</a>
+        <a href="/cathedral-of-ice">Ice Cathedral</a>
         <a href="/dance-battle" aria-current="page">Dance Battle</a>
+        <a href="/best-open-source-coding-llm">Open-Source</a>
         <a href="/compare/">Compare</a>
         <a href="/models/">Models</a>
         <a href="https://games.guagua-alvin.top/">AI Games ↗</a>
@@ -197,19 +200,29 @@
         <a href="/spinning-hexagon">Hexagon Physics</a>
         <a href="/one-shot-arcade">Arcade Games</a>
         <a href="/ui-dashboard">UI Craft</a>
-        <a href="/svg-precision">SVG Bench</a>
-        <a href="/christmas-supercar">Supercar 3D</a>
-        <a href="/black-hole-shader">Black Hole</a>
+        <a href="/svg-precision">SVG Benchmark</a>
+        <a href="/christmas-supercar">Christmas Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole Shader</a>
+        <a href="/cathedral-of-ice">Cathedral of Ice 3D</a>
         <a href="/dance-battle">3D Dance Battle</a>
+        <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
+        <a href="/compare/">1v1 Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">AI Games Arcade</a>
         <a href="/methodology">Methodology</a>
         <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/sitemap.xml">Sitemap</a>
       </div>
       <div class="footer-links" aria-label="Site policies">
-        <a href="/about">About</a><a href="/contact">Contact</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/cookies">Cookies</a>
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
       </div>
       <div class="footer-meta">
         <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
-        <span>All model outputs run inside isolated browser sandboxes</span>
+        <span>All model outputs run inside sandboxed iframes</span>
       </div>
     </div>
   </footer>
