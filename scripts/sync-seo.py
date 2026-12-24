@@ -388,15 +388,17 @@ def render_header(active_path: str) -> str:
         ("/spinning-hexagon", "Hexagon"),
         ("/one-shot-arcade", "Arcade"),
         ("/ui-dashboard", "UI Craft"),
-        ("/svg-precision", "SVG Bench"),
-        ("/christmas-supercar", "Supercar 3D"),
+        ("/svg-precision", "SVG"),
+        ("/christmas-supercar", "Supercar"),
         ("/black-hole-shader", "Black Hole"),
         ("/cathedral-of-ice", "Ice Cathedral"),
-        ("/dance-battle", "Dance Battle"),
+        ("/dance-battle", "Dance 3D"),
+        ("/snowball-duel", "Snowball 3D"),
+        ("/boat-duel", "Boat 3D"),
         ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
-        ("https://games.guagua-alvin.top/", "AI Games ↗"),
+        ("https://games.guagua-alvin.top/", "Games ↗"),
     ]
     nav_html = "\n        ".join(
         f'<a href="{href}"{" aria-current=\"page\"" if href == active_path else ""}>{label}</a>'
