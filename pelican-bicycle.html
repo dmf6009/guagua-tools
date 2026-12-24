@@ -84,7 +84,17 @@
       </div>
 
       <div class="arena-toolbar">
-        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider"></div>
+        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider">
+          <button class="filter-pill active" type="button" data-provider="all">All <span>18</span></button>
+          <button class="filter-pill" type="button" data-provider="Anthropic">Anthropic <span>03</span></button>
+          <button class="filter-pill" type="button" data-provider="Google">Google <span>04</span></button>
+          <button class="filter-pill" type="button" data-provider="OpenAI">OpenAI <span>04</span></button>
+          <button class="filter-pill" type="button" data-provider="DeepSeek">DeepSeek <span>02</span></button>
+          <button class="filter-pill" type="button" data-provider="Alibaba">Alibaba <span>02</span></button>
+          <button class="filter-pill" type="button" data-provider="Z.ai">Z.ai <span>01</span></button>
+          <button class="filter-pill" type="button" data-provider="Moonshot AI">Moonshot AI <span>01</span></button>
+          <button class="filter-pill" type="button" data-provider="MiniMax">MiniMax <span>01</span></button>
+        </div>
         <div class="toolbar-group">
           <button class="control-btn" id="replay-all-btn" type="button">↻ Replay All</button>
           <button class="control-btn" id="pause-all-btn" type="button">⏸ Pause All</button>
@@ -108,8 +118,657 @@
         <div class="duel-picker"><label for="duel-right">Right Contender</label><select id="duel-right"></select></div>
       </div>
 
-      <div class="model-grid" id="model-grid" aria-live="polite"></div>
-      <noscript><p class="model-note">Enable JavaScript to run the live interactive sandboxes, or review the complete pre-rendered comparison table below.</p></noscript>
+      <div class="model-grid" id="model-grid" data-ssr-suite="pelican-bicycle" aria-live="polite">
+        <article class="model-card" data-model-id="claude-opus-5-6">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#c96442"></span>
+                <span>Anthropic</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/claude-opus-5-6">Claude Opus 5.6</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Claude Opus 5.6 — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/claude-opus-5-6.html" data-src="/benchmarks/pelican-bicycle/claude-opus-5-6.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 771-line 1-shot 2D animation from Anthropic Claude Opus 5.6 with expressive pelican anatomy, flowing red striped scarf, woven handlebar basket holding a fish tail, webbed feet locked on pedals, and coastal lighthouse parallax.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>771</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>217.8s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-22</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="claude-sonnet-5-6">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#c96442"></span>
+                <span>Anthropic</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/claude-sonnet-5-6">Claude Sonnet 5.6</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Claude Sonnet 5.6 — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/claude-sonnet-5-6.html" data-src="/benchmarks/pelican-bicycle/claude-sonnet-5-6.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 666-line 1-shot 2D animation from Anthropic Claude Sonnet 5.6 (113.9s) with crisp spoked wheels, chainring-to-pedal kinematics, teal flowing scarf, rolling coastal waves, and lighthouse backdrop.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>666</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>113.9s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-22</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-helium">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gemini-helium">Gemini Helium</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini Helium — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/gemini-helium.html" data-src="/benchmarks/pelican-bicycle/gemini-helium.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 2,246-line 1-shot HTML5 Canvas animation from Google Gemini Helium (High) with exact 2-bone IK pedaling, fluttering scarf, wicker basket with fish &amp; towel, lighthouse, and Stroll/Cruise/Breezy controls.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>2246</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>Direct</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-19</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="claude-opus-5-5">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#c96442"></span>
+                <span>Anthropic</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/claude-opus-5-5">Claude Opus 5.5</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Claude Opus 5.5 — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/claude-opus-5-5.html" data-src="/benchmarks/pelican-bicycle/claude-opus-5-5.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot HTML5 Canvas output from Claude Opus 5.5 (High) in 285 lines.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>285</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>262.4s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-13</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gpt-6-3-astra">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gpt-6-3-astra">GPT-6.3 Astra</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">Inline SVG</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6.3 Astra — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/gpt-6-3-astra.html" data-src="/benchmarks/pelican-bicycle/gpt-6-3-astra.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot inline SVG output from OpenAI&#x27;s flagship GPT-6.3 Astra titled &quot;Pelican Coast&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>322</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>167.5s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Inline SVG</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-13</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-4-neon">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gemini-4-neon">Gemini 4 Neon</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">Inline SVG</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini 4 Neon — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/gemini-4-neon.html" data-src="/benchmarks/pelican-bicycle/gemini-4-neon.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Direct 1-shot inline SVG animation with mid-century palette, fluttering neck scarf, and synchronized IK pedaling.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>108</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>Direct</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Inline SVG</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="deepseek-v4-1-flash-1214">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#4f46e5"></span>
+                <span>DeepSeek</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/deepseek-v4-1-flash-1214">DeepSeek V4.1-Flash-1214</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="DeepSeek V4.1-Flash-1214 — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/deepseek-v4-1-flash-1214.html" data-src="/benchmarks/pelican-bicycle/deepseek-v4-1-flash-1214.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot HTML5 Canvas animation from DeepSeek V4.1-Flash-1214 with full reasoning enabled (921 lines, 151.4s).</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>921</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>151.4s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-15</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gpt-6-2-astra">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gpt-6-2-astra">GPT-6.2 Astra</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">Inline SVG</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6.2 Astra — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/gpt-6-2-astra.html" data-src="/benchmarks/pelican-bicycle/gpt-6-2-astra.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot inline SVG output titled &quot;Pouch Express — Pelican Postal Service&quot; generated in 77 compact lines.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>77</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>94.6s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Inline SVG</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gpt-6-2-sol">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gpt-6-2-sol">GPT-6.2 Sol</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">Inline SVG</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6.2 Sol — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/gpt-6-2-sol.html" data-src="/benchmarks/pelican-bicycle/gpt-6-2-sol.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Fastest 1-shot Pelican run (37.2s): clean inline SVG scene titled &quot;Pelican Coast Club&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>156</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>37.2s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Inline SVG</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gpt-6-astra">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name">GPT-6 Astra</h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">Inline SVG</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6 Astra — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/gpt-6-astra.html" data-src="/benchmarks/pelican-bicycle/gpt-6-astra.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot inline SVG animation titled &quot;Pelican Coast — A Breezy Ride&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>215</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>63.7s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Inline SVG</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-4-argon">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gemini-4-argon">Gemini 4 Argon</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini 4 Argon — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/gemini-4-argon.html" data-src="/benchmarks/pelican-bicycle/gemini-4-argon.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Rich 625-line HTML5 Canvas procedural animation with multi-layer coastal parallax and articulated cycling motion.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>625</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>105.3s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-3-8-flash">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name">Gemini 3.8 Flash</h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini 3.8 Flash — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/gemini-3-8-flash.html" data-src="/benchmarks/pelican-bicycle/gemini-3-8-flash.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Most detailed single-file capture (804 lines): high-throughput HTML5 Canvas coastal cruise.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>804</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>86.6s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="qwen4-max">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#d97706"></span>
+                <span>Alibaba</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/qwen4-max">Qwen4-Max</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">Inline SVG</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Qwen4-Max — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/qwen4-max.html" data-src="/benchmarks/pelican-bicycle/qwen4-max.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">411-line unedited inline SVG 2D animation generated on the first turn via DashScope.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>411</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>92.2s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Inline SVG</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="qwen3-8-max">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#d97706"></span>
+                <span>Alibaba</span>
+              </div>
+              <h3 class="model-name">Qwen3.8-Max</h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Qwen3.8-Max — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/qwen3-8-max.html" data-src="/benchmarks/pelican-bicycle/qwen3-8-max.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">298-line unedited HTML5 Canvas animation comparing Qwen3.8-Max directly against Qwen4-Max.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>298</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>103.1s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="deepseek-v4-1-flash">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#4f46e5"></span>
+                <span>DeepSeek</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/deepseek-v4-1-flash">DeepSeek-V4.1-Flash</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="DeepSeek-V4.1-Flash — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/deepseek-v4-1-flash.html" data-src="/benchmarks/pelican-bicycle/deepseek-v4-1-flash.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">646-line unedited HTML5 Canvas animation with full coastal scenery and pedaling kinematics.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>646</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>101.2s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="glm-5-4">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#7c3aed"></span>
+                <span>Z.ai</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/glm-5-4">GLM-5.4</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GLM-5.4 — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/glm-5-4.html" data-src="/benchmarks/pelican-bicycle/glm-5-4.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">415-line unedited HTML5 Canvas output from Z.ai&#x27;s GLM-5.4 Loop Transformer flagship.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>415</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>209.8s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="kimi-k3-1-pro">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#0ea5e9"></span>
+                <span>Moonshot AI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/kimi-k3-1-pro">Kimi K3.1 Pro</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Kimi K3.1 Pro — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/kimi-k3-1-pro.html" data-src="/benchmarks/pelican-bicycle/kimi-k3-1-pro.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">242-line unedited HTML5 Canvas animation generated in one shot by Moonshot AI&#x27;s Kimi K3.1 Pro.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>242</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>455.4s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="minimax-m3">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#e11d48"></span>
+                <span>MiniMax</span>
+              </div>
+              <h3 class="model-name">MiniMax-M3</h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">Inline SVG</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="MiniMax-M3 — Pelican on a Bicycle" src="/benchmarks/pelican-bicycle/minimax-m3.html" data-src="/benchmarks/pelican-bicycle/minimax-m3.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">270-line unedited inline SVG capture from MiniMax-M3.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>270</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>136.8s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Inline SVG</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <noscript><p class="model-note">Enable JavaScript to filter providers, use Blind Mode, or inspect raw HTML source.</p></noscript>
     </section>
 
     <section class="seo-section" aria-labelledby="matrix-heading">

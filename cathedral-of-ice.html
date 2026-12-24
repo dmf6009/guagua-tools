@@ -84,7 +84,12 @@
       </div>
 
       <div class="arena-toolbar">
-        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider"></div>
+        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider">
+          <button class="filter-pill active" type="button" data-provider="all">All <span>05</span></button>
+          <button class="filter-pill" type="button" data-provider="OpenAI">OpenAI <span>02</span></button>
+          <button class="filter-pill" type="button" data-provider="Google">Google <span>02</span></button>
+          <button class="filter-pill" type="button" data-provider="DeepSeek">DeepSeek <span>01</span></button>
+        </div>
         <div class="toolbar-group">
           <button class="control-btn" id="replay-all-btn" type="button">↻ Replay All</button>
           <button class="control-btn" id="pause-all-btn" type="button">⏸ Pause All</button>
@@ -108,8 +113,189 @@
         <div class="duel-picker"><label for="duel-right">Right Contender</label><select id="duel-right"></select></div>
       </div>
 
-      <div class="model-grid" id="model-grid" aria-live="polite"></div>
-      <noscript><p class="model-note">Enable JavaScript to run the live interactive sandboxes, or review the complete pre-rendered comparison table below.</p></noscript>
+      <div class="model-grid" id="model-grid" data-ssr-suite="cathedral-of-ice" aria-live="polite">
+        <article class="model-card" data-model-id="gpt-6-3-astra">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gpt-6-3-astra">GPT-6.3 Astra</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">WebGL / GLSL</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6.3 Astra — Cathedral of Ice" src="/benchmarks/cathedral-of-ice/gpt-6-3-astra.html" data-src="/benchmarks/cathedral-of-ice/gpt-6-3-astra.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Standout 828-line unedited 1-shot native WebGL/GLSL scene from OpenAI GPT-6.3 Astra featuring a richly sculpted 3D humpback whale with scalloped pectoral fins and caustic back lighting, faceted glacial crystal clusters, two-pass mirror floor reflection, and minimalist icon HUD.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>828</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>322.5s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>WebGL / GLSL</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-23</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-helium">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gemini-helium">Gemini Helium</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">WebGL / GLSL</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini Helium — Cathedral of Ice" src="/benchmarks/cathedral-of-ice/gemini-helium.html" data-src="/benchmarks/cathedral-of-ice/gemini-helium.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Massive 2,185-line 9-shader unedited 1-shot native WebGL/GLSL engine from Google Gemini Helium (High) featuring soaring gothic ribbed arches, glowing stained-glass rose window, stencil-buffer mirror reflection on a Voronoi-cracked ice floor, translucent gliding whale, and Aurora/Whale/Camera HUD.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>2185</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>Direct</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>WebGL / GLSL</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-23</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gpt-6-2-astra">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gpt-6-2-astra">GPT-6.2 Astra</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">WebGL / GLSL</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6.2 Astra — Cathedral of Ice" src="/benchmarks/cathedral-of-ice/gpt-6-2-astra.html" data-src="/benchmarks/cathedral-of-ice/gpt-6-2-astra.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Astonishingly compact 115-line (15.8 KB) unedited 1-shot native WebGL/GLSL scene from OpenAI GPT-6.2 Astra with pointed gothic arches, hanging icicles, emerald aurora ribbons, a bioluminescent speckled baleen whale with pleated throat grooves, rose-window floor reflection, and editorial serif HUD.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>115</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>154.3s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>WebGL / GLSL</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-23</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="deepseek-v4-1-flash-1214">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#4f46e5"></span>
+                <span>DeepSeek</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/deepseek-v4-1-flash-1214">DeepSeek V4.1-Flash-1214</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">WebGL / GLSL</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="DeepSeek V4.1-Flash-1214 — Cathedral of Ice" src="/benchmarks/cathedral-of-ice/deepseek-v4-1-flash-1214.html" data-src="/benchmarks/cathedral-of-ice/deepseek-v4-1-flash-1214.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Fast 86.4s unedited 859-line native WebGL/GLSL scene from DeepSeek V4.1-Flash-1214 (thinking disabled) with bright cyan floor caustics, vaulted arches, drifting snow, Aurora/Whale/Camera HUD, and an abstract geometric sphere-and-wings whale silhouette.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>859</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>86.4s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>WebGL / GLSL</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-23</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-4-neon">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gemini-4-neon">Gemini 4 Neon</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini 4 Neon — Cathedral of Ice" src="/benchmarks/cathedral-of-ice/gemini-4-neon.html" data-src="/benchmarks/cathedral-of-ice/gemini-4-neon.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Direct 630-line 1-shot HTML5 Canvas 3D projection engine from Google Gemini 4 Neon with crystalline nave columns, glowing rose window, undulating wireframe-mesh ice whale, mirror floor reflection, and Aurora/Whale/Camera toggles.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>630</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>Direct</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-23</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <noscript><p class="model-note">Enable JavaScript to filter providers, use Blind Mode, or inspect raw HTML source.</p></noscript>
     </section>
 
     <section class="seo-section" aria-labelledby="matrix-heading">

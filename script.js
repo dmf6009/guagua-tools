@@ -189,19 +189,11 @@
   const revealBtn = document.querySelector("#reveal-blind-btn");
   const layoutBtns = [...document.querySelectorAll("[data-layout]")];
 
-  function renderTabs() {
-    if (!tabsWrap || !state.data) return;
-    tabsWrap.innerHTML = state.data.suites
-      .map((suite) => {
-        const active = suite.id === state.activeSuiteId;
-        return `<button class="suite-tab${active ? " active" : ""}" type="button" role="tab" aria-selected="${active}" data-suite-tab="${suite.id}">
-          <code>${suite.number}</code>
-          <span>${escapeHtml(suite.shortTitle)}</span>
-        </button>`;
-      })
-      .join("");
-
+  function wireTabs() {
+    if (!tabsWrap) return;
     tabsWrap.querySelectorAll("[data-suite-tab]").forEach((btn) => {
+      if (btn.dataset.wired) return;
+      btn.dataset.wired = "1";
       btn.addEventListener("click", () => {
         const nextId = btn.dataset.suiteTab;
         if (!nextId || nextId === state.activeSuiteId) return;
@@ -222,6 +214,33 @@
           history.replaceState(null, "", url.toString());
         }
         renderSuite();
+      });
+    });
+  }
+
+  function renderTabs() {
+    if (!tabsWrap || !state.data) return;
+    tabsWrap.innerHTML = state.data.suites
+      .map((suite) => {
+        const active = suite.id === state.activeSuiteId;
+        return `<button class="suite-tab${active ? " active" : ""}" type="button" role="tab" aria-selected="${active}" data-suite-tab="${suite.id}">
+          <code>${suite.number}</code>
+          <span>${escapeHtml(suite.shortTitle)}</span>
+        </button>`;
+      })
+      .join("");
+    wireTabs();
+  }
+
+  function wireProviderFilters(suite) {
+    if (!providerFiltersEl) return;
+    providerFiltersEl.querySelectorAll("[data-provider]").forEach((btn) => {
+      if (btn.dataset.wired) return;
+      btn.dataset.wired = "1";
+      btn.addEventListener("click", () => {
+        state.provider = btn.dataset.provider || "all";
+        renderProviderFilters(suite);
+        renderGrid(suite);
       });
     });
   }
@@ -252,13 +271,7 @@
     });
 
     providerFiltersEl.innerHTML = pills.join("");
-    providerFiltersEl.querySelectorAll("[data-provider]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.provider = btn.dataset.provider || "all";
-        renderProviderFilters(suite);
-        renderGrid(suite);
-      });
-    });
+    wireProviderFilters(suite);
   }
 
   function renderDuelPickers(suite) {
@@ -380,19 +393,12 @@
           )
           .join("");
 
-        const profileIds = new Set([
-          "claude-opus-5-5",
-          "gpt-6-3-astra",
-          "gemini-4-neon",
-          "gpt-6-2-astra",
-          "gpt-6-2-sol",
-          "gemini-4-argon",
-          "qwen4-max",
-          "deepseek-v4-1-flash",
-          "glm-5-4",
-        ]);
+        const runCounts = new Map();
+        state.data.suites.forEach((s) =>
+          s.models.forEach((m) => runCounts.set(m.id, (runCounts.get(m.id) || 0) + 1))
+        );
         const nameHtml =
-          !state.blind && profileIds.has(model.id)
+          !state.blind && (runCounts.get(model.id) || 0) >= 3
             ? `<a class="model-name-link" href="/models/${escapeHtml(model.id)}">${escapeHtml(displayName)}</a>`
             : escapeHtml(displayName);
 
@@ -432,11 +438,29 @@
       })
       .join("");
 
-    // Wire per-card actions
+    wireCards(suite);
+
+    if (state.paused) {
+      setTimeout(() => postToFrames("guagua:pause"), 250);
+    }
+  }
+
+  function wireCards(suite) {
+    if (!gridEl) return;
+    const suiteVote = state.votes[suite.id] || "";
     gridEl.querySelectorAll(".model-card").forEach((card) => {
       const modelId = card.dataset.modelId;
       const model = suite.models.find((m) => m.id === modelId);
       const frame = card.querySelector("iframe.stage-frame");
+      const voteBtn = card.querySelector('[data-action="vote"]');
+      const isVoted = suiteVote === modelId;
+      card.classList.toggle("voted", isVoted);
+      if (voteBtn) {
+        voteBtn.classList.toggle("voted-btn", isVoted);
+        voteBtn.textContent = isVoted ? "★ Picked" : "☆ Pick Best";
+      }
+      if (card.dataset.wired) return;
+      card.dataset.wired = "1";
 
       card.querySelector('[data-action="restart"]')?.addEventListener("click", () => {
         if (frame) reloadFrame(frame);
@@ -448,17 +472,13 @@
         if (model) openInspectModal(suite, model);
       });
 
-      card.querySelector('[data-action="vote"]')?.addEventListener("click", () => {
+      voteBtn?.addEventListener("click", () => {
         if (!model) return;
         state.votes[suite.id] = state.votes[suite.id] === model.id ? "" : model.id;
         saveVotes();
-        renderGrid(suite);
+        wireCards(suite);
       });
     });
-
-    if (state.paused) {
-      setTimeout(() => postToFrames("guagua:pause"), 250);
-    }
   }
 
   function syncToolbarState() {
@@ -653,7 +673,16 @@
       const suite = getActiveSuite();
       state.duelLeft = suite.models[0]?.id || "";
       state.duelRight = suite.models[1]?.id || suite.models[0]?.id || "";
-      renderSuite();
+      if (gridEl && gridEl.dataset.ssrSuite === suite.id && gridEl.children.length === suite.models.length) {
+        // Hydrate SSR-rendered suite in place for zero CLS and zero duplicate iframe loads
+        wireTabs();
+        syncToolbarState();
+        wireProviderFilters(suite);
+        renderDuelPickers(suite);
+        wireCards(suite);
+      } else {
+        renderSuite();
+      }
     })
     .catch(() => {
       if (gridEl) {

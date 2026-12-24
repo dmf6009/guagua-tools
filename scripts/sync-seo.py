@@ -485,6 +485,86 @@ def render_footer() -> str:
   </footer>"""
 
 
+def render_suite_tabs_ssr(suites: list[dict], active_id: str) -> str:
+    return "\n          ".join(
+        f'<button class="suite-tab{" active" if s["id"] == active_id else ""}" type="button" role="tab" '
+        f'aria-selected="{"true" if s["id"] == active_id else "false"}" data-suite-tab="{esc(s["id"])}">'
+        f'<code>{esc(s["number"])}</code><span>{esc(s["shortTitle"])}</span></button>'
+        for s in suites
+    )
+
+
+def render_provider_filters_ssr(suite: dict) -> str:
+    counts: dict[str, int] = {}
+    for m in suite["models"]:
+        counts[m["provider"]] = counts.get(m["provider"], 0) + 1
+    pills = [
+        f'<button class="filter-pill active" type="button" data-provider="all">All <span>{len(suite["models"]):02d}</span></button>'
+    ]
+    for provider, count in counts.items():
+        pills.append(
+            f'<button class="filter-pill" type="button" data-provider="{esc(provider)}">{esc(provider)} <span>{count:02d}</span></button>'
+        )
+    return "\n          ".join(pills)
+
+
+def render_arena_cards_ssr(suite: dict, data: dict, p_ids: set[str]) -> str:
+    cards = []
+    for m in suite["models"]:
+        color = data["providers"].get(m["provider"], {}).get("color", "#2a5842")
+        lat = f"{m['latencySec']:.1f}s" if m.get("latencySec") is not None else "Direct"
+        status_badge = (
+            '<span class="badge badge-verified">1-Shot Capture</span>'
+            if m.get("status") == "captured"
+            else '<span class="badge badge-demo">Template Demo</span>'
+        )
+        name_html = (
+            f'<a class="model-name-link" href="/models/{esc(m["id"])}">{esc(m["name"])}</a>'
+            if m["id"] in p_ids
+            else esc(m["name"])
+        )
+        mode_lbl = "1-Shot" if m.get("status") == "captured" else "Demo"
+        cards.append(
+            f"""<article class="model-card" data-model-id="{esc(m['id'])}">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:{color}"></span>
+                <span>{esc(m['provider'])}</span>
+              </div>
+              <h3 class="model-name">{name_html}</h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">{esc(m['tech'])}</span>
+              {status_badge}
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="{esc(m['name'])} — {esc(suite['shortTitle'])}" src="{esc(m['file'])}" data-src="{esc(m['file'])}" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">{esc(m['note'])}</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>{m['codeLines']}</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>{lat}</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>{esc(m['tech'].replace('HTML5 ', ''))}</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>{mode_lbl}</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">{esc(m.get('capturedAt', '2026-12-12'))}</span>
+            </div>
+          </div>
+        </article>"""
+        )
+    return "\n        ".join(cards)
+
+
 def render_static_card(suite: dict, m: dict, data: dict, title_override: str | None = None, link_suite: bool = False) -> str:
     color = data["providers"].get(m["provider"], {}).get("color", "#2a5842")
     lat = f"{m['latencySec']:.1f}s" if m.get("latencySec") is not None else "Direct"
@@ -785,7 +865,9 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
 
     <section class="suite-tabs-section" aria-label="Switch benchmark suite">
       <div class="suite-tabs-inner">
-        <div class="suite-tabs" id="suite-tabs" role="tablist" aria-label="Benchmark suites"></div>
+        <div class="suite-tabs" id="suite-tabs" role="tablist" aria-label="Benchmark suites">
+          {render_suite_tabs_ssr(suites, flagship['id'])}
+        </div>
         <a class="suite-permalink" id="suite-permalink" href="{esc(flagship['permalink'])}">Open permalink {esc(flagship['permalink'])} ↗</a>
       </div>
     </section>
@@ -812,7 +894,9 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
       </div>
 
       <div class="arena-toolbar">
-        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider"></div>
+        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider">
+          {render_provider_filters_ssr(flagship)}
+        </div>
         <div class="toolbar-group">
           <button class="control-btn" id="replay-all-btn" type="button">↻ Replay All</button>
           <button class="control-btn" id="pause-all-btn" type="button">⏸ Pause All</button>
@@ -842,8 +926,10 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
         </div>
       </div>
 
-      <div class="model-grid" id="model-grid" aria-live="polite"></div>
-      <noscript><p class="model-note">Enable JavaScript to run the live interactive sandboxes, or review the complete pre-rendered comparison table below.</p></noscript>
+      <div class="model-grid" id="model-grid" data-ssr-suite="{esc(flagship['id'])}" aria-live="polite">
+        {render_arena_cards_ssr(flagship, data, p_ids)}
+      </div>
+      <noscript><p class="model-note">Enable JavaScript to switch suites, use Blind Mode, or inspect raw HTML source.</p></noscript>
     </section>
 
 {table_sec}
@@ -982,7 +1068,9 @@ def build_suite_page(suite: dict, data: dict, p_ids: set[str]) -> str:
       </div>
 
       <div class="arena-toolbar">
-        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider"></div>
+        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider">
+          {render_provider_filters_ssr(suite)}
+        </div>
         <div class="toolbar-group">
           <button class="control-btn" id="replay-all-btn" type="button">↻ Replay All</button>
           <button class="control-btn" id="pause-all-btn" type="button">⏸ Pause All</button>
@@ -1006,8 +1094,10 @@ def build_suite_page(suite: dict, data: dict, p_ids: set[str]) -> str:
         <div class="duel-picker"><label for="duel-right">Right Contender</label><select id="duel-right"></select></div>
       </div>
 
-      <div class="model-grid" id="model-grid" aria-live="polite"></div>
-      <noscript><p class="model-note">Enable JavaScript to run the live interactive sandboxes, or review the complete pre-rendered comparison table below.</p></noscript>
+      <div class="model-grid" id="model-grid" data-ssr-suite="{esc(suite['id'])}" aria-live="polite">
+        {render_arena_cards_ssr(suite, data, p_ids)}
+      </div>
+      <noscript><p class="model-note">Enable JavaScript to filter providers, use Blind Mode, or inspect raw HTML source.</p></noscript>
     </section>
 
 {table_sec}

@@ -84,7 +84,16 @@
       </div>
 
       <div class="arena-toolbar">
-        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider"></div>
+        <div class="toolbar-group" id="provider-filters" role="group" aria-label="Filter by provider">
+          <button class="filter-pill active" type="button" data-provider="all">All <span>14</span></button>
+          <button class="filter-pill" type="button" data-provider="Anthropic">Anthropic <span>03</span></button>
+          <button class="filter-pill" type="button" data-provider="Google">Google <span>03</span></button>
+          <button class="filter-pill" type="button" data-provider="OpenAI">OpenAI <span>03</span></button>
+          <button class="filter-pill" type="button" data-provider="DeepSeek">DeepSeek <span>02</span></button>
+          <button class="filter-pill" type="button" data-provider="Alibaba">Alibaba <span>01</span></button>
+          <button class="filter-pill" type="button" data-provider="Z.ai">Z.ai <span>01</span></button>
+          <button class="filter-pill" type="button" data-provider="Moonshot AI">Moonshot AI <span>01</span></button>
+        </div>
         <div class="toolbar-group">
           <button class="control-btn" id="replay-all-btn" type="button">↻ Replay All</button>
           <button class="control-btn" id="pause-all-btn" type="button">⏸ Pause All</button>
@@ -108,8 +117,513 @@
         <div class="duel-picker"><label for="duel-right">Right Contender</label><select id="duel-right"></select></div>
       </div>
 
-      <div class="model-grid" id="model-grid" aria-live="polite"></div>
-      <noscript><p class="model-note">Enable JavaScript to run the live interactive sandboxes, or review the complete pre-rendered comparison table below.</p></noscript>
+      <div class="model-grid" id="model-grid" data-ssr-suite="one-shot-arcade" aria-live="polite">
+        <article class="model-card" data-model-id="claude-opus-5-6">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#c96442"></span>
+                <span>Anthropic</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/claude-opus-5-6">Claude Opus 5.6</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Claude Opus 5.6 — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/claude-opus-5-6.html" data-src="/benchmarks/one-shot-arcade/claude-opus-5-6.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 965-line 1-shot vertical pixel-art shmup (MOTHLIGHT) from Anthropic Claude Opus 5.6 with glowing butterfly waves, dithered violet moon, pine skyline, NOVA charge bar, and live attract-mode demo.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>965</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>296.2s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-22</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="claude-sonnet-5-6">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#c96442"></span>
+                <span>Anthropic</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/claude-sonnet-5-6">Claude Sonnet 5.6</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Claude Sonnet 5.6 — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/claude-sonnet-5-6.html" data-src="/benchmarks/one-shot-arcade/claude-sonnet-5-6.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 830-line 1-shot retro-CRT dash-and-dodge swarm arcade game (VOLTWING) from Anthropic Claude Sonnet 5.6 with mouse/touch/WASD controls, combo multipliers, and live attract-mode demo.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>830</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>136.6s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-22</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-helium">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gemini-helium">Gemini Helium</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini Helium — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/gemini-helium.html" data-src="/benchmarks/one-shot-arcade/gemini-helium.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 2,588-line 1-shot retro space shooter from Google Gemini Helium (High) featuring Web Audio synth SFX, attract-mode AI, Nova Pulse bomb, and a multi-part Prism Dreadnought boss.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>2588</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>Direct</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-19</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="claude-opus-5-5">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#c96442"></span>
+                <span>Anthropic</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/claude-opus-5-5">Claude Opus 5.5</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Claude Opus 5.5 — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/claude-opus-5-5.html" data-src="/benchmarks/one-shot-arcade/claude-opus-5-5.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">1-shot &quot;Neon Invaders&quot; from Claude Opus 5.5 (High) in 150 lines (1-line dt&gt;=0 clamp added to fix iframe frame-1 rAF&lt;performance.now() race).</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>150</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>137.1s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-13</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gpt-6-3-astra">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gpt-6-3-astra">GPT-6.3 Astra</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6.3 Astra — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/gpt-6-3-astra.html" data-src="/benchmarks/one-shot-arcade/gpt-6-3-astra.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot arcade game titled &quot;Neon Overdrive&quot; from GPT-6.3 Astra in 344 lines.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>344</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>259.8s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-13</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-4-neon">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gemini-4-neon">Gemini 4 Neon</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini 4 Neon — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/gemini-4-neon.html" data-src="/benchmarks/one-shot-arcade/gemini-4-neon.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Direct 1-shot radial survival arcade with one-click orbit reversal and auto-dodge attract mode.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>79</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>Direct</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="deepseek-v4-1-flash-1214">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#4f46e5"></span>
+                <span>DeepSeek</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/deepseek-v4-1-flash-1214">DeepSeek V4.1-Flash-1214</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="DeepSeek V4.1-Flash-1214 — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/deepseek-v4-1-flash-1214.html" data-src="/benchmarks/one-shot-arcade/deepseek-v4-1-flash-1214.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot 722-line HTML5 Canvas arcade game from the Dec 14 DeepSeek V4.1-Flash-1214 release titled &quot;STARFALL — Neon Arcade&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>722</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>71.3s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-15</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gpt-6-2-astra">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gpt-6-2-astra">GPT-6.2 Astra</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6.2 Astra — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/gpt-6-2-astra.html" data-src="/benchmarks/one-shot-arcade/gpt-6-2-astra.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot arcade game titled &quot;Apple Drop — Orchard Arcade&quot; in 146 lines.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>146</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>97.9s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gpt-6-2-sol">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#10a37f"></span>
+                <span>OpenAI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gpt-6-2-sol">GPT-6.2 Sol</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GPT-6.2 Sol — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/gpt-6-2-sol.html" data-src="/benchmarks/one-shot-arcade/gpt-6-2-sol.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Fast 23.7s 1-shot capture: &quot;Neon Breaker — Arcade Cabinet 01&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>243</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>23.7s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="gemini-4-argon">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#2f6fed"></span>
+                <span>Google</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/gemini-4-argon">Gemini 4 Argon</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Gemini 4 Argon — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/gemini-4-argon.html" data-src="/benchmarks/one-shot-arcade/gemini-4-argon.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">429-line unedited 1-shot arcade cabinet titled &quot;NEON DEFENDER // Retro Arcade&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>429</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>116.2s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="qwen4-max">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#d97706"></span>
+                <span>Alibaba</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/qwen4-max">Qwen4-Max</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Qwen4-Max — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/qwen4-max.html" data-src="/benchmarks/one-shot-arcade/qwen4-max.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">286-line unedited 1-shot HTML5 Canvas output (hits unguarded localStorage SecurityError inside null-origin sandbox).</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>286</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>52.9s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="deepseek-v4-1-flash">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#4f46e5"></span>
+                <span>DeepSeek</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/deepseek-v4-1-flash">DeepSeek-V4.1-Flash</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="DeepSeek-V4.1-Flash — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/deepseek-v4-1-flash.html" data-src="/benchmarks/one-shot-arcade/deepseek-v4-1-flash.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Ambitious 680-line unedited 1-shot arcade game titled &quot;NEON DRIFTER&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>680</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>129.7s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-12</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="glm-5-4">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#7c3aed"></span>
+                <span>Z.ai</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/glm-5-4">GLM-5.4</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="GLM-5.4 — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/glm-5-4.html" data-src="/benchmarks/one-shot-arcade/glm-5-4.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot HTML5 Canvas retro arcade game from Z.ai GLM-5.4 titled &quot;VECTOR STORM&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>270</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>68.6s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-14</span>
+            </div>
+          </div>
+        </article>
+        <article class="model-card" data-model-id="kimi-k3-1-pro">
+          <div class="model-card-head">
+            <div class="model-identity">
+              <div class="model-provider-row">
+                <span class="provider-dot" style="background:#0ea5e9"></span>
+                <span>Moonshot AI</span>
+              </div>
+              <h3 class="model-name"><a class="model-name-link" href="/models/kimi-k3-1-pro">Kimi K3.1 Pro</a></h3>
+            </div>
+            <div class="model-badges">
+              <span class="badge">HTML5 Canvas</span>
+              <span class="badge badge-verified">1-Shot Capture</span>
+            </div>
+          </div>
+          <div class="stage-frame-wrap">
+            <iframe class="stage-frame" title="Kimi K3.1 Pro — One-Shot Arcade Game" src="/benchmarks/one-shot-arcade/kimi-k3-1-pro.html" data-src="/benchmarks/one-shot-arcade/kimi-k3-1-pro.html" sandbox="allow-scripts" loading="lazy"></iframe>
+            <span class="stage-paused-pill" hidden>Paused</span>
+          </div>
+          <div class="model-card-body">
+            <p class="model-note">Unedited 1-shot HTML5 Canvas arcade shooter from Moonshot AI Kimi K3.1 Pro titled &quot;NEON SWARM&quot;.</p>
+            <div class="score-row" aria-label="Capture telemetry">
+              <div class="score-chip"><span>Lines</span><strong>324</strong></div>
+              <div class="score-chip"><span>Latency</span><strong>91.2s</strong></div>
+              <div class="score-chip"><span>Engine</span><strong>Canvas</strong></div>
+              <div class="score-chip"><span>Mode</span><strong>1-Shot</strong></div>
+            </div>
+            <div class="model-card-actions">
+              <div class="card-btn-group">
+                <button class="card-btn" type="button" data-action="restart">↻ Restart</button>
+                <button class="card-btn" type="button" data-action="inspect">&lt;/&gt; Inspect</button>
+                <button class="card-btn" type="button" data-action="vote">☆ Pick Best</button>
+              </div>
+              <span class="model-metrics">2026-12-14</span>
+            </div>
+          </div>
+        </article>
+      </div>
+      <noscript><p class="model-note">Enable JavaScript to filter providers, use Blind Mode, or inspect raw HTML source.</p></noscript>
     </section>
 
     <section class="seo-section" aria-labelledby="matrix-heading">
