@@ -1,7 +1,7 @@
 {
   "site": {
     "name": "Guagua Bench",
-    "updated": "2026-12-23"
+    "updated": "2026-12-24"
   },
   "providers": {
     "Anthropic": {

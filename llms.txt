@@ -3,10 +3,12 @@
 > Independent visual AI coding & LLM benchmarks comparing 20 frontier models side by side via 97 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
 
 Canonical URL: https://guagua-alvin.top/
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## Featured Landing Pages
 
+- [3D AI Snowball Fort Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/snowball-duel): Interactive Three.js 5-round tactical fort & throwing duel judged by DeepSeek V4.1-Flash where both models independently designed the identical [0,3,3,2,0] snow wall.
+- [3D AI Boat Stability Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/boat-duel): Dual-lane Three.js hydrostatic loading simulator where both models tied at 10,000 kg and 8 cm freeboard before GPT-6.3 Astra won by saving 0.00137 mm² of steel plate — includes live editable L/W/H hull sandbox.
 - [3-Way 3D AI Dance Battle Arena (Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium)](https://guagua-alvin.top/dance-battle): Interactive shared Three.js arena (4,127 lines total) where Claude Opus 5.6 (1,654L Metronome Conductor), GPT-6.3 Astra (684L Neon Lion), and Google Gemini Helium (1,789L Zero-G Orbital Prism) battle turn by turn.
 - [Best Open-Source LLM for Coding Benchmark](https://guagua-alvin.top/best-open-source-coding-llm): Live visual coding comparison of Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4.
 - [Guagua AI Arcade](https://games.guagua-alvin.top/): Playable AI-built mini-games including Pixel Brick Breaker (Gemini 4 Neon, GPT-6.3 Astra, Qwen4-Max) and Pixel Ore Spirits (Claude Opus 5.5).

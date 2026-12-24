@@ -3,10 +3,12 @@
 Side-by-side visual AI model evaluations for **<https://guagua-alvin.top>** and **<https://games.guagua-alvin.top>**.
 
 - **Production Bench:** <https://guagua-alvin.top/> (**8 suites · 97 real unedited 1-shot captures · 20 frontier models · Zero-CLS SSR**)
-- **NEW — Suite 08: Cathedral of Ice & Whale (Pure Native WebGL / Canvas 3D):**
+- **NEW — Interactive 3D AI Arenas (Three.js Live Replay & Physics Sandboxes):**
+  - [3D AI Snowball Fort Duel: Gemini 4 Neon vs GPT-6.3 Astra (5 Rounds · Referee: DeepSeek V4.1-Flash)](https://guagua-alvin.top/snowball-duel)
+  - [3D AI Boat Stability Duel: 10-Ton Hydrostatic Tie Decided by 0.00137 mm² + Editable L/W/H Sandbox](https://guagua-alvin.top/boat-duel)
+  - [3-Way 3D AI Dance Battle: Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium (4,127 Lines Pure Code)](https://guagua-alvin.top/dance-battle)
+- **Suite 08: Cathedral of Ice & Whale (Pure Native WebGL / Canvas 3D):**
   - [Cathedral of Ice & Whale 3D WebGL Benchmark (5 Frontier Models Live)](https://guagua-alvin.top/cathedral-of-ice)
-- **NEW — 3-Way 3D AI Dance Battle Arena (Three.js · 4,127 Lines Pure Code):**
-  - [Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium Live 3D Dance Battle](https://guagua-alvin.top/dance-battle)
 - **Anthropic Claude Opus 5.6 & Sonnet 5.6 (Dec 22 Launch · 14/14 Captures):**
   - [Claude Opus 5.6 vs Claude Sonnet 5.6 (7-Suite 1v1 Showdown)](https://guagua-alvin.top/compare/claude-opus-5-6-vs-claude-sonnet-5-6)
   - [Claude Opus 5.6 vs GPT-6.3 Astra (7-Suite Showdown)](https://guagua-alvin.top/compare/claude-opus-5-6-vs-gpt-6-3-astra)

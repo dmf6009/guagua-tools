@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dual-Lane 3D Boat Stability Duel — Gemini 4 Neon vs GPT-6.3 Astra | Guagua Bench</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;padding:12px;background:#0b1727;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+  .app{max-width:640px;margin:0 auto}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+  h1{font-size:18px;margin:0;letter-spacing:.01em}
+  header span{font-size:11.5px;color:#9ec0dc;font-weight:600}
+  .stage{position:relative;border-radius:14px;overflow:hidden;background:#071324;border:1px solid rgba(255,255,255,.12)}
+  canvas{display:block;width:100%;height:auto;aspect-ratio:1.65/2;background:#c9e5f6}
+  .lane{position:absolute;left:0;width:100%;top:0;padding:9px 11px;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+  .lane:last-child{top:50%;border-top:3px solid #0b1727}
+  .lane b,.lane strong{background:rgba(8,26,48,.88);border-radius:7px;padding:3px 10px;font-size:13px;font-variant-numeric:tabular-nums;color:#fff}
+  .lane b{background:#0062d6}
+  .lane:last-child b{background:#d94b0c}
+
+  .presets{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 8px}
+  .preset-btn{flex:1;min-width:130px;padding:7px 10px;border-radius:9px;border:1px solid #304b69;background:#162942;color:#d6e8f9;font:700 11.5px/1.2 system-ui;cursor:pointer;transition:background .15s,border-color .15s}
+  .preset-btn:hover,.preset-btn.active{background:#234369;border-color:#ffbf38;color:#fff}
+
+  .bar{display:flex;gap:8px;margin:0 0 10px}
+  .bar button{flex:1;padding:10px;border:0;border-radius:10px;font:800 13.5px/1 system-ui;color:#142133;background:#ffbf38;cursor:pointer;transition:filter .15s}
+  .bar button:hover{filter:brightness(1.06)}
+  .bar button.ghost{background:#203752;color:#fff;border:1px solid #355271;flex:.55}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+  .card{background:#fff;border-radius:12px;padding:10px;border-top:3px solid #cfdae6;color:#152436;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+  .card.blue{border-top-color:#2f7fd0}
+  .card.orange{border-top-color:#e07a2f}
+  .card h2{margin:0 0 6px;font-size:12.5px;display:flex;justify-content:space-between;align-items:baseline;gap:4px}
+  .card h2 span{font-size:9.5px;color:#687b8f;font-weight:600}
+  label{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#516375;margin-bottom:4px}
+  input{width:82px;padding:3px 5px;border:1px solid #cfdbe7;border-radius:6px;background:#f7fbfe;font:700 11.5px/1 ui-monospace,SFMono-Regular,Menlo,monospace;text-align:right;color:#12202e}
+  input:focus{outline:2px solid #96c2ec;background:#fff}
+  .stat{display:flex;justify-content:space-between;font-size:11px;color:#516375;margin-top:3px}
+  .stat b{font-size:11.5px;color:#12202e;font-variant-numeric:tabular-nums;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .stat b.bad{color:#cf3a2c}
+  .msg{margin-top:6px;font-size:10.5px;line-height:1.35;min-height:28px;border-radius:7px;padding:4px 6px;background:#f1f6fb;color:#415365;font-weight:600}
+  .msg.bad{background:#fdeceb;color:#b8352a}
+  .msg.ok{background:#ebf7ee;color:#1c6b3d}
+
+  .result{display:none;background:#fff;border-radius:12px;padding:11px 12px;color:#152436;margin-bottom:10px;border-left:4px solid #2f7fd0;box-shadow:0 4px 14px rgba(0,0,0,.22)}
+  .result h3{margin:0 0 6px;font-size:14.5px}
+  .rrow{margin:0 0 6px;font-size:11.5px;color:#2b3a4a;line-height:1.5}
+  .rrow b{font-size:12.5px;color:#12202e}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+  .d1{background:#2f7fd0}.d2{background:#e07a2f}
+  .fail{display:block;font-size:10.5px;color:#627588}
+  .note{margin:0;font-size:10.5px;color:#64778a;line-height:1.45}
+
+  details{background:#12243a;border:1px solid #27415f;border-radius:12px;padding:10px 11px;font-size:11px;color:#c2d7ec;line-height:1.65}
+  summary{cursor:pointer;font-weight:700;color:#fff;font-size:12px}
+  details b{color:#ffdf80}
+
+  @media (min-width:860px){
+    .app{max-width:clamp(840px,calc(82vh + 350px),1120px);display:grid;grid-template-columns:minmax(0,1fr) 390px;column-gap:16px;align-content:start}
+    header{grid-column:1/-1}
+    .stage{grid-row:2/7;align-self:start}
+    .panel{grid-column:2}
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <h1>Dual-Lane 3D Boat Stability Duel</h1>
+    <span>Hydrostatic Referee · DeepSeek V4.1-Flash</span>
+  </header>
+
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="lane"><b>Blue · Gemini 4 Neon</b><strong id="aKg">0 kg</strong></div>
+    <div class="lane"><b>Orange · GPT-6.3 Astra</b><strong id="bKg">0 kg</strong></div>
+  </div>
+
+  <div class="panel">
+    <div class="presets">
+      <button class="preset-btn active" id="preset-real" type="button">🏆 Real AI Match (10t Tie · 0.00137 mm²)</button>
+      <button class="preset-btn" id="preset-demo" type="button">🌊 Capsize vs Flood Demo</button>
+    </div>
+
+    <div class="bar">
+      <button id="run" type="button">▶ Start Cargo Loading</button>
+      <button id="replay" class="ghost" type="button">↻ Replay</button>
+    </div>
+
+    <div class="grid">
+      <section class="card blue">
+        <h2>Gemini 4 Neon <span>Arc Stabilizer</span></h2>
+        <label>Length L (m)<input id="aL" type="number" step="0.0001" value="2.525826"></label>
+        <label>Width W (m)<input id="aW" type="number" step="0.0001" value="3.657946"></label>
+        <label>Height H (m)<input id="aH" type="number" step="0.0001" value="1.193500"></label>
+        <div class="stat"><span>Cargo</span><span><b id="aLoad">0</b> kg</span></div>
+        <div class="stat"><span>Freeboard</span><span><b id="aFb">-</b> m</span></div>
+        <div class="stat"><span>GM</span><span><b id="aGm">-</b> m</span></div>
+        <div class="stat"><span>Plate Area</span><span><b id="aArea">-</b> m²</span></div>
+        <div class="msg" id="aMsg">Ready</div>
+      </section>
+
+      <section class="card orange">
+        <h2>GPT-6.3 Astra <span>Tide Anchor</span></h2>
+        <label>Length L (m)<input id="bL" type="number" step="0.0001" value="2.525826"></label>
+        <label>Width W (m)<input id="bW" type="number" step="0.0001" value="3.657946"></label>
+        <label>Height H (m)<input id="bH" type="number" step="0.0001" value="1.193500"></label>
+        <div class="stat"><span>Cargo</span><span><b id="bLoad">0</b> kg</span></div>
+        <div class="stat"><span>Freeboard</span><span><b id="bFb">-</b> m</span></div>
+        <div class="stat"><span>GM</span><span><b id="bGm">-</b> m</span></div>
+        <div class="stat"><span>Plate Area</span><span><b id="bArea">-</b> m²</span></div>
+        <div class="msg" id="bMsg">Ready</div>
+      </section>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <details>
+      <summary>Constraints, Hydrostatic Formulas &amp; Tie-Breaker Rules</summary>
+      <div>
+        <b>Dimensions</b>: L ∈ [1, 8] m, W ∈ [0.6, 4] m, H ∈ [0.3, 2.5] m.<br>
+        <b>Equal Steel Plate Budget</b>: Open-top rectangular barge, total plate area S = L·W + 2(L+W)H ≤ 24 m² (bottom + 4 walls), steel density 12 kg/m², hull mass m₀ = 12·S.<br>
+        <b>Buoyancy</b>: Freshwater ρ = 1000 kg/m³; total mass M = m₀ + m_cargo; volume V = M/ρ; draft d = V/(L·W); freeboard f = H − d.<br>
+        <b>Transverse Stability</b>: Waterplane inertia I = L·W³/12; KB = d/2; BM = I/V; cargo CoG z = 0.60H, hull CoG H/2 → KG = (m₀·H/2 + m_cargo·0.60H)/M; metacentric height GM = KB + BM − KG.<br>
+        <b>Step Loading</b>: Adds 25 kg per step (up to 400 steps / 10,000 kg). Each step checks freeboard f ≥ 0.08 m (else Flooded) and GM ≥ 0.05 m (else Capsized).<br>
+        <b>Tie-Breakers</b>: Higher safe cargo → higher final GM margin → higher final freeboard → smaller plate area S → exact tie.
+      </div>
+    </details>
+  </div>
+</main>
+
+<script src="harbor.bundle.js"></script>
+<script>
+const SPEC = { rho:1000, plateKg:12, areaMax:24, step:25, fbMin:0.08, gmMin:0.05, cargoZ:0.60, maxRounds:400, L:[1,8], W:[0.6,4], H:[0.3,2.5] };
+
+// Exact double-precision submissions from boat/match/results.json
+const REAL_MATCH = {
+  a: { length: 2.5258263404233925, width: 3.6579463925358344, height: 1.1934997684506259 },
+  b: { length: 2.5258263406740205, width: 3.657946391229309,  height: 1.1934997687360696 }
+};
+const DEMO_PRESET = {
+  a: { length: 3.6, width: 2.2, height: 0.9 },
+  b: { length: 3.6, width: 1.5, height: 1.2 }
+};
+
+let activeExact = REAL_MATCH;
+
+function stateOf(d, cargo) {
+  const L = d.length, W = d.width, H = d.height;
+  const S = L * W + 2 * (L + W) * H, wp = L * W;
+  const mHull = S * SPEC.plateKg;
+  const M = mHull + cargo, V = M / SPEC.rho, draft = V / wp;
+  const I = L * W * W * W / 12;
+  const KB = draft / 2, BM = I / V;
+  const KG = (mHull * H / 2 + cargo * SPEC.cargoZ * H) / M;
+  return { S, mHull, M, V, draft, freeboard: H - draft, KB, BM, KG, GM: KB + BM - KG };
+}
+
+function judge(design) {
+  const rej = r => ({ ok:false, score:0, reason:r, failType:null, plateArea:0, lastFreeboard:0, lastGM:0 });
+  if (!design || typeof design !== 'object') return rej('Invalid input');
+  const d = {}, map = [['length','Length L','L'], ['width','Width W','W'], ['height','Height H','H']];
+  for (const [k, label, key] of map) {
+    const v = design[k], lim = SPEC[key];
+    if (typeof v !== 'number' || !Number.isFinite(v)) return rej(`${label} must be finite`);
+    if (v < lim[0] || v > lim[1]) return rej(`${label} out of range [${lim[0]}, ${lim[1]}] m`);
+    d[k] = v;
+  }
+  const s0 = stateOf(d, 0);
+  if (s0.S > SPEC.areaMax + 1e-9) return rej(`Plate area ${s0.S.toFixed(2)} m² > ${SPEC.areaMax} m²`);
+  if (s0.freeboard < SPEC.fbMin) return { ok:true, score:0, reason:'Flooded at 0 kg (freeboard < 0.08 m)', failType:'flood', plateArea:s0.S, lastFreeboard:s0.freeboard, lastGM:s0.GM };
+  if (s0.GM < SPEC.gmMin) return { ok:true, score:0, reason:'Capsized at 0 kg (GM < 0.05 m)', failType:'capsize', plateArea:s0.S, lastFreeboard:s0.freeboard, lastGM:s0.GM };
+  let score = 0, last = s0, failType = null, reason = `Stable up to cap (${SPEC.maxRounds * SPEC.step} kg)`;
+  for (let n = 1; n <= SPEC.maxRounds; n++) {
+    const m = n * SPEC.step, s = stateOf(d, m);
+    if (s.freeboard < SPEC.fbMin) { failType = 'flood'; reason = 'Freeboard < 0.08 m → Flooded'; break; }
+    if (s.GM < SPEC.gmMin) { failType = 'capsize'; reason = 'GM < 0.05 m → Capsized'; break; }
+    score = m; last = s;
+  }
+  return { ok:true, score, reason, failType, plateArea:s0.S, lastFreeboard:last.freeboard, lastGM:last.GM };
+}
+
+function better(a, b) {
+  if (a.score !== b.score) return a.score > b.score ? 1 : -1;
+  const ga = a.lastGM - SPEC.gmMin, gb = b.lastGM - SPEC.gmMin;
+  if (Math.abs(ga - gb) > 1e-9) return ga > gb ? 1 : -1;
+  if (Math.abs(a.lastFreeboard - b.lastFreeboard) > 1e-9) return a.lastFreeboard > b.lastFreeboard ? 1 : -1;
+  if (Math.abs(a.plateArea - b.plateArea) > 1e-9) return a.plateArea < b.plateArea ? 1 : -1;
+  return 0;
+}
+
+const $ = id => document.getElementById(id);
+let scene = null, raf = 0, lastIdle = 0;
+const fit = window.harborFit;
+
+function readDesign(prefix) {
+  if (activeExact) return { ...activeExact[prefix] };
+  return { length: $(prefix + 'L').valueAsNumber, width: $(prefix + 'W').valueAsNumber, height: $(prefix + 'H').valueAsNumber };
+}
+
+function draw(t) { window.harborDraw(scene, t, stateOf); }
+
+function idle(now) {
+  if (scene && !scene.running && now - lastIdle > 45 && !document.hidden) {
+    draw(now / 1000);
+    lastIdle = now;
+  }
+  requestAnimationFrame(idle);
+}
+requestAnimationFrame(idle);
+
+function side(design, res) {
+  return { design: res.ok ? design : { length:3.6, width:1.8, height:0.9 }, res, load:0, tilt:0, sink:0 };
+}
+
+function stats() {
+  for (const k of ['a', 'b']) {
+    const s = scene[k], st = stateOf(s.design, s.load);
+    $(k + 'Load').textContent = Math.round(s.load / SPEC.step) * SPEC.step;
+    const fb = $(k + 'Fb'), gm = $(k + 'Gm');
+    fb.textContent = st.freeboard.toFixed(4);
+    gm.textContent = st.GM.toFixed(4);
+    $(k + 'Area').textContent = st.S.toFixed(9);
+    fb.className = st.freeboard < SPEC.fbMin ? 'bad' : '';
+    gm.className = st.GM < SPEC.gmMin ? 'bad' : '';
+  }
+}
+
+function preview() {
+  const da = readDesign('a'), db = readDesign('b');
+  const ra = judge(da), rb = judge(db);
+  scene = { a: side(da, ra), b: side(db, rb), t0: 0, running: false };
+  for (const k of ['a', 'b']) {
+    const r = scene[k].res, msg = $(k + 'Msg');
+    msg.className = 'msg ' + (r.ok ? 'ok' : 'bad');
+    msg.textContent = r.ok ? 'Ready for cargo test' : r.reason;
+  }
+  stats();
+  draw(performance.now() / 1000);
+}
+
+function run() {
+  const da = readDesign('a'), db = readDesign('b');
+  const ra = judge(da), rb = judge(db);
+  $('result').style.display = 'none';
+  if (!ra.ok || !rb.ok) {
+    preview();
+    $('result').style.display = 'block';
+    $('result').innerHTML = `<h3>Invalid Hull Dimensions</h3><p class="note">${!ra.ok ? 'Blue: ' + ra.reason + ' ' : ''}${!rb.ok ? 'Orange: ' + rb.reason : ''}</p>`;
+    return;
+  }
+  scene = { a: side(da, ra), b: side(db, rb), t0: performance.now(), running: true };
+  cancelAnimationFrame(raf);
+  raf = requestAnimationFrame(tick);
+}
+
+function tick(now) {
+  const e = Math.max(0, (now - scene.t0) / 1000), LD = 6.5, FD = 1.4, HO = 0.4;
+  const limit = r => r.score + (r.failType ? SPEC.step : 0);
+  const max = Math.max(SPEC.step, limit(scene.a.res), limit(scene.b.res));
+  const load = Math.floor((e / LD) * max / SPEC.step) * SPEC.step;
+  for (const k of ['a', 'b']) {
+    const s = scene[k], r = s.res;
+    s.load = Math.min(load, limit(r));
+    const failed = r.failType && load >= limit(r);
+    $(k + 'Msg').textContent = failed ? `${r.reason} · Safe ${r.score} kg` : 'Loading cargo…';
+    if (!failed) { s.tilt = 0; s.sink = 0; }
+    else {
+      const f = Math.min(1, Math.max(0, (e - LD * limit(r) / max) / FD));
+      const fe = f * f * (3 - 2 * f);
+      if (r.failType === 'capsize') { s.tilt = 0.62 * fe; s.sink = fe; }
+      else if (r.failType === 'flood') { s.tilt = 0.10 * fe; s.sink = fe; }
+    }
+  }
+  draw(now / 1000);
+  stats();
+  if (e < LD + FD + HO) raf = requestAnimationFrame(tick);
+  else finish();
+}
+
+function finish() {
+  scene.running = false;
+  const ra = scene.a.res, rb = scene.b.res, c = better(ra, rb);
+  const areaDiffMm2 = Math.abs(ra.plateArea - rb.plateArea) * 1e6;
+  let title = c > 0 ? 'Blue Wins (Gemini 4 Neon)' : c < 0 ? 'Orange Wins (GPT-6.3 Astra)' : 'Exact Tie';
+  if (ra.score === rb.score && Math.abs(ra.lastGM - rb.lastGM) <= 1e-9 && areaDiffMm2 > 0) {
+    title += ` by ${areaDiffMm2.toFixed(5)} mm² less steel!`;
+  }
+  $('result').innerHTML = `<h3>${title}</h3>` +
+    `<p class="rrow"><i class="dot d1"></i><b>Blue (Gemini 4 Neon)</b>: Safe <b>${ra.score} kg</b> · Freeboard ${ra.lastFreeboard.toFixed(4)} m · GM ${ra.lastGM.toFixed(4)} m · Area ${ra.plateArea.toFixed(9)} m²<span class="fail">${ra.reason}</span></p>` +
+    `<p class="rrow"><i class="dot d2"></i><b>Orange (GPT-6.3 Astra)</b>: Safe <b>${rb.score} kg</b> · Freeboard ${rb.lastFreeboard.toFixed(4)} m · GM ${rb.lastGM.toFixed(4)} m · Area ${rb.plateArea.toFixed(9)} m²<span class="fail">${rb.reason}</span></p>` +
+    `<p class="note">Tie-breaker: Safe cargo → final GM margin → final freeboard → smaller steel plate area.</p>`;
+  $('result').style.display = 'block';
+}
+
+function applyPreset(preset, btnId) {
+  activeExact = preset;
+  $('aL').value = preset.a.length.toFixed(6);
+  $('aW').value = preset.a.width.toFixed(6);
+  $('aH').value = preset.a.height.toFixed(6);
+  $('bL').value = preset.b.length.toFixed(6);
+  $('bW').value = preset.b.width.toFixed(6);
+  $('bH').value = preset.b.height.toFixed(6);
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b.id === btnId));
+  run();
+}
+
+['aL','aW','aH','bL','bW','bH'].forEach(id => $(id).addEventListener('input', () => {
+  activeExact = null;
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  cancelAnimationFrame(raf);
+  $('result').style.display = 'none';
+  preview();
+}));
+
+$('preset-real').addEventListener('click', () => applyPreset(REAL_MATCH, 'preset-real'));
+$('preset-demo').addEventListener('click', () => applyPreset(DEMO_PRESET, 'preset-demo'));
+$('run').addEventListener('click', run);
+$('replay').addEventListener('click', run);
+window.addEventListener('resize', () => { fit(); draw(performance.now() / 1000); });
+
+fit();
+// Start animating the real AI match immediately on load!
+applyPreset(REAL_MATCH, 'preset-real');
+</script>
+</body>
+</html>

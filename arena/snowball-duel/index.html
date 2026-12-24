@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D AI Snowball Fort Duel — Gemini 4 Neon vs GPT-6.3 Astra | Guagua Bench</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0a192f;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#f4f8ff;user-select:none}
+  #cv{display:block;width:100%;height:100%;cursor:grab}
+  #cv:active{cursor:grabbing}
+
+  .hud-top{position:fixed;top:12px;left:12px;right:12px;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none;z-index:10}
+  .fighter{pointer-events:auto;min-width:190px;max-width:255px;background:rgba(7,22,45,.82);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:9px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .fighter.blue{border-top:3px solid #4ab5ff}
+  .fighter.orange{border-top:3px solid #ff8c3a;text-align:right}
+  .f-kicker{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;opacity:.78}
+  .f-name{font-size:15px;font-weight:800;margin:1px 0 6px}
+  .fighter.blue .f-name{color:#66ccff}
+  .fighter.orange .f-name{color:#ffaa5c}
+  .hp-row{display:flex;gap:5px;align-items:center}
+  .fighter.orange .hp-row{justify-content:flex-end}
+  .hp-pip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;transition:opacity .25s,transform .25s}
+  .hp-pip.lost{opacity:.28;text-decoration:line-through;background:rgba(239,68,68,.28);color:#fca5a5}
+  .f-wall{margin-top:5px;font-size:10.5px;color:#b8d0eb;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+
+  .center-pill{pointer-events:auto;flex:1;max-width:440px;margin:0 auto;text-align:center;background:rgba(7,22,45,.84);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:8px 14px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .round-tag{font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#d5ff66}
+  .event-title{font-size:14.5px;font-weight:800;margin-top:2px;color:#fff;line-height:1.25}
+  .event-sub{font-size:11.5px;color:#b8d0eb;margin-top:2px;line-height:1.3}
+
+  .hud-bottom{position:fixed;bottom:12px;left:12px;right:12px;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;z-index:10}
+  .controls{pointer-events:auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;background:rgba(7,22,45,.85);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16);border-radius:12px;padding:7px 10px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .ctrl-group{display:inline-flex;align-items:center;gap:4px}
+  .sep{width:1px;height:18px;background:rgba(255,255,255,.16);margin:0 3px}
+  button{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#eaf2ff;border-radius:8px;padding:5px 9px;font-size:11.5px;font-weight:700;cursor:pointer;transition:background .15s,border-color .15s}
+  button:hover{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.4)}
+  button.active{background:#d5ff66;color:#0a192f;border-color:#d5ff66}
+  button.primary{background:#4ab5ff;color:#07162d;border-color:#4ab5ff}
+  .scrubber{pointer-events:auto;width:min(680px,92vw);display:flex;align-items:center;gap:10px;background:rgba(7,22,45,.75);backdrop-filter:blur(6px);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:4px 12px}
+  .scrubber input[type=range]{flex:1;accent-color:#d5ff66;cursor:pointer}
+  .scrubber span{font-size:11px;font-weight:700;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:#cfe2f8;min-width:62px;text-align:right}
+  .hint{font-size:10.5px;color:rgba(220,235,255,.72);text-shadow:0 1px 3px rgba(0,0,0,.7)}
+
+  @media (max-width:740px){
+    .hud-top{flex-wrap:wrap;gap:6px}
+    .fighter{min-width:0;flex:1;padding:7px 9px}
+    .center-pill{order:3;flex-basis:100%;max-width:none;padding:6px 10px}
+    .f-wall{display:none}
+    .f-name{font-size:13px}
+    .event-title{font-size:13px}
+  }
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+
+<div class="hud-top">
+  <div class="fighter blue">
+    <div class="f-kicker">BLUE · GOOGLE</div>
+    <div class="f-name">Gemini 4 Neon</div>
+    <div class="hp-row" id="hp-blue">
+      <span class="hp-pip">Hat</span>
+      <span class="hp-pip">Arm</span>
+      <span class="hp-pip">Core</span>
+    </div>
+    <div class="f-wall" id="wall-blue">Wall: 0-3-3-2-0</div>
+  </div>
+
+  <div class="center-pill">
+    <div class="round-tag" id="round-tag">BUILDING FORTS · 8 BRICKS EACH</div>
+    <div class="event-title" id="event-title">Both models independently built [0, 3, 3, 2, 0]</div>
+    <div class="event-sub" id="event-sub">Referee: DeepSeek V4.1-Flash · Drag to orbit 3D arena</div>
+  </div>
+
+  <div class="fighter orange">
+    <div class="f-kicker">ORANGE · OPENAI</div>
+    <div class="f-name">GPT-6.3 Astra</div>
+    <div class="hp-row" id="hp-orange">
+      <span class="hp-pip">Hat</span>
+      <span class="hp-pip">Arm</span>
+      <span class="hp-pip">Core</span>
+    </div>
+    <div class="f-wall" id="wall-orange">Wall: 0-3-3-2-0</div>
+  </div>
+</div>
+
+<div class="hud-bottom">
+  <div class="scrubber">
+    <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Match timeline">
+    <span id="time-lbl">0.0s / 24.0s</span>
+  </div>
+  <div class="controls">
+    <div class="ctrl-group">
+      <button id="play-btn" class="primary" type="button">⏸ Pause</button>
+      <button id="replay-btn" type="button">↻ Replay</button>
+    </div>
+    <span class="sep"></span>
+    <div class="ctrl-group" id="speed-btns">
+      <button data-speed="0.5" type="button">0.5×</button>
+      <button data-speed="1" class="active" type="button">1×</button>
+      <button data-speed="1.5" type="button">1.5×</button>
+    </div>
+    <span class="sep"></span>
+    <div class="ctrl-group" id="round-btns">
+      <button data-jump="0" type="button">Build</button>
+      <button data-jump="1" type="button">R1</button>
+      <button data-jump="2" type="button">R2</button>
+      <button data-jump="3" type="button">R3</button>
+      <button data-jump="4" type="button">R4</button>
+      <button data-jump="5" type="button">R5</button>
+    </div>
+    <span class="sep"></span>
+    <div class="ctrl-group" id="cam-btns">
+      <button data-cam="wide" class="active" type="button">Wide</button>
+      <button data-cam="orbit" type="button">Orbit</button>
+      <button data-cam="blue" type="button">Blue</button>
+      <button data-cam="orange" type="button">Orange</button>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+// Deterministic PRNG matching original snow2 physics visuals
+(() => {
+  let a = 5663;
+  Math.random = () => {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+})();
+
+import { view } from './scene.js';
+
+const DATA = await (await fetch('./data.json')).json();
+const LOG = DATA.log;
+
+// Match timing: 2.2s fort build + 5 rounds * 3.8s + 2.8s victory hold = 24.0s
+const BUILD_DUR = 2.2;
+const ROUND_DUR = 3.8;
+const END_HOLD = 2.8;
+const TOTAL_DUR = BUILD_DUR + LOG.length * ROUND_DUR + END_HOLD;
+
+const ROUND_NOTES = [
+  {
+    tag: 'ROUND 1 · DOUBLE LOB',
+    title: 'Astra lobs over the wall — Blue hat knocked off!',
+    sub: 'Neon lobs to z=-0.44 (miss) · Astra lobs to z=-0.54 (HIT on Neon at -0.65)'
+  },
+  {
+    tag: 'ROUND 2 · DIRECT SHOTS',
+    title: 'Both walls hold — one snow brick chipped on each side',
+    sub: 'Neon direct aim z=+1.00 (wall col 3) · Astra direct aim z=-0.65 (wall col 1)'
+  },
+  {
+    tag: 'ROUND 3 · DOUBLE HIT!',
+    title: 'Both lobs connect — Neon loses an arm, Astra loses its hat!',
+    sub: 'Neon hits Astra at z=-1.00 (1/3) · Astra hits Neon at z=-0.75 (2/3)'
+  },
+  {
+    tag: 'ROUND 4 · WALL DEFENSE',
+    title: 'Last-chance shelter saves Blue as walls take more damage',
+    sub: 'Direct shots chip col 1 on both forts · Neon holds on with 1 HP left'
+  },
+  {
+    tag: 'ROUND 5 · MATCH POINT',
+    title: 'GPT-6.3 Astra wins! Blue snowman shatters (3/3 hits)',
+    sub: 'Neon aims -0.71 (miss at 0) · Astra aims +0.54 (HIT on Neon at +0.20, err 0.34 ≤ 0.56)'
+  }
+];
+
+let playing = true;
+let speed = 1;
+let t = 0;
+let camMode = 'wide';
+let orbitYaw = 0.0;
+let orbitPitch = 0.42;
+let orbitDist = 11.4;
+let dragging = false;
+let lastX = 0, lastY = 0;
+
+const cv = document.getElementById('cv');
+const scrub = document.getElementById('scrub');
+const timeLbl = document.getElementById('time-lbl');
+const playBtn = document.getElementById('play-btn');
+const roundTag = document.getElementById('round-tag');
+const eventTitle = document.getElementById('event-title');
+const eventSub = document.getElementById('event-sub');
+const wallBlue = document.getElementById('wall-blue');
+const wallOrange = document.getElementById('wall-orange');
+const hpBluePips = [...document.querySelectorAll('#hp-blue .hp-pip')];
+const hpOrangePips = [...document.querySelectorAll('#hp-orange .hp-pip')];
+
+function syncCamButtons() {
+  document.querySelectorAll('#cam-btns button').forEach(b => {
+    b.classList.toggle('active', b.dataset.cam === camMode);
+  });
+}
+
+cv.addEventListener('pointerdown', (e) => {
+  dragging = true;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', (e) => {
+  if (!dragging) return;
+  const dx = e.clientX - lastX;
+  const dy = e.clientY - lastY;
+  lastX = e.clientX;
+  lastY = e.clientY;
+  if (Math.abs(dx) + Math.abs(dy) > 1 && camMode !== 'orbit') {
+    camMode = 'orbit';
+    syncCamButtons();
+  }
+  orbitYaw -= dx * 0.007;
+  orbitPitch = Math.max(0.14, Math.min(1.18, orbitPitch + dy * 0.006));
+});
+cv.addEventListener('pointerup', () => { dragging = false; });
+cv.addEventListener('pointercancel', () => { dragging = false; });
+cv.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  if (camMode !== 'orbit') {
+    camMode = 'orbit';
+    syncCamButtons();
+  }
+  orbitDist = Math.max(5.5, Math.min(18, orbitDist + e.deltaY * 0.008));
+}, { passive: false });
+
+playBtn.addEventListener('click', () => {
+  if (t >= TOTAL_DUR - 0.05) t = 0;
+  playing = !playing;
+  playBtn.textContent = playing ? '⏸ Pause' : '▶ Play';
+});
+
+document.getElementById('replay-btn').addEventListener('click', () => {
+  t = 0;
+  playing = true;
+  playBtn.textContent = '⏸ Pause';
+});
+
+document.querySelectorAll('#speed-btns button').forEach(b => {
+  b.addEventListener('click', () => {
+    speed = Number(b.dataset.speed) || 1;
+    document.querySelectorAll('#speed-btns button').forEach(x => x.classList.toggle('active', x === b));
+  });
+});
+
+document.querySelectorAll('#cam-btns button').forEach(b => {
+  b.addEventListener('click', () => {
+    camMode = b.dataset.cam;
+    syncCamButtons();
+  });
+});
+
+document.querySelectorAll('#round-btns button').forEach(b => {
+  b.addEventListener('click', () => {
+    const idx = Number(b.dataset.jump);
+    t = idx === 0 ? 0 : BUILD_DUR + (idx - 1) * ROUND_DUR;
+    playing = true;
+    playBtn.textContent = '⏸ Pause';
+  });
+});
+
+scrub.addEventListener('input', () => {
+  t = (Number(scrub.value) / 1000) * TOTAL_DUR;
+});
+
+function cameraFor(timeSec) {
+  if (camMode === 'orbit') {
+    const r = orbitDist;
+    return () => ({
+      eye: [r * Math.sin(orbitYaw) * Math.cos(orbitPitch), Math.max(0.9, r * Math.sin(orbitPitch) + 1.2), r * Math.cos(orbitYaw) * Math.cos(orbitPitch)],
+      look: [0, 1.35, 0],
+      span: 11.2
+    });
+  }
+  if (camMode === 'blue') {
+    return (A) => {
+      const z = A[0].m.root.position.z;
+      return { eye: [-0.8, 2.35, 4.9 + z * 0.5], look: [-2.6, 1.15, z], span: 6.4 };
+    };
+  }
+  if (camMode === 'orange') {
+    return (A) => {
+      const z = A[1].m.root.position.z;
+      return { eye: [0.8, 2.35, 4.9 + z * 0.5], look: [2.6, 1.15, z], span: 6.4 };
+    };
+  }
+  return () => ({
+    eye: [0.9 * Math.sin(timeSec * 0.35), 4.65 + 0.35 * Math.cos(timeSec * 0.45), 10.6],
+    look: [0, 1.45, 0],
+    span: 10.8
+  });
+}
+
+function updateHud(u) {
+  if (u < 0) {
+    roundTag.textContent = 'FORT BUILD PHASE · 8 BRICKS EACH';
+    eventTitle.textContent = 'Both AIs independently built the exact same [0, 3, 3, 2, 0] wall';
+    eventSub.textContent = 'Referee: DeepSeek V4.1-Flash · Drag anywhere to orbit 3D arena';
+    hpBluePips.forEach(p => p.classList.remove('lost'));
+    hpOrangePips.forEach(p => p.classList.remove('lost'));
+    wallBlue.textContent = 'Wall: 0-3-3-2-0';
+    wallOrange.textContent = 'Wall: 0-3-3-2-0';
+    return;
+  }
+  const j = Math.max(0, Math.min(LOG.length - 1, Math.floor(u)));
+  const q = u - j;
+  const entry = LOG[j];
+  const note = ROUND_NOTES[j];
+  const impact0 = entry.actions[0].kind === 'lob' ? 0.82 : 0.448;
+  const impact1 = entry.actions[1].kind === 'lob' ? 0.82 : 0.448;
+  const blueHits = entry.before.p[0].hits + (q >= impact1 && entry.shots[1].result === 'hit' ? 1 : 0);
+  const orangeHits = entry.before.p[1].hits + (q >= impact0 && entry.shots[0].result === 'hit' ? 1 : 0);
+  const bWall = (q >= impact1 ? entry.next.p[0].wall : entry.before.p[0].wall).join('-');
+  const oWall = (q >= impact0 ? entry.next.p[1].wall : entry.before.p[1].wall).join('-');
+
+  roundTag.textContent = note.tag;
+  eventTitle.textContent = note.title;
+  eventSub.textContent = note.sub;
+  hpBluePips.forEach((p, idx) => p.classList.toggle('lost', blueHits > idx));
+  hpOrangePips.forEach((p, idx) => p.classList.toggle('lost', orangeHits > idx));
+  wallBlue.textContent = `Wall: ${bWall}`;
+  wallOrange.textContent = `Wall: ${oWall}`;
+}
+
+window.addEventListener('message', (e) => {
+  if (e.data?.type === 'guagua:pause') { playing = false; playBtn.textContent = '▶ Play'; }
+  if (e.data?.type === 'guagua:play') { playing = true; playBtn.textContent = '⏸ Pause'; }
+});
+
+let lastTs = performance.now();
+function loop(now) {
+  const dt = Math.max(0, Math.min(0.05, (now - lastTs) / 1000));
+  lastTs = now;
+  if (playing) {
+    t += dt * speed;
+    if (t >= TOTAL_DUR) t = 0; // seamless loop
+  }
+
+  let u = -0.01;
+  let opts = { camera: cameraFor(now / 1000) };
+  if (t < BUILD_DUR) {
+    u = -0.01;
+    opts.build = Math.min(1, 0.15 + (t / BUILD_DUR) * 1.15);
+    opts.pose = 0.25;
+  } else {
+    const rt = t - BUILD_DUR;
+    const rawU = rt / ROUND_DUR;
+    u = Math.min(LOG.length - 0.001, rawU);
+    if (rawU >= LOG.length) {
+      // Hold final celebration frame smoothly
+      u = LOG.length - 0.001;
+    }
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(320, Math.round(window.innerWidth * dpr));
+  const h = Math.max(240, Math.round(window.innerHeight * dpr));
+  view(now / 1000, LOG, u, w, h, opts);
+  updateHud(u);
+
+  scrub.value = String(Math.round((t / TOTAL_DUR) * 1000));
+  timeLbl.textContent = `${t.toFixed(1)}s / ${TOTAL_DUR.toFixed(1)}s`;
+  requestAnimationFrame(loop);
+}
+
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

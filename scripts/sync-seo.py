@@ -464,6 +464,8 @@ def render_footer() -> str:
         <a href="/black-hole-shader">Black Hole Shader</a>
         <a href="/cathedral-of-ice">Cathedral of Ice 3D</a>
         <a href="/dance-battle">3D Dance Battle</a>
+        <a href="/snowball-duel">3D Snowball Duel</a>
+        <a href="/boat-duel">3D Boat Duel</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
@@ -851,10 +853,10 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
           <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Anthropic Claude Opus 5.6 &amp; Sonnet 5.6 (Dec 22 launch), Google Gemini Helium, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Qwen4-Max, and GLM-5.4</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/cathedral-of-ice">NEW: Cathedral of Ice &amp; Whale 3D (WebGL) →</a>
-            <a class="btn" href="/dance-battle">3-Way AI 3D Dance Battle</a>
-            <a class="btn" href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">Opus 5.6 vs Sonnet 5.6 (7/7)</a>
-            <a class="btn" href="/black-hole-shader">Black Hole WebGL (9 LLMs)</a>
+            <a class="btn btn-primary" href="/snowball-duel">NEW: 3D Snowball Fort Duel →</a>
+            <a class="btn" href="/boat-duel">NEW: 3D Boat Stability Duel</a>
+            <a class="btn" href="/cathedral-of-ice">Cathedral of Ice 3D (WebGL)</a>
+            <a class="btn" href="/dance-battle">3-Way 3D Dance Battle</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
@@ -935,6 +937,36 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
     </section>
 
 {table_sec}
+
+    <section class="seo-section" aria-labelledby="arenas-3d-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Interactive 3D AI Arenas · Three.js</p>
+          <h2 id="arenas-3d-heading">Live multi-model 3D physics &amp; strategy duels.</h2>
+        </div>
+        <p>Beyond single-file 1-shot suites, watch frontier LLMs compete head to head inside shared 3D worlds with real-time camera controls and live sandboxes.</p>
+      </div>
+      <div class="related-grid">
+        <a class="related-card" href="/snowball-duel">
+          <span>NEW · 3D Strategy Arena</span>
+          <h3>3D AI Snowball Fort Duel</h3>
+          <p>Gemini 4 Neon vs GPT-6.3 Astra independently built the exact same [0,3,3,2,0] snow fort — then battled 5 rounds judged by DeepSeek V4.1-Flash.</p>
+          <b>Watch &amp; orbit live in 3D →</b>
+        </a>
+        <a class="related-card" href="/boat-duel">
+          <span>NEW · 3D Hydrostatic Sandbox</span>
+          <h3>3D AI Boat Stability Duel</h3>
+          <p>Both AIs carried 10,000 kg with 8 cm freeboard and &lt;1 nm GM delta — GPT-6.3 Astra won by saving 0.00137 mm² of steel. Edit L/W/H hulls live.</p>
+          <b>Open 3D harbor simulator →</b>
+        </a>
+        <a class="related-card" href="/dance-battle">
+          <span>3-Way Procedural Three.js</span>
+          <h3>3-Way 3D AI Dance Battle</h3>
+          <p>Claude Opus 5.6 (1,654L), GPT-6.3 Astra (684L), and Gemini Helium (1,789L) each coded a procedural 3D dancer against one shared contract.</p>
+          <b>Launch live 3-way battle →</b>
+        </a>
+      </div>
+    </section>
 
     <section class="suites-overview" aria-labelledby="suites-heading">
       <div class="section-header-row">
@@ -1869,6 +1901,8 @@ def build_sitemap(data: dict, p_ids: list[str], matchups: list[tuple[str, str, s
     updated = data["site"]["updated"]
     urls = [
         (f"{SITE_URL}/", "1.0", "weekly"),
+        (f"{SITE_URL}/snowball-duel", "0.95", "weekly"),
+        (f"{SITE_URL}/boat-duel", "0.95", "weekly"),
         (f"{SITE_URL}/dance-battle", "0.95", "weekly"),
         *[(f"{SITE_URL}{s['permalink']}", "0.95" if s.get("featured") else "0.9", "weekly") for s in data["suites"]],
         (f"{SITE_URL}/best-open-source-coding-llm", "0.92", "weekly"),
@@ -1906,6 +1940,8 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
         "",
         "## Featured Landing Pages",
         "",
+        f"- [3D AI Snowball Fort Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/snowball-duel): Interactive Three.js 5-round tactical fort & throwing duel judged by DeepSeek V4.1-Flash where both models independently designed the identical [0,3,3,2,0] snow wall.",
+        f"- [3D AI Boat Stability Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/boat-duel): Dual-lane Three.js hydrostatic loading simulator where both models tied at 10,000 kg and 8 cm freeboard before GPT-6.3 Astra won by saving 0.00137 mm² of steel plate — includes live editable L/W/H hull sandbox.",
         f"- [3-Way 3D AI Dance Battle Arena (Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium)]({SITE_URL}/dance-battle): Interactive shared Three.js arena (4,127 lines total) where Claude Opus 5.6 (1,654L Metronome Conductor), GPT-6.3 Astra (684L Neon Lion), and Google Gemini Helium (1,789L Zero-G Orbital Prism) battle turn by turn.",
         f"- [Best Open-Source LLM for Coding Benchmark]({SITE_URL}/best-open-source-coding-llm): Live visual coding comparison of Qwen4-Max, DeepSeek-V4.1-Flash, GLM-5.4, Kimi K3.1 Pro, and MiniMax-M4.",
         f"- [Guagua AI Arcade](https://games.guagua-alvin.top/): Playable AI-built mini-games including Pixel Brick Breaker (Gemini 4 Neon, GPT-6.3 Astra, Qwen4-Max) and Pixel Ore Spirits (Claude Opus 5.5).",
@@ -1949,6 +1985,18 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
 def build_rss_feed(data: dict) -> str:
     updated = data["site"]["updated"]
     items = [
+        (
+            "3D AI Snowball Fort Duel: Gemini 4 Neon vs GPT-6.3 Astra",
+            f"{SITE_URL}/snowball-duel",
+            "Both frontier LLMs independently designed the exact same [0,3,3,2,0] 8-brick snow fort before battling 5 rounds in Three.js judged by DeepSeek V4.1-Flash.",
+            "Thu, 24 Dec 2026 09:00:00 GMT",
+        ),
+        (
+            "3D AI Boat Stability Duel: 10-Ton Tie Decided by 0.00137 mm² of Steel",
+            f"{SITE_URL}/boat-duel",
+            "Interactive dual-lane Three.js hydrostatic harbor simulator comparing Gemini 4 Neon vs GPT-6.3 Astra under 10,000 kg cargo loading, with live editable L/W/H hulls.",
+            "Thu, 24 Dec 2026 08:30:00 GMT",
+        ),
         (
             "Cathedral of Ice & Whale (3D WebGL) — Suite 08 Launch",
             f"{SITE_URL}/cathedral-of-ice",
@@ -2014,6 +2062,8 @@ def build_rss_feed(data: dict) -> str:
 def sync_static_chrome() -> None:
     """Keep header/footer navigation and RSS link synchronized across standalone static HTML pages."""
     static_pages = [
+        ("snowball-duel.html", "/snowball-duel"),
+        ("boat-duel.html", "/boat-duel"),
         ("dance-battle.html", "/dance-battle"),
         ("methodology.html", "/methodology"),
         ("about.html", "/about"),
@@ -2069,8 +2119,8 @@ def main() -> None:
     (ROOT / "llms.txt").write_text(build_llms_txt(data, models_index, p_ids, matchups), encoding="utf-8")
     (ROOT / "feed.xml").write_text(build_rss_feed(data), encoding="utf-8")
     sync_static_chrome()
-    total_pages = 1 + 1 + len(data["suites"]) + 1 + 1 + len(p_ids) + 1 + len(matchups) + 6
-    print(f"Synced {total_pages} sitemap pages + feed.xml + 7 static page headers/footers: home, {len(data['suites'])} suites, open-source page, {len(p_ids)} model profiles, {len(matchups)} 1v1 comparisons, sitemap.xml, and llms.txt.")
+    total_pages = 1 + 3 + len(data["suites"]) + 1 + 1 + len(p_ids) + 1 + len(matchups) + 6
+    print(f"Synced {total_pages} sitemap pages + feed.xml + 9 static page headers/footers: home, 3 3D arenas, {len(data['suites'])} suites, open-source page, {len(p_ids)} model profiles, {len(matchups)} 1v1 comparisons, sitemap.xml, and llms.txt.")
 
 
 if __name__ == "__main__":

@@ -23,6 +23,10 @@
 /ai-dance-battle /dance-battle 301
 /ice-cathedral /cathedral-of-ice 301
 /cathedral /cathedral-of-ice 301
+/snowball /snowball-duel 301
+/snow-fort /snowball-duel 301
+/boat /boat-duel 301
+/ship-duel /boat-duel 301
 /games/daily-sudoku /games/ 301
 /games/sudoku /games/ 301
 /games/easy-sudoku /games/ 301
