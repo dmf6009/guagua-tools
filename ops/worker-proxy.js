@@ -1,6 +1,29 @@
 const UPSTREAM = "https://guagua-tools.pages.dev";
 const GAMES_HOST = "games.guagua-alvin.top";
 const BUILD_REVISION = "20261212-guagua-bench-v1";
+const MAIN_SITE_PREFIXES = [
+  "/snowball-duel",
+  "/boat-duel",
+  "/dance-battle",
+  "/cathedral-of-ice",
+  "/black-hole-shader",
+  "/pelican-bicycle",
+  "/spinning-hexagon",
+  "/one-shot-arcade",
+  "/ui-dashboard",
+  "/svg-precision",
+  "/christmas-supercar",
+  "/best-open-source-coding-llm",
+  "/compare",
+  "/models",
+  "/arena/",
+  "/methodology",
+  "/about",
+  "/contact",
+  "/privacy",
+  "/terms",
+  "/cookies"
+];
 
 export default {
   async fetch(request) {
@@ -12,6 +35,10 @@ export default {
     if (incoming.hostname === "guagua-alvin.top" && (incoming.pathname === "/games" || incoming.pathname.startsWith("/games/"))) {
       const rest = incoming.pathname.slice("/games".length) || "/";
       return Response.redirect("https://" + GAMES_HOST + rest + incoming.search, 301);
+    }
+    // Redirect main-site benchmark/arena paths accidentally visited on games.guagua-alvin.top to canonical host.
+    if (incoming.hostname === GAMES_HOST && MAIN_SITE_PREFIXES.some((p) => incoming.pathname === p || incoming.pathname.startsWith(p + "/") || (p.endsWith("/") && incoming.pathname.startsWith(p)))) {
+      return Response.redirect("https://guagua-alvin.top" + incoming.pathname + incoming.search, 301);
     }
     // games.guagua-alvin.top/<path> is served from the /games/ directory of the same Pages project.
     const isGames = incoming.hostname === GAMES_HOST;

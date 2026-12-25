@@ -360,7 +360,8 @@ def render_head(
   <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
-{preload}  <link rel="stylesheet" href="/styles.css">
+{preload}  <style>*{{box-sizing:border-box}}body{{margin:0;background:#f7f5ed;color:#151712;overflow-x:hidden}}.skip-link{{position:fixed;top:-80px;left:16px}}.model-grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}.stage-frame-wrap{{position:relative;width:100%;aspect-ratio:16/10;background:#121513;overflow:hidden}}.stage-frame{{width:100%;height:100%;border:0;display:block}}@media(max-width:1024px){{.model-grid{{grid-template-columns:repeat(2,minmax(0,1fr))}}}}@media(max-width:680px){{.model-grid{{grid-template-columns:1fr}}}}</style>
+  <link rel="stylesheet" href="/styles.css">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>
   <meta property="og:site_name" content="Guagua Bench">
   <meta property="og:locale" content="en_US">
