@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D AI Earthquake Tower Duel — Gemini 4 Neon vs GPT-6.3 Astra | Guagua Bench</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#0b1220;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#eef2ff;user-select:none}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  #stage:active{cursor:grabbing}
+  .hud-top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;z-index:10;flex-wrap:wrap}
+  .card{background:rgba(11,18,32,0.82);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,0.22);border-radius:12px;padding:10px 14px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,0.32)}
+  .team-blue{border-left:4px solid #3b82f6}
+  .team-orange{border-left:4px solid #f97316;text-align:right}
+  .team-name{font-size:14px;font-weight:800;letter-spacing:.02em}
+  .team-blue .team-name{color:#60a5fa}
+  .team-orange .team-name{color:#fb923c}
+  .team-meta{font-size:11.5px;color:#cbd5e1;margin-top:3px;font-variant-numeric:tabular-nums}
+  .center-hud{text-align:center;min-width:210px}
+  .stage-badge{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d5ff66}
+  .stage-bars{display:flex;gap:4px;justify-content:center;margin-top:6px}
+  .sbar{width:18px;height:7px;border-radius:3px;background:rgba(148,163,184,0.22);transition:background .15s}
+  .sbar.active{background:#facc15}
+  .sbar.done{background:#22c55e}
+  .sbar.high{background:#ef4444}
+  .event-banner{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.9);border:1px solid rgba(250,204,21,0.55);color:#fef08a;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;pointer-events:none;z-index:10;opacity:0;transition:opacity .2s;white-space:nowrap}
+  .event-banner.show{opacity:1}
+  .hud-bottom{position:fixed;bottom:12px;left:12px;right:12px;display:flex;flex-direction:column;gap:8px;pointer-events:none;z-index:10}
+  .ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(11,18,32,0.85);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,0.22);border-radius:12px;padding:8px 12px;pointer-events:auto}
+  .btn-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  button{background:rgba(30,41,59,0.9);color:#e2e8f0;border:1px solid rgba(148,163,184,0.28);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;transition:all .12s}
+  button:hover{background:#334155;border-color:#94a3b8}
+  button.active{background:#d5ff66;color:#0f172a;border-color:#d5ff66}
+  button.jump-blue{border-color:rgba(96,165,250,0.5);color:#93c5fd}
+  button.jump-orange{border-color:rgba(251,146,60,0.5);color:#fdba74}
+  .scrub-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:180px}
+  input[type=range]{flex:1;accent-color:#d5ff66;cursor:pointer}
+  .time-readout{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#cbd5e1;min-width:92px;text-align:right}
+  @media(max-width:680px){.center-hud{order:-1;width:100%}.team-meta{font-size:10.5px}}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="hud-top">
+  <div class="card team-blue">
+    <div class="team-name">GEMINI 4 NEON (BLUE)</div>
+    <div class="team-meta" id="meta-blue">Braces: 4-4-6-6 (Top Heavy) · Intact: 20/20</div>
+  </div>
+  <div class="card center-hud">
+    <div class="stage-badge" id="stage-label">SHAKE LEVEL 1 / 8 · AMP 0.13</div>
+    <div class="stage-bars" id="stage-bars"></div>
+  </div>
+  <div class="card team-orange">
+    <div class="team-name">GPT-6.3 ASTRA (ORANGE)</div>
+    <div class="team-meta" id="meta-orange">Braces: 6-6-4-4 (Base Heavy) · Intact: 20/20</div>
+  </div>
+</div>
+
+<div class="event-banner" id="event-banner"></div>
+
+<div class="hud-bottom">
+  <div class="ctrl-row">
+    <div class="btn-group">
+      <button id="btn-play" class="active">⏸ Pause</button>
+      <button id="btn-restart">↺ Replay</button>
+      <button data-speed="0.25">0.25×</button>
+      <button data-speed="0.5">0.5×</button>
+      <button data-speed="1" class="active">1×</button>
+    </div>
+    <div class="scrub-wrap">
+      <input type="range" id="scrubber" min="0" max="18" step="0.016" value="0">
+      <div class="time-readout" id="time-readout">0.00s / 18.00s</div>
+    </div>
+    <div class="btn-group">
+      <button id="btn-diff" class="active">Highlight 4 Moved Braces</button>
+      <button data-cam="wide" class="active">Wide</button>
+      <button data-cam="blue">Blue</button>
+      <button data-cam="orange">Orange</button>
+    </div>
+  </div>
+  <div class="ctrl-row">
+    <div class="btn-group">
+      <span style="font-size:11.5px;color:#94a3b8;font-weight:700">KEY MOMENTS:</span>
+      <button class="jump-blue" data-jump="8.35">Blue 1st Snap (8.40s)</button>
+      <button class="jump-blue" data-jump="9.45">Blue Collapse (9.51s · L5)</button>
+      <button class="jump-orange" data-jump="13.80">Orange 1st Snap (13.88s)</button>
+      <button class="jump-orange" data-jump="15.35">Orange Collapse (15.43s · L8)</button>
+    </div>
+    <span style="font-size:11px;color:#64748b">Drag to orbit · Scroll to zoom · Referee: DeepSeek V4.1-Flash</span>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from '/arena/snowball-duel/lib/three.module.js';
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.08;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1220);
+scene.fog = new THREE.Fog(0x0b1220, 28, 65);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 150);
+const camState = { yaw: 0.0, pitch: 0.28, dist: 23.5, target: new THREE.Vector3(0, 5.6, 0) };
+const camPresets = {
+  wide:   { yaw: 0.0,  pitch: 0.26, dist: 23.5, tx: 0,    ty: 5.6 },
+  blue:   { yaw: 0.35, pitch: 0.22, dist: 14.5, tx: -5.2, ty: 5.2 },
+  orange: { yaw: -0.35,pitch: 0.22, dist: 14.5, tx: 5.2,  ty: 5.2 }
+};
+
+function updateCamera() {
+  const x = camState.target.x + camState.dist * Math.sin(camState.yaw) * Math.cos(camState.pitch);
+  const y = camState.target.y + camState.dist * Math.sin(camState.pitch);
+  const z = camState.target.z + camState.dist * Math.cos(camState.yaw) * Math.cos(camState.pitch);
+  camera.position.set(x, Math.max(1.2, y), z);
+  camera.lookAt(camState.target);
+}
+
+// Lights
+scene.add(new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95));
+const dir = new THREE.DirectionalLight(0xfff7ed, 1.45);
+dir.position.set(12, 22, 16);
+dir.castShadow = true;
+dir.shadow.mapSize.set(2048, 2048);
+dir.shadow.camera.left = -16; dir.shadow.camera.right = 16;
+dir.shadow.camera.top = 18; dir.shadow.camera.bottom = -4;
+scene.add(dir);
+const rim = new THREE.DirectionalLight(0x60a5fa, 0.45);
+rim.position.set(-14, 10, -12);
+scene.add(rim);
+
+// Lab floor
+const floorMesh = new THREE.Mesh(
+  new THREE.PlaneGeometry(90, 90),
+  new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.85, metalness: 0.1 })
+);
+floorMesh.rotation.x = -Math.PI / 2;
+floorMesh.position.y = -0.7;
+floorMesh.receiveShadow = true;
+scene.add(floorMesh);
+
+const grid = new THREE.GridHelper(60, 30, 0x1e293b, 0x162033);
+grid.position.y = -0.69;
+scene.add(grid);
+
+// Shake table platform
+const tableGroup = new THREE.Group();
+const tableTop = new THREE.Mesh(
+  new THREE.BoxGeometry(17.2, 0.65, 6.8),
+  new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.45, metalness: 0.55 })
+);
+tableTop.position.y = -0.35;
+tableTop.receiveShadow = true;
+tableTop.castShadow = true;
+tableGroup.add(tableTop);
+
+const bluePad = new THREE.Mesh(
+  new THREE.BoxGeometry(4.8, 0.08, 4.8),
+  new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 })
+);
+bluePad.position.set(-5.2, 0.01, 0);
+tableGroup.add(bluePad);
+
+const orangePad = new THREE.Mesh(
+  new THREE.BoxGeometry(4.8, 0.08, 4.8),
+  new THREE.MeshStandardMaterial({ color: 0xc2410c, roughness: 0.5 })
+);
+orangePad.position.set(5.2, 0.01, 0);
+tableGroup.add(orangePad);
+scene.add(tableGroup);
+
+const UP = new THREE.Vector3(0, 1, 0);
+const tmpA = new THREE.Vector3();
+const tmpB = new THREE.Vector3();
+const tmpDir = new THREE.Vector3();
+const tmpMid = new THREE.Vector3();
+const tmpQuat = new THREE.Quaternion();
+
+function makeTowerVisual(team, xOffset, accentHex, otherEdgeSet) {
+  const group = new THREE.Group();
+  const breakTimes = new Array(team.edges.length).fill(Infinity);
+  for (const ev of team.events) breakTimes[ev.e] = ev.t;
+
+  const cylGeo = new THREE.CylinderGeometry(1, 1, 1, 8);
+  const bars = team.edges.map((e, idx) => {
+    const key = `${Math.min(e.a, e.b)}-${Math.max(e.a, e.b)}`;
+    const isDiff = e.type === 'brace' && !otherEdgeSet.has(key);
+    const radius = e.type === 'column' ? 0.13 : e.type === 'brace' ? 0.085 : 0.095;
+    const baseColor = e.type === 'column' ? 0xd6b485 : e.type === 'brace' ? 0xe7c998 : 0x94a3b8;
+    const mat = new THREE.MeshStandardMaterial({
+      color: baseColor,
+      roughness: 0.65,
+      metalness: e.type === 'floor' ? 0.25 : 0.05
+    });
+    const mesh = new THREE.Mesh(cylGeo, mat);
+    mesh.castShadow = true;
+    group.add(mesh);
+    return { edge: e, idx, mesh, mat, radius, baseColor, isDiff, breakT: breakTimes[idx] };
+  });
+
+  // 4 translucent floor slabs (nodes 4..7, 8..11, 12..15, 16..19)
+  const slabs = [];
+  const slabGeo = new THREE.BoxGeometry(4.08, 0.18, 4.08);
+  for (let f = 1; f <= 4; f++) {
+    const slab = new THREE.Mesh(
+      slabGeo,
+      new THREE.MeshStandardMaterial({
+        color: f === 4 ? accentHex : 0x475569,
+        roughness: 0.5,
+        metalness: 0.2,
+        transparent: true,
+        opacity: f === 4 ? 0.85 : 0.58
+      })
+    );
+    slab.castShadow = true;
+    slab.receiveShadow = true;
+    group.add(slab);
+    slabs.push({ f, mesh: slab });
+  }
+
+  scene.add(group);
+  return { team, xOffset, group, bars, slabs, accentHex };
+}
+
+let data = null;
+let towers = [];
+let simTime = 0;
+let maxTime = 18;
+let playing = true;
+let speed = 1;
+let highlightDiff = true;
+
+const stageBarsEl = document.getElementById('stage-bars');
+for (let i = 0; i < 8; i++) {
+  const d = document.createElement('div');
+  d.className = 'sbar';
+  stageBarsEl.appendChild(d);
+}
+
+function getInterpolatedPoints(frames, t) {
+  const n = frames.length;
+  if (t <= frames[0].t) return frames[0].p;
+  if (t >= frames[n - 1].t) return frames[n - 1].p;
+  const idx = Math.min(n - 2, Math.max(0, Math.floor((t / frames[n - 1].t) * (n - 1))));
+  let i = idx;
+  while (i < n - 2 && frames[i + 1].t < t) i++;
+  while (i > 0 && frames[i].t > t) i--;
+  const f0 = frames[i], f1 = frames[i + 1];
+  const alpha = f1.t > f0.t ? (t - f0.t) / (f1.t - f0.t) : 0;
+  return f0.p.map((p0, k) => [
+    p0[0] + (f1.p[k][0] - p0[0]) * alpha,
+    p0[1] + (f1.p[k][1] - p0[1]) * alpha,
+    p0[2] + (f1.p[k][2] - p0[2]) * alpha
+  ]);
+}
+
+function updateScene(t) {
+  if (!data) return;
+  const pts0 = getInterpolatedPoints(data.teams[0].frames, t);
+  // Move shake table with base nodes (average of nodes 0..3)
+  const bx = (pts0[0][0] + pts0[1][0] + pts0[2][0] + pts0[3][0]) * 0.25;
+  const bz = (pts0[0][2] + pts0[1][2] + pts0[2][2] + pts0[3][2]) * 0.25;
+  tableGroup.position.set(bx, 0, bz);
+
+  towers.forEach((tw, ti) => {
+    const pts = ti === 0 ? pts0 : getInterpolatedPoints(tw.team.frames, t);
+    let intactBraces = 0;
+    for (const b of tw.bars) {
+      if (t >= b.breakT) {
+        b.mesh.visible = false;
+        continue;
+      }
+      b.mesh.visible = true;
+      if (b.edge.type === 'brace') intactBraces++;
+      const pa = pts[b.edge.a], pb = pts[b.edge.b];
+      tmpA.set(pa[0] + tw.xOffset, pa[1], pa[2]);
+      tmpB.set(pb[0] + tw.xOffset, pb[1], pb[2]);
+      tmpDir.subVectors(tmpB, tmpA);
+      const len = tmpDir.length();
+      if (len < 1e-4) { b.mesh.visible = false; continue; }
+      tmpMid.addVectors(tmpA, tmpB).multiplyScalar(0.5);
+      b.mesh.position.copy(tmpMid);
+      b.mesh.scale.set(b.radius, len, b.radius);
+      tmpQuat.setFromUnitVectors(UP, tmpDir.normalize());
+      b.mesh.quaternion.copy(tmpQuat);
+
+      // Color by strain or diff highlight
+      const strain = Math.abs(len - b.edge.rest) / b.edge.rest;
+      const limit = b.edge.type === 'brace' ? data.config.braceLimit : data.config.columnLimit;
+      const ratio = b.edge.type === 'floor' ? 0 : Math.min(1, strain / limit);
+      if (highlightDiff && b.isDiff && ratio < 0.72) {
+        b.mat.color.setHex(0xfacc15);
+        b.mat.emissive.setHex(0x422006);
+      } else if (ratio > 0.7) {
+        b.mat.color.setHex(0xef4444);
+        b.mat.emissive.setHex(0x7f1d1d);
+      } else if (ratio > 0.45) {
+        b.mat.color.setHex(0xf59e0b);
+        b.mat.emissive.setHex(0x000000);
+      } else {
+        b.mat.color.setHex(b.baseColor);
+        b.mat.emissive.setHex(0x000000);
+      }
+    }
+
+    for (const s of tw.slabs) {
+      const i0 = s.f * 4;
+      const cx = (pts[i0][0] + pts[i0+1][0] + pts[i0+2][0] + pts[i0+3][0]) * 0.25 + tw.xOffset;
+      const cy = (pts[i0][1] + pts[i0+1][1] + pts[i0+2][1] + pts[i0+3][1]) * 0.25;
+      const cz = (pts[i0][2] + pts[i0+1][2] + pts[i0+2][2] + pts[i0+3][2]) * 0.25;
+      s.mesh.position.set(cx, cy, cz);
+    }
+
+    const failed = tw.team.failed && t >= tw.team.failed.t;
+    const status = failed ? `OUT (${tw.team.passed} stages)` : `Braces: ${intactBraces}/20`;
+    const metaEl = document.getElementById(ti === 0 ? 'meta-blue' : 'meta-orange');
+    metaEl.textContent = (ti === 0 ? '4-4-6-6 (Top Heavy)' : '6-6-4-4 (Base Heavy)') + ' · ' + status;
+  });
+
+  // Update stage HUD
+  const period = data.config.period || 2;
+  const stageIdx = Math.min(7, Math.floor(t / period));
+  const settling = t >= 8 * period;
+  document.getElementById('stage-label').textContent = settling
+    ? 'SETTLING PHASE · FINAL: ASTRA 7 VS NEON 4'
+    : `SHAKE LEVEL ${stageIdx + 1} / 8 · AMP ${data.config.amps[stageIdx].toFixed(2)}`;
+  [...stageBarsEl.children].forEach((bar, idx) => {
+    bar.className = 'sbar' + (idx < stageIdx || settling ? ' done' : idx === stageIdx ? (idx >= 5 ? ' high' : ' active') : '');
+  });
+
+  // Event callout banner
+  const banner = document.getElementById('event-banner');
+  let msg = '';
+  if (Math.abs(t - 8.40) < 0.45) msg = '⚡ BLUE 1st SNAP (8.40s) — Floor 1 front & rear braces snap!';
+  else if (Math.abs(t - 9.51) < 0.55) msg = '💥 GEMINI 4 NEON ELIMINATED (9.51s · Stage 5) — Survived 4 stages';
+  else if (Math.abs(t - 13.88) < 0.45) msg = '⚡ ORANGE 1st SNAP (13.88s) — Floor 1 side braces snap at Stage 7';
+  else if (Math.abs(t - 15.43) < 0.65) msg = '🏆 GPT-6.3 ASTRA SURVIVES 7 STAGES (Out at 15.43s · Stage 8) — WINS +3 STAGES';
+  banner.textContent = msg;
+  banner.classList.toggle('show', Boolean(msg));
+
+  document.getElementById('scrubber').value = t;
+  document.getElementById('time-readout').textContent = `${t.toFixed(2)}s / ${maxTime.toFixed(2)}s`;
+}
+
+// Orbit drag + zoom
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', () => dragging = false);
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  camState.yaw -= (e.clientX - lastX) * 0.006;
+  camState.pitch = Math.max(0.05, Math.min(1.2, camState.pitch + (e.clientY - lastY) * 0.005));
+  lastX = e.clientX; lastY = e.clientY;
+  updateCamera();
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  camState.dist = Math.max(9, Math.min(40, camState.dist + e.deltaY * 0.015));
+  updateCamera();
+}, { passive: false });
+
+// Controls
+document.getElementById('btn-play').onclick = e => {
+  playing = !playing;
+  e.target.textContent = playing ? '⏸ Pause' : '▶ Play';
+  e.target.classList.toggle('active', playing);
+};
+document.getElementById('btn-restart').onclick = () => { simTime = 0; playing = true; document.getElementById('btn-play').textContent = '⏸ Pause'; document.getElementById('btn-play').classList.add('active'); };
+document.getElementById('scrubber').oninput = e => { simTime = parseFloat(e.target.value); updateScene(simTime); };
+document.getElementById('btn-diff').onclick = e => {
+  highlightDiff = !highlightDiff;
+  e.target.classList.toggle('active', highlightDiff);
+  updateScene(simTime);
+};
+document.querySelectorAll('[data-speed]').forEach(btn => {
+  btn.onclick = () => {
+    speed = parseFloat(btn.dataset.speed);
+    document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('active', b === btn));
+  };
+});
+document.querySelectorAll('[data-cam]').forEach(btn => {
+  btn.onclick = () => {
+    const p = camPresets[btn.dataset.cam];
+    camState.yaw = p.yaw; camState.pitch = p.pitch; camState.dist = p.dist;
+    camState.target.set(p.tx, p.ty, 0);
+    document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('active', b === btn));
+    updateCamera();
+  };
+});
+document.querySelectorAll('[data-jump]').forEach(btn => {
+  btn.onclick = () => {
+    simTime = parseFloat(btn.dataset.jump);
+    updateScene(simTime);
+  };
+});
+
+function resize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', resize);
+resize();
+updateCamera();
+
+fetch('./data.json').then(r => r.json()).then(json => {
+  data = json;
+  maxTime = data.teams[0].frames[data.teams[0].frames.length - 1].t;
+  document.getElementById('scrubber').max = maxTime;
+
+  const set0 = new Set(data.teams[0].edges.filter(e => e.type === 'brace').map(e => `${Math.min(e.a, e.b)}-${Math.max(e.a, e.b)}`));
+  const set1 = new Set(data.teams[1].edges.filter(e => e.type === 'brace').map(e => `${Math.min(e.a, e.b)}-${Math.max(e.a, e.b)}`));
+  towers = [
+    makeTowerVisual(data.teams[0], -5.2, 0x3b82f6, set1),
+    makeTowerVisual(data.teams[1],  5.2, 0xf97316, set0)
+  ];
+  updateScene(0);
+
+  let lastTs = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    if (playing) {
+      simTime += dt * speed;
+      if (simTime > maxTime) simTime = 0;
+      updateScene(simTime);
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+});
+</script>
+</body>
+</html>

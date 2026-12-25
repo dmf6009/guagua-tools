@@ -396,6 +396,8 @@ def render_header(active_path: str) -> str:
         ("/dance-battle", "Dance 3D"),
         ("/snowball-duel", "Snowball 3D"),
         ("/boat-duel", "Boat 3D"),
+        ("/quake-duel", "Quake 3D"),
+        ("/bumper-duel", "Bumper 3D"),
         ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
@@ -469,6 +471,8 @@ def render_footer() -> str:
         <a href="/dance-battle">3D Dance Battle</a>
         <a href="/snowball-duel">3D Snowball Duel</a>
         <a href="/boat-duel">3D Boat Duel</a>
+        <a href="/quake-duel">3D Quake Tower Duel</a>
+        <a href="/bumper-duel">3D Ice Bumper Duel</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
@@ -856,10 +860,10 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
           <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Anthropic Claude Opus 5.6 &amp; Sonnet 5.6 (Dec 22 launch), Google Gemini Helium, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Qwen4-Max, and GLM-5.4</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/snowball-duel">NEW: 3D Snowball Fort Duel →</a>
-            <a class="btn" href="/boat-duel">NEW: 3D Boat Stability Duel</a>
-            <a class="btn" href="/cathedral-of-ice">Cathedral of Ice 3D (WebGL)</a>
-            <a class="btn" href="/dance-battle">3-Way 3D Dance Battle</a>
+            <a class="btn btn-primary" href="/quake-duel">NEW: 3D Earthquake Tower Duel →</a>
+            <a class="btn" href="/bumper-duel">NEW: 3D Ice Bumper Car Duel</a>
+            <a class="btn" href="/snowball-duel">3D Snowball Fort Duel</a>
+            <a class="btn" href="/boat-duel">3D Boat Stability Duel</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
@@ -950,6 +954,18 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
         <p>Beyond single-file 1-shot suites, watch frontier LLMs compete head to head inside shared 3D worlds with real-time camera controls and live sandboxes.</p>
       </div>
       <div class="related-grid">
+        <a class="related-card" href="/quake-duel">
+          <span>NEW · 3D Structural Shake Table</span>
+          <h3>3D AI Earthquake Tower Duel</h3>
+          <p>16 of 20 timber braces were identical — moving just 4 braces to the base let GPT-6.3 Astra survive 7 shake levels vs Gemini 4 Neon's 4.</p>
+          <b>Orbit live shake table in 3D →</b>
+        </a>
+        <a class="related-card" href="/bumper-duel">
+          <span>NEW · 3D Ice Collision Physics</span>
+          <h3>3D AI Ice Bumper Car Duel</h3>
+          <p>Best-of-5 autonomous steering duel on a slippery 5.4 m ice rink — GPT-6.3 Astra won 3–0 with 0.056 ms and 0.185 ms photo finishes.</p>
+          <b>Watch &amp; scrub all 4 rounds →</b>
+        </a>
         <a class="related-card" href="/snowball-duel">
           <span>NEW · 3D Strategy Arena</span>
           <h3>3D AI Snowball Fort Duel</h3>
@@ -1904,6 +1920,8 @@ def build_sitemap(data: dict, p_ids: list[str], matchups: list[tuple[str, str, s
     updated = data["site"]["updated"]
     urls = [
         (f"{SITE_URL}/", "1.0", "weekly"),
+        (f"{SITE_URL}/quake-duel", "0.95", "weekly"),
+        (f"{SITE_URL}/bumper-duel", "0.95", "weekly"),
         (f"{SITE_URL}/snowball-duel", "0.95", "weekly"),
         (f"{SITE_URL}/boat-duel", "0.95", "weekly"),
         (f"{SITE_URL}/dance-battle", "0.95", "weekly"),
@@ -1943,6 +1961,8 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
         "",
         "## Featured Landing Pages",
         "",
+        f"- [3D AI Earthquake Tower Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/quake-duel): Interactive Three.js 8-level shake-table duel judged by DeepSeek V4.1-Flash where moving 4 of 20 timber braces to the base let GPT-6.3 Astra survive 7 levels vs Gemini 4 Neon's 4.",
+        f"- [3D AI Ice Bumper Car Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/bumper-duel): Best-of-5 Three.js circular ice rink collision duel judged by DeepSeek V4.1-Flash where GPT-6.3 Astra won 3–0 with 0.056 ms and 0.185 ms photo finishes.",
         f"- [3D AI Snowball Fort Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/snowball-duel): Interactive Three.js 5-round tactical fort & throwing duel judged by DeepSeek V4.1-Flash where both models independently designed the identical [0,3,3,2,0] snow wall.",
         f"- [3D AI Boat Stability Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/boat-duel): Dual-lane Three.js hydrostatic loading simulator where both models tied at 10,000 kg and 8 cm freeboard before GPT-6.3 Astra won by saving 0.00137 mm² of steel plate — includes live editable L/W/H hull sandbox.",
         f"- [3-Way 3D AI Dance Battle Arena (Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium)]({SITE_URL}/dance-battle): Interactive shared Three.js arena (4,127 lines total) where Claude Opus 5.6 (1,654L Metronome Conductor), GPT-6.3 Astra (684L Neon Lion), and Google Gemini Helium (1,789L Zero-G Orbital Prism) battle turn by turn.",
@@ -1988,6 +2008,18 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
 def build_rss_feed(data: dict) -> str:
     updated = data["site"]["updated"]
     items = [
+        (
+            "3D AI Earthquake Tower Duel: 4 Moved Braces = +3 Shake Levels",
+            f"{SITE_URL}/quake-duel",
+            "Gemini 4 Neon vs GPT-6.3 Astra on a 3D Three.js shake table judged by DeepSeek V4.1-Flash — 16 of 20 braces identical, Astra's base bracing cleared 7 levels vs Neon's 4.",
+            "Fri, 25 Dec 2026 07:10:00 GMT",
+        ),
+        (
+            "3D AI Ice Bumper Car Duel (Best-of-5): Decided by 0.056 ms & 0.185 ms",
+            f"{SITE_URL}/bumper-duel",
+            "Autonomous JS bumper-car controllers battle on a 5.4 m Three.js circular ice rink judged by DeepSeek V4.1-Flash — GPT-6.3 Astra wins 3–0 with sub-millisecond ring-outs.",
+            "Fri, 25 Dec 2026 07:05:00 GMT",
+        ),
         (
             "3D AI Snowball Fort Duel: Gemini 4 Neon vs GPT-6.3 Astra",
             f"{SITE_URL}/snowball-duel",
@@ -2065,6 +2097,8 @@ def build_rss_feed(data: dict) -> str:
 def sync_static_chrome() -> None:
     """Keep header/footer navigation and RSS link synchronized across standalone static HTML pages."""
     static_pages = [
+        ("quake-duel.html", "/quake-duel"),
+        ("bumper-duel.html", "/bumper-duel"),
         ("snowball-duel.html", "/snowball-duel"),
         ("boat-duel.html", "/boat-duel"),
         ("dance-battle.html", "/dance-battle"),

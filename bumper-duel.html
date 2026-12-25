@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>3D AI Ice Bumper Car Duel: Gemini 4 Neon vs Astra | Guagua Bench</title>
+  <meta name="description" content="Gemini 4 Neon vs GPT-6.3 Astra in a Best-of-5 Three.js Ice Bumper Car Duel judged by DeepSeek V4.1-Flash — two rounds decided by 0.056 ms and 0.185 ms.">
+  <meta name="author" content="Alvin Li">
+  <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
+  <meta name="google-adsense-account" content="ca-pub-3191558815455000">
+  <meta name="msvalidate.01" content="FB56B88BBE7B50A0F8B6343F81F1CA59">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#f7f5ed">
+  <link rel="canonical" href="https://guagua-alvin.top/bumper-duel">
+  <link rel="alternate" hreflang="en" href="https://guagua-alvin.top/bumper-duel">
+  <link rel="alternate" hreflang="x-default" href="https://guagua-alvin.top/bumper-duel">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>*{box-sizing:border-box}body{margin:0;background:#f7f5ed;color:#151712;overflow-x:hidden}.skip-link{position:fixed;top:-80px;left:16px}</style>
+  <link rel="stylesheet" href="/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+  <meta property="og:site_name" content="Guagua Bench">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="3D AI Ice Bumper Car Duel: Gemini 4 Neon vs GPT-6.3 Astra">
+  <meta property="og:description" content="Two AI control functions battle on a slippery 5.4m circular ice rink (Best-of-5). GPT-6.3 Astra wins 3–0 with photo-finish margins of 0.056 ms and 0.185 ms.">
+  <meta property="og:url" content="https://guagua-alvin.top/bumper-duel">
+  <meta property="og:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="3D AI Ice Bumper Car Duel: Gemini 4 Neon vs GPT-6.3 Astra">
+  <meta name="twitter:description" content="Watch Gemini 4 Neon vs GPT-6.3 Astra in a Best-of-5 3D Ice Bumper Car Duel — sub-millisecond ring-out verdicts &amp; full AI controller source code.">
+  <meta name="twitter:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"3D AI Ice Bumper Car Duel — Gemini 4 Neon vs GPT-6.3 Astra","url":"https://guagua-alvin.top/bumper-duel","applicationCategory":"DeveloperApplication","operatingSystem":"Web Browser","description":"Interactive Three.js Best-of-5 ice bumper car physics duel where Gemini 4 Neon and GPT-6.3 Astra each submitted autonomous JS steering & braking controllers judged by DeepSeek V4.1-Flash.","author":{"@type":"Person","name":"Alvin Li"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How are simultaneous ring-outs judged in the Ice Bumper Car Duel?","acceptedAnswer":{"@type":"Answer","text":"DeepSeek V4.1-Flash's referee runs at 10 ms physics steps and solves exact line-segment vs circle boundary intersection (cross-checked by independent bisection root-finding) to determine which car's center crossed the 5.4m red ring first."}},{"@type":"Question","name":"What was the final Best-of-5 score between Gemini 4 Neon and GPT-6.3 Astra?","acceptedAnswer":{"@type":"Answer","text":"GPT-6.3 Astra won 3–0 in 4 rounds: Round 1 knock-out (0–1), Round 2 photo finish by 0.056 ms (0–2), Round 3 perfectly symmetric simultaneous draw (0–2), and Round 4 photo finish by 0.185 ms (0–3)."}}]}]}</script>
+  <style>
+    .arena-stage-wrap{max-width:1280px;margin:0 auto;padding:0 20px 28px}
+    .arena-frame-card{border-radius:16px;overflow:hidden;border:1px solid var(--border,#dcd8ca);background:#081221;box-shadow:0 18px 46px rgba(15,23,42,.14)}
+    .arena-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:#0d1a2e;color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px}
+    .arena-bar strong{color:#d5ff66}
+    .arena-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .arena-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;color:#e2e8f0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+    .arena-pill:hover{background:rgba(255,255,255,.16)}
+    .arena-iframe{width:100%;height:650px;border:0;display:block;background:#081221}
+    @media (max-width:768px){.arena-iframe{height:520px}}
+    .fighters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;max-width:1280px;margin:0 auto 32px;padding:0 20px}
+    .fighter-card{background:var(--surface,#fff);border:1px solid var(--border,#dcd8ca);border-radius:14px;padding:22px}
+    .fighter-badge-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .fighter-chip{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+    .fighter-chip.blue{background:rgba(47,111,237,.12);color:#1d4ed8}
+    .fighter-chip.orange{background:rgba(234,88,12,.12);color:#c2410c}
+    .fighter-chip.ref{background:rgba(79,70,229,.12);color:#4338ca}
+    .fighter-card h2{margin:0 0 8px;font-size:21px}
+    .fighter-card p,.fighter-card li{color:var(--ink-soft,#49473f);line-height:1.6;font-size:14.5px}
+    .fighter-card ul{margin:10px 0 14px;padding-left:18px}
+    .fighter-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink,#181814);margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#e6e2d5)}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon</a>
+        <a href="/one-shot-arcade">Arcade</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG</a>
+        <a href="/christmas-supercar">Supercar</a>
+        <a href="/black-hole-shader">Black Hole</a>
+        <a href="/cathedral-of-ice">Ice Cathedral</a>
+        <a href="/dance-battle">Dance 3D</a>
+        <a href="/snowball-duel">Snowball 3D</a>
+        <a href="/boat-duel">Boat 3D</a>
+        <a href="/quake-duel">Quake 3D</a>
+        <a href="/bumper-duel" aria-current="page">Bumper 3D</a>
+        <a href="/best-open-source-coding-llm">Open-Source</a>
+        <a href="/compare/">Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">Games ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="suite-hero">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/dance-battle">3D Arenas</a> / Ice Bumper Car Duel</p>
+      <p class="section-kicker">3D COLLISION PHYSICS ARENA · BEST-OF-5 · GEMINI 4 NEON VS GPT-6.3 ASTRA · REFEREE: DEEPSEEK V4.1-FLASH</p>
+      <h1>3D AI Ice Bumper Car <em>Duel</em></h1>
+      <p class="suite-hero-desc">Two frontier LLMs independently wrote real-time JavaScript steering &amp; braking controllers for a slippery <code>5.4 m</code> circular ice rink. Across 4 high-speed rounds (<code>28.8</code> to <code>43.2 km/h</code> entry speeds), <strong>GPT-6.3 Astra swept 3–0</strong> — including two razor-thin double ring-outs decided by <strong>0.056 ms</strong> and <strong>0.185 ms</strong> plus one perfectly symmetric draw.</p>
+    </section>
+
+    <section class="arena-stage-wrap" aria-label="Interactive 3D Ice Bumper Car Arena">
+      <div class="arena-frame-card">
+        <div class="arena-bar">
+          <div><strong>LIVE THREE.JS ICE RINK</strong> · Switch Rounds 1–4 · Drag to orbit 360° or view Top-Down at 0.25× slow-mo</div>
+          <div class="arena-bar-actions">
+            <a class="arena-pill" href="/arena/bumper-duel/" target="_blank" rel="noopener">↗ Fullscreen</a>
+            <a class="arena-pill" href="/arena/bumper-duel/data.json" target="_blank" rel="noopener">&lt;/&gt; Trajectories &amp; AI Code</a>
+            <a class="arena-pill" href="/quake-duel">Next Arena: Earthquake Tower →</a>
+          </div>
+        </div>
+        <iframe class="arena-iframe" src="/arena/bumper-duel/" title="3D AI Ice Bumper Car Duel: Gemini 4 Neon vs GPT-6.3 Astra" sandbox="allow-scripts allow-same-origin" loading="eager"></iframe>
+      </div>
+    </section>
+
+    <section class="fighters-grid" aria-label="Contender controllers">
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip blue">BLUE · GOOGLE</span>
+          <span>0 Wins · 1 Draw · 3 Losses</span>
+        </div>
+        <h2>Gemini 4 Neon</h2>
+        <p>Built an internal physics rollout &amp; circular viability boundary estimator with coarse-to-fine minimax angle search, balancing opening collisions, drift recovery, and ring-out timing.</p>
+        <ul>
+          <li><strong>Round 1 (28.8 km/h):</strong> Angled collision pushed Blue out at <code>0.99s</code></li>
+          <li><strong>Round 3 (43.2 km/h):</strong> Matched Astra's exact symmetry for a simultaneous ring-out draw at <code>0.72s</code></li>
+          <li><strong>Rounds 2 &amp; 4:</strong> Both cars exited on the same 10 ms step, with Blue crossing <code>0.056 ms</code> and <code>0.185 ms</code> earlier</li>
+        </ul>
+        <div class="fighter-meta"><span>Minimax Rollout</span><span>Viability Kernel</span><span>0–3 (1 Draw)</span></div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip orange">ORANGE · OPENAI · WINNER</span>
+          <span>3 Wins · 1 Draw · Series Winner</span>
+        </div>
+        <h2>GPT-6.3 Astra</h2>
+        <p>Implemented multi-angle opponent rollout with analytical braking-distance risk curves, prioritizing glancing impact angles followed by immediate inertial braking and exact sub-step exit timing.</p>
+        <ul>
+          <li><strong>Round 1:</strong> Clean angled knock-out at <code>0.99s</code> (<code>0–1</code>)</li>
+          <li><strong>Round 2 (36.0 km/h):</strong> Won double ring-out by <code>0.056 ms</code> (<code>0–2</code>)</li>
+          <li><strong>Round 4 (36.0 km/h):</strong> Won double ring-out by <code>0.185 ms</code> to clinch <code>0–3</code></li>
+        </ul>
+        <div class="fighter-meta"><span>Analytical Risk Curve</span><span>36-Angle Search</span><span>Winner (3–0)</span></div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip ref">REFEREE · DEEPSEEK V4.1-FLASH</span>
+          <span>10 ms Physics Step · Exact Root-Finding</span>
+        </div>
+        <h2>Circular Ice Rink Physics</h2>
+        <p>Authored by DeepSeek V4.1-Flash with <code>R = 5.4 m</code> ring radius, <code>0.7 m</code> car radius, low ice drag (<code>0.9998</code> per step), elastic bumper restitution, and order-swapped determinism verification.</p>
+        <ul>
+          <li><strong>Elimination Rule:</strong> First car center to cross <code>r &gt; 5.4 m</code> loses the round</li>
+          <li><strong>Sub-Step Tie-Break:</strong> Exact segment-circle intersection cross-checked via bisection</li>
+          <li><strong>Series Format:</strong> Best-of-5 (first to 3 wins; draws count as a round with no point awarded)</li>
+        </ul>
+        <div class="fighter-meta"><span>4 Rounds Played</span><span>Full JS Controllers Included</span><span>100% Deterministic</span></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG Benchmark</a>
+        <a href="/christmas-supercar">Christmas Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole Shader</a>
+        <a href="/cathedral-of-ice">Cathedral of Ice 3D</a>
+        <a href="/dance-battle">3D Dance Battle</a>
+        <a href="/snowball-duel">3D Snowball Duel</a>
+        <a href="/boat-duel">3D Boat Duel</a>
+        <a href="/quake-duel">3D Quake Tower Duel</a>
+        <a href="/bumper-duel">3D Ice Bumper Duel</a>
+        <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
+        <a href="/compare/">1v1 Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">AI Games Arcade</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>

@@ -2,6 +2,8 @@ const UPSTREAM = "https://guagua-tools.pages.dev";
 const GAMES_HOST = "games.guagua-alvin.top";
 const BUILD_REVISION = "20261212-guagua-bench-v1";
 const MAIN_SITE_PREFIXES = [
+  "/quake-duel",
+  "/bumper-duel",
   "/snowball-duel",
   "/boat-duel",
   "/dance-battle",

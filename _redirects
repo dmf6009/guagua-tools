@@ -27,6 +27,10 @@
 /snow-fort /snowball-duel 301
 /boat /boat-duel 301
 /ship-duel /boat-duel 301
+/quake /quake-duel 301
+/earthquake /quake-duel 301
+/bumper /bumper-duel 301
+/ice-bumper /bumper-duel 301
 /games/daily-sudoku /games/ 301
 /games/sudoku /games/ 301
 /games/easy-sudoku /games/ 301

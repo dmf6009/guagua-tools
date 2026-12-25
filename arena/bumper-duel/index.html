@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3D AI Ice Bumper Car Duel — Gemini 4 Neon vs GPT-6.3 Astra | Guagua Bench</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:100%;height:100%;overflow:hidden;background:#081221;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#eef2ff;user-select:none}
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:grab}
+  #stage:active{cursor:grabbing}
+  .hud-top{position:fixed;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;z-index:10;flex-wrap:wrap}
+  .card{background:rgba(8,18,33,0.82);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,0.22);border-radius:12px;padding:10px 14px;pointer-events:auto;box-shadow:0 8px 24px rgba(0,0,0,0.32)}
+  .team-blue{border-left:4px solid #3b82f6}
+  .team-orange{border-left:4px solid #f97316;text-align:right}
+  .team-name{font-size:14px;font-weight:800}
+  .team-blue .team-name{color:#60a5fa}
+  .team-orange .team-name{color:#fb923c}
+  .team-meta{font-size:11.5px;color:#cbd5e1;margin-top:3px;font-variant-numeric:tabular-nums}
+  .center-hud{text-align:center;min-width:210px}
+  .score-line{font-size:20px;font-weight:900;letter-spacing:.04em;color:#f8fafc}
+  .score-line .b{color:#60a5fa}
+  .score-line .o{color:#fb923c}
+  .round-sub{font-size:11.5px;font-weight:700;color:#d5ff66;margin-top:2px;letter-spacing:.05em;text-transform:uppercase}
+  .callout{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.92);border:1px solid rgba(250,204,21,0.55);color:#fef08a;padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:700;pointer-events:none;z-index:10;opacity:0;transition:opacity .2s;white-space:nowrap}
+  .callout.show{opacity:1}
+  .hud-bottom{position:fixed;bottom:12px;left:12px;right:12px;display:flex;flex-direction:column;gap:8px;pointer-events:none;z-index:10}
+  .ctrl-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:rgba(8,18,33,0.86);backdrop-filter:blur(10px);border:1px solid rgba(148,163,184,0.22);border-radius:12px;padding:8px 12px;pointer-events:auto}
+  .btn-group{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  button{background:rgba(30,41,59,0.9);color:#e2e8f0;border:1px solid rgba(148,163,184,0.28);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;transition:all .12s}
+  button:hover{background:#334155;border-color:#94a3b8}
+  button.active{background:#d5ff66;color:#0f172a;border-color:#d5ff66}
+  .scrub-wrap{display:flex;align-items:center;gap:10px;flex:1;min-width:160px}
+  input[type=range]{flex:1;accent-color:#d5ff66;cursor:pointer}
+  .time-readout{font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:#cbd5e1;min-width:86px;text-align:right}
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div class="hud-top">
+  <div class="card team-blue">
+    <div class="team-name">GEMINI 4 NEON (BLUE)</div>
+    <div class="team-meta" id="meta-blue">Speed: 0.0 km/h · r = 0.00 m</div>
+  </div>
+  <div class="card center-hud">
+    <div class="score-line"><span class="b" id="sc-blue">0</span> — <span class="o" id="sc-orange">0</span></div>
+    <div class="round-sub" id="round-sub">ROUND 1 / 4 · ENTRY 28.8 KM/H</div>
+  </div>
+  <div class="card team-orange">
+    <div class="team-name">GPT-6.3 ASTRA (ORANGE)</div>
+    <div class="team-meta" id="meta-orange">Speed: 0.0 km/h · r = 0.00 m</div>
+  </div>
+</div>
+
+<div class="callout" id="callout"></div>
+
+<div class="hud-bottom">
+  <div class="ctrl-row">
+    <div class="btn-group">
+      <button id="btn-play" class="active">⏸ Pause</button>
+      <button id="btn-restart">↺ Replay</button>
+      <button data-speed="0.25">0.25×</button>
+      <button data-speed="0.5" class="active">0.5×</button>
+      <button data-speed="1">1×</button>
+    </div>
+    <div class="scrub-wrap">
+      <input type="range" id="scrubber" min="0" max="1" step="0.005" value="0">
+      <div class="time-readout" id="time-readout">0.00s / 0.99s</div>
+    </div>
+    <div class="btn-group">
+      <button data-cam="wide" class="active">Wide</button>
+      <button data-cam="top">Top-Down</button>
+      <button data-cam="low">Low Ice</button>
+    </div>
+  </div>
+  <div class="ctrl-row">
+    <div class="btn-group">
+      <span style="font-size:11.5px;color:#94a3b8;font-weight:700">ROUNDS (BO5):</span>
+      <button data-round="0" class="active">R1 · 28.8 km/h (0–1)</button>
+      <button data-round="1">R2 · 36.0 km/h (0.056ms · 0–2)</button>
+      <button data-round="2">R3 · 43.2 km/h (Draw · 0–2)</button>
+      <button data-round="3">R4 · 36.0 km/h (0.185ms · 0–3)</button>
+    </div>
+    <span style="font-size:11px;color:#64748b">Drag to orbit · Scroll to zoom · Referee: DeepSeek V4.1-Flash</span>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from '/arena/snowball-duel/lib/three.module.js';
+
+const ROUND_INFO = [
+  { entry: '28.8 KM/H', verdict: '🔵 Blue knocked out at 0.99s — GPT-6.3 Astra leads 1–0' },
+  { entry: '36.0 KM/H', verdict: '⚡ Photo finish! Blue crossed 0.056 ms earlier at 0.86s — Astra 2–0' },
+  { entry: '43.2 KM/H', verdict: '⚖️ Perfectly symmetric simultaneous ring-out at 0.72s — Draw (0–2)' },
+  { entry: '36.0 KM/H', verdict: '🏆 Blue crossed 0.185 ms earlier at 0.84s — GPT-6.3 Astra wins 3–0!' }
+];
+
+const canvas = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x081221);
+scene.fog = new THREE.Fog(0x081221, 22, 55);
+
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 120);
+const camState = { yaw: 0.0, pitch: 0.62, dist: 16.5 };
+const camPresets = {
+  wide: { yaw: 0.0, pitch: 0.62, dist: 16.5 },
+  top:  { yaw: 0.0, pitch: 1.48, dist: 16.0 },
+  low:  { yaw: 0.45, pitch: 0.24, dist: 13.5 }
+};
+function updateCamera() {
+  camera.position.set(
+    camState.dist * Math.sin(camState.yaw) * Math.cos(camState.pitch),
+    Math.max(1.0, camState.dist * Math.sin(camState.pitch)),
+    camState.dist * Math.cos(camState.yaw) * Math.cos(camState.pitch)
+  );
+  camera.lookAt(0, 0.35, 0);
+}
+
+// Lighting
+scene.add(new THREE.HemisphereLight(0xe0f2fe, 0x0f172a, 1.0));
+const sun = new THREE.DirectionalLight(0xffffff, 1.4);
+sun.position.set(8, 16, 10);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -10; sun.shadow.camera.right = 10;
+sun.shadow.camera.top = 10; sun.shadow.camera.bottom = -10;
+scene.add(sun);
+
+// Outer snow ground
+const snow = new THREE.Mesh(
+  new THREE.CircleGeometry(36, 64),
+  new THREE.MeshStandardMaterial({ color: 0x0f1c30, roughness: 0.9 })
+);
+snow.rotation.x = -Math.PI / 2;
+snow.position.y = -0.05;
+snow.receiveShadow = true;
+scene.add(snow);
+
+// Ice rink surface (radius 5.4)
+const R = 5.4;
+const rink = new THREE.Mesh(
+  new THREE.CylinderGeometry(R, R + 0.15, 0.14, 72),
+  new THREE.MeshStandardMaterial({ color: 0xcbe8ff, roughness: 0.14, metalness: 0.18 })
+);
+rink.position.y = -0.07;
+rink.receiveShadow = true;
+scene.add(rink);
+
+// Glowing red elimination boundary ring
+const redRing = new THREE.Mesh(
+  new THREE.TorusGeometry(R, 0.075, 16, 96),
+  new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0x991b1b, roughness: 0.3 })
+);
+redRing.rotation.x = Math.PI / 2;
+redRing.position.y = 0.02;
+scene.add(redRing);
+
+// Center crosshair lines on ice
+const lineMat = new THREE.MeshBasicMaterial({ color: 0x93c5fd, transparent: true, opacity: 0.35 });
+const l1 = new THREE.Mesh(new THREE.PlaneGeometry(R * 1.9, 0.05), lineMat);
+l1.rotation.x = -Math.PI / 2; l1.position.y = 0.005; scene.add(l1);
+const l2 = new THREE.Mesh(new THREE.PlaneGeometry(0.05, R * 1.9), lineMat);
+l2.rotation.x = -Math.PI / 2; l2.position.y = 0.005; scene.add(l2);
+
+// Procedural 3D Bumper Car
+function createBumperCar(bodyHex, glowHex) {
+  const g = new THREE.Group();
+  // Rubber bumper ring (radius = 0.7)
+  const bumper = new THREE.Mesh(
+    new THREE.TorusGeometry(0.62, 0.12, 14, 36),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75 })
+  );
+  bumper.rotation.x = Math.PI / 2;
+  bumper.position.y = 0.18;
+  bumper.castShadow = true;
+  g.add(bumper);
+
+  // Chassis shell
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.46, 0.56, 0.32, 24),
+    new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.28, metalness: 0.35 })
+  );
+  body.position.y = 0.32;
+  body.castShadow = true;
+  g.add(body);
+
+  // Cockpit dome
+  const dome = new THREE.Mesh(
+    new THREE.SphereGeometry(0.28, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.15, metalness: 0.2 })
+  );
+  dome.position.set(-0.04, 0.46, 0);
+  g.add(dome);
+
+  // Neon accent ring
+  const neon = new THREE.Mesh(
+    new THREE.TorusGeometry(0.51, 0.032, 10, 32),
+    new THREE.MeshStandardMaterial({ color: glowHex, emissive: glowHex, emissiveIntensity: 0.8 })
+  );
+  neon.rotation.x = Math.PI / 2;
+  neon.position.y = 0.36;
+  g.add(neon);
+
+  // Antenna pole
+  const pole = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.018, 0.022, 0.95, 8),
+    new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.2 })
+  );
+  pole.position.set(-0.36, 0.85, 0);
+  g.add(pole);
+
+  // Thrust arrow indicator
+  const arrow = new THREE.Mesh(
+    new THREE.ConeGeometry(0.11, 0.34, 12),
+    new THREE.MeshStandardMaterial({ color: 0xd5ff66, emissive: 0x65a30d })
+  );
+  arrow.rotation.z = -Math.PI / 2;
+  arrow.position.set(0.92, 0.24, 0);
+  g.add(arrow);
+
+  scene.add(g);
+  return { group: g, arrow };
+}
+
+const carBlue = createBumperCar(0x2563eb, 0x60a5fa);
+const carOrange = createBumperCar(0xea580c, 0xfb923c);
+
+// Collision spark flash
+const sparkMesh = new THREE.Mesh(
+  new THREE.SphereGeometry(0.35, 16, 12),
+  new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0 })
+);
+scene.add(sparkMesh);
+
+// Ice trail lines
+function makeTrail(color) {
+  const geo = new THREE.BufferGeometry();
+  const mat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.65 });
+  const line = new THREE.Line(geo, mat);
+  scene.add(line);
+  return line;
+}
+const trailBlue = makeTrail(0x60a5fa);
+const trailOrange = makeTrail(0xfb923c);
+
+let data = null;
+let roundIdx = 0;
+let simTime = 0;
+let playing = true;
+let speed = 0.5;
+let pauseHold = 0;
+
+function setRound(idx) {
+  roundIdx = idx;
+  simTime = 0;
+  pauseHold = 0;
+  const g = data.games[roundIdx];
+  const maxT = (g.log.length - 1) * 0.01;
+  document.getElementById('scrubber').max = maxT;
+  document.querySelectorAll('[data-round]').forEach((b, i) => b.classList.toggle('active', i === roundIdx));
+  updateScene(0);
+}
+
+function updateScene(t) {
+  if (!data) return;
+  const g = data.games[roundIdx];
+  const log = g.log;
+  const maxT = (log.length - 1) * 0.01;
+  const clamped = Math.max(0, Math.min(maxT, t));
+  const f = clamped / 0.01;
+  const i0 = Math.min(log.length - 2, Math.floor(f));
+  const i1 = i0 + 1;
+  const a = f - i0;
+
+  const s0 = log[i0], s1 = log[i1];
+  const cars = [carBlue, carOrange];
+  const metas = ['meta-blue', 'meta-orange'];
+  for (let c = 0; c < 2; c++) {
+    const p0 = s0.p[c], p1 = s1.p[c];
+    const x = p0.x + (p1.x - p0.x) * a;
+    const z = p0.y + (p1.y - p0.y) * a;
+    const vx = p0.vx + (p1.vx - p0.vx) * a;
+    const vz = p0.vy + (p1.vy - p0.vy) * a;
+    cars[c].group.position.set(x, 0, z);
+    const spd = Math.hypot(vx, vz);
+    if (spd > 0.1) cars[c].group.rotation.y = Math.atan2(-vz, vx);
+
+    // Show thrust direction if available
+    const u = s0.u?.[c];
+    if (u && Math.hypot(u[0], u[1]) > 0.05) {
+      const uAng = Math.atan2(-u[1], u[0]) - cars[c].group.rotation.y;
+      cars[c].arrow.visible = true;
+      cars[c].arrow.position.set(Math.cos(uAng) * 0.92, 0.24, -Math.sin(uAng) * 0.92);
+      cars[c].arrow.rotation.y = uAng;
+    } else {
+      cars[c].arrow.visible = false;
+    }
+
+    const rDist = Math.hypot(x, z);
+    const kmh = spd * 3.6;
+    document.getElementById(metas[c]).textContent = `Speed: ${kmh.toFixed(1)} km/h · r = ${rDist.toFixed(2)}m${rDist > R ? ' (OUT)' : ''}`;
+  }
+
+  // Update trails up to current frame
+  const ptsB = [], ptsO = [];
+  for (let k = 0; k <= i0; k++) {
+    ptsB.push(new THREE.Vector3(log[k].p[0].x, 0.04, log[k].p[0].y));
+    ptsO.push(new THREE.Vector3(log[k].p[1].x, 0.04, log[k].p[1].y));
+  }
+  trailBlue.geometry.dispose();
+  trailBlue.geometry = new THREE.BufferGeometry().setFromPoints(ptsB);
+  trailOrange.geometry.dispose();
+  trailOrange.geometry = new THREE.BufferGeometry().setFromPoints(ptsO);
+
+  // Collision spark flash
+  let hitJ = 0;
+  for (let k = Math.max(0, i0 - 3); k <= Math.min(log.length - 1, i0 + 1); k++) {
+    if (log[k].J > hitJ) hitJ = log[k].J;
+  }
+  if (hitJ > 0) {
+    sparkMesh.position.set(
+      (carBlue.group.position.x + carOrange.group.position.x) * 0.5,
+      0.35,
+      (carBlue.group.position.z + carOrange.group.position.z) * 0.5
+    );
+    sparkMesh.material.opacity = 0.85;
+    sparkMesh.scale.setScalar(1.2);
+  } else {
+    sparkMesh.material.opacity = 0;
+  }
+
+  const prevScore = roundIdx > 0 ? data.games[roundIdx - 1].score : [0, 0];
+  const curScore = clamped >= maxT - 0.015 ? g.score : prevScore;
+  document.getElementById('sc-blue').textContent = curScore[0];
+  document.getElementById('sc-orange').textContent = curScore[1];
+  document.getElementById('round-sub').textContent = `ROUND ${roundIdx + 1} / ${data.games.length} · ENTRY ${ROUND_INFO[roundIdx].entry}`;
+
+  const callout = document.getElementById('callout');
+  if (clamped >= maxT - 0.02) {
+    callout.textContent = ROUND_INFO[roundIdx].verdict;
+    callout.classList.add('show');
+  } else if (hitJ > 0) {
+    callout.textContent = `💥 IMPACT! Impulse J = ${hitJ.toFixed(2)}`;
+    callout.classList.add('show');
+  } else {
+    callout.classList.remove('show');
+  }
+
+  document.getElementById('scrubber').value = clamped;
+  document.getElementById('time-readout').textContent = `${clamped.toFixed(2)}s / ${maxT.toFixed(2)}s`;
+}
+
+// Orbit drag + zoom
+let dragging = false, lastX = 0, lastY = 0;
+canvas.addEventListener('pointerdown', e => { dragging = true; lastX = e.clientX; lastY = e.clientY; });
+window.addEventListener('pointerup', () => dragging = false);
+window.addEventListener('pointermove', e => {
+  if (!dragging) return;
+  camState.yaw -= (e.clientX - lastX) * 0.006;
+  camState.pitch = Math.max(0.1, Math.min(1.52, camState.pitch + (e.clientY - lastY) * 0.005));
+  lastX = e.clientX; lastY = e.clientY;
+  updateCamera();
+});
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  camState.dist = Math.max(8, Math.min(30, camState.dist + e.deltaY * 0.015));
+  updateCamera();
+}, { passive: false });
+
+document.getElementById('btn-play').onclick = e => {
+  playing = !playing;
+  e.target.textContent = playing ? '⏸ Pause' : '▶ Play';
+  e.target.classList.toggle('active', playing);
+};
+document.getElementById('btn-restart').onclick = () => { simTime = 0; pauseHold = 0; playing = true; document.getElementById('btn-play').textContent = '⏸ Pause'; document.getElementById('btn-play').classList.add('active'); };
+document.getElementById('scrubber').oninput = e => { simTime = parseFloat(e.target.value); pauseHold = 0; updateScene(simTime); };
+document.querySelectorAll('[data-speed]').forEach(btn => {
+  btn.onclick = () => {
+    speed = parseFloat(btn.dataset.speed);
+    document.querySelectorAll('[data-speed]').forEach(b => b.classList.toggle('active', b === btn));
+  };
+});
+document.querySelectorAll('[data-cam]').forEach(btn => {
+  btn.onclick = () => {
+    const p = camPresets[btn.dataset.cam];
+    camState.yaw = p.yaw; camState.pitch = p.pitch; camState.dist = p.dist;
+    document.querySelectorAll('[data-cam]').forEach(b => b.classList.toggle('active', b === btn));
+    updateCamera();
+  };
+});
+document.querySelectorAll('[data-round]').forEach(btn => {
+  btn.onclick = () => setRound(parseInt(btn.dataset.round, 10));
+});
+
+function resize() {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+}
+window.addEventListener('resize', resize);
+resize();
+updateCamera();
+
+fetch('./data.json').then(r => r.json()).then(json => {
+  data = json;
+  setRound(0);
+  let lastTs = performance.now();
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastTs) / 1000);
+    lastTs = now;
+    if (playing && data) {
+      const maxT = (data.games[roundIdx].log.length - 1) * 0.01;
+      if (simTime < maxT) {
+        simTime = Math.min(maxT, simTime + dt * speed);
+        updateScene(simTime);
+      } else {
+        pauseHold += dt;
+        if (pauseHold > 1.8) {
+          setRound((roundIdx + 1) % data.games.length);
+        }
+      }
+    }
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(animate);
+});
+</script>
+</body>
+</html>

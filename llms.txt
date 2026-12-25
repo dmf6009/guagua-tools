@@ -7,6 +7,8 @@ Last updated: 2026-12-24
 
 ## Featured Landing Pages
 
+- [3D AI Earthquake Tower Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/quake-duel): Interactive Three.js 8-level shake-table duel judged by DeepSeek V4.1-Flash where moving 4 of 20 timber braces to the base let GPT-6.3 Astra survive 7 levels vs Gemini 4 Neon's 4.
+- [3D AI Ice Bumper Car Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/bumper-duel): Best-of-5 Three.js circular ice rink collision duel judged by DeepSeek V4.1-Flash where GPT-6.3 Astra won 3–0 with 0.056 ms and 0.185 ms photo finishes.
 - [3D AI Snowball Fort Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/snowball-duel): Interactive Three.js 5-round tactical fort & throwing duel judged by DeepSeek V4.1-Flash where both models independently designed the identical [0,3,3,2,0] snow wall.
 - [3D AI Boat Stability Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/boat-duel): Dual-lane Three.js hydrostatic loading simulator where both models tied at 10,000 kg and 8 cm freeboard before GPT-6.3 Astra won by saving 0.00137 mm² of steel plate — includes live editable L/W/H hull sandbox.
 - [3-Way 3D AI Dance Battle Arena (Opus 5.6 vs GPT-6.3 Astra vs Gemini Helium)](https://guagua-alvin.top/dance-battle): Interactive shared Three.js arena (4,127 lines total) where Claude Opus 5.6 (1,654L Metronome Conductor), GPT-6.3 Astra (684L Neon Lion), and Google Gemini Helium (1,789L Zero-G Orbital Prism) battle turn by turn.

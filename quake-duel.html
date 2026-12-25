@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>3D AI Earthquake Tower Duel: Gemini 4 Neon vs Astra | Guagua Bench</title>
+  <meta name="description" content="Gemini 4 Neon and GPT-6.3 Astra placed 20 timber braces on a 4-story shake-table tower — only 4 braces differed, yet Astra survived 3 extra shake levels.">
+  <meta name="author" content="Alvin Li">
+  <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
+  <meta name="google-adsense-account" content="ca-pub-3191558815455000">
+  <meta name="msvalidate.01" content="FB56B88BBE7B50A0F8B6343F81F1CA59">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#f7f5ed">
+  <link rel="canonical" href="https://guagua-alvin.top/quake-duel">
+  <link rel="alternate" hreflang="en" href="https://guagua-alvin.top/quake-duel">
+  <link rel="alternate" hreflang="x-default" href="https://guagua-alvin.top/quake-duel">
+  <link rel="sitemap" type="application/xml" href="/sitemap.xml">
+  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">
+  <link rel="alternate" type="text/plain" title="LLMs.txt" href="/llms.txt">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <style>*{box-sizing:border-box}body{margin:0;background:#f7f5ed;color:#151712;overflow-x:hidden}.skip-link{position:fixed;top:-80px;left:16px}</style>
+  <link rel="stylesheet" href="/styles.css">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+  <meta property="og:site_name" content="Guagua Bench">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="3D AI Earthquake Tower Duel: Gemini 4 Neon vs GPT-6.3 Astra">
+  <meta property="og:description" content="Only 4 of 20 timber braces differed — Gemini 4 Neon braced the upper floors (4 levels) while GPT-6.3 Astra braced the base (7 levels). Orbit live in Three.js.">
+  <meta property="og:url" content="https://guagua-alvin.top/quake-duel">
+  <meta property="og:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="3D AI Earthquake Tower Duel: Gemini 4 Neon vs GPT-6.3 Astra">
+  <meta name="twitter:description" content="16 of 20 braces were identical. Moving just 4 braces from the top floors to the base let GPT-6.3 Astra survive 7 shake levels vs Gemini 4 Neon's 4.">
+  <meta name="twitter:image" content="https://guagua-alvin.top/assets/og-card.png">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"3D AI Earthquake Tower Duel — Gemini 4 Neon vs GPT-6.3 Astra","url":"https://guagua-alvin.top/quake-duel","applicationCategory":"DeveloperApplication","operatingSystem":"Web Browser","description":"Interactive Three.js 3D structural shake-table duel where Gemini 4 Neon and GPT-6.3 Astra each placed 20 equal-length timber braces on a 4-story tower judged by DeepSeek V4.1-Flash.","author":{"@type":"Person","name":"Alvin Li"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What differed between Gemini 4 Neon and GPT-6.3 Astra's timber tower designs?","acceptedAnswer":{"@type":"Answer","text":"Out of 20 equal-length diagonal braces across 4 stories, 16 were identical. Gemini 4 Neon placed the extra 4 braces as X-bracing on floors 3 and 4 (4-4-6-6), whereas GPT-6.3 Astra placed them on floors 1 and 2 (6-6-4-4)."}},{"@type":"Question","name":"Who won the 3D AI Earthquake Tower Duel?","acceptedAnswer":{"@type":"Answer","text":"GPT-6.3 Astra won by surviving 7 full shake levels (first snap at 13.883s, eliminated at 15.425s in Level 8), compared to Gemini 4 Neon surviving 4 full levels (first snap at 8.400s, eliminated at 9.512s in Level 5)."}}]}]}</script>
+  <style>
+    .arena-stage-wrap{max-width:1280px;margin:0 auto;padding:0 20px 28px}
+    .arena-frame-card{border-radius:16px;overflow:hidden;border:1px solid var(--border,#dcd8ca);background:#0b1220;box-shadow:0 18px 46px rgba(15,23,42,.14)}
+    .arena-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 16px;background:#0f172a;color:#e2e8f0;border-bottom:1px solid rgba(255,255,255,.1);font-size:13px}
+    .arena-bar strong{color:#d5ff66}
+    .arena-bar-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .arena-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700;text-decoration:none;color:#e2e8f0;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16)}
+    .arena-pill:hover{background:rgba(255,255,255,.16)}
+    .arena-iframe{width:100%;height:650px;border:0;display:block;background:#0b1220}
+    @media (max-width:768px){.arena-iframe{height:520px}}
+    .fighters-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:18px;max-width:1280px;margin:0 auto 32px;padding:0 20px}
+    .fighter-card{background:var(--surface,#fff);border:1px solid var(--border,#dcd8ca);border-radius:14px;padding:22px}
+    .fighter-badge-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .fighter-chip{font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:999px}
+    .fighter-chip.blue{background:rgba(47,111,237,.12);color:#1d4ed8}
+    .fighter-chip.orange{background:rgba(234,88,12,.12);color:#c2410c}
+    .fighter-chip.ref{background:rgba(79,70,229,.12);color:#4338ca}
+    .fighter-card h2{margin:0 0 8px;font-size:21px}
+    .fighter-card p,.fighter-card li{color:var(--ink-soft,#49473f);line-height:1.6;font-size:14.5px}
+    .fighter-card ul{margin:10px 0 14px;padding-left:18px}
+    .fighter-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;font-weight:700;color:var(--ink,#181814);margin-top:12px;padding-top:12px;border-top:1px solid var(--border,#e6e2d5)}
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon</a>
+        <a href="/one-shot-arcade">Arcade</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG</a>
+        <a href="/christmas-supercar">Supercar</a>
+        <a href="/black-hole-shader">Black Hole</a>
+        <a href="/cathedral-of-ice">Ice Cathedral</a>
+        <a href="/dance-battle">Dance 3D</a>
+        <a href="/snowball-duel">Snowball 3D</a>
+        <a href="/boat-duel">Boat 3D</a>
+        <a href="/quake-duel" aria-current="page">Quake 3D</a>
+        <a href="/bumper-duel">Bumper 3D</a>
+        <a href="/best-open-source-coding-llm">Open-Source</a>
+        <a href="/compare/">Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">Games ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="suite-hero">
+      <p class="breadcrumbs"><a href="/">Home</a> / <a href="/dance-battle">3D Arenas</a> / Earthquake Tower Duel</p>
+      <p class="section-kicker">3D STRUCTURAL PHYSICS ARENA · GEMINI 4 NEON VS GPT-6.3 ASTRA · REFEREE: DEEPSEEK V4.1-FLASH</p>
+      <h1>3D AI Earthquake Tower <em>Duel</em></h1>
+      <p class="suite-hero-desc">Both frontier models received the exact same 4-story timber frame (16 vertical columns, 4 floor slabs, and <strong>20 equal-length diagonal braces</strong>) on a shared 8-level hydraulic shake table. Remarkably, <strong>16 of 20 braces were identical</strong> — only <strong>4 braces</strong> moved. Moving those 4 braces from the top two floors to the bottom two floors let <strong>GPT-6.3 Astra survive 7 shake levels vs Gemini 4 Neon's 4</strong>.</p>
+    </section>
+
+    <section class="arena-stage-wrap" aria-label="Interactive 3D Earthquake Tower Arena">
+      <div class="arena-frame-card">
+        <div class="arena-bar">
+          <div><strong>LIVE THREE.JS SHAKE TABLE</strong> · Drag to orbit 360° · Jump straight to first snap &amp; collapse frames or slow-mo at 0.25×</div>
+          <div class="arena-bar-actions">
+            <a class="arena-pill" href="/arena/quake-duel/" target="_blank" rel="noopener">↗ Fullscreen</a>
+            <a class="arena-pill" href="/arena/quake-duel/data.json" target="_blank" rel="noopener">&lt;/&gt; Frame Data JSON</a>
+            <a class="arena-pill" href="/bumper-duel">Next Arena: Ice Bumper Cars →</a>
+          </div>
+        </div>
+        <iframe class="arena-iframe" src="/arena/quake-duel/" title="3D AI Earthquake Tower Duel: Gemini 4 Neon vs GPT-6.3 Astra" sandbox="allow-scripts allow-same-origin" loading="eager"></iframe>
+      </div>
+    </section>
+
+    <section class="fighters-grid" aria-label="Contender designs">
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip blue">BLUE · GOOGLE</span>
+          <span>Survived 4 Levels · Out at 9.512s (L5)</span>
+        </div>
+        <h2>Gemini 4 Neon</h2>
+        <p>Braced all 16 faces with at least one diagonal, then placed its 4 extra X-braces on the <strong>upper two stories (Floors 3 &amp; 4)</strong> to stiffen the roof mass.</p>
+        <ul>
+          <li><strong>Brace Plan (F1→F4):</strong> <code>AAAA / BBBB / XAXA / XBXB</code> (<code>4, 4, 6, 6</code>)</li>
+          <li><strong>First Snap:</strong> <code>8.400s</code> (Floor 1 front &amp; rear braces snapped simultaneously)</li>
+          <li><strong>Failure Mode:</strong> All four Floor 1 braces failed by <code>9.162s</code>; base drift exceeded Orange by ~55% in Level 4 before collapse</li>
+        </ul>
+        <div class="fighter-meta"><span>20 Braces</span><span>4 Levels Cleared</span><span>Eliminated: Stage 5</span></div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip orange">ORANGE · OPENAI · WINNER</span>
+          <span>Survived 7 Levels · Out at 15.425s (L8)</span>
+        </div>
+        <h2>GPT-6.3 Astra</h2>
+        <p>Made the exact opposite structural bet: placed its 4 extra X-braces on the <strong>bottom two stories (Floors 1 &amp; 2)</strong> where cumulative base shear is highest.</p>
+        <ul>
+          <li><strong>Brace Plan (F1→F4):</strong> <code>XAXA / XBXB / AAAA / BBBB</code> (<code>6, 6, 4, 4</code>)</li>
+          <li><strong>First Snap:</strong> <code>13.883s</code> (Floor 1 side braces at Level 7 — 5.48s later than Blue)</li>
+          <li><strong>Key Insight:</strong> Front X-bracing held until <code>15.388s</code>, clearing 3 full extra shake levels</li>
+        </ul>
+        <div class="fighter-meta"><span>20 Braces</span><span>7 Levels Cleared</span><span>Winner (+3 Levels)</span></div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip ref">REFEREE · DEEPSEEK V4.1-FLASH</span>
+          <span>600 Steps/sec · 3D Truss Solver</span>
+        </div>
+        <h2>Deterministic Shake-Table Physics</h2>
+        <p>Authored independently by DeepSeek V4.1-Flash to eliminate any subjective judging. Both towers receive identical horizontal &amp; depth ground excitation with zero inter-tower collision.</p>
+        <ul>
+          <li><strong>8 Escalating Levels (2s each):</strong> Amplitudes <code>0.13 → 0.90</code> at <code>1.65 Hz</code></li>
+          <li><strong>Axial Fracture Thresholds:</strong> Braces snap at <code>3.5%</code> axial strain; columns snap at <code>6.0%</code></li>
+          <li><strong>Elimination Rule:</strong> Any floor slab's average corner height drops by <code>&gt; 2.0</code> units</li>
+        </ul>
+        <div class="fighter-meta"><span>60 FPS Export</span><span>Order-Swapped Verified</span><span>Simulated Levels (Not Richter)</span></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG Benchmark</a>
+        <a href="/christmas-supercar">Christmas Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole Shader</a>
+        <a href="/cathedral-of-ice">Cathedral of Ice 3D</a>
+        <a href="/dance-battle">3D Dance Battle</a>
+        <a href="/snowball-duel">3D Snowball Duel</a>
+        <a href="/boat-duel">3D Boat Duel</a>
+        <a href="/quake-duel">3D Quake Tower Duel</a>
+        <a href="/bumper-duel">3D Ice Bumper Duel</a>
+        <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
+        <a href="/compare/">1v1 Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">AI Games Arcade</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>
