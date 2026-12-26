@@ -30,6 +30,10 @@ const MAIN_SITE_PREFIXES = [
 export default {
   async fetch(request) {
     const incoming = new URL(request.url);
+    if (incoming.protocol === "http:") {
+      incoming.protocol = "https:";
+      return Response.redirect(incoming.toString(), 301);
+    }
     if (incoming.hostname === "www.guagua-alvin.top") {
       incoming.hostname = "guagua-alvin.top";
       return Response.redirect(incoming.toString(), 301);

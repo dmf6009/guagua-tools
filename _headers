@@ -8,6 +8,12 @@
 /assets/*
   Cache-Control: public, max-age=604800
 
+/styles.css
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/app.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /data/*
   Cache-Control: public, max-age=300
   X-Robots-Tag: noindex, follow
