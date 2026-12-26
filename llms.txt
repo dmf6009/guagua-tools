@@ -1,6 +1,6 @@
 # Guagua Bench
 
-> Independent visual AI coding & LLM benchmarks comparing 20 frontier models side by side via 97 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
+> Independent visual AI coding & LLM benchmarks comparing 21 frontier models side by side via 100 real, unedited 1-shot HTML, pure SVG, and Canvas captures.
 
 Canonical URL: https://guagua-alvin.top/
 Last updated: 2026-12-24
@@ -19,12 +19,12 @@ Last updated: 2026-12-24
 
 ### 01. [Pelican Riding a Bicycle (2D Animation)](https://guagua-alvin.top/pelican-bicycle)
 - Category: 2D Animation · Vector & Canvas
-- Compared models (18): Claude Opus 5.6 (Anthropic), Claude Sonnet 5.6 (Anthropic), Gemini Helium (Google), Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), GPT-6 Astra (OpenAI), Gemini 4 Argon (Google), Gemini 3.8 Flash (Google), Qwen4-Max (Alibaba), Qwen3.8-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M3 (MiniMax)
+- Compared models (19): Claude Opus 5.6 (Anthropic), Claude Sonnet 5.6 (Anthropic), Kimi K3.2 Flash (Moonshot), Gemini Helium (Google), Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), GPT-6 Astra (OpenAI), Gemini 4 Argon (Google), Gemini 3.8 Flash (Google), Qwen4-Max (Alibaba), Qwen3.8-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M3 (MiniMax)
 - Exact shared prompt: Create a single self-contained HTML file with a 2D animation of a pelican riding a bicycle along a breezy coastal road. The pelican must be clearly recognizable (long beak with throat pouch, wings gripping the handlebars, webbed feet pedaling). Animate rotating spoked wheels, crank & pedal linkage, synchronized leg movement, subtle body bobbing, and a parallax background. No external libraries or image URLs.
 
 ### 02. [Bouncing Balls in a Spinning Hexagon (2D Physics)](https://guagua-alvin.top/spinning-hexagon)
 - Category: 2D Physics · Collision Math
-- Compared models (15): Claude Opus 5.6 (Anthropic), Claude Sonnet 5.6 (Anthropic), Gemini Helium (Google), Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M4 (MiniMax), GLM-5.3 Flash (Z.ai)
+- Compared models (16): Claude Opus 5.6 (Anthropic), Claude Sonnet 5.6 (Anthropic), Kimi K3.2 Flash (Moonshot), Gemini Helium (Google), Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI), MiniMax-M4 (MiniMax), GLM-5.3 Flash (Z.ai)
 - Exact shared prompt: Create a single self-contained HTML5 Canvas simulation of colorful balls bouncing inside a continuously rotating regular hexagon. Include gravity, accurate rotating-wall collision reflection with tangential friction, ball-to-ball collisions, subtle motion trails, and click-to-spawn additional balls. Zero external libraries.
 
 ### 03. [One-Shot Playable Arcade Game (Interactive Gameplay)](https://guagua-alvin.top/one-shot-arcade)
@@ -34,7 +34,7 @@ Last updated: 2026-12-24
 
 ### 04. [Interactive UI Reconstruction (Frontend Design & Craft)](https://guagua-alvin.top/ui-dashboard)
 - Category: Frontend Craft · Micro-UI
-- Compared models (14): Claude Opus 5.6 (Anthropic), Claude Sonnet 5.6 (Anthropic), Gemini Helium (Google), Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI)
+- Compared models (15): Claude Opus 5.6 (Anthropic), Claude Sonnet 5.6 (Anthropic), Kimi K3.2 Flash (Moonshot), Gemini Helium (Google), Claude Opus 5.5 (Anthropic), GPT-6.3 Astra (OpenAI), Gemini 4 Neon (Google), DeepSeek V4.1-Flash-1214 (DeepSeek), GPT-6.2 Astra (OpenAI), GPT-6.2 Sol (OpenAI), Gemini 4 Argon (Google), Qwen4-Max (Alibaba), DeepSeek-V4.1-Flash (DeepSeek), GLM-5.4 (Z.ai), Kimi K3.1 Pro (Moonshot AI)
 - Exact shared prompt: Design and build a refined, interactive single-widget web UI in one self-contained HTML file (no external CSS frameworks or icons). Include working interactive controls, subtle state transitions, clean typographic hierarchy, and responsive layout that fills its viewport cleanly.
 
 ### 05. [Pure SVG Mechanical Clock Benchmark (Zero Canvas)](https://guagua-alvin.top/svg-precision)
@@ -84,12 +84,14 @@ Last updated: 2026-12-24
 - [GLM-5.4 vs GPT-6.3 Astra](https://guagua-alvin.top/compare/glm-5-4-vs-gpt-6-3-astra): Z.ai GLM-5.4 benchmark vs OpenAI GPT-6.3 Astra across all 5 visual coding suites.
 - [GLM-5.4 vs Qwen4-Max](https://guagua-alvin.top/compare/glm-5-4-vs-qwen4-max): Z.ai GLM-5.4 vs Alibaba Qwen4-Max — open-weights flagship coding & SVG showdown across 5 suites.
 - [Kimi K3.1 Pro vs Qwen4-Max](https://guagua-alvin.top/compare/kimi-k3-1-pro-vs-qwen4-max): Moonshot Kimi K3.1 Pro vs Alibaba Qwen4-Max across all 5 live visual & SVG suites.
+- [Kimi K3.2 Flash vs Claude Sonnet 5.6](https://guagua-alvin.top/compare/kimi-k3-2-flash-vs-claude-sonnet-5-6): Moonshot Kimi K3.2 Flash vs Anthropic Claude Sonnet 5.6 across shared live 1-shot visual coding suites (Pelican, Hexagon, UI Craft).
 - [Gemini 4 Argon vs Claude Opus 5.5](https://guagua-alvin.top/compare/gemini-4-argon-vs-claude-opus-5-5): Google Gemini 4 Argon benchmark vs Claude Opus 5.5 across 4 visual coding challenges.
 
 ## Model Portfolios
 
 - [Claude Opus 5.6 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-6): 7 real 1-shot captures
 - [Claude Sonnet 5.6 (Anthropic)](https://guagua-alvin.top/models/claude-sonnet-5-6): 7 real 1-shot captures
+- [Kimi K3.2 Flash (Moonshot)](https://guagua-alvin.top/models/kimi-k3-2-flash): 3 real 1-shot captures
 - [Gemini Helium (Google)](https://guagua-alvin.top/models/gemini-helium): 8 real 1-shot captures
 - [Claude Opus 5.5 (Anthropic)](https://guagua-alvin.top/models/claude-opus-5-5): 4 real 1-shot captures
 - [GPT-6.3 Astra (OpenAI)](https://guagua-alvin.top/models/gpt-6-3-astra): 8 real 1-shot captures

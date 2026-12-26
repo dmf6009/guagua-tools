@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rotating Hexagon — Ball Physics</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #070a14;
+  }
+  body {
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  canvas {
+    display: block;
+    width: 100vw;
+    height: 100vh;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .hud, .help {
+    position: fixed;
+    z-index: 2;
+    pointer-events: none;
+    user-select: none;
+    color: rgba(226, 238, 255, .88);
+  }
+  .hud {
+    top: 24px;
+    left: 28px;
+    padding: 13px 16px 12px;
+    border: 1px solid rgba(132, 211, 255, .13);
+    border-radius: 13px;
+    background: rgba(10, 15, 31, .48);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, .2);
+    backdrop-filter: blur(10px);
+  }
+  .label {
+    margin-bottom: 4px;
+    color: #7fe8ff;
+    font: 600 10px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  .title {
+    font-size: 17px;
+    font-weight: 650;
+    letter-spacing: -.01em;
+  }
+  .meta {
+    margin-top: 5px;
+    color: rgba(194, 211, 239, .62);
+    font: 11px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  #count { color: rgba(226, 245, 255, .95); }
+  .help {
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    width: max-content;
+    max-width: calc(100vw - 28px);
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: rgba(8, 13, 28, .48);
+    color: rgba(210, 224, 247, .65);
+    font-size: 11px;
+    text-align: center;
+    letter-spacing: .02em;
+    backdrop-filter: blur(8px);
+  }
+  .help b { color: rgba(149, 231, 255, .9); font-weight: 600; }
+  @media (max-width: 600px) {
+    .hud { top: 14px; left: 14px; padding: 10px 12px; }
+    .title { font-size: 15px; }
+    .help { bottom: 12px; font-size: 10px; white-space: normal; border-radius: 12px; }
+    .desktop-only { display: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="simulation" aria-label="Colorful balls bouncing inside a rotating hexagon"></canvas>
+<div class="hud">
+  <div class="label">Kinetic simulation</div>
+  <div class="title">Rotating Hexagon</div>
+  <div class="meta"><span id="count">0</span> balls &nbsp;·&nbsp; <span id="state">live</span></div>
+</div>
+<div class="help"><b>Click</b> to spawn a ball <span class="desktop-only">&nbsp;·&nbsp; <b>Space</b> pause &nbsp;·&nbsp; <b>R</b> reset</span></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const canvas = document.getElementById("simulation");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  const countElement = document.getElementById("count");
+  const stateElement = document.getElementById("state");
+
+  const TAU = Math.PI * 2;
+  const OMEGA = 0.62;                 // Hexagon angular velocity, radians/second
+  const STEP = 1 / 180;
+  const WALL_RESTITUTION = 0.88;
+  const WALL_FRICTION = 0.20;          // Coulomb friction coefficient
+  const BALL_RESTITUTION = 0.93;
+  const BALL_FRICTION = 0.045;
+  const MAX_BALLS = 200;
+  const TRAIL_LENGTH = 20;
+
+  let viewW = 0;
+  let viewH = 0;
+  let centerX = 0;
+  let centerY = 0;
+  let radius = 0;
+  let apothem = 0;
+  let dpr = 1;
+  let phi = 0.12;
+  let paused = false;
+  let accumulator = 0;
+  let lastTime = performance.now();
+  let nextHue = 20;
+  let backgroundGradient = null;
+  let specks = [];
+
+  const balls = [];
+  const sides = Array.from({ length: 6 }, () => ({ x: 0, y: 0 }));
+
+  function updateSides() {
+    // Outward-pointing unit normals, one for each side.
+    for (let k = 0; k < 6; k++) {
+      const angle = phi + (k + 0.5) * Math.PI / 3;
+      sides[k].x = Math.cos(angle);
+      sides[k].y = Math.sin(angle);
+    }
+  }
+
+  function resize() {
+    const oldCenterX = centerX;
+    const oldCenterY = centerY;
+    const oldRadius = radius;
+
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    centerX = viewW * 0.5;
+    centerY = viewH * 0.5;
+    radius = Math.min(viewW, viewH) * 0.36;
+    apothem = radius * Math.cos(Math.PI / 6);
+
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    canvas.style.width = viewW + "px";
+    canvas.style.height = viewH + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    if (oldRadius > 0) {
+      const scale = radius / oldRadius;
+      for (const b of balls) {
+        b.x = centerX + (b.x - oldCenterX) * scale;
+        b.y = centerY + (b.y - oldCenterY) * scale;
+        b.trail.length = 0;
+      }
+    }
+
+    backgroundGradient = ctx.createRadialGradient(
+      centerX, centerY, 0,
+      centerX, centerY, Math.max(viewW, viewH) * 0.72
+    );
+    backgroundGradient.addColorStop(0, "#111a35");
+    backgroundGradient.addColorStop(0.5, "#0a1022");
+    backgroundGradient.addColorStop(1, "#050812");
+
+    specks = [];
+    const numberOfSpecks = Math.min(100, Math.round(viewW * viewH / 18000));
+    for (let i = 0; i < numberOfSpecks; i++) {
+      specks.push({
+        x: Math.random() * viewW,
+        y: Math.random() * viewH,
+        r: 0.35 + Math.random() * 0.85,
+        alpha: 0.035 + Math.random() * 0.09
+      });
+    }
+
+    updateSides();
+  }
+
+  function baseRadius() {
+    return Math.max(8, Math.min(16, radius * 0.036));
+  }
+
+  function makeBall(x, y, r, vx, vy, hue) {
+    hue = ((Math.round(hue) % 360) + 360) % 360;
+    const mass = r * r;
+    return {
+      x, y, vx, vy, r,
+      invMass: 1 / mass,
+      hue,
+      color: `hsl(${hue}, 94%, 60%)`,
+      light: `hsl(${hue}, 100%, 83%)`,
+      dark: `hsl(${hue}, 84%, 39%)`,
+      edge: `hsla(${hue}, 100%, 88%, .52)`,
+      aura: `hsla(${hue}, 100%, 64%, .12)`,
+      trailStart: `hsla(${hue}, 100%, 65%, 0)`,
+      trailEnd: `hsla(${hue}, 100%, 65%, .23)`,
+      trail: []
+    };
+  }
+
+  function projectInside(inputX, inputY, r) {
+    let x = inputX;
+    let y = inputY;
+    const limit = Math.max(1, apothem - r - 0.8);
+
+    // Sequential half-plane projection onto the convex polygon, inset by the ball radius.
+    for (let pass = 0; pass < 16; pass++) {
+      for (let k = 0; k < 6; k++) {
+        const s = sides[k];
+        const distance = (x - centerX) * s.x + (y - centerY) * s.y;
+        if (distance > limit) {
+          const push = distance - limit;
+          x -= s.x * push;
+          y -= s.y * push;
+        }
+      }
+    }
+    return { x, y };
+  }
+
+  function overlapsExisting(x, y, r, margin) {
+    for (const other of balls) {
+      const dx = x - other.x;
+      const dy = y - other.y;
+      const minimum = r + other.r + margin;
+      if (dx * dx + dy * dy < minimum * minimum) return true;
+    }
+    return false;
+  }
+
+  function randomInteriorPoint(r) {
+    const angle = Math.random() * TAU;
+    const maxDistance = Math.max(1, apothem - r - 10);
+    const distance = Math.sqrt(Math.random()) * maxDistance;
+    return {
+      x: centerX + Math.cos(angle) * distance,
+      y: centerY + Math.sin(angle) * distance
+    };
+  }
+
+  function findSpawnPosition(desiredX, desiredY, r) {
+    let candidate = projectInside(desiredX, desiredY, r);
+    if (!overlapsExisting(candidate.x, candidate.y, r, 2.5)) return candidate;
+
+    for (let attempt = 0; attempt < 60; attempt++) {
+      if (attempt < 24) {
+        const angle = attempt * 2.399963 + Math.random() * 0.25;
+        const distance = (attempt + 1) * Math.min(r * 0.7, radius * 0.015);
+        candidate = projectInside(
+          desiredX + Math.cos(angle) * distance,
+          desiredY + Math.sin(angle) * distance,
+          r
+        );
+      } else {
+        const p = randomInteriorPoint(r);
+        candidate = projectInside(p.x, p.y, r);
+      }
+      if (!overlapsExisting(candidate.x, candidate.y, r, 2)) return candidate;
+    }
+    return projectInside(desiredX, desiredY, r);
+  }
+
+  function updateCount() {
+    countElement.textContent = String(balls.length);
+  }
+
+  function setPaused(value) {
+    paused = value;
+    stateElement.textContent = paused ? "paused" : "live";
+  }
+
+  function reset() {
+    balls.length = 0;
+    phi = 0.12;
+    accumulator = 0;
+    nextHue = 20;
+    updateSides();
+
+    const initialCount = Math.max(12, Math.min(20, Math.round(radius / 18)));
+    const base = baseRadius();
+
+    for (let i = 0; i < initialCount; i++) {
+      const r = base * (0.86 + Math.random() * 0.3);
+      const p = randomInteriorPoint(r);
+      const position = findSpawnPosition(p.x, p.y, r);
+      const hue = i * 360 / initialCount + (Math.random() - 0.5) * 18;
+      balls.push(makeBall(
+        position.x,
+        position.y,
+        r,
+        (Math.random() - 0.5) * 330,
+        (Math.random() - 0.5) * 260,
+        hue
+      ));
+    }
+
+    setPaused(false);
+    updateCount();
+  }
+
+  function spawnAt(x, y) {
+    if (balls.length >= MAX_BALLS) balls.shift();
+
+    const r = baseRadius() * (0.85 + Math.random() * 0.34);
+    const position = findSpawnPosition(x, y, r);
+    nextHue = (nextHue + 137.508) % 360;
+
+    const ball = makeBall(
+      position.x,
+      position.y,
+      r,
+      (Math.random() - 0.5) * 360,
+      -70 - Math.random() * 170,
+      nextHue
+    );
+    balls.push(ball);
+    updateCount();
+  }
+
+  function collideWithWalls(ball) {
+    // Collision impulse is computed in the moving wall's frame. The wall's
+    // velocity includes rotational drag, and Coulomb friction acts tangentially.
+    for (let k = 0; k < 6; k++) {
+      const outward = sides[k];
+      const distance = (ball.x - centerX) * outward.x +
+                       (ball.y - centerY) * outward.y;
+      const penetration = distance + ball.r - apothem;
+
+      if (penetration <= 0) continue;
+
+      // Positional correction places the ball on the inset side of the wall.
+      ball.x -= outward.x * penetration;
+      ball.y -= outward.y * penetration;
+
+      // Contact point lies on the wall, slightly farther out than the center.
+      const contactX = ball.x + outward.x * ball.r;
+      const contactY = ball.y + outward.y * ball.r;
+      const wallVx = -OMEGA * (contactY - centerY);
+      const wallVy = OMEGA * (contactX - centerX);
+
+      // Inward-pointing collision normal.
+      const nx = -outward.x;
+      const ny = -outward.y;
+      const relativeVx = ball.vx - wallVx;
+      const relativeVy = ball.vy - wallVy;
+      const normalSpeed = relativeVx * nx + relativeVy * ny;
+
+      if (normalSpeed < 0) {
+        const normalImpulse = -(1 + WALL_RESTITUTION) * normalSpeed;
+        const tx = -ny;
+        const ty = nx;
+        const tangentSpeed = relativeVx * tx + relativeVy * ty;
+
+        const maximumDeltaVt = WALL_FRICTION * normalImpulse;
+        const deltaVt = Math.max(
+          -maximumDeltaVt,
+          Math.min(maximumDeltaVt, -tangentSpeed)
+        );
+
+        const afterNormal = -WALL_RESTITUTION * normalSpeed;
+        const afterTangent = tangentSpeed + deltaVt;
+
+        ball.vx = wallVx + nx * afterNormal + tx * afterTangent;
+        ball.vy = wallVy + ny * afterNormal + ty * afterTangent;
+      }
+    }
+  }
+
+  function solveBallCollisions() {
+    const count = balls.length;
+
+    for (let i = 0; i < count; i++) {
+      const a = balls[i];
+
+      for (let j = i + 1; j < count; j++) {
+        const b = balls[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const minimumDistance = a.r + b.r;
+        const distanceSquared = dx * dx + dy * dy;
+
+        if (distanceSquared >= minimumDistance * minimumDistance) continue;
+
+        let distance = Math.sqrt(distanceSquared);
+        let nx;
+        let ny;
+
+        if (distance > 1e-7) {
+          nx = dx / distance;
+          ny = dy / distance;
+        } else {
+          const angle = (i * 12.9898 + j * 78.233) % TAU;
+          nx = Math.cos(angle);
+          ny = Math.sin(angle);
+          distance = 0.0001;
+        }
+
+        const inverseMassSum = a.invMass + b.invMass;
+        const overlap = minimumDistance - distance;
+
+        if (overlap > 0) {
+          const correction = overlap / inverseMassSum;
+          a.x -= nx * correction * a.invMass;
+          a.y -= ny * correction * a.invMass;
+          b.x += nx * correction * b.invMass;
+          b.y += ny * correction * b.invMass;
+        }
+
+        const rvx = b.vx - a.vx;
+        const rvy = b.vy - a.vy;
+        const normalVelocity = rvx * nx + rvy * ny;
+        if (normalVelocity >= 0) continue;
+
+        const normalImpulseMagnitude =
+          -(1 + BALL_RESTITUTION) * normalVelocity / inverseMassSum;
+
+        const tx = -ny;
+        const ty = nx;
+        const tangentVelocity = rvx * tx + rvy * ty;
+        const rawTangentImpulse = -tangentVelocity / inverseMassSum;
+        const maximumTangentImpulse = BALL_FRICTION * normalImpulseMagnitude;
+        const tangentImpulse = Math.max(
+          -maximumTangentImpulse,
+          Math.min(maximumTangentImpulse, rawTangentImpulse)
+        );
+
+        const impulseX = normalImpulseMagnitude * nx + tangentImpulse * tx;
+        const impulseY = normalImpulseMagnitude * ny + tangentImpulse * ty;
+
+        a.vx -= impulseX * a.invMass;
+        a.vy -= impulseY * a.invMass;
+        b.vx += impulseX * b.invMass;
+        b.vy += impulseY * b.invMass;
+      }
+    }
+  }
+
+  function physicsStep(dt) {
+    phi = (phi + OMEGA * dt) % TAU;
+    updateSides();
+
+    const gravity = radius * 3.9;
+    const maximumSpeed = 2400;
+
+    for (const b of balls) {
+      b.vy += gravity * dt;
+
+      const speedSquared = b.vx * b.vx + b.vy * b.vy;
+      if (speedSquared > maximumSpeed * maximumSpeed) {
+        const scale = maximumSpeed / Math.sqrt(speedSquared);
+        b.vx *= scale;
+        b.vy *= scale;
+      }
+
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+    }
+
+    for (const b of balls) collideWithWalls(b);
+
+    const iterations = balls.length < 70 ? 2 : 1;
+    for (let iteration = 0; iteration < iterations; iteration++) {
+      solveBallCollisions();
+      for (const b of balls) collideWithWalls(b);
+    }
+  }
+
+  function traceHex() {
+    ctx.beginPath();
+    for (let k = 0; k < 6; k++) {
+      const angle = phi + k * Math.PI / 3;
+      const x = centerX + Math.cos(angle) * radius;
+      const y = centerY + Math.sin(angle) * radius;
+      if (k === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.closePath();
+  }
+
+  function drawBackground() {
+    ctx.fillStyle = backgroundGradient || "#080d1c";
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    ctx.fillStyle = "#bcecff";
+    for (const s of specks) {
+      ctx.globalAlpha = s.alpha;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, TAU);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawArenaInterior() {
+    traceHex();
+    const fill = ctx.createRadialGradient(
+      centerX - radius * 0.15, centerY - radius * 0.2, radius * 0.03,
+      centerX, centerY, radius
+    );
+    fill.addColorStop(0, "rgba(31, 46, 86, .82)");
+    fill.addColorStop(0.65, "rgba(17, 26, 53, .88)");
+    fill.addColorStop(1, "rgba(12, 20, 42, .96)");
+    ctx.fillStyle = fill;
+    ctx.fill();
+
+    ctx.save();
+    traceHex();
+    ctx.clip();
+
+    ctx.lineWidth = 1;
+    for (let k = 0; k < 6; k++) {
+      const angle = phi + k * Math.PI / 3;
+      ctx.strokeStyle = "rgba(121, 184, 255, .035)";
+      ctx.beginPath();
+      ctx.moveTo(centerX, centerY);
+      ctx.lineTo(
+        centerX + Math.cos(angle) * radius,
+        centerY + Math.sin(angle) * radius
+      );
+      ctx.stroke();
+    }
+
+    const ring = ctx.createRadialGradient(centerX, centerY, 0, centerX, centerY, apothem);
+    ring.addColorStop(0, "rgba(115, 224, 255, .035)");
+    ring.addColorStop(1, "rgba(115, 224, 255, 0)");
+    ctx.fillStyle = ring;
+    ctx.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+    ctx.restore();
+  }
+
+  function drawTrails() {
+    ctx.save();
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    for (const b of balls) {
+      const trail = b.trail;
+      if (trail.length < 2) continue;
+
+      const first = trail[0];
+      const last = trail[trail.length - 1];
+      ctx.beginPath();
+      ctx.moveTo(first.x, first.y);
+      for (let i = 1; i < trail.length; i++) {
+        ctx.lineTo(trail[i].x, trail[i].y);
+      }
+
+      const gradient = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
+      gradient.addColorStop(0, b.trailStart);
+      gradient.addColorStop(1, b.trailEnd);
+      ctx.strokeStyle = gradient;
+      ctx.lineWidth = b.r * 0.72;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBalls() {
+    for (const b of balls) {
+      // Soft outer glow without expensive per-ball shadow blur.
+      ctx.fillStyle = b.aura;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r * 1.65, 0, TAU);
+      ctx.fill();
+
+      const gradient = ctx.createRadialGradient(
+        b.x - b.r * 0.34, b.y - b.r * 0.38, b.r * 0.05,
+        b.x, b.y, b.r
+      );
+      gradient.addColorStop(0, b.light);
+      gradient.addColorStop(0.32, b.color);
+      gradient.addColorStop(1, b.dark);
+
+      ctx.fillStyle = gradient;
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, TAU);
+      ctx.fill();
+
+      ctx.strokeStyle = b.edge;
+      ctx.lineWidth = 0.9;
+      ctx.stroke();
+
+      ctx.fillStyle = "rgba(255,255,255,.42)";
+      ctx.beginPath();
+      ctx.arc(
+        b.x - b.r * 0.34,
+        b.y - b.r * 0.38,
+        b.r * 0.19,
+        0,
+        TAU
+      );
+      ctx.fill();
+    }
+  }
+
+  function drawArenaBorder() {
+    // Color markers and side accents make the rotation easy to follow.
+    for (let k = 0; k < 6; k++) {
+      const angle = phi + k * Math.PI / 3;
+      const x = centerX + Math.cos(angle) * radius;
+      const y = centerY + Math.sin(angle) * radius;
+
+      ctx.fillStyle = `hsl(${185 + k * 31}, 95%, 72%)`;
+      ctx.beginPath();
+      ctx.arc(x, y, 3.1, 0, TAU);
+      ctx.fill();
+
+      const midAngle = phi + (k + 0.5) * Math.PI / 3;
+      const nx = Math.cos(midAngle);
+      const ny = Math.sin(midAngle);
+      const tx = -ny;
+      const ty = nx;
+      const mx = centerX + nx * apothem;
+      const my = centerY + ny * apothem;
+      const halfLength = Math.max(6, radius * 0.028);
+
+      ctx.strokeStyle = `hsla(${190 + k * 28}, 95%, 75%, .72)`;
+      ctx.lineWidth = 2.3;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(mx - tx * halfLength, my - ty * halfLength);
+      ctx.lineTo(mx + tx * halfLength, my + ty * halfLength);
+      ctx.stroke();
+    }
+
+    ctx.save();
+    traceHex();
+    ctx.shadowColor = "rgba(85, 218, 255, .42)";
+    ctx.shadowBlur = 26;
+    ctx.strokeStyle = "rgba(105, 224, 255, .85)";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = "rgba(224, 249, 255, .92)";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawBackground();
+    drawArenaInterior();
+
+    ctx.save();
+    traceHex();
+    ctx.clip();
+    drawTrails();
+    drawBalls();
+    ctx.restore();
+
+    drawArenaBorder();
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, Math.max(0, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (!paused) {
+      accumulator = Math.min(accumulator + dt, STEP * 12);
+      while (accumulator >= STEP) {
+        physicsStep(STEP);
+        accumulator -= STEP;
+      }
+
+      for (const b of balls) {
+        b.trail.push({ x: b.x, y: b.y });
+        if (b.trail.length > TRAIL_LENGTH) b.trail.shift();
+      }
+    }
+
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  canvas.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    event.preventDefault();
+
+    const rect = canvas.getBoundingClientRect();
+    const x = (event.clientX - rect.left) * (viewW / rect.width);
+    const y = (event.clientY - rect.top) * (viewH / rect.height);
+    spawnAt(x, y);
+  });
+
+  canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+
+  window.addEventListener("keydown", (event) => {
+    if (event.code === "Space") {
+      event.preventDefault();
+      setPaused(!paused);
+    } else if (event.key.toLowerCase() === "r" && !event.metaKey && !event.ctrlKey) {
+      reset();
+    }
+  });
+
+  window.addEventListener("resize", resize);
+
+  resize();
+  reset();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

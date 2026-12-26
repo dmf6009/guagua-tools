@@ -43,6 +43,7 @@ COMPARE_MATCHUPS = [
     ("glm-5-4", "qwen4-max", "Z.ai GLM-5.4 vs Alibaba Qwen4-Max — open-weights flagship coding & SVG showdown across 5 suites."),
     ("minimax-m4", "glm-5-4", "MiniMax-M4 benchmark vs Z.ai GLM-5.4 across shared visual coding & physics suites."),
     ("kimi-k3-1-pro", "qwen4-max", "Moonshot Kimi K3.1 Pro vs Alibaba Qwen4-Max across all 5 live visual & SVG suites."),
+    ("kimi-k3-2-flash", "claude-sonnet-5-6", "Moonshot Kimi K3.2 Flash vs Anthropic Claude Sonnet 5.6 across shared live 1-shot visual coding suites (Pelican, Hexagon, UI Craft)."),
     ("gemini-4-argon", "claude-opus-5-5", "Google Gemini 4 Argon benchmark vs Claude Opus 5.5 across 4 visual coding challenges."),
 ]
 
@@ -58,6 +59,7 @@ MODEL_SEO_ALIASES = {
     "deepseek-v4-1-flash": "DeepSeek V4.1 Flash Benchmark",
     "glm-5-4": "GLM 5.4 Benchmark",
     "kimi-k3-1-pro": "Kimi K3.1 Pro Benchmark",
+    "kimi-k3-2-flash": "Kimi K3.2 Flash Benchmark (Dec 2026 Launch)",
     "minimax-m4": "MiniMax M4 Benchmark",
     "gemini-4-argon": "Gemini 4 Argon Benchmark",
     "gpt-6-2-astra": "GPT-6.2 Astra Benchmark",
@@ -69,6 +71,7 @@ OPEN_SOURCE_IDS = [
     "deepseek-v4-1-flash",
     "glm-5-4",
     "kimi-k3-1-pro",
+    "kimi-k3-2-flash",
     "minimax-m4",
     "glm-5-3-flash",
 ]

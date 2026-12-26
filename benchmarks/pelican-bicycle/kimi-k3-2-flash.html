@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelican on the Coastal Road</title>
+<style>
+  html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #bfe7e7;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="An animated pelican riding a spoked bicycle along a breezy coastal road"></canvas>
+<script>
+(() => {
+  'use strict';
+
+  const canvas = document.getElementById('scene');
+  const ctx = canvas.getContext('2d');
+  const TAU = Math.PI * 2;
+  let W = 0, H = 0, DPR = 1, scale = 1, ox = 0, oy = 0;
+
+  const mod = (n, m) => ((n % m) + m) % m;
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+
+  function resize() {
+    W = window.innerWidth;
+    H = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    scale = Math.max(W / 1280, H / 760);
+    const cameraCenter = W < H ? 570 : 640;
+    ox = W * 0.5 - cameraCenter * scale;
+    oy = (H - 760 * scale) * 0.5;
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  function rr(x, y, w, h, r) {
+    r = Math.min(r, Math.abs(w) * 0.5, Math.abs(h) * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  function line(x1, y1, x2, y2, color, width) {
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+  }
+
+  function circle(x, y, r, fill, stroke, width = 1) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+    if (fill) {
+      ctx.fillStyle = fill;
+      ctx.fill();
+    }
+    if (stroke) {
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+  }
+
+  function drawCloud(x, y, s, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.fillStyle = `rgba(255,255,248,${alpha})`;
+    ctx.beginPath();
+    ctx.ellipse(0, 10, 70, 20, 0, 0, TAU);
+    ctx.fill();
+    for (const p of [[-42, 4, 25], [-19, -8, 34], [15, -13, 39], [45, 1, 27]]) {
+      ctx.beginPath();
+      ctx.arc(p[0], p[1], p[2], 0, TAU);
+      ctx.fill();
+    }
+    ctx.fillStyle = `rgba(173,211,215,${alpha * 0.22})`;
+    ctx.beginPath();
+    ctx.ellipse(4, 17, 64, 10, 0, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawFarLand(distance) {
+    const off = mod(-distance * 0.025, 1600);
+    for (let k = -2; k <= 2; k++) {
+      ctx.save();
+      ctx.translate(off + k * 1600, 0);
+      ctx.beginPath();
+      ctx.moveTo(0, 342);
+      ctx.lineTo(0, 324);
+      ctx.bezierCurveTo(65, 320, 92, 291, 155, 291);
+      ctx.bezierCurveTo(211, 291, 231, 312, 286, 316);
+      ctx.bezierCurveTo(350, 321, 393, 300, 444, 307);
+      ctx.lineTo(496, 339);
+      ctx.lineTo(700, 341);
+      ctx.bezierCurveTo(751, 329, 785, 309, 833, 311);
+      ctx.bezierCurveTo(895, 313, 916, 329, 977, 332);
+      ctx.lineTo(1140, 341);
+      ctx.closePath();
+      ctx.fillStyle = '#86b9b5';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(40, 337);
+      ctx.bezierCurveTo(115, 324, 165, 316, 228, 326);
+      ctx.bezierCurveTo(310, 337, 395, 326, 492, 341);
+      ctx.lineTo(40, 341);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(103,163,163,0.38)';
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawLighthouseLand(distance) {
+    const off = mod(-distance * 0.04, 1600);
+    for (let k = -2; k <= 2; k++) {
+      ctx.save();
+      ctx.translate(off + k * 1600, 0);
+
+      ctx.beginPath();
+      ctx.moveTo(1015, 340);
+      ctx.bezierCurveTo(1052, 327, 1074, 315, 1111, 317);
+      ctx.bezierCurveTo(1150, 307, 1215, 310, 1245, 324);
+      ctx.lineTo(1304, 341);
+      ctx.closePath();
+      ctx.fillStyle = '#648f88';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(1063, 338);
+      ctx.lineTo(1091, 324);
+      ctx.lineTo(1127, 328);
+      ctx.lineTo(1150, 340);
+      ctx.closePath();
+      ctx.fillStyle = '#83aaa0';
+      ctx.fill();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(1158, 315);
+      ctx.lineTo(1164, 261);
+      ctx.lineTo(1182, 261);
+      ctx.lineTo(1189, 315);
+      ctx.closePath();
+      ctx.fillStyle = '#f7f1dc';
+      ctx.fill();
+      ctx.clip();
+      ctx.fillStyle = '#d65c4d';
+      ctx.fillRect(1154, 270, 40, 10);
+      ctx.fillRect(1154, 293, 40, 10);
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.moveTo(1158, 315);
+      ctx.lineTo(1164, 261);
+      ctx.lineTo(1182, 261);
+      ctx.lineTo(1189, 315);
+      ctx.strokeStyle = '#476c6c';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.fillStyle = '#344f55';
+      ctx.fillRect(1160, 255, 26, 5);
+      ctx.fillStyle = '#ffe69c';
+      ctx.fillRect(1164, 246, 18, 10);
+      ctx.strokeStyle = '#344f55';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(1164, 246, 18, 10);
+      ctx.beginPath();
+      ctx.moveTo(1161, 246);
+      ctx.lineTo(1173, 236);
+      ctx.lineTo(1185, 246);
+      ctx.closePath();
+      ctx.fillStyle = '#d65c4d';
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawSailboat(x, y, s, sailColor) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.beginPath();
+    ctx.moveTo(0, -38);
+    ctx.lineTo(0, 0);
+    ctx.moveTo(-2, -34);
+    ctx.lineTo(-24, -3);
+    ctx.lineTo(-2, -3);
+    ctx.closePath();
+    ctx.fillStyle = sailColor;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(3, -30);
+    ctx.lineTo(19, -4);
+    ctx.lineTo(3, -4);
+    ctx.closePath();
+    ctx.fillStyle = '#fff7e8';
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-29, 1);
+    ctx.lineTo(27, 1);
+    ctx.lineTo(19, 8);
+    ctx.lineTo(-21, 8);
+    ctx.closePath();
+    ctx.fillStyle = '#497e88';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawOcean(t, distance) {
+    const g = ctx.createLinearGradient(0, 332, 0, 548);
+    g.addColorStop(0, '#54aeb9');
+    g.addColorStop(0.48, '#45a6b2');
+    g.addColorStop(1, '#72bdba');
+    ctx.fillStyle = g;
+    ctx.fillRect(-200, 333, 1700, 220);
+
+    ctx.fillStyle = 'rgba(255,255,255,0.22)';
+    ctx.fillRect(-200, 334, 1700, 2);
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 58; i++) {
+      const depth = (i * 37) % 182;
+      const x = mod(i * 113 - t * (14 + (i % 4) * 4), 1580) - 150;
+      const y = 345 + depth;
+      const len = 18 + (i % 5) * 8;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.quadraticCurveTo(x + len * 0.45, y - 2.5, x + len, y);
+      ctx.strokeStyle = i % 3 === 0 ? 'rgba(240,255,250,0.46)' : 'rgba(33,125,143,0.24)';
+      ctx.lineWidth = i % 3 === 0 ? 2 : 1.4;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    for (let i = 0; i < 18; i++) {
+      const y = 342 + i * 8;
+      const width = 11 + (i % 4) * 9 + i * 1.3;
+      const shimmer = Math.sin(t * 2.7 + i * 1.9) * 8;
+      ctx.strokeStyle = `rgba(255,241,190,${0.25 - i * 0.008})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(1035 - width * 0.5 + shimmer, y);
+      ctx.lineTo(1035 + width * 0.5 + shimmer, y);
+      ctx.stroke();
+    }
+
+    drawSailboat(mod(260 - t * 5, 1450) - 80, 405, 0.72, '#f4b66a');
+    drawSailboat(mod(1230 - t * 7, 1450) - 80, 385, 0.52, '#e98268');
+    drawLighthouseLand(distance);
+  }
+
+  function drawNearVerge(distance, t) {
+    const off = mod(-distance * 0.085, 1600);
+    for (let k = -2; k <= 2; k++) {
+      ctx.save();
+      ctx.translate(off + k * 1600, 0);
+      ctx.beginPath();
+      ctx.moveTo(0, 552);
+      ctx.lineTo(0, 508);
+      ctx.bezierCurveTo(80, 490, 154, 505, 244, 496);
+      ctx.bezierCurveTo(350, 484, 405, 507, 510, 500);
+      ctx.bezierCurveTo(626, 490, 692, 512, 797, 496);
+      ctx.bezierCurveTo(905, 481, 1010, 511, 1106, 499);
+      ctx.bezierCurveTo(1220, 486, 1330, 504, 1450, 494);
+      ctx.lineTo(1600, 505);
+      ctx.lineTo(1600, 552);
+      ctx.closePath();
+      ctx.fillStyle = '#80a97c';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(0, 526);
+      ctx.bezierCurveTo(280, 514, 470, 531, 715, 517);
+      ctx.bezierCurveTo(980, 504, 1230, 532, 1600, 515);
+      ctx.lineTo(1600, 552);
+      ctx.lineTo(0, 552);
+      ctx.closePath();
+      ctx.fillStyle = '#b5bd83';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    for (let i = 0; i < 18; i++) {
+      const x = mod(i * 149 - distance * 0.28, 1800) - 200;
+      const y = 521 + (i % 3) * 5;
+      const s = 0.7 + (i % 4) * 0.12;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.fillStyle = i % 2 ? '#4f866c' : '#5d9270';
+      for (const p of [[-24, 3, 18], [-9, -7, 23], [14, -3, 21], [29, 6, 15]]) {
+        ctx.beginPath();
+        ctx.arc(p[0], p[1], p[2], 0, TAU);
+        ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(38,91,74,0.45)';
+      ctx.lineWidth = 2;
+      for (let j = 0; j < 5; j++) {
+        const bx = -28 + j * 14;
+        ctx.beginPath();
+        ctx.moveTo(bx, 14);
+        ctx.quadraticCurveTo(bx - 8, -5, bx - 18, -17 + Math.sin(t * 4 + j) * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  function drawGuardrail(distance) {
+    line(-150, 516, 1430, 516, '#55777a', 10);
+    line(-150, 514, 1430, 514, '#d5e2dc', 5);
+    line(-150, 525, 1430, 525, '#8ba3a1', 4);
+
+    const spacing = 91;
+    const off = mod(distance * 0.72, spacing);
+    for (let x = -spacing - off; x < 1400; x += spacing) {
+      line(x + 2, 516, x + 2, 552, 'rgba(38,65,68,0.3)', 10);
+      line(x, 514, x, 552, '#657f80', 9);
+      line(x - 2, 515, x - 2, 550, '#c2d2cd', 4);
+      circle(x - 1, 520, 2, '#f2ebd6');
+    }
+  }
+
+  function drawRoad(distance) {
+    const g = ctx.createLinearGradient(0, 548, 0, 710);
+    g.addColorStop(0, '#667d82');
+    g.addColorStop(0.5, '#596f76');
+    g.addColorStop(1, '#4d636b');
+    ctx.fillStyle = g;
+    ctx.fillRect(-200, 548, 1700, 170);
+
+    ctx.fillStyle = '#d5c89e';
+    ctx.fillRect(-200, 546, 1700, 8);
+    ctx.fillStyle = '#eef0df';
+    ctx.fillRect(-200, 550, 1700, 3);
+
+    const dashSpacing = 142;
+    const dashOff = mod(distance, dashSpacing);
+    for (let x = -dashSpacing - dashOff; x < 1450; x += dashSpacing) {
+      rr(x, 624, 74, 8, 4);
+      ctx.fillStyle = '#e8dfb9';
+      ctx.fill();
+    }
+
+    ctx.fillStyle = 'rgba(238,240,222,0.75)';
+    ctx.fillRect(-200, 685, 1700, 4);
+
+    for (let i = 0; i < 80; i++) {
+      const x = mod(i * 83 - distance, 1500) - 100;
+      const y = 560 + mod(i * 47, 122);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(37,55,62,0.24)' : 'rgba(190,206,200,0.17)';
+      ctx.beginPath();
+      ctx.ellipse(x, y, 1.4 + (i % 3), 0.9, 0, 0, TAU);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 8; i++) {
+      const x = mod(i * 263 - distance, 1900) - 200;
+      const y = 576 + (i % 4) * 24;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x + 8, y + 3);
+      ctx.lineTo(x + 14, y - 1);
+      ctx.lineTo(x + 21, y + 2);
+      ctx.strokeStyle = 'rgba(39,54,61,0.24)';
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+    }
+
+    const fg = ctx.createLinearGradient(0, 701, 0, 780);
+    fg.addColorStop(0, '#c7bc8b');
+    fg.addColorStop(1, '#9eab78');
+    ctx.fillStyle = fg;
+    ctx.fillRect(-200, 700, 1700, 180);
+    line(-200, 701, 1500, 701, '#dfd4aa', 3);
+  }
+
+  function drawSkyAndAtmosphere(t, distance) {
+    const sky = ctx.createLinearGradient(0, -80, 0, 350);
+    sky.addColorStop(0, '#8fd3dc');
+    sky.addColorStop(0.55, '#bce8e5');
+    sky.addColorStop(1, '#f5e8c7');
+    ctx.fillStyle = sky;
+    ctx.fillRect(-400, -400, 2100, 1200);
+
+    const glow = ctx.createRadialGradient(1040, 125, 20, 1040, 125, 175);
+    glow.addColorStop(0, 'rgba(255,246,191,0.72)');
+    glow.addColorStop(0.35, 'rgba(255,239,178,0.28)');
+    glow.addColorStop(1, 'rgba(255,239,178,0)');
+    ctx.fillStyle = glow;
+    ctx.fillRect(850, -65, 380, 380);
+    circle(1040, 125, 48, '#fff0bd');
+
+    const clouds = [
+      [110, 112, 0.85, 7, 0.82], [430, 78, 0.64, 5, 0.72],
+      [755, 156, 0.92, 8, 0.75], [1260, 73, 0.78, 6, 0.8],
+      [1460, 185, 0.62, 10, 0.68], [985, 210, 0.48, 11, 0.6]
+    ];
+    for (const c of clouds) {
+      drawCloud(mod(c[0] - t * c[3], 1660) - 190, c[1], c[2], c[4]);
+    }
+
+    drawFarLand(distance);
+    drawOcean(t, distance);
+
+    for (let i = 0; i < 4; i++) {
+      const x = mod(190 + i * 310 - t * (12 + i * 2), 1550) - 100;
+      const y = 178 + i * 23 + Math.sin(t * 1.5 + i) * 5;
+      ctx.beginPath();
+      ctx.moveTo(x - 11, y + 2);
+      ctx.quadraticCurveTo(x - 5, y - 5, x, y + 1);
+      ctx.quadraticCurveTo(x + 6, y - 6, x + 12, y);
+      ctx.strokeStyle = 'rgba(67,108,118,0.48)';
+      ctx.lineWidth = 1.7;
+      ctx.stroke();
+    }
+
+    drawNearVerge(distance, t);
+    drawGuardrail(distance);
+    drawRoad(distance);
+  }
+
+  function drawWheel(x, y, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+
+    ctx.save();
+    ctx.rotate(angle);
+    ctx.strokeStyle = '#b8cbc9';
+    ctx.lineWidth = 1.35;
+    for (let i = 0; i < 20; i++) {
+      const a = i * TAU / 20;
+      const ha = a + (i % 2 ? 0.23 : -0.23);
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(ha) * 6, Math.sin(ha) * 6);
+      ctx.lineTo(Math.cos(a) * 54, Math.sin(a) * 54);
+      ctx.stroke();
+    }
+
+    for (const a of [0.45, 3.55]) {
+      ctx.save();
+      ctx.rotate(a);
+      rr(31, -3.5, 11, 7, 2.5);
+      ctx.fillStyle = '#f2ad46';
+      ctx.fill();
+      ctx.strokeStyle = '#784f31';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    line(0, -47, 0, -55, '#334c50', 2.5);
+    ctx.restore();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 62, 0, TAU);
+    ctx.strokeStyle = '#23393f';
+    ctx.lineWidth = 10;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 57.5, 0, TAU);
+    ctx.strokeStyle = '#d9cda8';
+    ctx.lineWidth = 2.6;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, 0, 54, 0, TAU);
+    ctx.strokeStyle = '#d0dfdc';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    ctx.save();
+    ctx.rotate(angle);
+    for (let i = 0; i < 24; i++) {
+      const a = i * TAU / 24;
+      ctx.beginPath();
+      ctx.arc(0, 0, 64, a, a + 0.055);
+      ctx.strokeStyle = '#41565a';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    circle(0, 0, 9, '#dce7e2', '#2b454b', 2.5);
+    circle(0, 0, 3, '#4a676b');
+    ctx.restore();
+  }
+
+  function tube(ax, ay, bx, by, color = '#16888b', width = 7) {
+    line(ax, ay, bx, by, '#173f47', width + 4);
+    line(ax, ay, bx, by, color, width);
+    line(ax + 0.7, ay - 1, bx + 0.7, by - 1, 'rgba(125,222,211,0.42)', 1.4);
+  }
+
+  function drawFender(x, y) {
+    ctx.beginPath();
+    ctx.arc(x, y, 70, Math.PI * 1.03, Math.PI * 1.96);
+    ctx.strokeStyle = '#173f47';
+    ctx.lineWidth = 8;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = '#f1e7ca';
+    ctx.lineWidth = 4.5;
+    ctx.stroke();
+    line(x, y, x - 61, y - 30, '#718f91', 2);
+  }
+
+  function drawFrame() {
+    drawFender(0, 0);
+    drawFender(188, 0);
+
+    tube(0, 0, 79, 2, '#13797e', 6);
+    tube(0, 0, 55, -84, '#147f82', 6);
+    tube(79, 2, 55, -84);
+    tube(55, -84, 151, -79);
+    tube(79, 2, 158, -59);
+    tube(151, -79, 158, -59, '#137c81', 9);
+
+    tube(158, -59, 188, 0, '#16888b', 7);
+    tube(151, -76, 188, 0, '#1c9696', 4.5);
+
+    line(55, -84, 53, -95, '#183f47', 8);
+    line(55, -84, 53, -95, '#b9cac7', 4);
+
+    ctx.beginPath();
+    ctx.moveTo(31, -98);
+    ctx.bezierCurveTo(43, -103, 65, -102, 76, -96);
+    ctx.bezierCurveTo(77, -91, 68, -88, 54, -89);
+    ctx.lineTo(34, -91);
+    ctx.quadraticCurveTo(27, -93, 31, -98);
+    ctx.fillStyle = '#6e4635';
+    ctx.fill();
+    ctx.strokeStyle = '#3c302d';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    line(37, -96, 66, -94, '#a77153', 1.5);
+
+    line(151, -79, 149, -109, '#183f47', 8);
+    line(151, -79, 149, -109, '#c9d8d5', 4.5);
+    ctx.beginPath();
+    ctx.moveTo(149, -109);
+    ctx.bezierCurveTo(155, -121, 173, -121, 180, -111);
+    ctx.strokeStyle = '#183f47';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = '#cad9d5';
+    ctx.lineWidth = 3.5;
+    ctx.stroke();
+
+    line(150, -109, 160, -117, '#b8cbc7', 4);
+    line(160, -117, 170, -115, '#34484b', 7);
+
+    circle(157, -115, 6, '#e8c66d', '#654f39', 2);
+    circle(155, -117, 1.5, '#fff4c7');
+
+    ctx.beginPath();
+    ctx.arc(163, -71, 8, 0, TAU);
+    ctx.fillStyle = '#fff1c3';
+    ctx.fill();
+    ctx.strokeStyle = '#24494e';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+  }
+
+  function drawChainAndCranks(theta, pNear, pFar) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(78, -21);
+    ctx.bezierCurveTo(101, -22, 104, 25, 78, 25);
+    ctx.lineTo(0, 8);
+    ctx.bezierCurveTo(-10, 8, -10, -8, 0, -8);
+    ctx.closePath();
+    ctx.strokeStyle = '#263c42';
+    ctx.lineWidth = 5.5;
+    ctx.stroke();
+    ctx.setLineDash([4, 4]);
+    ctx.lineDashOffset = -theta * 18;
+    ctx.strokeStyle = '#9fb1ae';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+
+    line(79, 2, pFar.x, pFar.y, '#253d43', 10);
+    line(79, 2, pFar.x, pFar.y, '#879f9f', 6);
+
+    circle(79, 2, 22, '#cbd8d4', '#263f45', 4);
+    circle(79, 2, 16, '#637e80', '#edf1e7', 2);
+    for (let i = 0; i < 6; i++) {
+      const a = i * TAU / 6 + theta * 0.2;
+      line(79 + Math.cos(a) * 5, 2 + Math.sin(a) * 5,
+           79 + Math.cos(a) * 15, 2 + Math.sin(a) * 15, '#d4e0dc', 3);
+    }
+
+    line(79, 2, pNear.x, pNear.y, '#1e373e', 11);
+    line(79, 2, pNear.x, pNear.y, '#d5e1dd', 7);
+    circle(79, 2, 6, '#eaf0e8', '#2d484d', 2);
+    circle(0, 0, 9, '#829b9b', '#283f45', 3);
+  }
+
+  function ik(hip, foot, l1, l2) {
+    const dx = foot.x - hip.x;
+    const dy = foot.y - hip.y;
+    const rawD = Math.max(0.001, Math.hypot(dx, dy));
+    const d = clamp(rawD, Math.abs(l1 - l2) + 0.1, l1 + l2 - 0.1);
+    const ux = dx / rawD, uy = dy / rawD;
+    const a = (l1 * l1 - l2 * l2 + d * d) / (2 * d);
+    const h = Math.sqrt(Math.max(0, l1 * l1 - a * a));
+    return {
+      x: hip.x + a * ux + h * uy,
+      y: hip.y + a * uy - h * ux
+    };
+  }
+
+  function drawLeg(hip, pedal, far) {
+    const ankle = { x: pedal.x - 4, y: pedal.y - 12 };
+    const knee = ik(hip, ankle, 67, 72);
+    const outline = far ? '#844b2d' : '#9b552e';
+    const upper = far ? '#d88b47' : '#ed9f50';
+    const lower = far ? '#cf7e3c' : '#e79246';
+
+    line(hip.x, hip.y, knee.x, knee.y, outline, 17);
+    line(knee.x, knee.y, ankle.x, ankle.y, outline, 13);
+    line(hip.x, hip.y, knee.x, knee.y, upper, 12);
+    line(knee.x, knee.y, ankle.x, ankle.y, lower, 9);
+    circle(knee.x, knee.y, 6.5, upper, outline, 1.6);
+    line(hip.x + 1, hip.y + 3, knee.x + 1, knee.y - 3,
+         far ? 'rgba(255,211,139,0.18)' : 'rgba(255,224,161,0.36)', 2.5);
+    circle(ankle.x, ankle.y, 4.5, lower);
+  }
+
+  function drawPedal(p) {
+    rr(p.x - 12, p.y + 2, 25, 7, 2);
+    ctx.fillStyle = '#263b40';
+    ctx.fill();
+    line(p.x - 8, p.y + 3.5, p.x + 8, p.y + 3.5, '#a9bab6', 1.4);
+  }
+
+  function drawFoot(x, y, far) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.moveTo(-10, -15);
+    ctx.quadraticCurveTo(-2, -18, 3, -11);
+    ctx.lineTo(10, -7);
+    ctx.lineTo(26, -5);
+    ctx.quadraticCurveTo(31, -3, 25, 0);
+    ctx.lineTo(17, 1);
+    ctx.lineTo(28, 3);
+    ctx.quadraticCurveTo(28, 6, 22, 5);
+    ctx.lineTo(12, 3);
+    ctx.lineTo(19, 8);
+    ctx.quadraticCurveTo(16, 9, 12, 6);
+    ctx.lineTo(4, 3);
+    ctx.lineTo(-6, 1);
+    ctx.quadraticCurveTo(-12, -3, -10, -15);
+    ctx.closePath();
+    ctx.fillStyle = far ? '#cf8040' : '#ed9e4d';
+    ctx.fill();
+    ctx.strokeStyle = far ? '#844a2c' : '#99522d';
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-2, -10);
+    ctx.lineTo(24, -3);
+    ctx.moveTo(-2, -9);
+    ctx.lineTo(25, 3);
+    ctx.moveTo(-3, -8);
+    ctx.lineTo(15, 6);
+    ctx.strokeStyle = far ? '#a86235' : '#ba6737';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawFarWing(bob) {
+    const b = bob;
+    ctx.beginPath();
+    ctx.moveTo(79, -180 + b);
+    ctx.bezierCurveTo(107, -176 + b, 125, -157 + b * 0.7, 145, -137);
+    ctx.bezierCurveTo(155, -127, 158, -120, 165, -117);
+    ctx.bezierCurveTo(168, -114, 163, -110, 158, -112);
+    ctx.bezierCurveTo(139, -116, 123, -122, 107, -125 + b * 0.4);
+    ctx.bezierCurveTo(89, -129 + b * 0.3, 77, -151 + b, 79, -180 + b);
+    ctx.closePath();
+    ctx.fillStyle = '#cbd6d1';
+    ctx.fill();
+    ctx.strokeStyle = '#516462';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(111, -143);
+    ctx.quadraticCurveTo(136, -124, 157, -116);
+    ctx.strokeStyle = '#9bada9';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+
+  function drawBody(bob) {
+    ctx.save();
+    ctx.translate(0, bob);
+
+    const tailColors = ['#d3dcd6', '#f1f0e4', '#e2e6dc'];
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      ctx.moveTo(3, -164 + i * 12);
+      ctx.quadraticCurveTo(-20, -166 + i * 12, -43 + i * 3, -158 + i * 11);
+      ctx.quadraticCurveTo(-23, -147 + i * 11, 7, -142 + i * 8);
+      ctx.closePath();
+      ctx.fillStyle = tailColors[i];
+      ctx.fill();
+      ctx.strokeStyle = '#526361';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    const bodyGradient = ctx.createLinearGradient(25, -207, 95, -96);
+    bodyGradient.addColorStop(0, '#fffdf0');
+    bodyGradient.addColorStop(0.62, '#f2f0df');
+    bodyGradient.addColorStop(1, '#ced8d3');
+    ctx.beginPath();
+    ctx.moveTo(2, -174);
+    ctx.bezierCurveTo(24, -202, 72, -207, 101, -186);
+    ctx.bezierCurveTo(125, -169, 130, -140, 112, -119);
+    ctx.bezierCurveTo(95, -100, 53, -95, 25, -108);
+    ctx.bezierCurveTo(3, -118, -8, -140, 2, -174);
+    ctx.closePath();
+    ctx.fillStyle = bodyGradient;
+    ctx.fill();
+    ctx.strokeStyle = '#4e6260';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(17, -115);
+    ctx.bezierCurveTo(48, -102, 91, -104, 110, -123);
+    ctx.strokeStyle = 'rgba(112,135,132,0.42)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(3 + i * 7, -156 + i * 4);
+      ctx.quadraticCurveTo(-12 + i * 8, -139 + i * 3, -23 + i * 12, -127 + i * 2);
+      ctx.strokeStyle = i < 3 ? '#3b5057' : '#81928e';
+      ctx.lineWidth = i < 3 ? 5 : 1.5;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = 'rgba(156,169,162,0.5)';
+    ctx.lineWidth = 1.3;
+    for (const f of [[33, -178, 48, -181], [24, -166, 39, -169], [39, -120, 53, -117]]) {
+      ctx.beginPath();
+      ctx.moveTo(f[0], f[1]);
+      ctx.quadraticCurveTo((f[0] + f[2]) * 0.5, f[1] - 4, f[2], f[3]);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawNearWing(bob) {
+    const b = bob;
+    ctx.beginPath();
+    ctx.moveTo(53, -184 + b);
+    ctx.bezierCurveTo(82, -187 + b, 105, -168 + b * 0.8, 126, -149 + b * 0.45);
+    ctx.bezierCurveTo(141, -135, 152, -120, 171, -114);
+    ctx.bezierCurveTo(178, -111, 174, -105, 166, -108);
+    ctx.bezierCurveTo(146, -110, 134, -117, 119, -120 + b * 0.2);
+    ctx.bezierCurveTo(96, -124 + b * 0.25, 76, -121 + b * 0.45, 59, -132 + b);
+    ctx.bezierCurveTo(43, -143 + b, 39, -166 + b, 53, -184 + b);
+    ctx.closePath();
+    const g = ctx.createLinearGradient(50, -184, 142, -116);
+    g.addColorStop(0, '#fffdf1');
+    g.addColorStop(0.65, '#e8ece2');
+    g.addColorStop(1, '#cbd7d2');
+    ctx.fillStyle = g;
+    ctx.fill();
+    ctx.strokeStyle = '#4c625f';
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(49, -146 + b * 0.8);
+    ctx.bezierCurveTo(61, -130 + b * 0.5, 82, -127 + b * 0.4, 105, -121);
+    ctx.bezierCurveTo(87, -124 + b * 0.3, 70, -137 + b * 0.7, 57, -156 + b);
+    ctx.closePath();
+    ctx.fillStyle = '#3b5057';
+    ctx.fill();
+
+    ctx.strokeStyle = '#a7b7b1';
+    ctx.lineWidth = 1.8;
+    for (let i = 0; i < 5; i++) {
+      ctx.beginPath();
+      ctx.moveTo(64 + i * 10, -171 + i * 2 + b * (1 - i * 0.12));
+      ctx.quadraticCurveTo(83 + i * 9, -151 + i * 4 + b * 0.4, 119 + i * 7, -127 + i * 2);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = '#edf0e5';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(162, -115);
+    ctx.quadraticCurveTo(171, -120, 176, -113);
+    ctx.moveTo(160, -111);
+    ctx.quadraticCurveTo(169, -113, 173, -107);
+    ctx.stroke();
+  }
+
+  function drawHeadAndNeck(t, bob) {
+    ctx.save();
+    ctx.translate(0, bob);
+
+    ctx.beginPath();
+    ctx.moveTo(96, -176);
+    ctx.bezierCurveTo(119, -178, 105, -205, 119, -224);
+    ctx.bezierCurveTo(125, -234, 130, -239, 139, -241);
+    ctx.strokeStyle = '#526764';
+    ctx.lineWidth = 39;
+    ctx.lineCap = 'round';
+    ctx.stroke();
+    ctx.strokeStyle = '#f6f3e5';
+    ctx.lineWidth = 34;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(91, -178);
+    ctx.bezierCurveTo(109, -185, 100, -207, 115, -225);
+    ctx.strokeStyle = 'rgba(255,255,248,0.75)';
+    ctx.lineWidth = 5;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(122, -257);
+    ctx.lineTo(105, -270);
+    ctx.lineTo(113, -255);
+    ctx.lineTo(99, -260);
+    ctx.lineTo(117, -244);
+    ctx.closePath();
+    ctx.fillStyle = '#e8ece2';
+    ctx.fill();
+    ctx.strokeStyle = '#536663';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.ellipse(138, -241, 28, 25, -0.12, 0, TAU);
+    ctx.fillStyle = '#faf8e9';
+    ctx.fill();
+    ctx.strokeStyle = '#526764';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    const pouchGradient = ctx.createLinearGradient(170, -226, 200, -185);
+    pouchGradient.addColorStop(0, '#f6c184');
+    pouchGradient.addColorStop(0.55, '#f0a16f');
+    pouchGradient.addColorStop(1, '#de7e5d');
+    ctx.beginPath();
+    ctx.moveTo(158, -227);
+    ctx.bezierCurveTo(162, -204, 177, -187, 197, -188);
+    ctx.bezierCurveTo(220, -188, 241, -208, 266, -221);
+    ctx.bezierCurveTo(232, -223, 190, -225, 158, -227);
+    ctx.closePath();
+    ctx.fillStyle = pouchGradient;
+    ctx.fill();
+    ctx.strokeStyle = '#96583f';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.strokeStyle = 'rgba(180,92,63,0.34)';
+    ctx.lineWidth = 1.4;
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.moveTo(173 + i * 12, -218 + i);
+      ctx.quadraticCurveTo(178 + i * 13, -201 + i, 190 + i * 14, -194);
+      ctx.stroke();
+    }
+
+    const billGradient = ctx.createLinearGradient(158, -247, 272, -222);
+    billGradient.addColorStop(0, '#f6d46e');
+    billGradient.addColorStop(0.55, '#f3bd59');
+    billGradient.addColorStop(1, '#e99c45');
+    ctx.beginPath();
+    ctx.moveTo(154, -248);
+    ctx.bezierCurveTo(190, -247, 231, -236, 273, -228);
+    ctx.quadraticCurveTo(280, -225, 273, -220);
+    ctx.lineTo(263, -220);
+    ctx.lineTo(157, -226);
+    ctx.bezierCurveTo(152, -233, 151, -241, 154, -248);
+    ctx.closePath();
+    ctx.fillStyle = billGradient;
+    ctx.fill();
+    ctx.strokeStyle = '#8c653b';
+    ctx.lineWidth = 2.2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(266, -226);
+    ctx.lineTo(276, -226);
+    ctx.quadraticCurveTo(276, -219, 268, -218);
+    ctx.closePath();
+    ctx.fillStyle = '#d9664d';
+    ctx.fill();
+
+    line(158, -226, 264, -220, '#85523d', 2);
+    ctx.beginPath();
+    ctx.moveTo(162, -242);
+    ctx.quadraticCurveTo(209, -238, 254, -228);
+    ctx.strokeStyle = 'rgba(255,248,188,0.78)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+    line(177, -237, 183, -236, '#9a6b3d', 2);
+
+    ctx.beginPath();
+    ctx.ellipse(143, -246, 11, 10, 0, 0, TAU);
+    ctx.fillStyle = '#e7d48b';
+    ctx.fill();
+    circle(146, -247, 5.3, '#fff8db', '#475c5d', 1.3);
+    circle(147.5, -247, 2.7, '#24383e');
+    circle(148.4, -248.2, 0.9, '#ffffff');
+
+    ctx.beginPath();
+    ctx.moveTo(135, -254);
+    ctx.quadraticCurveTo(145, -259, 153, -253);
+    ctx.strokeStyle = '#75817a';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(119, -232);
+    ctx.quadraticCurveTo(128, -225, 133, -218);
+    ctx.strokeStyle = 'rgba(155,169,160,0.5)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawScarf(t, bob) {
+    ctx.save();
+    ctx.translate(0, bob);
+    const w1 = Math.sin(t * 9) * 5;
+    const w2 = Math.sin(t * 9 + 1.8) * 5;
+
+    ctx.beginPath();
+    ctx.moveTo(110, -207);
+    ctx.bezierCurveTo(91, -211, 74, -220 + w1 * 0.4, 49, -216 + w1);
+    ctx.lineTo(55, -205 + w1 * 0.7);
+    ctx.bezierCurveTo(77, -207, 92, -198, 112, -198);
+    ctx.closePath();
+    ctx.fillStyle = '#d85246';
+    ctx.fill();
+    ctx.strokeStyle = '#8f3e38';
+    ctx.lineWidth = 1.7;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(108, -200);
+    ctx.bezierCurveTo(91, -194, 78, -202 + w2 * 0.3, 58, -190 + w2);
+    ctx.lineTo(67, -183 + w2 * 0.7);
+    ctx.bezierCurveTo(84, -190, 99, -184, 114, -193);
+    ctx.closePath();
+    ctx.fillStyle = '#eb6b55';
+    ctx.fill();
+    ctx.strokeStyle = '#8f3e38';
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(98, -214);
+    ctx.quadraticCurveTo(113, -208, 124, -209);
+    ctx.lineTo(121, -198);
+    ctx.quadraticCurveTo(107, -195, 96, -204);
+    ctx.closePath();
+    ctx.fillStyle = '#e65c4d';
+    ctx.fill();
+    ctx.strokeStyle = '#8f3e38';
+    ctx.lineWidth = 1.8;
+    ctx.stroke();
+
+    circle(109, -201, 7, '#d94f43', '#8f3e38', 1.6);
+    line(106, -204, 111, -203, '#f68b70', 1.5);
+    ctx.restore();
+  }
+
+  function drawGripDetails() {
+    line(166, -113, 178, -108, '#1c343a', 7);
+    line(168, -114, 176, -110, '#6b7773', 2);
+    ctx.strokeStyle = '#f0f1e6';
+    ctx.lineWidth = 3.3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(164, -116);
+    ctx.quadraticCurveTo(170, -119, 174, -113);
+    ctx.moveTo(162, -112);
+    ctx.quadraticCurveTo(169, -114, 172, -108);
+    ctx.stroke();
+  }
+
+  function drawRiderAndBike(t) {
+    const theta = t * 3.8 + 0.65;
+    const distance = t * 360;
+    const wheelAngle = distance / 62;
+    const pNear = {
+      x: 79 + Math.cos(theta) * 22,
+      y: 2 + Math.sin(theta) * 22
+    };
+    const pFar = {
+      x: 79 - Math.cos(theta) * 22,
+      y: 2 - Math.sin(theta) * 22
+    };
+    const bob = Math.sin(theta * 2) * 2.3 + Math.sin(t * 2.4) * 0.85;
+    const frameBounce = Math.sin(theta * 2) * 0.7;
+
+    ctx.save();
+    ctx.translate(465, 588 + frameBounce);
+
+    drawWheel(0, 0, wheelAngle);
+    drawWheel(188, 0, wheelAngle);
+    drawChainAndCranks(theta, pNear, pFar);
+    drawFrame();
+
+    drawFarWing(bob);
+    drawLeg({ x: 72, y: -105 + bob }, pFar, true);
+    drawLeg({ x: 55, y: -105 + bob }, pNear, false);
+
+    drawBody(bob);
+    drawNearWing(bob);
+    drawHeadAndNeck(t, bob);
+    drawScarf(t, bob);
+
+    drawGripDetails();
+    drawPedal(pFar);
+    drawPedal(pNear);
+    drawFoot(pFar.x, pFar.y, true);
+    drawFoot(pNear.x, pNear.y, false);
+
+    ctx.restore();
+  }
+
+  function drawGrassClump(x, y, s, seed, t) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.scale(s, s);
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 7; i++) {
+      const bx = (i - 3) * 4.5;
+      const height = 19 + mod(seed * 13 + i * 17, 24);
+      const sway = -12 - Math.sin(t * 5 + seed + i) * 4 - i * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(bx, 5);
+      ctx.quadraticCurveTo(bx + sway * 0.3, -height * 0.55, bx + sway, -height);
+      ctx.strokeStyle = i % 2 ? '#4c825f' : '#6b9a68';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+    }
+    if (seed % 3 === 0) {
+      const fy = -34 - (seed % 5);
+      ctx.strokeStyle = '#4e805d';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-3, 4);
+      ctx.quadraticCurveTo(-7, -15, -16, fy);
+      ctx.stroke();
+      circle(-16, fy, 4, seed % 2 ? '#fff0bf' : '#f29b83', '#627c62', 0.7);
+      circle(-16, fy, 1.5, '#e2aa45');
+    }
+    ctx.restore();
+  }
+
+  function drawForeground(distance, t, originX) {
+    for (let i = 0; i < 42; i++) {
+      const x = mod(i * 97 - distance * 1.16, 1800) - 250;
+      const y = 719 + (i % 5) * 8;
+      drawGrassClump(x, y, 0.75 + (i % 4) * 0.14, i + 2, t);
+    }
+
+    for (let i = 0; i < 3; i++) {
+      const phase = mod(t * 1.45 + i * 0.31, 1);
+      const x = originX - 36 - phase * 92 - i * 9;
+      const y = 646 - phase * 22 + i * 3;
+      ctx.fillStyle = `rgba(225,215,183,${(1 - phase) * 0.36})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 3 + phase * 6, 0, TAU);
+      ctx.fill();
+    }
+
+    for (let i = 0; i < 9; i++) {
+      const x = mod(i * 211 - t * (250 + i * 9), 1700) - 220;
+      const y = 115 + mod(i * 67, 370);
+      const length = 45 + (i % 3) * 28;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.bezierCurveTo(x + length * 0.3, y - 8, x + length * 0.7, y + 7, x + length, y - 2);
+      ctx.strokeStyle = 'rgba(255,255,245,0.34)';
+      ctx.lineWidth = i % 2 ? 1.6 : 2.2;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    for (let i = 0; i < 5; i++) {
+      const x = mod(i * 337 - t * 310, 1650) - 200;
+      const y = 420 + mod(i * 83, 190) + Math.sin(t * 3 + i) * 12;
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(t * 4 + i);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 7, 3, 0, 0, TAU);
+      ctx.fillStyle = i % 2 ? '#d8a968' : '#769d6d';
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function render(t) {
+    const distance = t * 360;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    ctx.fillStyle = '#bfe7e7';
+    ctx.fillRect(0, 0, W, H);
+    ctx.translate(ox, oy);
+    ctx.scale(scale, scale);
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+
+    drawSkyAndAtmosphere(t, distance);
+
+    const shadowGradient = ctx.createRadialGradient(555, 651, 12, 555, 651, 158);
+    shadowGradient.addColorStop(0, 'rgba(22,39,45,0.28)');
+    shadowGradient.addColorStop(0.65, 'rgba(22,39,45,0.16)');
+    shadowGradient.addColorStop(1, 'rgba(22,39,45,0)');
+    ctx.save();
+    ctx.translate(555, 651);
+    ctx.scale(1, 0.12);
+    ctx.translate(-555, -651);
+    ctx.fillStyle = shadowGradient;
+    ctx.beginPath();
+    ctx.arc(555, 651, 158, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+
+    drawRiderAndBike(t);
+    drawForeground(distance, t, 465);
+  }
+
+  const start = performance.now();
+  function frame(now) {
+    const t = (now - start) / 1000 + 1.75;
+    render(t);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

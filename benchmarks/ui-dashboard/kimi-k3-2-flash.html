@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eceae4">
+  <title>Cadence — Focus timer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #eceae4;
+      --card: #f8f7f3;
+      --card-solid: #faf9f6;
+      --surface: #efede7;
+      --surface-hover: #e5e2da;
+      --ink: #202521;
+      --muted: #747a73;
+      --faint: #a3a79f;
+      --line: rgba(31, 37, 31, 0.09);
+      --line-strong: rgba(31, 37, 31, 0.16);
+      --primary: #232924;
+      --on-primary: #ffffff;
+      --shadow: 0 32px 80px rgba(43, 45, 38, 0.13), 0 8px 24px rgba(43, 45, 38, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111411;
+      --card: #1b1f1b;
+      --card-solid: #242924;
+      --surface: #151915;
+      --surface-hover: #2a302a;
+      --ink: #f0f1ec;
+      --muted: #9ba198;
+      --faint: #6f766e;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --primary: #eef0eb;
+      --on-primary: #1b211c;
+      --shadow: 0 34px 90px rgba(0, 0, 0, 0.45), 0 10px 30px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      min-width: 280px;
+      min-height: 100%;
+    }
+
+    body {
+      min-height: 100dvh;
+      overflow-x: hidden;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 50% 38%, rgba(255, 255, 255, 0.72), transparent 43%),
+        var(--bg);
+      transition: background-color 0.35s ease, color 0.3s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-theme="dark"] body {
+      background:
+        radial-gradient(circle at 50% 34%, rgba(70, 88, 72, 0.14), transparent 45%),
+        var(--bg);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent, #e35d3f);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+    }
+
+    ::selection {
+      background: rgba(226, 92, 60, 0.2);
+    }
+
+    .stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 100dvh;
+      padding: 24px;
+    }
+
+    .stage::before,
+    .stage::after {
+      content: "";
+      position: fixed;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      border: 1px solid rgba(61, 67, 59, 0.055);
+    }
+
+    .stage::before {
+      width: min(78vw, 790px);
+      aspect-ratio: 1;
+    }
+
+    .stage::after {
+      width: min(94vw, 980px);
+      aspect-ratio: 1;
+      border-style: dashed;
+      opacity: 0.7;
+    }
+
+    html[data-theme="dark"] .stage::before,
+    html[data-theme="dark"] .stage::after {
+      border-color: rgba(255, 255, 255, 0.045);
+    }
+
+    .widget {
+      --accent: #e25b3c;
+      --accent-rgb: 226, 91, 60;
+      --mode-index: 0;
+      position: relative;
+      z-index: 1;
+      width: min(100%, 464px);
+      padding: 24px 26px 18px;
+      overflow: hidden;
+      background: var(--card);
+      border: 1px solid rgba(255, 255, 255, 0.62);
+      border-radius: 30px;
+      box-shadow: var(--shadow), 0 0 0 1px var(--line);
+      transition: background-color 0.3s ease, box-shadow 0.4s ease, border-color 0.35s ease;
+    }
+
+    html[data-theme="dark"] .widget {
+      border-color: rgba(255, 255, 255, 0.07);
+    }
+
+    .widget::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: -100px;
+      left: 50%;
+      width: 410px;
+      height: 270px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(var(--accent-rgb), 0.1), rgba(var(--accent-rgb), 0) 70%);
+      opacity: 0.6;
+      pointer-events: none;
+      transform: translateX(-50%);
+      transition: background 0.4s ease, opacity 0.4s ease;
+    }
+
+    .widget > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .widget[data-mode="short"] {
+      --accent: #2e8b79;
+      --accent-rgb: 46, 139, 121;
+    }
+
+    .widget[data-mode="long"] {
+      --accent: #5876c7;
+      --accent-rgb: 88, 118, 199;
+    }
+
+    .widget.is-running {
+      box-shadow: var(--shadow), 0 0 0 1px rgba(var(--accent-rgb), 0.2), 0 24px 65px rgba(var(--accent-rgb), 0.09);
+    }
+
+    .widget.is-running::before {
+      opacity: 1;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 36px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      color: #f7f6f1;
+      background: #232924;
+      border-radius: 12px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 4px 10px rgba(30, 35, 30, 0.13);
+    }
+
+    .brand-mark svg {
+      width: 23px;
+      height: 23px;
+    }
+
+    .brand-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-copy strong {
+      font-size: 16px;
+      font-weight: 680;
+      line-height: 1;
+      letter-spacing: -0.035em;
+    }
+
+    .brand-copy span {
+      color: var(--muted);
+      font-size: 9px;
+      font-weight: 650;
+      line-height: 1;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .icon-button {
+      display: grid;
+      place-items: center;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .icon-button:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+      border-color: var(--line);
+      transform: translateY(-1px);
+    }
+
+    .icon-button:active {
+      transform: translateY(0) scale(0.96);
+    }
+
+    .icon-button svg {
+      width: 17px;
+      height: 17px;
+    }
+
+    .sound-off-line, .theme-sun {
+      display: none;
+    }
+
+    #soundBtn[aria-pressed="false"] {
+      color: var(--faint);
+    }
+
+    #soundBtn[aria-pressed="false"] .sound-waves {
+      display: none;
+    }
+
+    #soundBtn[aria-pressed="false"] .sound-off-line {
+      display: initial;
+    }
+
+    html[data-theme="dark"] .theme-sun {
+      display: initial;
+    }
+
+    html[data-theme="dark"] .theme-moon {
+      display: none;
+    }
+
+    .mode-switch {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      height: 44px;
+      margin-top: 18px;
+      padding: 4px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+    }
+
+    .mode-glider {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc((100% - 8px) / 3);
+      background: var(--card-solid);
+      border-radius: 10px;
+      box-shadow: 0 2px 7px rgba(25, 30, 25, 0.08), 0 0 0 1px rgba(25, 30, 25, 0.035);
+      transform: translateX(calc(var(--mode-index) * 100%));
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+    }
+
+    html[data-theme="dark"] .mode-glider {
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+    }
+
+    .mode-button {
+      position: relative;
+      z-index: 1;
+      padding: 0 6px;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 580;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      background: transparent;
+      border: 0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: color 0.22s ease;
+    }
+
+    .mode-button:hover {
+      color: var(--ink);
+    }
+
+    .mode-button[aria-pressed="true"] {
+      color: var(--ink);
+      font-weight: 650;
+    }
+
+    .dial {
+      position: relative;
+      width: clamp(236px, 35vh, 284px);
+      height: clamp(236px, 35vh, 284px);
+      margin: 12px auto 8px;
+    }
+
+    .dial-svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .inner-disc {
+      stroke: var(--line);
+      stroke-width: 1;
+      transition: fill 0.3s ease;
+    }
+
+    .track {
+      fill: none;
+      stroke: var(--surface-hover);
+      stroke-width: 7;
+      transition: stroke 0.3s ease;
+    }
+
+    .progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke 0.35s ease, stroke-dashoffset 0.2s linear, filter 0.35s ease;
+    }
+
+    .widget.is-running .progress {
+      filter: drop-shadow(0 2px 5px rgba(var(--accent-rgb), 0.27));
+    }
+
+    .progress-dot {
+      fill: var(--accent);
+      stroke: var(--card);
+      stroke-width: 3;
+      transition: fill 0.35s ease;
+    }
+
+    .tick {
+      stroke: var(--ink);
+      stroke-width: 1;
+      opacity: 0.11;
+      transition: opacity 0.3s ease;
+    }
+
+    .tick.major {
+      stroke-width: 1.35;
+      opacity: 0.23;
+    }
+
+    .widget.is-running .tick.major {
+      opacity: 0.34;
+    }
+
+    .dial-content {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .status-line {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 16px;
+      color: var(--muted);
+      font-size: 10.5px;
+      font-weight: 650;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .status-dot {
+      position: relative;
+      width: 6px;
+      height: 6px;
+      background: var(--faint);
+      border-radius: 50%;
+      transition: background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .widget.is-running .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.11);
+      animation: breathe 2.2s ease-in-out infinite;
+    }
+
+    .widget.is-complete .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.11);
+    }
+
+    .time-value {
+      margin: 8px 0 7px;
+      color: var(--ink);
+      font-size: clamp(56px, 8vh, 70px);
+      font-weight: 560;
+      line-height: 1;
+      letter-spacing: -0.065em;
+      font-variant-numeric: tabular-nums;
+      transform: translateX(-0.035em);
+    }
+
+    .time-value.change {
+      animation: numberIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .session-meta {
+      color: var(--faint);
+      font-size: 11px;
+      font-weight: 520;
+      letter-spacing: 0.025em;
+    }
+
+    .intention-shell {
+      display: flex;
+      align-items: center;
+      height: 44px;
+      padding: 0 11px 0 13px;
+      background: var(--surface);
+      border: 1px solid transparent;
+      border-radius: 12px;
+      transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .intention-shell:focus-within {
+      background: var(--card-solid);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.07);
+    }
+
+    .intention-icon {
+      flex: none;
+      width: 16px;
+      height: 16px;
+      margin-right: 9px;
+      color: var(--faint);
+    }
+
+    .intention-shell:focus-within .intention-icon {
+      color: var(--accent);
+    }
+
+    .intention-shell input {
+      min-width: 0;
+      flex: 1;
+      padding: 0;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 480;
+      background: transparent;
+      border: 0;
+      outline: 0;
+    }
+
+    .intention-shell input::placeholder {
+      color: var(--muted);
+      opacity: 0.86;
+    }
+
+    .intention-shell input:focus-visible {
+      outline: none;
+    }
+
+    .clear-intention {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 26px;
+      height: 26px;
+      margin-left: 5px;
+      padding: 0;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 8px;
+      cursor: pointer;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: scale(0.8);
+      transition: opacity 0.18s ease, transform 0.18s ease, background-color 0.18s ease;
+    }
+
+    .intention-shell.has-value .clear-intention {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .clear-intention:hover {
+      background: var(--surface-hover);
+    }
+
+    .clear-intention svg {
+      width: 13px;
+      height: 13px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    .round-control {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: 52px;
+      height: 52px;
+      padding: 0;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .round-control:hover {
+      color: var(--ink);
+      background: var(--surface-hover);
+      border-color: var(--line-strong);
+      transform: translateY(-1px);
+    }
+
+    .round-control:active {
+      transform: scale(0.95);
+    }
+
+    .round-control svg {
+      width: 19px;
+      height: 19px;
+    }
+
+    .primary-button {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      height: 52px;
+      padding: 0 22px;
+      color: var(--on-primary);
+      background: var(--primary);
+      border: 0;
+      border-radius: 16px;
+      box-shadow: 0 8px 18px rgba(25, 30, 26, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 640;
+      letter-spacing: -0.01em;
+      transition: background-color 0.28s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+    }
+
+    .primary-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 11px 24px rgba(25, 30, 26, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+    }
+
+    .primary-button:active {
+      transform: scale(0.985);
+    }
+
+    .widget.is-running .primary-button {
+      color: #fff;
+      background: var(--accent);
+      box-shadow: 0 10px 24px rgba(var(--accent-rgb), 0.25);
+    }
+
+    .primary-icon {
+      display: grid;
+      place-items: center;
+      width: 18px;
+      height: 18px;
+    }
+
+    .primary-icon svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .icon-pause {
+      display: none;
+    }
+
+    .widget.is-running .icon-pause {
+      display: block;
+    }
+
+    .widget.is-running .icon-play {
+      display: none;
+    }
+
+    .cycle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 20px;
+      margin-top: 16px;
+    }
+
+    .cycle-label {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11.5px;
+    }
+
+    .cycle-label strong {
+      color: var(--ink);
+      font-size: 11px;
+      font-weight: 650;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cycle-bars {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cycle-bar {
+      width: 22px;
+      height: 5px;
+      background: var(--surface-hover);
+      border-radius: 10px;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+    }
+
+    .cycle-bar.done {
+      background: var(--accent);
+    }
+
+    .cycle-bar.current {
+      background: rgba(var(--accent-rgb), 0.2);
+      box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb), 0.65);
+      transform: scaleY(1.25);
+    }
+
+    .settings {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .length-control, .auto-control {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .setting-name {
+      color: var(--muted);
+      font-size: 11.5px;
+      white-space: nowrap;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      height: 34px;
+      padding: 2px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .stepper button {
+      display: grid;
+      place-items: center;
+      width: 29px;
+      height: 28px;
+      padding: 0;
+      color: var(--muted);
+      background: transparent;
+      border: 0;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 17px;
+      line-height: 1;
+      transition: color 0.18s ease, background-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .stepper button:hover:not(:disabled) {
+      color: var(--ink);
+      background: var(--surface-hover);
+    }
+
+    .stepper button:disabled {
+      opacity: 0.32;
+    }
+
+    .stepper output {
+      min-width: 51px;
+      color: var(--ink);
+      font-size: 11.5px;
+      font-weight: 650;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .switch {
+      position: relative;
+      flex: none;
+      width: 37px;
+      height: 22px;
+      padding: 0;
+      background: var(--surface-hover);
+      border: 1px solid var(--line-strong);
+      border-radius: 20px;
+      cursor: pointer;
+      transition: background-color 0.24s ease, border-color 0.24s ease;
+    }
+
+    .switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] .switch::after {
+      background: #dfe3dc;
+    }
+
+    .switch[aria-checked="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .switch[aria-checked="true"]::after {
+      transform: translateX(15px);
+      background: #fff;
+    }
+
+    .keyboard-hint {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 12px;
+      color: var(--faint);
+      font-size: 9.5px;
+      letter-spacing: 0.01em;
+    }
+
+    .keyboard-hint span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .keyboard-hint i {
+      width: 2px;
+      height: 2px;
+      background: var(--faint);
+      border-radius: 50%;
+      opacity: 0.65;
+    }
+
+    kbd {
+      padding: 2px 5px;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 9px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      box-shadow: 0 1px 0 var(--line);
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 20;
+      bottom: 24px;
+      left: 50%;
+      max-width: calc(100vw - 32px);
+      padding: 11px 16px;
+      color: var(--card);
+      background: var(--ink);
+      border-radius: 12px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      font-size: 12px;
+      font-weight: 560;
+      line-height: 1.3;
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 12px);
+      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .sr-only {
+      position: absolute !important;
+      width: 1px !important;
+      height: 1px !important;
+      padding: 0 !important;
+      margin: -1px !important;
+      overflow: hidden !important;
+      clip: rect(0, 0, 0, 0) !important;
+      white-space: nowrap !important;
+      border: 0 !important;
+    }
+
+    .just-completed .dial {
+      animation: completePulse 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes breathe {
+      0%, 100% { box-shadow: 0 0 0 3px rgba(var(--accent-rgb), 0.1); }
+      50% { box-shadow: 0 0 0 6px rgba(var(--accent-rgb), 0.03); }
+    }
+
+    @keyframes numberIn {
+      from { opacity: 0.35; transform: translate(-0.035em, 5px); }
+      to { opacity: 1; transform: translate(-0.035em, 0); }
+    }
+
+    @keyframes completePulse {
+      0% { transform: scale(1); }
+      38% { transform: scale(1.025); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 520px) {
+      .stage {
+        padding: 12px;
+      }
+
+      .widget {
+        padding: 20px 20px 16px;
+        border-radius: 26px;
+      }
+
+      .mode-switch {
+        margin-top: 16px;
+      }
+
+      .mode-button {
+        font-size: 12px;
+      }
+
+      .dial {
+        width: min(272px, 74vw);
+        height: min(272px, 74vw);
+        margin-top: 10px;
+      }
+
+      .time-value {
+        font-size: clamp(50px, 16vw, 62px);
+      }
+
+      .control-row {
+        margin-top: 12px;
+      }
+
+      .round-control {
+        width: 48px;
+        height: 50px;
+        border-radius: 15px;
+      }
+
+      .primary-button {
+        height: 50px;
+        padding: 0 16px;
+        border-radius: 15px;
+      }
+
+      .keyboard-hint {
+        display: none;
+      }
+
+      .cycle-row {
+        margin-top: 14px;
+      }
+
+      .settings {
+        margin-top: 12px;
+      }
+
+      .stage::before {
+        width: 118vw;
+      }
+
+      .stage::after {
+        display: none;
+      }
+
+      .toast {
+        bottom: 14px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .length-name {
+        display: none;
+      }
+
+      .widget {
+        padding-right: 16px;
+        padding-left: 16px;
+      }
+
+      .brand-copy span {
+        display: none;
+      }
+
+      .settings {
+        gap: 8px;
+      }
+
+      .auto-control {
+        gap: 6px;
+      }
+    }
+
+    @media (max-height: 700px) {
+      .stage {
+        padding: 12px;
+      }
+
+      .widget {
+        padding-top: 16px;
+        padding-bottom: 14px;
+      }
+
+      .mode-switch {
+        height: 42px;
+        margin-top: 12px;
+      }
+
+      .dial {
+        width: 232px;
+        height: 232px;
+        margin-top: 8px;
+        margin-bottom: 4px;
+      }
+
+      .time-value {
+        font-size: 52px;
+      }
+
+      .intention-shell {
+        height: 40px;
+      }
+
+      .control-row {
+        margin-top: 10px;
+      }
+
+      .round-control, .primary-button {
+        height: 48px;
+      }
+
+      .round-control {
+        width: 48px;
+      }
+
+      .cycle-row {
+        margin-top: 10px;
+      }
+
+      .settings {
+        margin-top: 10px;
+        padding-top: 10px;
+      }
+
+      .keyboard-hint {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="widget" id="widget" data-mode="focus" aria-label="Cadence focus timer">
+      <header class="topbar">
+        <div class="brand" aria-label="Cadence">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.5" opacity="0.9"/>
+              <path d="M12 3.8v3M12 17.2v3M3.8 12h3M17.2 12h3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>
+              <circle cx="12" cy="12" r="2.6" fill="#ef6849"/>
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <strong>cadence</strong>
+            <span>Focus timer</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-button" id="soundBtn" type="button" aria-label="Turn sound off" aria-pressed="true" title="Toggle sound (M)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M11 5 6.5 9H3.5v6h3L11 19V5Z"/>
+              <path class="sound-waves" d="M15 8.5a5 5 0 0 1 0 7M18 5.7a9 9 0 0 1 0 12.6"/>
+              <path class="sound-off-line" d="m16 9 5 5m0-5-5 5"/>
+            </svg>
+          </button>
+          <button class="icon-button" id="themeBtn" type="button" aria-label="Switch to dark theme" title="Switch theme">
+            <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 15.2A8.5 8.5 0 0 1 8.8 4a8.5 8.5 0 1 0 11.2 11.2Z"/>
+            </svg>
+            <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5"/>
+              <path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <nav class="mode-switch" id="modeSwitch" aria-label="Timer mode">
+        <span class="mode-glider" aria-hidden="true"></span>
+        <button class="mode-button" type="button" data-mode="focus" aria-pressed="true">Focus</button>
+        <button class="mode-button" type="button" data-mode="short" aria-pressed="false">Short rest</button>
+        <button class="mode-button" type="button" data-mode="long" aria-pressed="false">Long rest</button>
+      </nav>
+
+      <div class="dial">
+        <svg class="dial-svg" viewBox="0 0 320 320" aria-hidden="true">
+          <defs>
+            <radialGradient id="innerGradient" cx="50%" cy="38%" r="68%">
+              <stop offset="0%" style="stop-color:var(--card)"/>
+              <stop offset="100%" style="stop-color:var(--surface)"/>
+            </radialGradient>
+          </defs>
+          <circle class="inner-disc" cx="160" cy="160" r="119" fill="url(#innerGradient)"/>
+          <g id="ticks"></g>
+          <circle class="track" cx="160" cy="160" r="134"/>
+          <circle class="progress" id="progressRing" cx="160" cy="160" r="134" transform="rotate(-90 160 160)"/>
+          <circle class="progress-dot" id="progressDot" cx="160" cy="26" r="4.7"/>
+        </svg>
+
+        <div class="dial-content">
+          <div class="status-line">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="statusText">Ready to focus</span>
+          </div>
+          <div class="time-value" id="timeDisplay" role="timer" aria-label="25 minutes remaining">25:00</div>
+          <div class="session-meta" id="sessionMeta">Session 1 of 4</div>
+        </div>
+      </div>
+
+      <div class="intention-shell" id="intentionShell">
+        <svg class="intention-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="7.5"/>
+          <circle cx="12" cy="12" r="2.2"/>
+          <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22"/>
+        </svg>
+        <label class="sr-only" for="intentionInput">Session intention</label>
+        <input id="intentionInput" type="text" maxlength="80" placeholder="Set an intention for this session…" autocomplete="off">
+        <button class="clear-intention" id="clearIntention" type="button" aria-label="Clear intention" title="Clear intention" disabled>
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+            <path d="m6 6 8 8m0-8-8 8"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="control-row">
+        <button class="round-control" id="resetBtn" type="button" aria-label="Reset timer" title="Reset timer (R)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4.5 9A8 8 0 1 1 4 14"/>
+            <path d="M4.5 4.5V9H9"/>
+          </svg>
+        </button>
+
+        <button class="primary-button" id="primaryBtn" type="button" aria-label="Start focus session">
+          <span class="primary-icon" aria-hidden="true">
+            <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M8 5.8c0-1.1 1.2-1.8 2.2-1.2l9 6.2c.9.6.9 1.8 0 2.4l-9 6.2c-1 .7-2.2-.1-2.2-1.2V5.8Z"/>
+            </svg>
+            <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6.5" y="5" width="4" height="14" rx="1.3"/>
+              <rect x="13.5" y="5" width="4" height="14" rx="1.3"/>
+            </svg>
+          </span>
+          <span id="primaryText">Start focus</span>
+        </button>
+
+        <button class="round-control" id="skipBtn" type="button" aria-label="Skip to next mode" title="Skip to next mode">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 7 6 5-6 5V7ZM13 7l6 5-6 5"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="cycle-row">
+        <div class="cycle-label">
+          <span>Focus cycle</span>
+          <strong id="cycleFraction">0/4</strong>
+        </div>
+        <div class="cycle-bars" id="cycleBars" aria-label="0 of 4 focus sessions completed">
+          <span class="cycle-bar"></span>
+          <span class="cycle-bar"></span>
+          <span class="cycle-bar"></span>
+          <span class="cycle-bar"></span>
+        </div>
+      </div>
+
+      <footer class="settings">
+        <div class="length-control">
+          <span class="setting-name length-name">Length</span>
+          <div class="stepper" aria-label="Session length">
+            <button id="decreaseLength" type="button" aria-label="Decrease session length" title="Decrease length">−</button>
+            <output id="lengthOutput" for="decreaseLength increaseLength">25 min</output>
+            <button id="increaseLength" type="button" aria-label="Increase session length" title="Increase length">+</button>
+          </div>
+        </div>
+
+        <div class="auto-control">
+          <span class="setting-name" id="autoLabel">Auto-start</span>
+          <button class="switch" id="autoStartSwitch" type="button" role="switch" aria-labelledby="autoLabel" aria-checked="false"></button>
+        </div>
+      </footer>
+
+      <div class="keyboard-hint" aria-hidden="true">
+        <span><kbd>Space</kbd> start / pause</span>
+        <i></i>
+        <span><kbd>R</kbd> reset</span>
+        <i></i>
+        <span><kbd>M</kbd> sound</span>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr-only" id="announcer" aria-live="assertive"></div>
+
+  <script>
+    (() => {
+      const $ = (selector) => document.querySelector(selector);
+      const widget = $('#widget');
+      const modeButtons = [...document.querySelectorAll('.mode-button')];
+      const timeDisplay = $('#timeDisplay');
+      const progressRing = $('#progressRing');
+      const progressDot = $('#progressDot');
+      const statusText = $('#statusText');
+      const sessionMeta = $('#sessionMeta');
+      const primaryBtn = $('#primaryBtn');
+      const primaryText = $('#primaryText');
+      const lengthOutput = $('#lengthOutput');
+      const decreaseLength = $('#decreaseLength');
+      const increaseLength = $('#increaseLength');
+      const autoStartSwitch = $('#autoStartSwitch');
+      const soundBtn = $('#soundBtn');
+      const themeBtn = $('#themeBtn');
+      const cycleFraction = $('#cycleFraction');
+      const cycleBars = $('#cycleBars');
+      const cycleBarItems = [...cycleBars.children];
+      const intentionInput = $('#intentionInput');
+      const intentionShell = $('#intentionShell');
+      const clearIntention = $('#clearIntention');
+      const toast = $('#toast');
+      const announcer = $('#announcer');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+
+      const modeOrder = ['focus', 'short', 'long'];
+      const configs = {
+        focus: {
+          label: 'Focus',
+          ready: 'Ready to focus',
+          running: 'Deep focus',
+          start: 'Start focus',
+          completionName: 'Focus session'
+        },
+        short: {
+          label: 'Short rest',
+          ready: 'Ready to unwind',
+          running: 'Resting',
+          start: 'Start break',
+          completionName: 'Short break'
+        },
+        long: {
+          label: 'Long rest',
+          ready: 'Ready to reset',
+          running: 'Resting',
+          start: 'Start long rest',
+          completionName: 'Long break'
+        }
+      };
+
+      const defaults = { focus: 25 * 60, short: 5 * 60, long: 15 * 60 };
+      let durations = { ...defaults };
+      let currentMode = 'focus';
+      let total = durations.focus;
+      let remaining = total;
+      let running = false;
+      let endTime = 0;
+      let timerId = null;
+      let totalFocusCompleted = 0;
+      let autoStart = false;
+      let soundOn = true;
+      let statusOverride = '';
+      let completionToken = 0;
+      let lastShownSecond = null;
+      let toastTimer = null;
+      let audioContext = null;
+
+      const circumference = 2 * Math.PI * 134;
+      progressRing.style.strokeDasharray = `${circumference} ${circumference}`;
+
+      function storageGet(key) {
+        try { return localStorage.getItem(key); } catch (_) { return null; }
+      }
+
+      function storageSet(key, value) {
+        try { localStorage.setItem(key, value); } catch (_) {}
+      }
+
+      function buildTicks() {
+        const group = $('#ticks');
+        const ns = 'http://www.w3.org/2000/svg';
+        for (let i = 0; i < 60; i++) {
+          const angle = (i * 6 - 90) * Math.PI / 180;
+          const major = i % 5 === 0;
+          const r1 = major ? 145 : 146.5;
+          const r2 = major ? 152 : 150.5;
+          const line = document.createElementNS(ns, 'line');
+          line.setAttribute('x1', (160 + Math.cos(angle) * r1).toFixed(3));
+          line.setAttribute('y1', (160 + Math.sin(angle) * r1).toFixed(3));
+          line.setAttribute('x2', (160 + Math.cos(angle) * r2).toFixed(3));
+          line.setAttribute('y2', (160 + Math.sin(angle) * r2).toFixed(3));
+          line.setAttribute('class', major ? 'tick major' : 'tick');
+          group.appendChild(line);
+        }
+      }
+
+      function formatTime(seconds) {
+        const safe = Math.max(0, Math.ceil(seconds - 0.00001));
+        const minutes = Math.floor(safe / 60);
+        const secs = safe % 60;
+        return `${String(minutes).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function updateTitle(displaySeconds) {
+        const time = formatTime(displaySeconds);
+        const label = configs[currentMode].label;
+        if (running) {
+          document.title = `${time} · ${label} — Cadence`;
+        } else if (remaining > 0 && remaining < total - 0.2) {
+          document.title = `Paused · ${time} — Cadence`;
+        } else if (statusOverride) {
+          document.title = `${statusOverride} — Cadence`;
+        } else {
+          document.title = `Cadence — ${label} timer`;
+        }
+      }
+
+      function updateTimerUI(force = false) {
+        const shownSecond = Math.max(0, Math.ceil(remaining - 0.00001));
+        if (force || shownSecond !== lastShownSecond) {
+          const formatted = formatTime(remaining);
+          timeDisplay.textContent = formatted;
+          timeDisplay.setAttribute('aria-label', `${Math.floor(shownSecond / 60)} minutes ${shownSecond % 60} seconds remaining`);
+          lastShownSecond = shownSecond;
+          updateTitle(shownSecond);
+        }
+
+        const fraction = total > 0 ? Math.min(1, Math.max(0, remaining / total)) : 0;
+        progressRing.style.strokeDashoffset = String(circumference * (1 - fraction));
+        const angle = fraction * Math.PI * 2 - Math.PI / 2;
+        progressDot.setAttribute('cx', (160 + Math.cos(angle) * 134).toFixed(3));
+        progressDot.setAttribute('cy', (160 + Math.sin(angle) * 134).toFixed(3));
+      }
+
+      function getCompletedThisCycle() {
+        let completed = totalFocusCompleted % 4;
+        if (currentMode === 'long' && totalFocusCompleted > 0 && completed === 0) completed = 4;
+        return completed;
+      }
+
+      function renderState() {
+        const config = configs[currentMode];
+        const modeIndex = modeOrder.indexOf(currentMode);
+        widget.dataset.mode = currentMode;
+        widget.style.setProperty('--mode-index', modeIndex);
+        widget.classList.toggle('is-running', running);
+        widget.classList.toggle('is-complete', Boolean(statusOverride) && statusOverride.toLowerCase().includes('complete'));
+
+        modeButtons.forEach((button) => {
+          button.setAttribute('aria-pressed', String(button.dataset.mode === currentMode));
+        });
+
+        if (statusOverride) {
+          statusText.textContent = statusOverride;
+        } else if (running) {
+          statusText.textContent = config.running;
+        } else if (remaining > 0 && remaining < total - 0.2) {
+          statusText.textContent = 'Paused';
+        } else {
+          statusText.textContent = config.ready;
+        }
+
+        if (currentMode === 'focus') {
+          sessionMeta.textContent = `Session ${(totalFocusCompleted % 4) + 1} of 4`;
+        } else if (currentMode === 'short') {
+          sessionMeta.textContent = 'Reset & recharge';
+        } else {
+          sessionMeta.textContent = 'Full recovery';
+        }
+
+        const canResume = !running && remaining > 0 && remaining < total - 0.2;
+        primaryText.textContent = running ? 'Pause' : (canResume ? 'Resume' : config.start);
+        primaryBtn.setAttribute('aria-label', running ? 'Pause timer' : (canResume ? 'Resume timer' : `${config.start} timer`));
+
+        const limits = currentMode === 'focus' ? { min: 5, max: 90, step: 5 } : { min: 1, max: 30, step: 1 };
+        const minutes = Math.round(total / 60);
+        lengthOutput.textContent = `${minutes} min`;
+        decreaseLength.disabled = running || minutes <= limits.min;
+        increaseLength.disabled = running || minutes >= limits.max;
+
+        const completedThisCycle = getCompletedThisCycle();
+        cycleFraction.textContent = `${completedThisCycle}/4`;
+        cycleBars.setAttribute('aria-label', `${completedThisCycle} of 4 focus sessions completed in this cycle`);
+        cycleBarItems.forEach((bar, index) => {
+          bar.classList.toggle('done', index < completedThisCycle);
+          bar.classList.toggle('current', currentMode === 'focus' && index === (totalFocusCompleted % 4));
+        });
+
+        autoStartSwitch.setAttribute('aria-checked', String(autoStart));
+        soundBtn.setAttribute('aria-pressed', String(soundOn));
+        soundBtn.setAttribute('aria-label', soundOn ? 'Turn sound off' : 'Turn sound on');
+        soundBtn.title = soundOn ? 'Sound on — click to mute (M)' : 'Sound off — click to enable (M)';
+      }
+
+      function renderAll() {
+        renderState();
+        updateTimerUI(true);
+      }
+
+      function animateTime() {
+        timeDisplay.classList.remove('change');
+        void timeDisplay.offsetWidth;
+        timeDisplay.classList.add('change');
+      }
+
+      function announce(message) {
+        announcer.textContent = '';
+        setTimeout(() => { announcer.textContent = message; }, 30);
+      }
+
+      function showToast(message) {
+        clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.classList.add('show');
+        toastTimer = setTimeout(() => toast.classList.remove('show'), 3400);
+      }
+
+      function stopInterval() {
+        if (timerId !== null) clearInterval(timerId);
+        timerId = null;
+        running = false;
+      }
+
+      function unlockAudio() {
+        if (!soundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioContext) audioContext = new AudioCtx();
+          if (audioContext.state === 'suspended') audioContext.resume();
+        } catch (_) {}
+      }
+
+      function playChime(preview = false) {
+        if (!soundOn) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioContext) audioContext = new AudioCtx();
+          if (audioContext.state === 'suspended') audioContext.resume();
+
+          const notes = preview ? [659.25] : [523.25, 659.25, 783.99];
+          const now = audioContext.currentTime + 0.02;
+          notes.forEach((frequency, index) => {
+            const start = now + (preview ? 0 : index * 0.16);
+            const duration = preview ? 0.25 : 0.72;
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(frequency, start);
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(preview ? 0.055 : 0.095, start + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            oscillator.start(start);
+            oscillator.stop(start + duration + 0.03);
+          });
+        } catch (_) {}
+      }
+
+      function startTimer() {
+        if (running) return;
+        completionToken++;
+        unlockAudio();
+        if (remaining <= 0.05) remaining = total;
+        statusOverride = '';
+        running = true;
+        endTime = Date.now() + remaining * 1000;
+        stopTimerIfNeeded();
+        timerId = setInterval(tick, 100);
+        renderAll();
+        announce(`${configs[currentMode].label} timer started`);
+      }
+
+      function stopTimerIfNeeded() {
+        if (timerId !== null) {
+          clearInterval(timerId);
+          timerId = null;
+        }
+      }
+
+      function pauseTimer() {
+        if (!running) return;
+        remaining = Math.max(0, (endTime - Date.now()) / 1000);
+        stopInterval();
+        statusOverride = '';
+        renderAll();
+        announce('Timer paused');
+      }
+
+      function toggleTimer() {
+        if (running) pauseTimer();
+        else startTimer();
+      }
+
+      function tick() {
+        if (!running) return;
+        remaining = Math.max(0, (endTime - Date.now()) / 1000);
+        updateTimerUI();
+        if (remaining <= 0) completeSession();
+      }
+
+      function setMode(mode, silent = false) {
+        if (!configs[mode]) return;
+        stopInterval();
+        completionToken++;
+        currentMode = mode;
+        total = durations[mode];
+        remaining = total;
+        statusOverride = '';
+        lastShownSecond = null;
+        renderAll();
+        animateTime();
+        if (!silent) announce(`${configs[mode].label} selected`);
+      }
+
+      function completeSession() {
+        stopInterval();
+        remaining = 0;
+        updateTimerUI(true);
+
+        const finishedMode = currentMode;
+        if (finishedMode === 'focus') totalFocusCompleted++;
+
+        playChime(false);
+        widget.classList.remove('just-completed');
+        void widget.offsetWidth;
+        widget.classList.add('just-completed');
+        setTimeout(() => widget.classList.remove('just-completed'), 900);
+
+        const nextMode = finishedMode === 'focus'
+          ? (totalFocusCompleted % 4 === 0 ? 'long' : 'short')
+          : 'focus';
+
+        setMode(nextMode, true);
+        statusOverride = finishedMode === 'focus' ? 'Focus complete' : 'Break complete';
+        renderState();
+
+        const nextText = nextMode === 'focus' ? 'Focus is ready when you are.' : (nextMode === 'long' ? 'Long rest unlocked.' : 'Time for a short reset.');
+        showToast(`${configs[finishedMode].completionName} complete · ${nextText}`);
+        announce(`${configs[finishedMode].completionName} complete. ${configs[nextMode].label} is next.`);
+
+        if (autoStart) {
+          const token = completionToken;
+          setTimeout(() => {
+            if (token === completionToken && autoStart && !running) startTimer();
+          }, 1100);
+        }
+      }
+
+      function resetTimer(silent = false) {
+        stopInterval();
+        completionToken++;
+        total = durations[currentMode];
+        remaining = total;
+        statusOverride = 'Timer reset';
+        renderAll();
+        if (!silent) {
+          announce('Timer reset');
+          setTimeout(() => {
+            if (!running && statusOverride === 'Timer reset') {
+              statusOverride = '';
+              renderState();
+              updateTitle(Math.ceil(remaining));
+            }
+          }, 1300);
+        }
+      }
+
+      function adjustLength(direction) {
+        if (running) return;
+        completionToken++;
+        stopInterval();
+        const limits = currentMode === 'focus' ? { min: 5, max: 90, step: 5 } : { min: 1, max: 30, step: 1 };
+        const currentMinutes = Math.round(total / 60);
+        const nextMinutes = Math.min(limits.max, Math.max(limits.min, currentMinutes + direction * limits.step));
+        durations[currentMode] = nextMinutes * 60;
+        total = durations[currentMode];
+        remaining = total;
+        statusOverride = '';
+        lastShownSecond = null;
+        renderAll();
+        animateTime();
+      }
+
+      function toggleSound() {
+        soundOn = !soundOn;
+        storageSet('cadence-sound', soundOn ? '1' : '0');
+        if (soundOn) {
+          unlockAudio();
+          playChime(true);
+        }
+        renderState();
+      }
+
+      function applyTheme(theme) {
+        const dark = theme === 'dark';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+        themeBtn.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
+        themeMeta.setAttribute('content', dark ? '#111411' : '#eceae4');
+      }
+
+      function updateIntentionUI() {
+        const hasValue = intentionInput.value.length > 0;
+        intentionShell.classList.toggle('has-value', hasValue);
+        clearIntention.disabled = !hasValue;
+        storageSet('cadence-intention', intentionInput.value);
+      }
+
+      buildTicks();
+
+      soundOn = storageGet('cadence-sound') !== '0';
+      autoStart = storageGet('cadence-auto') === '1';
+      const savedTheme = storageGet('cadence-theme');
+      applyTheme(savedTheme === 'dark' ? 'dark' : 'light');
+      intentionInput.value = storageGet('cadence-intention') || '';
+      updateIntentionUI();
+      renderAll();
+
+      primaryBtn.addEventListener('click', toggleTimer);
+      $('#resetBtn').addEventListener('click', () => resetTimer());
+      $('#skipBtn').addEventListener('click', () => {
+        const nextMode = currentMode === 'focus' ? 'short' : 'focus';
+        setMode(nextMode);
+      });
+
+      modeButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          if (button.dataset.mode !== currentMode) setMode(button.dataset.mode);
+        });
+      });
+
+      decreaseLength.addEventListener('click', () => adjustLength(-1));
+      increaseLength.addEventListener('click', () => adjustLength(1));
+
+      autoStartSwitch.addEventListener('click', () => {
+        autoStart = !autoStart;
+        storageSet('cadence-auto', autoStart ? '1' : '0');
+        renderState();
+        announce(`Auto-start ${autoStart ? 'enabled' : 'disabled'}`);
+      });
+
+      soundBtn.addEventListener('click', toggleSound);
+      themeBtn.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(next);
+        storageSet('cadence-theme', next);
+      });
+
+      intentionInput.addEventListener('input', updateIntentionUI);
+      intentionInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === 'Escape') {
+          intentionInput.blur();
+        }
+      });
+      clearIntention.addEventListener('click', () => {
+        intentionInput.value = '';
+        updateIntentionUI();
+        intentionInput.focus();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.metaKey || event.ctrlKey || event.altKey) return;
+        const tag = event.target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || event.target.isContentEditable) return;
+
+        if (event.code === 'Space') {
+          if (tag === 'BUTTON') return;
+          event.preventDefault();
+          toggleTimer();
+        } else if (event.key.toLowerCase() === 'r') {
+          event.preventDefault();
+          resetTimer();
+        } else if (event.key.toLowerCase() === 'm') {
+          event.preventDefault();
+          toggleSound();
+        }
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && running) tick();
+      });
+    })();
+  </script>
+</body>
+</html>

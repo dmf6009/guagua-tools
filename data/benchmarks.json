@@ -96,6 +96,20 @@
           "note": "Unedited 666-line 1-shot 2D animation from Anthropic Claude Sonnet 5.6 (113.9s) with crisp spoked wheels, chainring-to-pedal kinematics, teal flowing scarf, rolling coastal waves, and lighthouse backdrop."
         },
         {
+          "id": "kimi-k3-2-flash",
+          "name": "Kimi K3.2 Flash",
+          "provider": "Moonshot",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-26",
+          "file": "/benchmarks/pelican-bicycle/kimi-k3-2-flash.html",
+          "codeLines": 1190,
+          "latencySec": 212.4,
+          "artifactTitle": "Deep-Thinking 1,190-Line Pelican",
+          "note": "Unedited 1,190-line 1-shot 2D animation from Moonshot Kimi K3.2 Flash (212.4s, 18,929 thinking tokens + 13,099 output tokens; zero external URLs) — 4.9x more code than Kimi K3.1 Pro."
+        },
+        {
           "id": "gemini-helium",
           "name": "Gemini Helium",
           "provider": "Google",
@@ -385,6 +399,20 @@
           "latencySec": 57.4,
           "artifactTitle": "Neon Indigo Trail Hexagon",
           "note": "Fast 57.4s unedited 473-line 1-shot 2D physics simulation from Anthropic Claude Sonnet 5.6 with glowing neon-indigo walls, 28 glossy 3D-shaded balls with motion trails, drag-to-fling, and Shift+click burst."
+        },
+        {
+          "id": "kimi-k3-2-flash",
+          "name": "Kimi K3.2 Flash",
+          "provider": "Moonshot",
+          "release": "Dec 2026",
+          "tech": "HTML5 Canvas",
+          "status": "captured",
+          "capturedAt": "2026-12-26",
+          "file": "/benchmarks/spinning-hexagon/kimi-k3-2-flash.html",
+          "codeLines": 719,
+          "latencySec": 140.2,
+          "artifactTitle": "719-Line Rotating Hexagon Physics",
+          "note": "Unedited 719-line 1-shot 2D physics simulation from Moonshot Kimi K3.2 Flash (140.2s, 14,318 thinking tokens; zero external URLs)."
         },
         {
           "id": "gemini-helium",
@@ -869,6 +897,20 @@
           "latencySec": 108.2,
           "artifactTitle": "Slowpour Coffee Timer",
           "note": "Unedited 526-line 1-shot V60 pour-over coffee guide (Slowpour) from Anthropic Claude Sonnet 5.6 with animated gooseneck kettle & carafe SVG, live gram scale & timer, 10x preview, Chime toggle, and Night theme."
+        },
+        {
+          "id": "kimi-k3-2-flash",
+          "name": "Kimi K3.2 Flash",
+          "provider": "Moonshot",
+          "release": "Dec 2026",
+          "tech": "HTML / CSS / JS",
+          "status": "captured",
+          "capturedAt": "2026-12-26",
+          "file": "/benchmarks/ui-dashboard/kimi-k3-2-flash.html",
+          "codeLines": 1717,
+          "latencySec": 195.1,
+          "artifactTitle": "1,717-Line Full Interactive Dashboard",
+          "note": "Unedited 1,717-line 1-shot interactive UI dashboard from Moonshot Kimi K3.2 Flash (195.1s, 16,571 thinking tokens; 48.4 KB) — 3.3x larger than Claude Sonnet 5.6."
         },
         {
           "id": "gemini-helium",
