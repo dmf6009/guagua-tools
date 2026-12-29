@@ -31,6 +31,8 @@
 /earthquake /quake-duel 301
 /bumper /bumper-duel 301
 /ice-bumper /bumper-duel 301
+/hockey /hockey-duel 301
+/air-hockey /hockey-duel 301
 /games/daily-sudoku /games/ 301
 /games/sudoku /games/ 301
 /games/easy-sudoku /games/ 301

@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Hockey AI Duel — Gemini 4 Neon vs GPT-6.3 Astra (30 Hz Real-Time)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #08111f; color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .app {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%;
+    padding: 10px 14px 12px; gap: 8px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px; padding: 8px 12px;
+  }
+  .match-title {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 13px; font-weight: 700;
+  }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+  .pill.blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+  .pill.orange { background: rgba(251, 146, 60, 0.16); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.4); }
+  .score-box {
+    font-variant-numeric: tabular-nums;
+    font-size: 15px; font-weight: 800; color: #f8fafc;
+    padding: 2px 10px; border-radius: 8px;
+    background: rgba(2, 6, 23, 0.7); border: 1px solid rgba(148, 163, 184, 0.22);
+  }
+  .controls {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  }
+  select, button {
+    background: #132238; color: #e2e8f0;
+    border: 1px solid #334155; border-radius: 7px;
+    padding: 5px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover, select:hover { background: #1e3354; border-color: #60a5fa; }
+  button.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .stage-wrap {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #060d18; border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    position: relative; overflow: hidden; padding: 6px;
+  }
+  canvas {
+    max-width: 100%; max-height: 100%;
+    width: auto; height: auto;
+    aspect-ratio: 1440 / 840;
+    display: block; border-radius: 8px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  }
+  .hud-note {
+    position: absolute; top: 10px; left: 12px;
+    font-size: 11px; color: #94a3b8;
+    background: rgba(8, 17, 31, 0.78);
+    padding: 4px 9px; border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    pointer-events: none;
+  }
+  .timeline-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(15, 23, 42, 0.85);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px; padding: 7px 12px;
+  }
+  input[type="range"] {
+    flex: 1; accent-color: #38bdf8; cursor: pointer;
+  }
+  .time-readout {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px; color: #cbd5e1; min-width: 96px; text-align: right;
+  }
+  .events {
+    display: flex; align-items: center; gap: 6px;
+    overflow-x: auto; padding-bottom: 2px;
+    scrollbar-width: thin;
+  }
+  .ev {
+    flex: 0 0 auto;
+    background: #0f1c2e; border: 1px solid #283c57;
+    color: #cbd5e1; border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .ev:hover { border-color: #60a5fa; color: #fff; }
+  .ev.blue { border-color: rgba(56, 189, 248, 0.55); color: #7dd3fc; }
+  .ev.orange { border-color: rgba(251, 146, 60, 0.55); color: #fdba74; }
+  .ev.goal { background: rgba(16, 185, 129, 0.2); border-color: #34d399; color: #6ee7b7; }
+  .ev.current { box-shadow: 0 0 0 1.5px #f8fafc; color: #fff; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 17, 31, 0.9); font-size: 14px; color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="match-title">
+      <span class="pill blue">BLUE · Gemini 4 Neon</span>
+      <span class="score-box" id="scoreBox">0 — 0</span>
+      <span class="pill orange">ORANGE · GPT-6.3 Astra</span>
+    </div>
+    <div class="controls">
+      <select id="roundSel" aria-label="Select round"></select>
+      <button id="playBtn" type="button">Pause</button>
+      <button data-spd="0.25" type="button">0.25×</button>
+      <button data-spd="0.5" class="active" type="button">0.5×</button>
+      <button data-spd="1" type="button">1×</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="c" width="1440" height="840"></canvas>
+    <div class="hud-note" id="hudNote">30 Hz AI Control · 360 Hz Physics · 120 Hz Replay</div>
+    <div class="loading" id="loading">Loading 120 Hz match telemetry…</div>
+  </div>
+
+  <div class="timeline-bar">
+    <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline scrubber">
+    <span class="time-readout" id="timeReadout">0.000s / 0.000s</span>
+  </div>
+
+  <div class="events" id="evList" aria-label="Contact events"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const roundSel = document.getElementById('roundSel');
+const playBtn = document.getElementById('playBtn');
+const scrub = document.getElementById('scrub');
+const timeReadout = document.getElementById('timeReadout');
+const scoreBox = document.getElementById('scoreBox');
+const hudNote = document.getElementById('hudNote');
+const evList = document.getElementById('evList');
+const loadingEl = document.getElementById('loading');
+
+let data = null;
+let ri = 0;
+let t = 0;
+let playing = true;
+let speed = 0.5;
+let lastTs = 0;
+
+const EVENT_LABELS = {
+  pad: (k) => k === 0 ? 'Blue Pad' : 'Orange Pad',
+  rail: () => 'Side Rail',
+  end: () => 'End Wall',
+  post: () => 'Goal Post',
+  goal: (k) => k === 0 ? 'BLUE GOAL!' : 'ORANGE GOAL!'
+};
+
+function roundTag(idx, r) {
+  const hits = r.events.filter(e => e.type === 'pad').length;
+  if (r.point === 0) return `Round ${idx + 1} · Blue Goal (${r.duration.toFixed(3)}s)`;
+  if (r.point === 1) return `Round ${idx + 1} · Orange Goal (${r.duration.toFixed(3)}s)`;
+  if (hits >= 15) return `Round ${idx + 1} · ${hits}-Hit Rally (${r.duration.toFixed(2)}s)`;
+  return `Round ${idx + 1} · Draw (${hits} hits, ${r.duration.toFixed(2)}s)`;
+}
+
+function selectRound(idx, autoPlay = true) {
+  ri = idx;
+  t = 0;
+  playing = autoPlay;
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  const r = data.rounds[ri];
+  scrub.max = Math.max(0.001, r.duration);
+  scrub.value = 0;
+  roundSel.value = String(ri);
+  renderEventChips();
+  drawFrame();
+}
+
+function renderEventChips() {
+  const r = data.rounds[ri];
+  evList.innerHTML = '';
+  r.events.forEach((e) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    let cls = 'ev';
+    if (e.type === 'goal') cls += ' goal';
+    else if (e.type === 'pad') cls += (e.k === 0 ? ' blue' : ' orange');
+    btn.className = cls;
+    const label = (EVENT_LABELS[e.type] || (() => e.type))(e.k);
+    btn.textContent = `${e.t.toFixed(3)}s ${label}`;
+    btn.dataset.t = String(e.t);
+    btn.addEventListener('click', () => {
+      t = e.t;
+      playing = false;
+      playBtn.textContent = 'Play';
+      scrub.value = String(t);
+      drawFrame();
+    });
+    evList.appendChild(btn);
+  });
+}
+
+function drawFrame() {
+  if (!data) return;
+  const r = data.rounds[ri];
+  const frames = r.frames;
+  const idx = Math.min(frames.length - 1, Math.max(0, Math.floor(t * 120)));
+  const [bx, by, p0x, p0y, p1x, p1y] = frames[idx];
+
+  // Reset transform & background
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#07111e';
+  ctx.fillRect(0, 0, 1440, 840);
+
+  // Table transform (111 px per physics unit)
+  ctx.setTransform(111, 0, 0, 111, 720, 420);
+
+  // Ice rink surface
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(-6, -3.4, 12, 6.8);
+
+  // Center line & faceoff circle
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 0.06;
+  ctx.beginPath();
+  ctx.moveTo(0, -3.4);
+  ctx.lineTo(0, 3.4);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(0, 0, 1.35, 0, Math.PI * 2);
+  ctx.stroke();
+
+  // Goal creases
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.45)';
+  ctx.beginPath();
+  ctx.arc(-6, 0, 1.9, -Math.PI / 2, Math.PI / 2);
+  ctx.stroke();
+
+  ctx.strokeStyle = 'rgba(251, 146, 60, 0.45)';
+  ctx.beginPath();
+  ctx.arc(6, 0, 1.9, Math.PI / 2, Math.PI * 1.5);
+  ctx.stroke();
+
+  // Outer rails
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 0.14;
+  ctx.strokeRect(-6, -3.4, 12, 6.8);
+
+  // Goal mouths
+  ctx.fillStyle = '#0284c7';
+  ctx.fillRect(-6.22, -1.9, 0.22, 3.8);
+  ctx.fillStyle = '#ea580c';
+  ctx.fillRect(6, -1.9, 0.22, 3.8);
+
+  // Puck trail (last 20 frames)
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.22)';
+  ctx.lineWidth = 0.14;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  const startTrail = Math.max(0, idx - 22);
+  for (let i = startTrail; i <= idx; i++) {
+    const [tx, ty] = frames[i];
+    if (i === startTrail) ctx.moveTo(tx, ty);
+    else ctx.lineTo(tx, ty);
+  }
+  ctx.stroke();
+
+  // Helper to draw mallet
+  function drawPaddle(x, y, fill, ring) {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.arc(x, y, 0.66, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = ring;
+    ctx.lineWidth = 0.08;
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(x, y, 0.22, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  drawPaddle(p0x, p0y, '#0ea5e9', '#0369a1');
+  drawPaddle(p1x, p1y, '#f97316', '#c2410c');
+
+  // Puck
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(bx, by, 0.29, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 0.04;
+  ctx.stroke();
+
+  // Highlight recent contact event
+  const activeEv = r.events.find(e => Math.abs(e.t - t) < 0.045);
+  if (activeEv) {
+    ctx.strokeStyle = activeEv.type === 'goal' ? '#10b981' : '#f43f5e';
+    ctx.lineWidth = 0.08;
+    ctx.beginPath();
+    ctx.arc(activeEv.x, activeEv.y, 0.45, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // Update HUD
+  timeReadout.textContent = `${t.toFixed(3)}s / ${r.duration.toFixed(3)}s`;
+  scoreBox.textContent = `${r.score[0]} — ${r.score[1]}`;
+  const hits = r.events.filter(e => e.type === 'pad').length;
+  hudNote.textContent = `Round ${ri + 1}/10 · ${hits} Paddle Hits · 30 Hz AI · 360 Hz Physics`;
+}
+
+function tick(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (data && playing) {
+    const r = data.rounds[ri];
+    t += dt * speed;
+    if (t >= r.duration) {
+      t = r.duration;
+      // Pause briefly at end, then advance to next round
+      if (ri < data.rounds.length - 1) {
+        selectRound(ri + 1, true);
+      } else {
+        selectRound(0, true);
+      }
+    }
+    scrub.value = String(t);
+    drawFrame();
+  }
+  requestAnimationFrame(tick);
+}
+
+playBtn.addEventListener('click', () => {
+  playing = !playing;
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+});
+
+document.querySelectorAll('[data-spd]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    speed = Number(btn.dataset.spd);
+    document.querySelectorAll('[data-spd]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+roundSel.addEventListener('change', () => {
+  selectRound(Number(roundSel.value), true);
+});
+
+scrub.addEventListener('input', () => {
+  t = Number(scrub.value);
+  playing = false;
+  playBtn.textContent = 'Play';
+  drawFrame();
+});
+
+fetch('./data.json')
+  .then(res => res.json())
+  .then(json => {
+    data = json;
+    loadingEl.style.display = 'none';
+    data.rounds.forEach((r, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = roundTag(idx, r);
+      roundSel.appendChild(opt);
+    });
+    // Start on Round 3 (the first Blue goal at 2.053s) for immediate action
+    selectRound(2, true);
+    requestAnimationFrame(tick);
+  })
+  .catch(() => {
+    loadingEl.textContent = 'Failed to load replay telemetry.';
+  });
+</script>
+</body>
+</html>

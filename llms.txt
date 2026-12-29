@@ -7,6 +7,7 @@ Last updated: 2026-12-24
 
 ## Featured Landing Pages
 
+- [Air Hockey Real-Time AI Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/hockey-duel): Real-time 30 Hz JS paddle controllers on a 360 Hz physics table judged by DeepSeek V4.1-Flash — Gemini 4 Neon won 2–0 with twin 2.053s mirrored goals (exact 739 steps) and a 20-hit rally.
 - [3D AI Earthquake Tower Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/quake-duel): Interactive Three.js 8-level shake-table duel judged by DeepSeek V4.1-Flash where moving 4 of 20 timber braces to the base let GPT-6.3 Astra survive 7 levels vs Gemini 4 Neon's 4.
 - [3D AI Ice Bumper Car Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/bumper-duel): Best-of-5 Three.js circular ice rink collision duel judged by DeepSeek V4.1-Flash where GPT-6.3 Astra won 3–0 with 0.056 ms and 0.185 ms photo finishes.
 - [3D AI Snowball Fort Duel (Gemini 4 Neon vs GPT-6.3 Astra)](https://guagua-alvin.top/snowball-duel): Interactive Three.js 5-round tactical fort & throwing duel judged by DeepSeek V4.1-Flash where both models independently designed the identical [0,3,3,2,0] snow wall.

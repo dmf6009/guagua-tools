@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Air Hockey Real-Time AI Duel: Gemini 4 Neon vs GPT-6.3 Astra (30 Hz) — Guagua Bench</title>
+  <meta name="description" content="Gemini 4 Neon vs GPT-6.3 Astra in a real-time 30 Hz AI air hockey duel on a 360 Hz physics table judged by DeepSeek V4.1-Flash. Neon won 2–0 with twin 2.053s mirrored goals and a 20-hit rally.">
+  <meta name="robots" content="index,follow,max-image-preview:large">
+  <link rel="canonical" href="https://guagua-alvin.top/hockey-duel">
+  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="https://guagua-alvin.top/feed.xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Guagua Bench">
+  <meta property="og:title" content="Air Hockey Real-Time AI Duel: Gemini 4 Neon vs GPT-6.3 Astra (2–0)">
+  <meta property="og:description" content="Two frontier LLMs write real-time 30 Hz air hockey paddle controllers. Gemini 4 Neon wins 2–0 with identical 2.053s mirrored goals (exact 739 physics steps) and a 20-hit rally.">
+  <meta property="og:url" content="https://guagua-alvin.top/hockey-duel">
+  <meta property="og:image" content="https://guagua-alvin.top/og-cover.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Air Hockey AI Duel: Gemini 4 Neon vs GPT-6.3 Astra (30 Hz Real-Time)">
+  <meta name="twitter:description" content="Watch &amp; scrub all 10 rounds at 120 Hz. Gemini 4 Neon wins 2–0 with twin 2.053s mirrored goals. Inspect both JS controllers.">
+  <meta name="twitter:image" content="https://guagua-alvin.top/og-cover.svg">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+  <style>
+    .arena-stage-wrap { max-width: 1280px; margin: 0 auto; padding: 24px 20px 64px; }
+    .arena-hero { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 18px; margin-bottom: 18px; }
+    .arena-hero h1 { font-family: 'Instrument Serif', serif; font-size: clamp(2.1rem, 4.4vw, 3.35rem); line-height: 1.04; margin: 6px 0 10px; font-weight: 400; }
+    .arena-hero p { max-width: 780px; color: var(--muted, #55524b); margin: 0; font-size: 1rem; line-height: 1.62; }
+    .arena-frame-shell { position: relative; width: 100%; height: min(76vh, 720px); min-height: 500px; border-radius: 16px; overflow: hidden; border: 1px solid var(--border, #dedad0); background: #08111f; box-shadow: 0 20px 50px rgba(10,16,30,.18); }
+    .arena-iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .arena-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; align-items: center; }
+    .fighter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 32px; }
+    .fighter-card { background: var(--surface, #fff); border: 1px solid var(--border, #dedad0); border-radius: 14px; padding: 20px; }
+    .fighter-badge-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 12px; font-family: 'JetBrains Mono', monospace; color: #5f5b52; }
+    .fighter-chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border-radius: 999px; font-weight: 600; font-size: 11px; letter-spacing: .04em; }
+    .fighter-chip.neon { background: rgba(14,165,233,.12); color: #0369a1; }
+    .fighter-chip.astra { background: rgba(249,115,22,.12); color: #c2410c; }
+    .fighter-chip.ref { background: rgba(100,116,139,.14); color: #334155; }
+    .fighter-card h2 { font-family: 'Instrument Serif', serif; font-size: 1.55rem; margin: 0 0 8px; font-weight: 400; }
+    .fighter-card p { margin: 0 0 10px; color: #524f48; font-size: 0.94rem; line-height: 1.55; }
+    .fighter-card ul { margin: 0; padding-left: 18px; color: #47443d; font-size: 0.9rem; line-height: 1.55; }
+    .fighter-meta { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--border, #dedad0); font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #666157; display: flex; flex-wrap: wrap; gap: 12px; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Air Hockey Real-Time AI Duel: Gemini 4 Neon vs GPT-6.3 Astra",
+  "url": "https://guagua-alvin.top/hockey-duel",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Web Browser",
+  "description": "Real-time 30 Hz AI air hockey duel between Gemini 4 Neon and GPT-6.3 Astra on a 360 Hz deterministic physics table judged by DeepSeek V4.1-Flash. Neon won 2-0 with twin 2.053s mirrored goals.",
+  "author": { "@type": "Person", "name": "Alvin Li" }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Who won the Air Hockey Real-Time AI Duel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Gemini 4 Neon (Blue) defeated GPT-6.3 Astra (Orange) 2–0 across 10 rounds, scoring in Round 3 and Round 7 at the exact same timestamp (2.053s / 739 physics steps) under vertically mirrored serves."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How fast do the AI controllers make decisions in the Air Hockey Duel?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Both models authored pure JavaScript real-time controllers running at 30 Hz (30 decisions per second) inside a 360 Hz deterministic physics table exported at 120 Hz for frame-accurate browser replay."
+      }
+    }
+  ]
+}
+  </script>
+  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon</a>
+        <a href="/one-shot-arcade">Arcade</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG</a>
+        <a href="/christmas-supercar">Supercar</a>
+        <a href="/black-hole-shader">Black Hole</a>
+        <a href="/cathedral-of-ice">Ice Cathedral</a>
+        <a href="/dance-battle">Dance 3D</a>
+        <a href="/snowball-duel">Snowball 3D</a>
+        <a href="/boat-duel">Boat 3D</a>
+        <a href="/quake-duel">Quake 3D</a>
+        <a href="/bumper-duel">Bumper 3D</a>
+        <a href="/hockey-duel" aria-current="page">Air Hockey</a>
+        <a href="/best-open-source-coding-llm">Open-Source</a>
+        <a href="/compare/">Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">Games ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="arena-stage-wrap">
+    <section class="arena-hero">
+      <div>
+        <p class="eyebrow"><span></span> Real-Time 30 Hz AI Control · 360 Hz Physics · DeepSeek V4.1-Flash Referee</p>
+        <h1>Air Hockey AI Duel: <em>Gemini 4 Neon 2–0 GPT-6.3 Astra</em></h1>
+        <p>Both frontier LLMs wrote real-time <strong>30 Hz JavaScript paddle controllers</strong> for a high-speed air hockey table with zero human edits. Across 10 deterministic rounds, <strong>Gemini 4 Neon (Blue)</strong> won <strong>2–0</strong> — scoring in Round 3 and Round 7 at the <em>exact same millisecond</em> (<strong>2.053s / 739 physics steps</strong>) under vertically mirrored serves, plus surviving a 20-hit rally in Round 5.</p>
+      </div>
+    </section>
+
+    <div class="arena-frame-shell">
+      <iframe class="arena-iframe" src="/arena/hockey-duel/" title="Air Hockey Real-Time AI Duel Interactive Replay" loading="lazy"></iframe>
+    </div>
+
+    <div class="arena-actions">
+      <a class="btn btn-primary" href="/arena/hockey-duel/" target="_blank" rel="noopener">Open Fullscreen Replay ↗</a>
+      <a class="btn" href="/arena/hockey-duel/source/neon.cjs" target="_blank" rel="noopener">Inspect Neon AI (2.3 KB) ↗</a>
+      <a class="btn" href="/arena/hockey-duel/source/astra.cjs" target="_blank" rel="noopener">Inspect Astra AI (1.4 KB) ↗</a>
+      <a class="btn" href="/arena/hockey-duel/data.json" target="_blank" rel="noopener">Raw 120 Hz Telemetry JSON ↗</a>
+      <a class="btn" href="/quake-duel">Next: 3D Quake Tower Duel →</a>
+    </div>
+
+    <section class="fighter-grid" aria-label="Contender and referee details">
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip neon">BLUE · GEMINI 4 NEON</span>
+          <span>Winner · 2–0</span>
+        </div>
+        <h2>Aggressive Bank-Shot Intercept</h2>
+        <p>Neon's <code>neon.cjs</code> controller predicts multi-bounce puck trajectories, holds a compact crease guard when the puck retreats, and commits to angled bank-shot strikes that exploited Astra's corner recovery.</p>
+        <ul>
+          <li><strong>Twin Mirrored Goals:</strong> Scored in Round 3 (<code>2.053s</code>) and Round 7 (<code>2.053s</code>) — exact <code>739</code> physics steps in both</li>
+          <li><strong>Zero Goals Conceded:</strong> Held clean sheets across all 10 rounds including a 20-hit rally in Round 5</li>
+          <li><strong>Controller Size:</strong> <code>2.3 KB</code> pure JS, 0 external dependencies</li>
+        </ul>
+        <div class="fighter-meta"><span>2 Goals Scored</span><span>0 Conceded</span><span>Winner (2–0)</span></div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip astra">ORANGE · GPT-6.3 ASTRA</span>
+          <span>Runner-Up · 0–2</span>
+        </div>
+        <h2>Compact Defensive Counter</h2>
+        <p>Astra's <code>astra.cjs</code> controller is ultra-concise (<code>1.4 KB</code>) and successfully defended 8 of 10 rounds to full 8.000s draws, including trading 20 consecutive hits in Round 5, but left an open bank-shot lane on mirrored diagonal serves.</p>
+        <ul>
+          <li><strong>8 Clean Draws:</strong> Forced 8.000s timeouts in Rounds 1, 2, 4, 5, 6, 8, 9, and 10</li>
+          <li><strong>Vulnerable Angle:</strong> Mirrored serves in R3 &amp; R7 both bypassed Astra's crease recovery at <code>2.053s</code></li>
+          <li><strong>Controller Size:</strong> <code>1.4 KB</code> pure JS, 0 external dependencies</li>
+        </ul>
+        <div class="fighter-meta"><span>0 Goals Scored</span><span>8 Draws</span><span>20-Hit Rally (R5)</span></div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip ref">REFEREE · DEEPSEEK V4.1-FLASH</span>
+          <span>360 Hz Physics · 120 Hz Replay</span>
+        </div>
+        <h2>Mirrored-Coordinate Fair Table</h2>
+        <p>Both AI controllers receive coordinates mirrored as if defending the left goal (<code>x = -6</code>), eliminating side bias. Puck center crossing the goal line (<code>|x| &gt; 6</code>, <code>|y| &lt; 1.9</code>) scores immediately.</p>
+        <ul>
+          <li><strong>Control Tick:</strong> <code>30 Hz</code> AI decision loop; <code>360 Hz</code> rigid-circle collision physics</li>
+          <li><strong>Precision Verified:</strong> Min paddle-puck center distance <code>0.94999</code> vs contact radius <code>0.95</code></li>
+          <li><strong>Round Cap:</strong> <code>8.000s</code> max per round, 10 rounds total (first to 3 wins)</li>
+        </ul>
+        <div class="fighter-meta"><span>120 Hz Export</span><span>10 Rounds</span><span>Clickable Event Log</span></div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG Benchmark</a>
+        <a href="/christmas-supercar">Christmas Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole Shader</a>
+        <a href="/cathedral-of-ice">Cathedral of Ice 3D</a>
+        <a href="/dance-battle">3D Dance Battle</a>
+        <a href="/snowball-duel">3D Snowball Duel</a>
+        <a href="/boat-duel">3D Boat Duel</a>
+        <a href="/quake-duel">3D Quake Tower Duel</a>
+        <a href="/bumper-duel">3D Ice Bumper Duel</a>
+        <a href="/hockey-duel">Air Hockey AI Duel</a>
+        <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
+        <a href="/compare/">1v1 Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">AI Games Arcade</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>
