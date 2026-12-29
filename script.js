@@ -59,10 +59,15 @@
         modalFileLabel.textContent = file;
         modalNotes.textContent = card.dataset.note || "";
         modalFrame.dataset.src = file;
-        modalFrame.src = file;
+        modalFrame.src = "about:blank";
         modalCode.textContent = "Loading standalone HTML source…";
         modalBackdrop.hidden = false;
         document.body.style.overflow = "hidden";
+        requestAnimationFrame(() => {
+          if (!modalBackdrop.hidden && modalFrame.dataset.src === file) {
+            modalFrame.src = file;
+          }
+        });
         try {
           let txt = staticSourceCache.get(file);
           if (!txt) {
@@ -532,10 +537,15 @@
     modalFileLabel.textContent = isBlind ? "sandbox.html" : model.file;
     modalNotes.textContent = model.note;
     modalFrame.dataset.src = model.file;
-    modalFrame.src = model.file;
+    modalFrame.src = "about:blank";
     modalCode.textContent = "Loading standalone HTML source…";
     modalBackdrop.hidden = false;
     document.body.style.overflow = "hidden";
+    requestAnimationFrame(() => {
+      if (!modalBackdrop.hidden && modalFrame.dataset.src === model.file) {
+        modalFrame.src = model.file;
+      }
+    });
 
     try {
       let text = state.sourceCache.get(model.file);
