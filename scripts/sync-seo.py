@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE_URL = "https://guagua-alvin.top"
 OG_IMAGE = f"{SITE_URL}/assets/og-card.png"
 ADSENSE_CLIENT = "ca-pub-3191558815455000"
+ADSENSE_SLOT = "4147381417"
 
 COMPARE_MATCHUPS = [
     ("claude-opus-5-6", "claude-sonnet-5-6", "Dec 22 launch showdown: Anthropic Claude Opus 5.6 vs Claude Sonnet 5.6 across all 7 live 1-shot suites — including Sonnet 5.6 outshining Opus 5.6 on Black Hole WebGL and Opus 5.6 dominating Christmas Supercar 3D."),
@@ -456,8 +457,22 @@ def render_modal() -> str:
   </div>"""
 
 
-def render_footer() -> str:
-    return """  <footer class="site-footer">
+def render_ad_slot() -> str:
+    return f"""  <aside class="ad-slot-wrap" aria-label="Advertisement">
+    <span class="ad-slot-label">Advertisement</span>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="{ADSENSE_CLIENT}"
+         data-ad-slot="{ADSENSE_SLOT}"
+         data-ad-format="horizontal"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({{}});</script>
+  </aside>"""
+
+
+def render_footer(include_ad: bool = True) -> str:
+    ad_html = f"{render_ad_slot()}\n\n" if include_ad else ""
+    return ad_html + """  <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
         <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
@@ -2129,19 +2144,33 @@ def sync_static_chrome() -> None:
         ("terms.html", "/terms"),
         ("cookies.html", "/cookies"),
     ]
+    ad_enabled_static = {
+        "hockey-duel.html",
+        "quake-duel.html",
+        "bumper-duel.html",
+        "snowball-duel.html",
+        "boat-duel.html",
+        "dance-battle.html",
+    }
+    adsense_tag = (
+        f'  <meta name="google-adsense-account" content="{ADSENSE_CLIENT}">\n'
+        f'  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADSENSE_CLIENT}" crossorigin="anonymous"></script>'
+    )
     for fname, active in static_pages:
         fp = ROOT / fname
         if not fp.exists():
             continue
         txt = fp.read_text(encoding="utf-8")
         txt = re.sub(r"  <header class=\"site-header\">.*?</header>", render_header(active), txt, count=1, flags=re.S)
-        txt = re.sub(r"  <footer class=\"site-footer\">.*?</footer>", render_footer(), txt, count=1, flags=re.S)
+        txt = re.sub(r"(?:  <aside class=\"ad-slot-wrap\"[^>]*>.*?</aside>\s*)?  <footer class=\"site-footer\">.*?</footer>", render_footer(include_ad=(fname in ad_enabled_static)), txt, count=1, flags=re.S)
         if 'href="/feed.xml"' not in txt and "</head>" in txt:
             txt = txt.replace(
                 "</head>",
                 '  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">\n</head>',
                 1,
             )
+        if fname in ad_enabled_static and "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" not in txt and "</head>" in txt:
+            txt = txt.replace("</head>", f"{adsense_tag}\n</head>", 1)
         fp.write_text(txt, encoding="utf-8")
 
 

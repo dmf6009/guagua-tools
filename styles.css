@@ -1791,3 +1791,24 @@ main {
     transition: none !important;
   }
 }
+
+/* ===== Google AdSense (Zero-CLS Horizontal Banner) ===== */
+.ad-slot-wrap {
+  max-width: 1200px;
+  margin: 28px auto;
+  padding: 10px 16px 14px;
+  min-height: 118px;
+  border-top: 1px dashed var(--border, #dedad0);
+  border-bottom: 1px dashed var(--border, #dedad0);
+  text-align: center;
+  overflow: hidden;
+}
+.ad-slot-label {
+  display: block;
+  margin-bottom: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8c867b;
+}
