@@ -2144,6 +2144,36 @@ def sync_static_chrome() -> None:
         ("terms.html", "/terms"),
         ("cookies.html", "/cookies"),
     ]
+    duel_cards = [
+        ("/hockey-duel", "30 Hz REAL-TIME", "Air Hockey AI Duel", "Neon 2–0 Astra · Twin 2.053s mirrored goals"),
+        ("/quake-duel", "3D SHAKE TABLE", "Earthquake Tower Duel", "4 moved braces = +3 shake levels (7 vs 4)"),
+        ("/bumper-duel", "3D ICE RINK", "Ice Bumper Car Duel", "Astra 3–0 · 0.056 ms & 0.185 ms photo finishes"),
+        ("/snowball-duel", "3D STRATEGY", "Snowball Fort Duel", "Both LLMs built identical [0,3,3,2,0] forts"),
+        ("/boat-duel", "HYDROSTATIC 3D", "Boat Stability Duel", "10-ton tie broken by 0.00137 mm² of steel"),
+        ("/dance-battle", "3-WAY THREE.JS", "3D AI Dance Battle", "Opus 5.6 vs Astra 6.3 vs Gemini Helium (4,127L)"),
+    ]
+
+    def render_duel_next_strip(active_path: str) -> str:
+        cards_html = "\n".join(
+            f'      <a class="duel-next-card" href="{href}">'
+            f'<span class="duel-next-tag">{tag}</span>'
+            f'<strong>{title}</strong>'
+            f'<span>{desc}</span></a>'
+            for href, tag, title, desc in duel_cards
+            if href != active_path
+        )
+        return (
+            '  <section class="duel-next-strip" aria-label="More AI Physics Duels">\n'
+            '    <div class="duel-next-head">\n'
+            '      <h2>More Live AI Physics Duels</h2>\n'
+            '      <a href="/">Explore all benchmarks →</a>\n'
+            '    </div>\n'
+            '    <div class="duel-next-grid">\n'
+            f'{cards_html}\n'
+            '    </div>\n'
+            '  </section>'
+        )
+
     ad_enabled_static = {
         "hockey-duel.html",
         "quake-duel.html",
@@ -2162,7 +2192,14 @@ def sync_static_chrome() -> None:
             continue
         txt = fp.read_text(encoding="utf-8")
         txt = re.sub(r"  <header class=\"site-header\">.*?</header>", render_header(active), txt, count=1, flags=re.S)
-        txt = re.sub(r"(?:  <aside class=\"ad-slot-wrap\"[^>]*>.*?</aside>\s*)?  <footer class=\"site-footer\">.*?</footer>", render_footer(include_ad=(fname in ad_enabled_static)), txt, count=1, flags=re.S)
+        strip_prefix = f"{render_duel_next_strip(active)}\n\n" if fname in ad_enabled_static else ""
+        txt = re.sub(
+            r"(?:  <section class=\"duel-next-strip\"[^>]*>.*?</section>\s*)?(?:  <aside class=\"ad-slot-wrap\"[^>]*>.*?</aside>\s*)?  <footer class=\"site-footer\">.*?</footer>",
+            strip_prefix + render_footer(include_ad=(fname in ad_enabled_static)),
+            txt,
+            count=1,
+            flags=re.S,
+        )
         if 'href="/feed.xml"' not in txt and "</head>" in txt:
             txt = txt.replace(
                 "</head>",
