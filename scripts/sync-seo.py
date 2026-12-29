@@ -963,6 +963,8 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
       <noscript><p class="model-note">Enable JavaScript to switch suites, use Blind Mode, or inspect raw HTML source.</p></noscript>
     </section>
 
+{render_ad_slot()}
+
 {table_sec}
 
     <section class="seo-section" aria-labelledby="arenas-3d-heading">
@@ -1178,6 +1180,8 @@ def build_suite_page(suite: dict, data: dict, p_ids: set[str]) -> str:
       </div>
       <noscript><p class="model-note">Enable JavaScript to filter providers, use Blind Mode, or inspect raw HTML source.</p></noscript>
     </section>
+
+{render_ad_slot()}
 
 {table_sec}
 
@@ -2205,6 +2209,14 @@ def sync_static_chrome() -> None:
                 "</head>",
                 '  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">\n</head>',
                 1,
+            )
+        if fname in ad_enabled_static:
+            txt = re.sub(
+                r"(?:  <aside class=\"ad-slot-wrap\"[^>]*>.*?</aside>\s*)?(\s*<section class=\"fighters?-grid\")",
+                f"\n{render_ad_slot()}\n\\1",
+                txt,
+                count=1,
+                flags=re.S,
             )
         if fname in ad_enabled_static and "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js" not in txt and "</head>" in txt:
             txt = txt.replace("</head>", f"{adsense_tag}\n</head>", 1)
