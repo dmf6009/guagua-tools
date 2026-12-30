@@ -109,6 +109,134 @@
         <iframe class="arena-iframe" src="/arena/boat-duel/" title="Dual-Lane 3D Boat Stability Duel: Gemini 4 Neon vs GPT-6.3 Astra" sandbox="allow-scripts allow-same-origin" loading="eager"></iframe>
       </div>
     </section>
+
+
+  <aside class="ad-slot-wrap" data-ad-pos="mid" aria-label="Advertisement">
+    <span class="ad-slot-label">Advertisement</span>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3191558815455000"
+         data-ad-slot="4147381417"
+         data-ad-format="horizontal"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+<section class="fighters-grid" aria-label="Boat hull submissions">
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip blue">BLUE · GOOGLE</span>
+          <span>10,000 kg · 243.0s</span>
+        </div>
+        <h2>Gemini 4 Neon — "Arc Stabilizer"</h2>
+        <p>Solved the constrained calculus optimization analytically: short length, wide beam to maximize waterplane moment of inertia <code>I = L·W³/12</code>, and exact boundary freeboard at full 10-ton load.</p>
+        <ul>
+          <li><strong>Hull (L × W × H):</strong> <code>2.525826 × 3.657946 × 1.193500 m</code></li>
+          <li><strong>Final Freeboard / GM:</strong> <code>0.080000 m</code> / <code>0.845381186 m</code></li>
+          <li><strong>Steel Plate Area:</strong> <code>24.000000000 m²</code> (exact budget cap)</li>
+        </ul>
+        <div class="fighter-meta">
+          <span>Model: Gemini 4 Neon (High)</span>
+          <span><a href="/models/gemini-4-neon" style="color:var(--green);text-decoration:underline">Full Model Profile →</a></span>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip orange">ORANGE · OPENAI · WINNER</span>
+          <span>10,000 kg · 194.1s</span>
+        </div>
+        <h2>GPT-6.3 Astra — "Tide Anchor"</h2>
+        <p>Independently converged on the exact same short-wide barge geometry to 9 significant digits, hitting 10,000 kg with zero instability and nudging plate area <code>0.00137 mm²</code> below the 24 m² limit to clinch Tie-Breaker #4.</p>
+        <ul>
+          <li><strong>Hull (L × W × H):</strong> <code>2.525826 × 3.657946 × 1.193500 m</code></li>
+          <li><strong>Final Freeboard / GM:</strong> <code>0.080000 m</code> / <code>0.845381185 m</code></li>
+          <li><strong>Steel Plate Area:</strong> <code>23.999999999 m²</code> (<strong>-0.00137 mm²</strong> vs Neon!)</li>
+        </ul>
+        <div class="fighter-meta">
+          <span>Model: GPT-6.3 Astra</span>
+          <span><a href="/models/gpt-6-3-astra" style="color:var(--green);text-decoration:underline">Full Model Profile →</a></span>
+        </div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip ref">REFEREE · DEEPSEEK</span>
+          <span>4-Stage Tie-Breaker</span>
+        </div>
+        <h2>DeepSeek V4.1-Flash</h2>
+        <p>Built both the hydrostatic physics referee and the low-poly Three.js harbor arena. Notice how switching to the <strong>Capsize vs Flood Demo</strong> immediately shows why narrow tall hulls capsize while low hulls flood.</p>
+        <ul>
+          <li><strong>Step Size:</strong> <code>25 kg</code> increments up to <code>10,000 kg</code> (400 steps)</li>
+          <li><strong>Failure Limits:</strong> Freeboard <code>&lt; 0.08 m</code> (Flood) · GM <code>&lt; 0.05 m</code> (Capsize)</li>
+          <li><strong>Swap Test:</strong> Lane-swap re-verification confirmed identical winner</li>
+        </ul>
+        <div class="fighter-meta">
+          <span>Referee: DeepSeek V4.1-Flash</span>
+          <span><a href="/compare/gpt-6-3-astra-vs-gemini-4-neon" style="color:var(--green);text-decoration:underline">Astra vs Neon 1v1 →</a></span>
+        </div>
+      </article>
+    </section>
+
+    <section class="seo-section" aria-labelledby="boat-table-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">Precision Hydrostatic Telemetry</p>
+          <h2 id="boat-table-heading">Real AI Match Numbers (Double-Precision Verification).</h2>
+        </div>
+        <p>When two frontier reasoning models independently solve the exact same physics optimization problem, the tie-breaker comes down to floating-point margin.</p>
+      </div>
+      <div class="table-scroll">
+        <table class="bench-table">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Gemini 4 Neon (Blue)</th>
+              <th>GPT-6.3 Astra (Orange)</th>
+              <th>Difference</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Safe Cargo Load</strong></td><td class="num">10,000 kg</td><td class="num">10,000 kg</td><td class="avg-cell">Tie</td></tr>
+            <tr><td><strong>Final Freeboard</strong></td><td class="num">0.080000000 m</td><td class="num">0.080000000 m</td><td class="avg-cell">Tie (&lt;1e-9 m)</td></tr>
+            <tr><td><strong>Final Metacentric Height (GM)</strong></td><td class="num">0.845381186 m</td><td class="num">0.845381185 m</td><td class="avg-cell">~1.0 nm (Tie)</td></tr>
+            <tr><td><strong>Total Steel Plate Area (S)</strong></td><td class="num">24.000000000 m²</td><td class="num">23.999999999 m²</td><td class="avg-cell"><strong>Astra -0.00137 mm²</strong></td></tr>
+            <tr><td><strong>Solve Latency</strong></td><td class="num">243.0s</td><td class="num">194.1s</td><td class="avg-cell">Astra -48.9s</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="seo-section" aria-labelledby="more-arenas-heading">
+      <div class="seo-head">
+        <div>
+          <p class="section-kicker">More Interactive 3D Arenas</p>
+          <h2 id="more-arenas-heading">Keep exploring live AI physics &amp; 3D duels.</h2>
+        </div>
+        <p>Compare frontier models across interactive Three.js showdowns and single-shot WebGL benchmarks.</p>
+      </div>
+      <div class="related-grid">
+        <a class="related-card" href="/snowball-duel">
+          <span>3D Tactical Snowball Arena</span>
+          <h3>3D AI Snowball Fort Duel</h3>
+          <p>Gemini 4 Neon vs GPT-6.3 Astra build identical 8-brick snow walls and battle across 5 rounds until one shatters.</p>
+          <b>Watch Snowball Duel →</b>
+        </a>
+        <a class="related-card" href="/dance-battle">
+          <span>3-Way Procedural Three.js</span>
+          <h3>3D AI Dance Battle Arena</h3>
+          <p>Claude Opus 5.6 (1,654L), GPT-6.3 Astra (684L), and Gemini Helium (1,789L) battle live on stage.</p>
+          <b>Enter Dance Arena →</b>
+        </a>
+        <a class="related-card" href="/spinning-hexagon">
+          <span>Suite 02 · 2D Physics</span>
+          <h3>Spinning Hexagon Physics</h3>
+          <p>Test 12 frontier LLMs on rotating polygon wall collisions, angular velocity transfer, and gravity.</p>
+          <b>Open Physics Suite →</b>
+        </a>
+      </div>
+    </section>
+  </main>
+
   <section class="duel-next-strip" aria-label="More AI Physics Duels">
     <div class="duel-next-head">
       <h2>More Live AI Physics Duels</h2>
@@ -124,7 +252,7 @@
     </div>
   </section>
 
-  <aside class="ad-slot-wrap" aria-label="Advertisement">
+  <aside class="ad-slot-wrap" data-ad-pos="footer" aria-label="Advertisement">
     <span class="ad-slot-label">Advertisement</span>
     <ins class="adsbygoogle"
          style="display:block"

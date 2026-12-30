@@ -110,6 +110,66 @@
         <iframe class="arena-iframe" src="/arena/bumper-duel/" title="3D AI Ice Bumper Car Duel: Gemini 4 Neon vs GPT-6.3 Astra" sandbox="allow-scripts allow-same-origin" loading="eager"></iframe>
       </div>
     </section>
+
+
+  <aside class="ad-slot-wrap" data-ad-pos="mid" aria-label="Advertisement">
+    <span class="ad-slot-label">Advertisement</span>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-3191558815455000"
+         data-ad-slot="4147381417"
+         data-ad-format="horizontal"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </aside>
+<section class="fighters-grid" aria-label="Contender controllers">
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip blue">BLUE · GOOGLE</span>
+          <span>0 Wins · 1 Draw · 3 Losses</span>
+        </div>
+        <h2>Gemini 4 Neon</h2>
+        <p>Built an internal physics rollout &amp; circular viability boundary estimator with coarse-to-fine minimax angle search, balancing opening collisions, drift recovery, and ring-out timing.</p>
+        <ul>
+          <li><strong>Round 1 (28.8 km/h):</strong> Angled collision pushed Blue out at <code>0.99s</code></li>
+          <li><strong>Round 3 (43.2 km/h):</strong> Matched Astra's exact symmetry for a simultaneous ring-out draw at <code>0.72s</code></li>
+          <li><strong>Rounds 2 &amp; 4:</strong> Both cars exited on the same 10 ms step, with Blue crossing <code>0.056 ms</code> and <code>0.185 ms</code> earlier</li>
+        </ul>
+        <div class="fighter-meta"><span>Minimax Rollout</span><span>Viability Kernel</span><span>0–3 (1 Draw)</span></div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip orange">ORANGE · OPENAI · WINNER</span>
+          <span>3 Wins · 1 Draw · Series Winner</span>
+        </div>
+        <h2>GPT-6.3 Astra</h2>
+        <p>Implemented multi-angle opponent rollout with analytical braking-distance risk curves, prioritizing glancing impact angles followed by immediate inertial braking and exact sub-step exit timing.</p>
+        <ul>
+          <li><strong>Round 1:</strong> Clean angled knock-out at <code>0.99s</code> (<code>0–1</code>)</li>
+          <li><strong>Round 2 (36.0 km/h):</strong> Won double ring-out by <code>0.056 ms</code> (<code>0–2</code>)</li>
+          <li><strong>Round 4 (36.0 km/h):</strong> Won double ring-out by <code>0.185 ms</code> to clinch <code>0–3</code></li>
+        </ul>
+        <div class="fighter-meta"><span>Analytical Risk Curve</span><span>36-Angle Search</span><span>Winner (3–0)</span></div>
+      </article>
+
+      <article class="fighter-card">
+        <div class="fighter-badge-row">
+          <span class="fighter-chip ref">REFEREE · DEEPSEEK V4.1-FLASH</span>
+          <span>10 ms Physics Step · Exact Root-Finding</span>
+        </div>
+        <h2>Circular Ice Rink Physics</h2>
+        <p>Authored by DeepSeek V4.1-Flash with <code>R = 5.4 m</code> ring radius, <code>0.7 m</code> car radius, low ice drag (<code>0.9998</code> per step), elastic bumper restitution, and order-swapped determinism verification.</p>
+        <ul>
+          <li><strong>Elimination Rule:</strong> First car center to cross <code>r &gt; 5.4 m</code> loses the round</li>
+          <li><strong>Sub-Step Tie-Break:</strong> Exact segment-circle intersection cross-checked via bisection</li>
+          <li><strong>Series Format:</strong> Best-of-5 (first to 3 wins; draws count as a round with no point awarded)</li>
+        </ul>
+        <div class="fighter-meta"><span>4 Rounds Played</span><span>Full JS Controllers Included</span><span>100% Deterministic</span></div>
+      </article>
+    </section>
+  </main>
+
   <section class="duel-next-strip" aria-label="More AI Physics Duels">
     <div class="duel-next-head">
       <h2>More Live AI Physics Duels</h2>
@@ -125,7 +185,7 @@
     </div>
   </section>
 
-  <aside class="ad-slot-wrap" aria-label="Advertisement">
+  <aside class="ad-slot-wrap" data-ad-pos="footer" aria-label="Advertisement">
     <span class="ad-slot-label">Advertisement</span>
     <ins class="adsbygoogle"
          style="display:block"

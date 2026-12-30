@@ -458,8 +458,8 @@ def render_modal() -> str:
   </div>"""
 
 
-def render_ad_slot() -> str:
-    return f"""  <aside class="ad-slot-wrap" aria-label="Advertisement">
+def render_ad_slot(placement: str = "mid") -> str:
+    return f"""  <aside class="ad-slot-wrap" data-ad-pos="{placement}" aria-label="Advertisement">
     <span class="ad-slot-label">Advertisement</span>
     <ins class="adsbygoogle"
          style="display:block"
@@ -472,7 +472,7 @@ def render_ad_slot() -> str:
 
 
 def render_footer(include_ad: bool = True) -> str:
-    ad_html = f"{render_ad_slot()}\n\n" if include_ad else ""
+    ad_html = f"{render_ad_slot('footer')}\n\n" if include_ad else ""
     return ad_html + """  <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
@@ -2217,7 +2217,7 @@ def sync_static_chrome() -> None:
         txt = re.sub(r"  <header class=\"site-header\">.*?</header>", render_header(active), txt, count=1, flags=re.S)
         strip_prefix = f"{render_duel_next_strip(active)}\n\n" if fname in ad_enabled_static else ""
         txt = re.sub(
-            r"(?:  <section class=\"duel-next-strip\"[^>]*>.*?</section>\s*)?(?:  <aside class=\"ad-slot-wrap\"[^>]*>.*?</aside>\s*)?  <footer class=\"site-footer\">.*?</footer>",
+            r"(?:  <section class=\"duel-next-strip\"[^>]*>(?:(?!<section|</main>).)*?</section>\s*)?(?:  <aside class=\"ad-slot-wrap\"[^>]*>(?:(?!</aside>|<section|</main>).)*?</aside>\s*)?  <footer class=\"site-footer\">.*?</footer>",
             strip_prefix + render_footer(include_ad=(fname in ad_enabled_static)),
             txt,
             count=1,
@@ -2231,8 +2231,8 @@ def sync_static_chrome() -> None:
             )
         if fname in ad_enabled_static:
             txt = re.sub(
-                r"(?:  <aside class=\"ad-slot-wrap\"[^>]*>.*?</aside>\s*)?(\s*<section class=\"fighters?-grid\")",
-                f"\n{render_ad_slot()}\n\\1",
+                r"(?:  <aside class=\"ad-slot-wrap\"[^>]*>(?:(?!</aside>|<section).)*?</aside>\s*)?(\s*<section class=\"fighters?-grid\")",
+                f"\n{render_ad_slot('mid')}\n\\1",
                 txt,
                 count=1,
                 flags=re.S,
