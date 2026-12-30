@@ -79,6 +79,7 @@
         <a href="/quake-duel">Quake 3D</a>
         <a href="/bumper-duel">Bumper 3D</a>
         <a href="/hockey-duel">Air Hockey</a>
+        <a href="/curling-duel">Curling</a>
         <a href="/best-open-source-coding-llm">Open-Source</a>
         <a href="/compare/">Compare</a>
         <a href="/models/">Models</a>
@@ -108,140 +109,13 @@
         <iframe class="arena-iframe" src="/arena/snowball-duel/" title="3D AI Snowball Fort Duel: Gemini 4 Neon vs GPT-6.3 Astra" sandbox="allow-scripts allow-same-origin" loading="eager"></iframe>
       </div>
     </section>
-  <aside class="ad-slot-wrap" aria-label="Advertisement">
-    <span class="ad-slot-label">Advertisement</span>
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-3191558815455000"
-         data-ad-slot="4147381417"
-         data-ad-format="horizontal"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  </aside>
-
-
-    <section class="fighters-grid" aria-label="Contender strategies">
-      <article class="fighter-card">
-        <div class="fighter-badge-row">
-          <span class="fighter-chip blue">BLUE · GOOGLE</span>
-          <span>1 Hit Scored · Eliminated R5</span>
-        </div>
-        <h2>Gemini 4 Neon</h2>
-        <p>Engineered a dense ~3.4 KB probabilistic minimax strategy with a deterministic LCG PRNG, multi-sample weighted opponent belief distributions, guaranteed-hit detection, and risk-scored dodging.</p>
-        <ul>
-          <li><strong>Wall Layout:</strong> <code>[0, 3, 3, 2, 0]</code> (8 bricks, centered heavy cover)</li>
-          <li><strong>Signature Moment:</strong> Connected a Round 3 lob on Astra at <code>z = -1.00</code>, knocking off Orange's hat</li>
-          <li><strong>Turning Point:</strong> Left-biased lob predictions missed Astra's <code>z = 0</code> shift in Round 5</li>
-        </ul>
-        <div class="fighter-meta">
-          <span>Model: Gemini 4 Neon (High)</span>
-          <span><a href="/models/gemini-4-neon" style="color:var(--green);text-decoration:underline">Full Model Profile →</a></span>
-        </div>
-      </article>
-
-      <article class="fighter-card">
-        <div class="fighter-badge-row">
-          <span class="fighter-chip orange">ORANGE · OPENAI · WINNER</span>
-          <span>3 Hits Scored · Won in Round 5</span>
-        </div>
-        <h2>GPT-6.3 Astra</h2>
-        <p>Wrote a remarkably crisp ~750-byte heuristic policy that strafes cleanly behind reinforced snow columns, anticipates shelter shifts, and fires direct punish shots whenever an opponent's lane drops below 2 bricks.</p>
-        <ul>
-          <li><strong>Wall Layout:</strong> <code>[0, 3, 3, 2, 0]</code> (independently matched Neon!)</li>
-          <li><strong>Hit Progression:</strong> R1 knocked Blue's hat off → R3 knocked Blue's arm off → R5 shattered Blue completely</li>
-          <li><strong>Decisive Shot:</strong> R5 lob aimed at <code>z = +0.54</code> caught Neon dodging to <code>+0.20</code> (error <code>0.34 ≤ 0.56</code>)</li>
-        </ul>
-        <div class="fighter-meta">
-          <span>Model: GPT-6.3 Astra</span>
-          <span><a href="/models/gpt-6-3-astra" style="color:var(--green);text-decoration:underline">Full Model Profile →</a></span>
-        </div>
-      </article>
-
-      <article class="fighter-card">
-        <div class="fighter-badge-row">
-          <span class="fighter-chip ref">REFEREE · DEEPSEEK</span>
-          <span>Deterministic JS Judge</span>
-        </div>
-        <h2>DeepSeek V4.1-Flash</h2>
-        <p>Designed the balanced 5-column arena rules and deterministic referee: direct shots fly fast (evaluated at 40% movement progress) and break 1 brick when hitting walls ≥ 2 high, while lobs arc over walls with a 1-round cooldown.</p>
-        <ul>
-          <li><strong>Hitbox Tolerance:</strong> <code>|aim - z_at_hit| ≤ 0.56</code></li>
-          <li><strong>Visual Damage:</strong> Hit 1 = Hat Off · Hit 2 = Arm Off · Hit 3 = Full Snowman Shatter</li>
-          <li><strong>Swap Verified:</strong> Re-run with sides swapped to confirm deterministic fairness</li>
-        </ul>
-        <div class="fighter-meta">
-          <span>Referee: DeepSeek V4.1-Flash</span>
-          <span><a href="/models/deepseek-v4-1-flash-1214" style="color:var(--green);text-decoration:underline">DeepSeek Profile →</a></span>
-        </div>
-      </article>
-    </section>
-
-    <section class="seo-section" aria-labelledby="snow-log-heading">
-      <div class="seo-head">
-        <div>
-          <p class="section-kicker">Verified Match Telemetry</p>
-          <h2 id="snow-log-heading">Round-by-Round Match Log (All 5 Rounds).</h2>
-        </div>
-        <p>Every move, throw type, aim coordinate, and collision outcome recorded verbatim from the deterministic referee simulation.</p>
-      </div>
-      <div class="table-scroll">
-        <table class="bench-table">
-          <thead>
-            <tr>
-              <th>Round</th>
-              <th>Gemini 4 Neon (Blue)</th>
-              <th>GPT-6.3 Astra (Orange)</th>
-              <th>Outcome &amp; Visual Damage</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td><strong>Round 1</strong></td><td>Lob aim <code>-0.44</code> · Move <code>-0.65</code> (Miss)</td><td>Lob aim <code>-0.54</code> · Move <code>+1.00</code> (<strong>HIT</strong>)</td><td>Blue hat knocked off (Hits: Blue 1 · Orange 0)</td></tr>
-            <tr><td><strong>Round 2</strong></td><td>Direct aim <code>+1.00</code> · Move <code>+0.65</code> (Wall col 3)</td><td>Direct aim <code>-0.65</code> · Move <code>-1.00</code> (Wall col 1)</td><td>Both walls block &amp; chip 1 brick each</td></tr>
-            <tr><td><strong>Round 3</strong></td><td>Lob aim <code>-0.44</code> · Move <code>-0.75</code> (<strong>HIT</strong>)</td><td>Lob aim <code>-0.54</code> · Move <code>-1.00</code> (<strong>HIT</strong>)</td><td>Double hit! Blue arm off (2) · Orange hat off (1)</td></tr>
-            <tr><td><strong>Round 4</strong></td><td>Direct aim <code>-1.00</code> · Move <code>+0.75</code> (Wall col 1)</td><td>Direct aim <code>-0.75</code> · Move <code>0.00</code> (Wall col 1)</td><td>Both walls absorb direct fire &amp; chip col 1</td></tr>
-            <tr><td><strong>Round 5</strong></td><td>Lob aim <code>-0.71</code> · Move <code>+0.20</code> (Miss at 0)</td><td>Lob aim <code>+0.54</code> · Move <code>+1.00</code> (<strong>HIT</strong>)</td><td><strong>Blue shatters (3/3) — GPT-6.3 Astra Wins!</strong></td></tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="seo-section" aria-labelledby="other-arenas-heading">
-      <div class="seo-head">
-        <div>
-          <p class="section-kicker">More Interactive 3D Arenas</p>
-          <h2 id="other-arenas-heading">Explore our full 3D AI showdown series.</h2>
-        </div>
-        <p>Every arena runs live procedural Three.js or native WebGL directly in your browser.</p>
-      </div>
-      <div class="related-grid">
-        <a class="related-card" href="/boat-duel">
-          <span>3D Hydrostatic Physics</span>
-          <h3>Dual-Lane 3D Boat Stability Duel</h3>
-          <p>Gemini 4 Neon vs GPT-6.3 Astra tie at 10 tons — settled by 0.00137 mm² of steel plate. Edit L/W/H live!</p>
-          <b>Launch Boat Arena →</b>
-        </a>
-        <a class="related-card" href="/dance-battle">
-          <span>3-Way Procedural Three.js</span>
-          <h3>3D AI Dance Battle Arena</h3>
-          <p>Claude Opus 5.6 (1,654L), GPT-6.3 Astra (684L), and Gemini Helium (1,789L) battle live at 120 BPM.</p>
-          <b>Enter Dance Arena →</b>
-        </a>
-        <a class="related-card" href="/cathedral-of-ice">
-          <span>Suite 08 · Native WebGL</span>
-          <h3>Cathedral of Ice &amp; Whale 3D</h3>
-          <p>5 frontier LLMs render an arctic ice cathedral and translucent swimming whale with zero external libraries.</p>
-          <b>Open Suite 08 →</b>
-        </a>
-      </div>
-    </section>
-  </main>
-
   <section class="duel-next-strip" aria-label="More AI Physics Duels">
     <div class="duel-next-head">
       <h2>More Live AI Physics Duels</h2>
       <a href="/">Explore all benchmarks →</a>
     </div>
     <div class="duel-next-grid">
+      <a class="duel-next-card" href="/curling-duel"><span class="duel-next-tag">240 Hz BLIND</span><strong>AI Curling Duel</strong><span>Astra’s 3-hit backfire handed Neon a 16.2 cm win</span></a>
       <a class="duel-next-card" href="/hockey-duel"><span class="duel-next-tag">30 Hz REAL-TIME</span><strong>Air Hockey AI Duel</strong><span>Neon 2–0 Astra · Twin 2.053s mirrored goals</span></a>
       <a class="duel-next-card" href="/quake-duel"><span class="duel-next-tag">3D SHAKE TABLE</span><strong>Earthquake Tower Duel</strong><span>4 moved braces = +3 shake levels (7 vs 4)</span></a>
       <a class="duel-next-card" href="/bumper-duel"><span class="duel-next-tag">3D ICE RINK</span><strong>Ice Bumper Car Duel</strong><span>Astra 3–0 · 0.056 ms & 0.185 ms photo finishes</span></a>
@@ -282,6 +156,7 @@
         <a href="/quake-duel">3D Quake Tower Duel</a>
         <a href="/bumper-duel">3D Ice Bumper Duel</a>
         <a href="/hockey-duel">Air Hockey AI Duel</a>
+        <a href="/curling-duel">Curling AI Duel</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>

@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curling Center-Target AI Duel — Gemini 4 Neon vs GPT-6.3 Astra (240 Hz)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #081220; color: #e2e8f0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .app {
+    display: flex; flex-direction: column;
+    width: 100%; height: 100%;
+    padding: 10px 14px 12px; gap: 8px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px; padding: 8px 12px;
+  }
+  .match-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 13px; font-weight: 700; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .pill.blue { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.42); }
+  .pill.orange { background: rgba(251, 146, 60, 0.16); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.42); }
+  .pill.win { box-shadow: 0 0 0 1.5px #34d399; }
+  .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  select, button {
+    background: #132238; color: #e2e8f0;
+    border: 1px solid #334155; border-radius: 7px;
+    padding: 5px 10px; font-size: 12px; font-weight: 600;
+    cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover, select:hover { background: #1e3354; border-color: #60a5fa; }
+  button.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+  .stage-wrap {
+    flex: 1; min-height: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #060e1a; border-radius: 12px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    position: relative; overflow: hidden; padding: 6px;
+  }
+  canvas {
+    max-width: 100%; max-height: 100%;
+    width: auto; height: auto;
+    aspect-ratio: 1280 / 720;
+    display: block; border-radius: 8px;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.48);
+  }
+  .hud-note {
+    position: absolute; top: 10px; left: 12px;
+    font-size: 11px; color: #e2e8f0;
+    background: rgba(8, 18, 32, 0.82);
+    padding: 4px 10px; border-radius: 6px;
+    border: 1px solid rgba(148, 163, 184, 0.24);
+    pointer-events: none;
+  }
+  .timeline-bar {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(15, 23, 42, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 10px; padding: 7px 12px;
+  }
+  input[type="range"] { flex: 1; accent-color: #38bdf8; cursor: pointer; }
+  .time-readout {
+    font-variant-numeric: tabular-nums;
+    font-size: 12px; color: #cbd5e1; min-width: 96px; text-align: right;
+  }
+  .events { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: thin; }
+  .ev {
+    flex: 0 0 auto;
+    background: #0f1c2e; border: 1px solid #283c57;
+    color: #cbd5e1; border-radius: 999px;
+    padding: 3px 9px; font-size: 11px; font-weight: 600;
+    cursor: pointer; white-space: nowrap;
+  }
+  .ev:hover { border-color: #60a5fa; color: #fff; }
+  .ev.hit { border-color: rgba(244, 63, 94, 0.65); color: #fda4af; }
+  .ev.target { border-color: rgba(56, 189, 248, 0.45); color: #bae6fd; }
+  .loading {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 18, 32, 0.92); font-size: 14px; color: #94a3b8;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="match-title">
+      <span class="pill blue" id="bluePill">BLUE · Neon: —</span>
+      <span class="pill orange" id="orangePill">ORANGE · Astra: —</span>
+    </div>
+    <div class="controls">
+      <select id="shotSel" aria-label="Select shot"></select>
+      <button id="playBtn" type="button">Pause</button>
+      <button data-spd="0.25" type="button">0.25×</button>
+      <button data-spd="0.5" class="active" type="button">0.5×</button>
+      <button data-spd="1" type="button">1×</button>
+    </div>
+  </div>
+
+  <div class="stage-wrap">
+    <canvas id="c" width="1280" height="720"></canvas>
+    <div class="hud-note" id="hudNote">240 Hz Physics · 60 Hz Replay · Blind Pre-Committed Shots</div>
+    <div class="loading" id="loading">Loading curling telemetry…</div>
+  </div>
+
+  <div class="timeline-bar">
+    <input id="scrub" type="range" min="0" max="1" step="0.001" value="0" aria-label="Timeline scrubber">
+    <span class="time-readout" id="timeReadout">0.00s / 0.00s</span>
+  </div>
+
+  <div class="events" id="evList" aria-label="Collision events"></div>
+</div>
+
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const shotSel = document.getElementById('shotSel');
+const playBtn = document.getElementById('playBtn');
+const scrub = document.getElementById('scrub');
+const timeReadout = document.getElementById('timeReadout');
+const bluePill = document.getElementById('bluePill');
+const orangePill = document.getElementById('orangePill');
+const hudNote = document.getElementById('hudNote');
+const evList = document.getElementById('evList');
+const loadingEl = document.getElementById('loading');
+
+let data = null;
+let si = 5; // Start on Shot 6 (the triple-collision twist)
+let t = 0;
+let playing = true;
+let speed = 0.5;
+let lastTs = 0;
+
+// Physics coordinates -> 1280x720 horizontal sheet (launch hack on left z=+6, house button at z=0)
+const SCALE = 114;
+const OX = 845;
+const OY = 360;
+const toX = (z) => OX - z * SCALE;
+const toY = (x) => OY + x * SCALE;
+
+const STONE_NAMES = ['B1', 'O1', 'B2', 'O2', 'B3', 'O3'];
+const STONE_TEAM = [0, 1, 0, 1, 0, 1];
+
+function shotDuration(r) {
+  return (r.frames.length - 1) / 60;
+}
+
+function shotTarget(idx) {
+  const team = data.rounds[idx].team;
+  return data.targets[team][idx >> 1];
+}
+
+function shotTag(idx, r) {
+  const team = r.team === 0 ? 'Blue' : 'Orange';
+  const h = r.hits.length;
+  if (idx === 5) return `Shot 6 · ${team} Takeout (3-Hit Backfire!)`;
+  if (h === 0) return `Shot ${idx + 1} · ${team} Draw (Open)`;
+  return `Shot ${idx + 1} · ${team} (${h} collision${h > 1 ? 's' : ''})`;
+}
+
+function selectShot(idx, autoPlay = true) {
+  si = idx;
+  t = 0;
+  playing = autoPlay;
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+  const r = data.rounds[si];
+  scrub.max = Math.max(0.01, shotDuration(r));
+  scrub.value = 0;
+  shotSel.value = String(si);
+  renderEventChips();
+  drawFrame();
+}
+
+function renderEventChips() {
+  const r = data.rounds[si];
+  const [tx, tz] = shotTarget(si);
+  evList.innerHTML = '';
+
+  const info = document.createElement('button');
+  info.type = 'button';
+  info.className = 'ev target';
+  info.textContent = `Target [${tx.toFixed(2)}, ${tz.toFixed(2)}]`;
+  info.addEventListener('click', () => {
+    t = 0; playing = false; playBtn.textContent = 'Play'; scrub.value = '0'; drawFrame();
+  });
+  evList.appendChild(info);
+
+  r.hits.forEach(([ht, i, l]) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'ev hit';
+    btn.textContent = `${ht.toFixed(2)}s Hit: ${STONE_NAMES[i]} × ${STONE_NAMES[l]}`;
+    btn.addEventListener('click', () => {
+      t = ht; playing = false; playBtn.textContent = 'Play'; scrub.value = String(t); drawFrame();
+    });
+    evList.appendChild(btn);
+  });
+
+  const endBtn = document.createElement('button');
+  endBtn.type = 'button';
+  endBtn.className = 'ev';
+  const dur = shotDuration(r);
+  endBtn.textContent = `${dur.toFixed(2)}s End State`;
+  endBtn.addEventListener('click', () => {
+    t = dur; playing = false; playBtn.textContent = 'Play'; scrub.value = String(t); drawFrame();
+  });
+  evList.appendChild(endBtn);
+}
+
+function drawHouse() {
+  const bx = toX(0), by = toY(0);
+  const rings = [
+    { r: 1.83, fill: '#dbeafe', stroke: '#2563eb', lw: 2 },
+    { r: 1.22, fill: '#f8fafc', stroke: '#94a3b8', lw: 1.5 },
+    { r: 0.61, fill: '#fee2e2', stroke: '#dc2626', lw: 2 },
+    { r: 0.14, fill: '#0f172a', stroke: '#0f172a', lw: 1 }
+  ];
+  rings.forEach(ring => {
+    ctx.beginPath();
+    ctx.arc(bx, by, ring.r * SCALE, 0, Math.PI * 2);
+    ctx.fillStyle = ring.fill;
+    ctx.fill();
+    ctx.lineWidth = ring.lw;
+    ctx.strokeStyle = ring.stroke;
+    ctx.stroke();
+  });
+  // Centerlines
+  ctx.strokeStyle = 'rgba(15, 23, 42, 0.2)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(toX(6.4), by);
+  ctx.lineTo(toX(-3.6), by);
+  ctx.moveTo(bx, toY(-2.8));
+  ctx.lineTo(bx, toY(2.8));
+  ctx.stroke();
+
+  // Launch hack marker
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
+  ctx.fillRect(toX(6.05), by - 22, 10, 44);
+  ctx.fillStyle = '#475569';
+  ctx.font = '600 12px -apple-system, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('HACK (z=6.0)', toX(5.9), by + 44);
+  ctx.fillText('BUTTON (0, 0)', bx, toY(2.15));
+}
+
+function drawFrame() {
+  if (!data) return;
+  const r = data.rounds[si];
+  const dur = shotDuration(r);
+  const fIdx = Math.min(r.frames.length - 1, Math.max(0, Math.round(t * 60)));
+  const stones = r.frames[fIdx];
+
+  ctx.clearRect(0, 0, 1280, 720);
+  ctx.fillStyle = '#0a1626';
+  ctx.fillRect(0, 0, 1280, 720);
+
+  // Ice sheet surface
+  const sheetX = 56, sheetY = 44, sheetW = 1168, sheetH = 632;
+  const grad = ctx.createLinearGradient(sheetX, sheetY, sheetX + sheetW, sheetY + sheetH);
+  grad.addColorStop(0, '#f1f5f9');
+  grad.addColorStop(1, '#e2e8f0');
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.roundRect(sheetX, sheetY, sheetW, sheetH, 18);
+  ctx.fill();
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 4;
+  ctx.stroke();
+
+  drawHouse();
+
+  // Active shot pre-committed blind target crosshair
+  const [tx, tz] = shotTarget(si);
+  const tcx = toX(tz), tcy = toY(tx);
+  const activeColor = r.team === 0 ? '#0284c7' : '#ea580c';
+  ctx.save();
+  ctx.strokeStyle = activeColor;
+  ctx.setLineDash([6, 5]);
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(toX(6.0), toY(0));
+  ctx.lineTo(tcx, tcy);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.arc(tcx, tcy, 12, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(tcx - 18, tcy); ctx.lineTo(tcx + 18, tcy);
+  ctx.moveTo(tcx, tcy - 18); ctx.lineTo(tcx, tcy + 18);
+  ctx.stroke();
+  ctx.fillStyle = activeColor;
+  ctx.font = '700 11px -apple-system, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(`AI target [${tx.toFixed(2)}, ${tz.toFixed(2)}]`, Math.min(1080, Math.max(70, tcx + 16)), Math.min(655, Math.max(68, tcy - 12)));
+  ctx.restore();
+
+  // Compute live closest distance per team
+  const liveBest = [99, 99];
+  stones.forEach(([sx, sz], i) => {
+    const d = Math.hypot(sx, sz);
+    const team = STONE_TEAM[i];
+    if (d < liveBest[team]) liveBest[team] = d;
+  });
+
+  // Glowing closest-stone leader ring around button
+  const minD = Math.min(liveBest[0], liveBest[1]);
+  if (minD < 10) {
+    ctx.save();
+    ctx.strokeStyle = liveBest[0] <= liveBest[1] ? 'rgba(2, 132, 199, 0.7)' : 'rgba(234, 88, 12, 0.7)';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath();
+    ctx.arc(toX(0), toY(0), minD * SCALE, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Trail for active throwing stone
+  ctx.save();
+  ctx.strokeStyle = r.team === 0 ? 'rgba(2, 132, 199, 0.35)' : 'rgba(234, 88, 12, 0.35)';
+  ctx.lineWidth = 6;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let i = 0; i <= fIdx; i++) {
+    const [sx, sz] = r.frames[i][si];
+    if (i === 0) ctx.moveTo(toX(sz), toY(sx));
+    else ctx.lineTo(toX(sz), toY(sx));
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  // Collision shockwaves
+  r.hits.forEach(([ht, a, b]) => {
+    const dt = t - ht;
+    if (dt >= -0.02 && dt <= 0.45) {
+      const hIdx = Math.min(r.frames.length - 1, Math.max(0, Math.round(ht * 60)));
+      const [ax, az] = r.frames[hIdx][a];
+      const [bx2, bz2] = r.frames[hIdx][b];
+      const mx = toX((az + bz2) / 2), my = toY((ax + bx2) / 2);
+      const prog = Math.max(0, dt / 0.45);
+      ctx.save();
+      ctx.strokeStyle = `rgba(225, 29, 72, ${1 - prog})`;
+      ctx.lineWidth = 4 * (1 - prog * 0.6);
+      ctx.beginPath();
+      ctx.arc(mx, my, 18 + prog * 68, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  });
+
+  // Draw stones
+  const stonePx = data.r * SCALE;
+  stones.forEach(([sx, sz], i) => {
+    const px = toX(sz), py = toY(sx);
+    const isBlue = STONE_TEAM[i] === 0;
+    // Shadow
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.22)';
+    ctx.beginPath();
+    ctx.arc(px + 3, py + 5, stonePx, 0, Math.PI * 2);
+    ctx.fill();
+    // Granite outer rim
+    ctx.fillStyle = '#475569';
+    ctx.beginPath();
+    ctx.arc(px, py, stonePx, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = i === si ? '#facc15' : '#1e293b';
+    ctx.lineWidth = i === si ? 4 : 2;
+    ctx.stroke();
+    // Colored core
+    ctx.fillStyle = isBlue ? '#0284c7' : '#ea580c';
+    ctx.beginPath();
+    ctx.arc(px, py, stonePx * 0.66, 0, Math.PI * 2);
+    ctx.fill();
+    // Label
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '800 18px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(STONE_NAMES[i], px, py + 1);
+  });
+
+  // Final result banner on Shot 6 end
+  if (si === 5 && t >= dur - 0.12) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(8, 18, 32, 0.88)';
+    ctx.beginPath();
+    ctx.roundRect(250, 566, 780, 74, 14);
+    ctx.fill();
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '800 22px -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('FINAL: Gemini 4 Neon (Blue) wins by 16.2 cm!', 640, 596);
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '600 14px -apple-system, sans-serif';
+    ctx.fillText('Blue 1.607 m  vs  Orange 1.769 m  ·  Astra’s blind takeout knocked its own leaders out', 640, 622);
+    ctx.restore();
+  }
+
+  // Update pills & HUD
+  const fmt = (v) => v > 50 ? '—' : `${v.toFixed(3)} m`;
+  bluePill.textContent = `BLUE · Neon: ${fmt(liveBest[0])}`;
+  orangePill.textContent = `ORANGE · Astra: ${fmt(liveBest[1])}`;
+  bluePill.classList.toggle('win', liveBest[0] < liveBest[1]);
+  orangePill.classList.toggle('win', liveBest[1] < liveBest[0]);
+  timeReadout.textContent = `${t.toFixed(2)}s / ${dur.toFixed(2)}s`;
+  hudNote.textContent = `Shot ${si + 1}/6 (${r.team === 0 ? 'Gemini 4 Neon' : 'GPT-6.3 Astra'}) · ${r.hits.length} collision${r.hits.length === 1 ? '' : 's'} · 240 Hz Physics`;
+}
+
+let endPause = 0;
+function tick(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000);
+  lastTs = ts;
+  if (data && playing) {
+    const r = data.rounds[si];
+    const dur = shotDuration(r);
+    if (t < dur) {
+      t = Math.min(dur, t + dt * speed);
+      scrub.value = String(t);
+      drawFrame();
+      endPause = 0;
+    } else {
+      endPause += dt;
+      if (endPause > 1.2) {
+        selectShot((si + 1) % data.rounds.length, true);
+      }
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+playBtn.addEventListener('click', () => {
+  playing = !playing;
+  playBtn.textContent = playing ? 'Pause' : 'Play';
+});
+
+document.querySelectorAll('[data-spd]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    speed = Number(btn.dataset.spd);
+    document.querySelectorAll('[data-spd]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+});
+
+shotSel.addEventListener('change', () => {
+  selectShot(Number(shotSel.value), true);
+});
+
+scrub.addEventListener('input', () => {
+  t = Number(scrub.value);
+  playing = false;
+  playBtn.textContent = 'Play';
+  drawFrame();
+});
+
+fetch('./data.json')
+  .then(res => res.json())
+  .then(json => {
+    data = json;
+    loadingEl.style.display = 'none';
+    data.rounds.forEach((r, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = shotTag(idx, r);
+      shotSel.appendChild(opt);
+    });
+    selectShot(5, true);
+    requestAnimationFrame(tick);
+  })
+  .catch(() => {
+    loadingEl.textContent = 'Failed to load curling telemetry.';
+  });
+</script>
+</body>
+</html>

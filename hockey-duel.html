@@ -106,6 +106,7 @@
         <a href="/quake-duel">Quake 3D</a>
         <a href="/bumper-duel">Bumper 3D</a>
         <a href="/hockey-duel" aria-current="page">Air Hockey</a>
+        <a href="/curling-duel">Curling</a>
         <a href="/best-open-source-coding-llm">Open-Source</a>
         <a href="/compare/">Compare</a>
         <a href="/models/">Models</a>
@@ -134,72 +135,13 @@
       <a class="btn" href="/arena/hockey-duel/data.json" target="_blank" rel="noopener">Raw 120 Hz Telemetry JSON ↗</a>
       <a class="btn" href="/quake-duel">Next: 3D Quake Tower Duel →</a>
     </div>
-  <aside class="ad-slot-wrap" aria-label="Advertisement">
-    <span class="ad-slot-label">Advertisement</span>
-    <ins class="adsbygoogle"
-         style="display:block"
-         data-ad-client="ca-pub-3191558815455000"
-         data-ad-slot="4147381417"
-         data-ad-format="horizontal"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  </aside>
-
-
-    <section class="fighter-grid" aria-label="Contender and referee details">
-      <article class="fighter-card">
-        <div class="fighter-badge-row">
-          <span class="fighter-chip neon">BLUE · GEMINI 4 NEON</span>
-          <span>Winner · 2–0</span>
-        </div>
-        <h2>Aggressive Bank-Shot Intercept</h2>
-        <p>Neon's <code>neon.cjs</code> controller predicts multi-bounce puck trajectories, holds a compact crease guard when the puck retreats, and commits to angled bank-shot strikes that exploited Astra's corner recovery.</p>
-        <ul>
-          <li><strong>Twin Mirrored Goals:</strong> Scored in Round 3 (<code>2.053s</code>) and Round 7 (<code>2.053s</code>) — exact <code>739</code> physics steps in both</li>
-          <li><strong>Zero Goals Conceded:</strong> Held clean sheets across all 10 rounds including a 20-hit rally in Round 5</li>
-          <li><strong>Controller Size:</strong> <code>2.3 KB</code> pure JS, 0 external dependencies</li>
-        </ul>
-        <div class="fighter-meta"><span>2 Goals Scored</span><span>0 Conceded</span><span>Winner (2–0)</span></div>
-      </article>
-
-      <article class="fighter-card">
-        <div class="fighter-badge-row">
-          <span class="fighter-chip astra">ORANGE · GPT-6.3 ASTRA</span>
-          <span>Runner-Up · 0–2</span>
-        </div>
-        <h2>Compact Defensive Counter</h2>
-        <p>Astra's <code>astra.cjs</code> controller is ultra-concise (<code>1.4 KB</code>) and successfully defended 8 of 10 rounds to full 8.000s draws, including trading 20 consecutive hits in Round 5, but left an open bank-shot lane on mirrored diagonal serves.</p>
-        <ul>
-          <li><strong>8 Clean Draws:</strong> Forced 8.000s timeouts in Rounds 1, 2, 4, 5, 6, 8, 9, and 10</li>
-          <li><strong>Vulnerable Angle:</strong> Mirrored serves in R3 &amp; R7 both bypassed Astra's crease recovery at <code>2.053s</code></li>
-          <li><strong>Controller Size:</strong> <code>1.4 KB</code> pure JS, 0 external dependencies</li>
-        </ul>
-        <div class="fighter-meta"><span>0 Goals Scored</span><span>8 Draws</span><span>20-Hit Rally (R5)</span></div>
-      </article>
-
-      <article class="fighter-card">
-        <div class="fighter-badge-row">
-          <span class="fighter-chip ref">REFEREE · DEEPSEEK V4.1-FLASH</span>
-          <span>360 Hz Physics · 120 Hz Replay</span>
-        </div>
-        <h2>Mirrored-Coordinate Fair Table</h2>
-        <p>Both AI controllers receive coordinates mirrored as if defending the left goal (<code>x = -6</code>), eliminating side bias. Puck center crossing the goal line (<code>|x| &gt; 6</code>, <code>|y| &lt; 1.9</code>) scores immediately.</p>
-        <ul>
-          <li><strong>Control Tick:</strong> <code>30 Hz</code> AI decision loop; <code>360 Hz</code> rigid-circle collision physics</li>
-          <li><strong>Precision Verified:</strong> Min paddle-puck center distance <code>0.94999</code> vs contact radius <code>0.95</code></li>
-          <li><strong>Round Cap:</strong> <code>8.000s</code> max per round, 10 rounds total (first to 3 wins)</li>
-        </ul>
-        <div class="fighter-meta"><span>120 Hz Export</span><span>10 Rounds</span><span>Clickable Event Log</span></div>
-      </article>
-    </section>
-  </main>
-
   <section class="duel-next-strip" aria-label="More AI Physics Duels">
     <div class="duel-next-head">
       <h2>More Live AI Physics Duels</h2>
       <a href="/">Explore all benchmarks →</a>
     </div>
     <div class="duel-next-grid">
+      <a class="duel-next-card" href="/curling-duel"><span class="duel-next-tag">240 Hz BLIND</span><strong>AI Curling Duel</strong><span>Astra’s 3-hit backfire handed Neon a 16.2 cm win</span></a>
       <a class="duel-next-card" href="/quake-duel"><span class="duel-next-tag">3D SHAKE TABLE</span><strong>Earthquake Tower Duel</strong><span>4 moved braces = +3 shake levels (7 vs 4)</span></a>
       <a class="duel-next-card" href="/bumper-duel"><span class="duel-next-tag">3D ICE RINK</span><strong>Ice Bumper Car Duel</strong><span>Astra 3–0 · 0.056 ms & 0.185 ms photo finishes</span></a>
       <a class="duel-next-card" href="/snowball-duel"><span class="duel-next-tag">3D STRATEGY</span><strong>Snowball Fort Duel</strong><span>Both LLMs built identical [0,3,3,2,0] forts</span></a>
@@ -240,6 +182,7 @@
         <a href="/quake-duel">3D Quake Tower Duel</a>
         <a href="/bumper-duel">3D Ice Bumper Duel</a>
         <a href="/hockey-duel">Air Hockey AI Duel</a>
+        <a href="/curling-duel">Curling AI Duel</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
