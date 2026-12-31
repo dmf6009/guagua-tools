@@ -1,0 +1,14 @@
+judge.cjs: OK
+play.cjs: OK
+prompt.txt: OK
+ammo.cjs: OK
+ammo.wasm.wasm: OK
+[25,51,71]
+[25,42,65]
+astra 1 [4, 5] 25 new 25 back 0
+astra 2 [-5, 4] 51 new 26 back 0
+astra 3 [0, 2] 71 new 20 back 0
+neon 1 [4, 5] 25 new 25 back 0
+neon 2 [-4, 5] 42 new 17 back 0
+neon 3 [0, 3] 65 new 23 back 0
+Same walls; first throw identical; all six trajectories and scores verified.

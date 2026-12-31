@@ -34,6 +34,8 @@
 /hockey /hockey-duel 301
 /air-hockey /hockey-duel 301
 /curling /curling-duel 301
+/siege /siege-duel 301
+/trebuchet /siege-duel 301
 /games/daily-sudoku /games/ 301
 /games/sudoku /games/ 301
 /games/easy-sudoku /games/ 301

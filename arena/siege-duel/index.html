@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Trebuchet Wall Demolition AI Duel — Gemini 4 Neon vs GPT-6.3 Astra</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #0b1421; color: #f1f5f9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .app { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 10px 14px 12px; gap: 8px; }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px; padding: 7px 12px;
+  }
+  .nav-shots { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  button, select {
+    background: #1a2d45; color: #e2e8f0; border: 1px solid #334155;
+    border-radius: 7px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  button:hover, select:hover { background: #264061; border-color: #60a5fa; }
+  button.on { background: #f59e0b; border-color: #fbbf24; color: #0b1421; }
+  .arenas {
+    flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .card {
+    display: flex; flex-direction: column; min-height: 0;
+    background: #111f32; border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px; overflow: hidden;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 6px 12px; font-size: 13px; font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .card-head.blue { color: #38bdf8; border-bottom: 1px solid rgba(56, 189, 248, 0.25); }
+  .card-head.orange { color: #fb923c; border-bottom: 1px solid rgba(251, 146, 60, 0.25); }
+  .card-head output { color: #f8fafc; font-size: 12px; }
+  .canvas-box { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; background: #08111e; position: relative; }
+  canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .bar {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 10px; padding: 7px 12px;
+  }
+  input[type="range"] { flex: 1; min-width: 120px; accent-color: #f59e0b; cursor: pointer; }
+  .clock { font-variant-numeric: tabular-nums; font-size: 12px; color: #cbd5e1; min-width: 58px; text-align: right; }
+  .note { font-size: 12px; color: #cbd5e1; }
+  .loading {
+    position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    background: rgba(8, 17, 30, 0.92); color: #cbd5e1; font-size: 14px; z-index: 10;
+  }
+  @media (max-width: 720px) {
+    .arenas { grid-template-columns: 1fr; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./lib/three.module.js",
+    "./three.core.js": "./lib/three.core.js",
+    "./RoundedBoxGeometry.js": "./RoundedBoxGeometry.js",
+    "arena": "./scene.js"
+  }
+}
+</script>
+</head>
+<body>
+<div class="loading" id="loading">Loading 3D Ammo.js brick-wall trajectories…</div>
+<div class="app">
+  <div class="topbar">
+    <div class="nav-shots">
+      <button type="button" data-shot="0">Shot 1 (Tie)</button>
+      <button type="button" data-shot="1">Shot 2 (Decider)</button>
+      <button type="button" data-shot="2">Shot 3 (Finale)</button>
+      <button type="button" data-shot="3">Final Result</button>
+    </div>
+    <span class="note" id="note">Loading…</span>
+  </div>
+
+  <div class="arenas">
+    <article class="card">
+      <div class="card-head blue"><span>BLUE · Gemini 4 Neon</span><output id="out0">0 / 81 blocks</output></div>
+      <div class="canvas-box"><canvas id="c0" width="768" height="514"></canvas></div>
+    </article>
+    <article class="card">
+      <div class="card-head orange"><span>ORANGE · GPT-6.3 Astra</span><output id="out1">0 / 81 blocks</output></div>
+      <div class="canvas-box"><canvas id="c1" width="768" height="514"></canvas></div>
+    </article>
+  </div>
+
+  <div class="bar">
+    <button id="go" type="button">Pause</button>
+    <input id="scrub" type="range" min="0" max="15" step="0.01" value="0" aria-label="Replay timeline">
+    <span class="clock" id="clock">0.00s</span>
+    <select id="rate" aria-label="Playback speed">
+      <option value="0.25">0.25×</option>
+      <option value="0.5" selected>0.5×</option>
+      <option value="1">1×</option>
+    </select>
+    <select id="view" aria-label="Camera angle">
+      <option value="auto">Auto Follow</option>
+      <option value="wide">Wide Wall</option>
+      <option value="hit">Impact Close-up</option>
+      <option value="side">Side Trajectory</option>
+    </select>
+  </div>
+</div>
+
+<script type="module">
+import { shot } from 'arena';
+
+const cs = [document.getElementById('c0'), document.getElementById('c1')];
+const outs = [document.getElementById('out0'), document.getElementById('out1')];
+const buttons = [...document.querySelectorAll('[data-shot]')];
+const scrub = document.getElementById('scrub');
+const go = document.getElementById('go');
+const clock = document.getElementById('clock');
+const rate = document.getElementById('rate');
+const viewSel = document.getElementById('view');
+const note = document.getElementById('note');
+const loading = document.getElementById('loading');
+
+let teams = null;
+let pos = 5.0; // Start right on Shot 2 (the decisive divergence!)
+let playing = true;
+let last = 0;
+
+const SHOT_NOTES = [
+  'Shot 1: Identical aim [4, 5] — both knock down 25 / 81 blocks.',
+  'Shot 2 (Decider): Astra aims [-5, 4] (1 left, 1 lower) -> 51 vs 42!',
+  'Shot 3: Neon aims [0, 3] (+23), Astra aims [0, 2] (+20) -> 65 vs 71.',
+  'FINAL: GPT-6.3 Astra wins 71 – 65 displaced blocks (+6 blocks)!'
+];
+
+function draw() {
+  if (!teams) return;
+  const j = Math.min(2, Math.floor(pos / 5));
+  const t = pos - 5 * j - 0.8;
+  let view = viewSel.value;
+  if (view === 'auto') view = t < 0.14 ? 'rig' : t < 0.79 ? 'fly' : t < 2.0 ? 'hit' : 'wide';
+
+  buttons.forEach((b, i) => b.classList.toggle('on', pos >= 14.99 ? i === 3 : i === j));
+
+  cs.forEach((c, i) => {
+    const d = teams[i];
+    const r = d.rounds[j];
+    const maxF = r.frames.length - 1;
+    const fIdx = Math.min(maxF, Math.max(0, Math.round((Math.max(0, t) / 4.2) * maxF)));
+    const f = r.frames[fIdx];
+    const moved = d.start.filter(({ x, y, z }, k) => Math.hypot(f[k][0] - x, f[k][1] - y, f[k][2] - z) > 1).length;
+    outs[i].textContent = `${moved} / 81 blocks`;
+    const frameImg = shot(d, i, j, t, view, c.width, c.height).img;
+    c.getContext('2d').drawImage(frameImg, 0, 0);
+  });
+
+  scrub.value = String(pos);
+  clock.textContent = `${pos.toFixed(2)}s`;
+  note.textContent = pos >= 14.99 ? SHOT_NOTES[3] : SHOT_NOTES[j];
+}
+
+function tick(now) {
+  if (!last) last = now;
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  if (teams && playing) {
+    pos = Math.min(15, pos + dt * Number(rate.value));
+    draw();
+    if (pos >= 15) {
+      playing = false;
+      go.textContent = 'Play';
+    }
+  }
+  requestAnimationFrame(tick);
+}
+
+go.addEventListener('click', () => {
+  if (!playing && pos >= 15) pos = 0;
+  playing = !playing;
+  go.textContent = playing ? 'Pause' : 'Play';
+});
+
+buttons.forEach(btn => {
+  btn.addEventListener('click', () => {
+    const s = Number(btn.dataset.shot);
+    pos = s === 3 ? 15 : s * 5;
+    playing = s !== 3;
+    go.textContent = playing ? 'Pause' : 'Play';
+    draw();
+  });
+});
+
+scrub.addEventListener('input', () => {
+  pos = Number(scrub.value);
+  playing = false;
+  go.textContent = 'Play';
+  draw();
+});
+
+viewSel.addEventListener('change', draw);
+
+Promise.all([
+  fetch('./neon.json').then(r => r.json()),
+  fetch('./astra.json').then(r => r.json())
+]).then(([neon, astra]) => {
+  teams = [neon, astra];
+  loading.style.display = 'none';
+  draw();
+  requestAnimationFrame(tick);
+}).catch(() => {
+  loading.textContent = 'Failed to load 3D replay data.';
+});
+</script>
+</body>
+</html>

@@ -404,6 +404,7 @@ def render_header(active_path: str) -> str:
         ("/bumper-duel", "Bumper 3D"),
         ("/hockey-duel", "Air Hockey"),
         ("/curling-duel", "Curling"),
+        ("/siege-duel", "Siege 3D"),
         ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
@@ -495,6 +496,7 @@ def render_footer(include_ad: bool = True) -> str:
         <a href="/bumper-duel">3D Ice Bumper Duel</a>
         <a href="/hockey-duel">Air Hockey AI Duel</a>
         <a href="/curling-duel">Curling AI Duel</a>
+        <a href="/siege-duel">3D Trebuchet Duel</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
@@ -882,10 +884,10 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
           <h1 id="hero-title">One prompt.<br><em>Every model side by side.</em></h1>
           <p class="hero-intro">Leaderboards reduce frontier AI models to a single number. Guagua Bench runs <strong>{total_runs} unedited, first-try 1-shot HTML, pure SVG, Canvas &amp; WebGL captures</strong> from <strong>Anthropic Claude Opus 5.6 &amp; Sonnet 5.6 (Dec 22 launch), Google Gemini Helium, GPT-6.3 Astra, DeepSeek V4.1-Flash-1214, Qwen4-Max, and GLM-5.4</strong> live on one screen.</p>
           <div class="hero-actions">
-            <a class="btn btn-primary" href="/curling-duel">NEW: AI Curling Duel (240 Hz) →</a>
+            <a class="btn btn-primary" href="/siege-duel">NEW: 3D Trebuchet Siege Duel →</a>
+            <a class="btn" href="/curling-duel">AI Curling Duel (240 Hz)</a>
             <a class="btn" href="/hockey-duel">Air Hockey AI Duel (30 Hz)</a>
             <a class="btn" href="/quake-duel">3D Earthquake Tower Duel</a>
-            <a class="btn" href="/bumper-duel">3D Ice Bumper Car Duel</a>
           </div>
         </div>
         <div class="hero-stamp" aria-hidden="true">
@@ -978,6 +980,12 @@ def build_home(data: dict, models_index: dict[str, dict], p_ids: set[str]) -> st
         <p>Beyond single-file 1-shot suites, watch frontier LLMs compete head to head inside shared 3D worlds with real-time camera controls and live sandboxes.</p>
       </div>
       <div class="related-grid">
+        <a class="related-card" href="/siege-duel">
+          <span>NEW · 3D Ammo.js Demolition</span>
+          <h3>3D Trebuchet Wall Demolition Duel</h3>
+          <p>Identical Shot 1 (25 blocks each), then GPT-6.3 Astra shifted Shot 2 lower and wider ([-5, 4]) to win 71–65 blocks.</p>
+          <b>Watch dual 3D walls collapse →</b>
+        </a>
         <a class="related-card" href="/curling-duel">
           <span>NEW · 240 Hz Blind Strategy</span>
           <h3>AI Curling Center-Target Duel</h3>
@@ -1958,6 +1966,7 @@ def build_sitemap(data: dict, p_ids: list[str], matchups: list[tuple[str, str, s
     updated = data["site"]["updated"]
     urls = [
         (f"{SITE_URL}/", "1.0", "weekly"),
+        (f"{SITE_URL}/siege-duel", "0.95", "weekly"),
         (f"{SITE_URL}/curling-duel", "0.95", "weekly"),
         (f"{SITE_URL}/hockey-duel", "0.95", "weekly"),
         (f"{SITE_URL}/quake-duel", "0.95", "weekly"),
@@ -2001,6 +2010,7 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
         "",
         "## Featured Landing Pages",
         "",
+        f"- [3D Trebuchet Wall Demolition AI Duel (GPT-6.3 Astra 71–65 Gemini 4 Neon)]({SITE_URL}/siege-duel): 3D Ammo.js + Three.js rigid-body duel judged by DeepSeek V4.1-Flash — identical Shot 1 (25–25 blocks), then Astra's Shot 2 [-5, 4] scored +26 vs +17 to win 71–65 out of 81 blocks.",
         f"- [AI Curling Center-Target Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/curling-duel): Blind-submission 240 Hz curling physics duel judged by DeepSeek V4.1-Flash — leading after Shot 5, Astra's Shot 6 takeout triggered a 3-hit chain reaction that knocked out its own leaders, handing Neon a 16.2 cm win (1.607 m vs 1.769 m).",
         f"- [Air Hockey Real-Time AI Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/hockey-duel): Real-time 30 Hz JS paddle controllers on a 360 Hz physics table judged by DeepSeek V4.1-Flash — Gemini 4 Neon won 2–0 with twin 2.053s mirrored goals (exact 739 steps) and a 20-hit rally.",
         f"- [3D AI Earthquake Tower Duel (Gemini 4 Neon vs GPT-6.3 Astra)]({SITE_URL}/quake-duel): Interactive Three.js 8-level shake-table duel judged by DeepSeek V4.1-Flash where moving 4 of 20 timber braces to the base let GPT-6.3 Astra survive 7 levels vs Gemini 4 Neon's 4.",
@@ -2050,6 +2060,12 @@ def build_llms_txt(data: dict, models_index: dict[str, dict], p_ids: list[str], 
 def build_rss_feed(data: dict) -> str:
     updated = data["site"]["updated"]
     items = [
+        (
+            "3D Trebuchet Wall Demolition AI Duel: GPT-6.3 Astra 71–65 Gemini 4 Neon",
+            f"{SITE_URL}/siege-duel",
+            "Ammo.js + Three.js rigid-body demolition duel judged by DeepSeek V4.1-Flash — identical Shot 1 [4, 5] (25–25), Astra's lower wider Shot 2 [-5, 4] decided a 71–65 win out of 81 blocks.",
+            "Thu, 31 Dec 2026 02:35:00 GMT",
+        ),
         (
             "AI Curling Duel: GPT-6.3 Astra Knocked Out Its Own Winning Stones",
             f"{SITE_URL}/curling-duel",
@@ -2151,6 +2167,7 @@ def build_rss_feed(data: dict) -> str:
 def sync_static_chrome() -> None:
     """Keep header/footer navigation and RSS link synchronized across standalone static HTML pages."""
     static_pages = [
+        ("siege-duel.html", "/siege-duel"),
         ("curling-duel.html", "/curling-duel"),
         ("hockey-duel.html", "/hockey-duel"),
         ("quake-duel.html", "/quake-duel"),
@@ -2166,6 +2183,7 @@ def sync_static_chrome() -> None:
         ("cookies.html", "/cookies"),
     ]
     duel_cards = [
+        ("/siege-duel", "3D AMMO.JS", "3D Trebuchet Duel", "Astra 71–65 Neon · Shot 2 [-5, 4] swung +9 blocks"),
         ("/curling-duel", "240 Hz BLIND", "AI Curling Duel", "Astra’s 3-hit backfire handed Neon a 16.2 cm win"),
         ("/hockey-duel", "30 Hz REAL-TIME", "Air Hockey AI Duel", "Neon 2–0 Astra · Twin 2.053s mirrored goals"),
         ("/quake-duel", "3D SHAKE TABLE", "Earthquake Tower Duel", "4 moved braces = +3 shake levels (7 vs 4)"),
@@ -2197,6 +2215,7 @@ def sync_static_chrome() -> None:
         )
 
     ad_enabled_static = {
+        "siege-duel.html",
         "curling-duel.html",
         "hockey-duel.html",
         "quake-duel.html",
