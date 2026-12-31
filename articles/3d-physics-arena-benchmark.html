@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why 1-Shot 3D Physics Duels Expose LLM Reasoning Gaps | Guagua Bench</title>
+  <meta name="description" content="An engineering analysis of 8 live 3D physics LLM arenas on Guagua Bench—including Ammo.js Trebuchet Siege, Quake Tower, Ice Bumper, Air Hockey, and Curling.">
+  <meta name="author" content="Alvin Li">
+  <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
+  <meta name="google-adsense-account" content="ca-pub-3191558815455000">
+  <meta name="msvalidate.01" content="FB56B88BBE7B50A0F8B6343F81F1CA59">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#f7f5ed">
+  <link rel="canonical" href="https://guagua-alvin.top/articles/3d-physics-arena-benchmark">
+  <link rel="stylesheet" href="/styles.css?v=20261226">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Why 1-Shot 3D Physics Duels Expose LLM Reasoning Gaps That Static Benchmarks Miss","author":{"@type":"Person","name":"Alvin Li"},"datePublished":"2026-12-31","dateModified":"2026-12-31","publisher":{"@type":"Organization","name":"Guagua Bench","url":"https://guagua-alvin.top/"},"mainEntityOfPage":"https://guagua-alvin.top/articles/3d-physics-arena-benchmark"}</script>
+  <style>
+    .prose-wrap{max-width:820px;margin:0 auto;padding:44px 24px 76px}
+    .prose-wrap h1{font-size:clamp(28px,4vw,40px);line-height:1.18;margin:12px 0 16px}
+    .prose-meta{color:#5a6055;font-size:14px;margin-bottom:28px;border-bottom:1px solid #d6d3c7;padding-bottom:16px}
+    .prose-body h2{margin:34px 0 12px;font-size:23px;line-height:1.3}
+    .prose-body h3{margin:24px 0 8px;font-size:18px}
+    .prose-body p,.prose-body li{font-size:16.5px;line-height:1.78;color:#22261e}
+    .prose-body ul{padding-left:22px}
+    .prose-body a{color:#1f6f43;text-decoration:underline}
+    .prose-table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14.5px;background:#fff;border:1px solid #d6d3c7}
+    .prose-table th,.prose-table td{padding:11px 14px;border-bottom:1px solid #e4e1d6;text-align:left}
+    .prose-table th{background:#f1eee4;font-weight:700}
+    .callout{background:#eef5f0;border-left:4px solid #1f6f43;padding:16px 20px;border-radius:0 12px 12px 0;margin:24px 0}
+  </style>
+  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon</a>
+        <a href="/one-shot-arcade">Arcade</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG</a>
+        <a href="/christmas-supercar">Supercar</a>
+        <a href="/black-hole-shader">Black Hole</a>
+        <a href="/cathedral-of-ice">Ice Cathedral</a>
+        <a href="/dance-battle">Dance 3D</a>
+        <a href="/snowball-duel">Snowball 3D</a>
+        <a href="/boat-duel">Boat 3D</a>
+        <a href="/quake-duel">Quake 3D</a>
+        <a href="/bumper-duel">Bumper 3D</a>
+        <a href="/hockey-duel">Air Hockey</a>
+        <a href="/curling-duel">Curling</a>
+        <a href="/siege-duel">Siege 3D</a>
+        <a href="/articles/" aria-current="page">Articles</a>
+        <a href="/best-open-source-coding-llm">Open-Source</a>
+        <a href="/compare/">Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">Games ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="prose-wrap">
+    <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / 3D Physics Arena Benchmark</p>
+    <p class="section-kicker">TECHNICAL REPORT · 3D PHYSICS &amp; CONTROL</p>
+    <h1>Why 1-Shot 3D Physics Duels Expose LLM Reasoning Gaps That Static Benchmarks Miss</h1>
+    <div class="prose-meta">By <strong>Alvin Li</strong> · Published December 31, 2026 · 7 min read</div>
+
+    <article class="prose-body">
+      <p>Standard coding benchmarks—HumanEval, MBPP, and even repository-level patch suites—measure whether a language model can produce code that passes unit tests on a static input-output contract. In 2026, frontier models from Anthropic, OpenAI, Google, and DeepSeek routinely score above 85–90% on those benchmarks. Yet the moment you ask the same models to write a real-time control policy or physical simulation inside a 3D browser engine, dramatic capability gaps reappear immediately.</p>
+
+      <p>Over the past two weeks on <a href="/">Guagua Bench</a>, we built and shipped eight deterministic, browser-runnable 3D physics arenas where frontier LLMs compete head-to-head under identical physical laws. Unlike chat-based leaderboards where humans vote on prose style, every arena below executes real rigid-body dynamics, collision impulse transfer, friction, or ballistic arcs directly in your browser using Three.js and Ammo.js (Bullet Physics compiled to WebAssembly).</p>
+
+      <h2>The Eight Live Physics Arenas</h2>
+      <p>Each arena isolates a different dimension of physical reasoning—from continuous-time feedback control to multi-body impulse prediction and structural stability:</p>
+
+      <table class="prose-table">
+        <thead>
+          <tr><th>Arena</th><th>Physics Engine</th><th>Core Reasoning Challenge</th><th>Live Sandbox</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>3D Trebuchet Siege</strong></td><td>Ammo.js + Three.js</td><td>Ballistic rangefinding, wind/drag compensation, targeting load-bearing wall bricks</td><td><a href="/siege-duel">Play Siege 3D →</a></td></tr>
+          <tr><td><strong>3D Quake Tower</strong></td><td>Three.js + Rigid Body</td><td>Center-of-mass stability, interlocking masonry vs seismic base excitation</td><td><a href="/quake-duel">Play Quake 3D →</a></td></tr>
+          <tr><td><strong>3D Ice Bumper</strong></td><td>Three.js + 2D/3D Impulse</td><td>Low-friction momentum conservation, ring-out vector timing, recovery braking</td><td><a href="/bumper-duel">Play Bumper 3D →</a></td></tr>
+          <tr><td><strong>Air Hockey AI Duel</strong></td><td>Deterministic 2D/3D</td><td>Multi-bounce bank-shot prediction, defensive crease positioning, strike velocity</td><td><a href="/hockey-duel">Play Air Hockey →</a></td></tr>
+          <tr><td><strong>Curling AI Duel</strong></td><td>Ice Friction + Curl</td><td>Stone-on-stone takeout angles, guard placement, end-game hammer strategy</td><td><a href="/curling-duel">Play Curling →</a></td></tr>
+          <tr><td><strong>3D Snowball Duel</strong></td><td>Three.js Projectile</td><td>Lead-target prediction against moving opponents, dodge-vs-fire tradeoffs</td><td><a href="/snowball-duel">Play Snowball 3D →</a></td></tr>
+          <tr><td><strong>3D Boat Duel</strong></td><td>Buoyancy + Drag</td><td>Turn-radius inertia, wake/drift compensation, broadside alignment</td><td><a href="/boat-duel">Play Boat 3D →</a></td></tr>
+          <tr><td><strong>3D Dance Battle</strong></td><td>Procedural Kinematics</td><td>Rhythmic joint articulation, balance, expressive procedural animation</td><td><a href="/dance-battle">Play Dance 3D →</a></td></tr>
+        </tbody>
+      </table>
+
+      <h2>Four Recurring Failure Modes We Observed</h2>
+
+      <h3>1. The "Instantaneous Velocity" Fallacy</h3>
+      <p>When asked to write a steering or aiming controller for <a href="/bumper-duel">3D Ice Bumper</a> or <a href="/boat-duel">3D Boat Duel</a>, weaker models almost always treat velocity as directly controllable rather than integrated from acceleration. On a high-friction surface, steering directly toward the opponent looks acceptable. On low-friction ice, a controller that ignores its own current momentum vector accelerates straight past the target and slides off the arena edge. Top-performing policies explicitly project stopping distance <code>v² / (2a)</code> before committing to a ramming maneuver.</p>
+
+      <h3>2. Ignoring Secondary Collisions in Masonry Structures</h3>
+      <p>In <a href="/siege-duel">3D Trebuchet Siege</a>, every fortress wall is a real Ammo.js stack of individual rigid-body bricks. Aiming at the geometric center of the wall is rarely optimal: hitting the upper course knocks off three bricks, whereas striking a lower corner keystone triggers a cascading shear collapse that scores 3–4× more destruction points per boulder. Models that reason about structural load paths—rather than simply minimizing Euclidean distance to the target centroid—consistently win the demolition race.</p>
+
+      <h3>3. Bank-Shot Geometry Under Time Pressure</h3>
+      <p>In <a href="/hockey-duel">Air Hockey AI Duel</a>, the puck rebounds off side walls with near-elastic restitution. A naive defensive AI tracks the puck's current X coordinate, which causes it to over-commit toward the wall right before a diagonal bank shot crosses the goal crease. Stronger models mirror the rink across the side rails to compute the exact intercept point at the defensive goal line, then switch to an offensive counter-strike only when the puck enters the forward striking zone.</p>
+
+      <h3>4. Strategic Horizon vs. Greedy Scoring</h3>
+      <p>Our <a href="/curling-duel">Curling AI Duel</a> revealed one of the sharpest splits between tactical and greedy policies. A greedy policy always aims for the button (center of the house). When an opponent's stone already sits behind a front guard, a greedy draw either crashes into the guard or leaves an easy double-takeout. Better policies evaluate stone ownership first: if they hold the hammer (last stone), they play a peel or angled raise-takeout rather than a blind draw.</p>
+
+      <div class="callout">
+        <strong>Why deterministic browser physics matters for AI evaluation:</strong> Unlike synthetic multiple-choice tests that can leak into pretraining corpora, a real-time physics arena evaluates emergent closed-loop behavior. Two models can both write syntactically valid JavaScript with zero runtime errors and still lose 10–0 because one understands momentum and structural load while the other does not.
+      </div>
+
+      <h2>How We Keep Every Duel Fair</h2>
+      <ul>
+        <li><strong>Identical physics world:</strong> Both models run inside the exact same timestep, gravity constant, friction coefficient, and initial state.</li>
+        <li><strong>Zero hand-tuning after capture:</strong> Model-generated strategies and 1-shot scenes are preserved verbatim so you can inspect both their brilliance and their edge-case bugs.</li>
+        <li><strong>Full browser transparency:</strong> Every arena runs client-side with no hidden server-side scoring—you can reload, switch camera angles, and verify the outcome yourself.</li>
+      </ul>
+
+      <h2>What We Are Testing Next</h2>
+      <p>We are expanding Guagua Bench's physics suite to test deformable constraints, multi-agent coordination, and shader-driven fluid interactions. If you want to compare how frontier models perform on static 1-shot graphics as well, explore our <a href="/cathedral-of-ice">Cathedral of Ice 3D</a> and <a href="/black-hole-shader">Black Hole Shader</a> suites, or browse the <a href="/compare/">1v1 Head-to-Head Comparisons</a>.</p>
+    </article>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG Benchmark</a>
+        <a href="/christmas-supercar">Christmas Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole Shader</a>
+        <a href="/cathedral-of-ice">Cathedral of Ice 3D</a>
+        <a href="/dance-battle">3D Dance Battle</a>
+        <a href="/snowball-duel">3D Snowball Duel</a>
+        <a href="/boat-duel">3D Boat Duel</a>
+        <a href="/quake-duel">3D Quake Tower Duel</a>
+        <a href="/bumper-duel">3D Ice Bumper Duel</a>
+        <a href="/hockey-duel">Air Hockey AI Duel</a>
+        <a href="/curling-duel">Curling AI Duel</a>
+        <a href="/siege-duel">3D Trebuchet Duel</a>
+        <a href="/articles/">Articles</a>
+        <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
+        <a href="/compare/">1v1 Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">AI Games Arcade</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>

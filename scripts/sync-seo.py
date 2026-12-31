@@ -16,6 +16,24 @@ SITE_URL = "https://guagua-alvin.top"
 OG_IMAGE = f"{SITE_URL}/assets/og-card.png"
 ADSENSE_CLIENT = "ca-pub-3191558815455000"
 ADSENSE_SLOT = "4147381417"
+ADSENSE_SLOTS_ENABLED = False
+
+FLAGSHIP_COMPARE_SLUGS = {
+    "claude-opus-5-6-vs-claude-sonnet-5-6",
+    "claude-opus-5-6-vs-gpt-6-3-astra",
+    "claude-opus-5-6-vs-gemini-helium",
+    "gemini-helium-vs-gpt-6-3-astra",
+    "kimi-k3-2-flash-vs-claude-sonnet-5-6",
+    "deepseek-v4-1-flash-1214-vs-qwen4-max",
+}
+
+ARTICLE_URLS = [
+    "/articles/",
+    "/articles/3d-physics-arena-benchmark",
+    "/articles/claude-opus-5-6-vs-sonnet-5-6-webgl",
+    "/articles/kimi-k3-2-flash-vs-claude-sonnet-5-6",
+    "/articles/open-source-coding-llms-visual-benchmark",
+]
 
 COMPARE_MATCHUPS = [
     ("claude-opus-5-6", "claude-sonnet-5-6", "Dec 22 launch showdown: Anthropic Claude Opus 5.6 vs Claude Sonnet 5.6 across all 7 live 1-shot suites — including Sonnet 5.6 outshining Opus 5.6 on Black Hole WebGL and Opus 5.6 dominating Christmas Supercar 3D."),
@@ -336,6 +354,7 @@ def render_head(
     canonical: str,
     json_ld: dict,
     preload_data: bool = False,
+    robots: str = "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
 ) -> str:
     preload = (
         '  <link rel="preload" href="/data/benchmarks.json" as="fetch" crossorigin>\n'
@@ -354,7 +373,7 @@ def render_head(
   <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
   <meta name="google-adsense-account" content="{ADSENSE_CLIENT}">
   <meta name="msvalidate.01" content="FB56B88BBE7B50A0F8B6343F81F1CA59">
-  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="robots" content="{esc(robots)}">
   <meta name="theme-color" content="#f7f5ed">
   <link rel="canonical" href="{esc(canonical)}">
   <link rel="alternate" hreflang="en" href="{esc(canonical)}">
@@ -405,6 +424,7 @@ def render_header(active_path: str) -> str:
         ("/hockey-duel", "Air Hockey"),
         ("/curling-duel", "Curling"),
         ("/siege-duel", "Siege 3D"),
+        ("/articles/", "Articles"),
         ("/best-open-source-coding-llm", "Open-Source"),
         ("/compare/", "Compare"),
         ("/models/", "Models"),
@@ -460,6 +480,8 @@ def render_modal() -> str:
 
 
 def render_ad_slot(placement: str = "mid") -> str:
+    if not ADSENSE_SLOTS_ENABLED:
+        return ""
     return f"""  <aside class="ad-slot-wrap" data-ad-pos="{placement}" aria-label="Advertisement">
     <span class="ad-slot-label">Advertisement</span>
     <ins class="adsbygoogle"
@@ -473,7 +495,7 @@ def render_ad_slot(placement: str = "mid") -> str:
 
 
 def render_footer(include_ad: bool = True) -> str:
-    ad_html = f"{render_ad_slot('footer')}\n\n" if include_ad else ""
+    ad_html = f"{render_ad_slot('footer')}\n\n" if (include_ad and ADSENSE_SLOTS_ENABLED) else ""
     return ad_html + """  <footer class="site-footer">
     <div class="footer-inner">
       <div class="footer-brand">
@@ -497,6 +519,7 @@ def render_footer(include_ad: bool = True) -> str:
         <a href="/hockey-duel">Air Hockey AI Duel</a>
         <a href="/curling-duel">Curling AI Duel</a>
         <a href="/siege-duel">3D Trebuchet Duel</a>
+        <a href="/articles/">Articles</a>
         <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
         <a href="/compare/">1v1 Compare</a>
         <a href="/models/">Models</a>
@@ -1736,7 +1759,12 @@ def build_compare_page(a_id: str, b_id: str, blurb: str, data: dict, models_inde
         for x, y, d in other_duels
     )
 
-    head = render_head(title, description, canonical, json_ld)
+    robots = (
+        "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1"
+        if slug in FLAGSHIP_COMPARE_SLUGS
+        else "noindex,follow"
+    )
+    head = render_head(title, description, canonical, json_ld, robots=robots)
     return f"""{head}
 <body>
 {render_header("/compare/")}
@@ -1975,9 +2003,11 @@ def build_sitemap(data: dict, p_ids: list[str], matchups: list[tuple[str, str, s
         (f"{SITE_URL}/boat-duel", "0.95", "weekly"),
         (f"{SITE_URL}/dance-battle", "0.95", "weekly"),
         *[(f"{SITE_URL}{s['permalink']}", "0.95" if s.get("featured") else "0.9", "weekly") for s in data["suites"]],
+        (f"{SITE_URL}/articles/", "0.92", "weekly"),
+        *[(f"{SITE_URL}{p}", "0.90", "monthly") for p in ARTICLE_URLS[1:]],
         (f"{SITE_URL}/best-open-source-coding-llm", "0.92", "weekly"),
         (f"{SITE_URL}/compare/", "0.85", "weekly"),
-        *[(f"{SITE_URL}/compare/{a}-vs-{b}", "0.85", "weekly") for a, b, _ in matchups],
+        *[(f"{SITE_URL}/compare/{a}-vs-{b}", "0.85", "weekly") for a, b, _ in matchups if f"{a}-vs-{b}" in FLAGSHIP_COMPARE_SLUGS],
         (f"{SITE_URL}/models/", "0.85", "weekly"),
         *[(f"{SITE_URL}/models/{mid}", "0.8", "weekly") for mid in p_ids],
         (f"{SITE_URL}/methodology", "0.75", "monthly"),
@@ -2181,6 +2211,11 @@ def sync_static_chrome() -> None:
         ("privacy.html", "/privacy"),
         ("terms.html", "/terms"),
         ("cookies.html", "/cookies"),
+        ("articles/index.html", "/articles/"),
+        ("articles/3d-physics-arena-benchmark.html", "/articles/"),
+        ("articles/claude-opus-5-6-vs-sonnet-5-6-webgl.html", "/articles/"),
+        ("articles/kimi-k3-2-flash-vs-claude-sonnet-5-6.html", "/articles/"),
+        ("articles/open-source-coding-llms-visual-benchmark.html", "/articles/"),
     ]
     duel_cards = [
         ("/siege-duel", "3D AMMO.JS", "3D Trebuchet Duel", "Astra 71–65 Neon · Shot 2 [-5, 4] swung +9 blocks"),
@@ -2249,9 +2284,10 @@ def sync_static_chrome() -> None:
                 1,
             )
         if fname in ad_enabled_static:
+            mid_slot = f"\n{render_ad_slot('mid')}\n\\1" if ADSENSE_SLOTS_ENABLED else r"\1"
             txt = re.sub(
                 r"(?:  <aside class=\"ad-slot-wrap\"[^>]*>(?:(?!</aside>|<section).)*?</aside>\s*)?(\s*<section class=\"fighters?-grid\")",
-                f"\n{render_ad_slot('mid')}\n\\1",
+                mid_slot,
                 txt,
                 count=1,
                 flags=re.S,

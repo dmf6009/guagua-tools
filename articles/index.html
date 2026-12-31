@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Benchmark Deep Dives &amp; Engineering Articles | Guagua Bench</title>
+  <meta name="description" content="Original engineering essays and technical analyses from Guagua Bench: 3D physics LLM duels, WebGL shader benchmarks, Kimi K3.2 Flash vs Claude Sonnet 5.6, and open-weights visual coding.">
+  <meta name="author" content="Alvin Li">
+  <meta name="google-site-verification" content="LP4CPN1hKLMTRqXOPiwMDHMQBn-6vQaYhPSXW1wifWw">
+  <meta name="google-adsense-account" content="ca-pub-3191558815455000">
+  <meta name="msvalidate.01" content="FB56B88BBE7B50A0F8B6343F81F1CA59">
+  <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
+  <meta name="theme-color" content="#f7f5ed">
+  <link rel="canonical" href="https://guagua-alvin.top/articles/">
+  <link rel="stylesheet" href="/styles.css?v=20261226">
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Guagua Bench Engineering Articles","url":"https://guagua-alvin.top/articles/","description":"Original technical benchmark reports analyzing frontier LLM visual coding, WebGL shaders, and real-time 3D physics duels."}</script>
+  <style>
+    .articles-wrap{max-width:1040px;margin:0 auto;padding:48px 24px 72px}
+    .articles-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:28px}
+    .article-card{background:#fff;border:1px solid #d6d3c7;border-radius:16px;padding:24px;display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;transition:transform .16s ease,box-shadow .16s ease}
+    .article-card:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(21,23,18,.08)}
+    .article-meta{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1f6f43}
+    .article-card h2{margin:0;font-size:21px;line-height:1.3}
+    .article-card p{margin:0;color:#4a4f46;line-height:1.65;font-size:15px}
+    .article-cta{margin-top:auto;font-weight:700;color:#1f6f43;font-size:14px}
+    @media(max-width:760px){.articles-grid{grid-template-columns:1fr}}
+  </style>
+  <link rel="alternate" type="application/rss+xml" title="Guagua Bench RSS Feed" href="/feed.xml">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="Guagua Bench home">
+        <span class="brand-mark" aria-hidden="true">G</span>
+        <span>GUAGUA <b>BENCH</b></span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu ☰</button>
+      <nav class="site-nav" id="site-nav" aria-label="Main navigation">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon</a>
+        <a href="/one-shot-arcade">Arcade</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG</a>
+        <a href="/christmas-supercar">Supercar</a>
+        <a href="/black-hole-shader">Black Hole</a>
+        <a href="/cathedral-of-ice">Ice Cathedral</a>
+        <a href="/dance-battle">Dance 3D</a>
+        <a href="/snowball-duel">Snowball 3D</a>
+        <a href="/boat-duel">Boat 3D</a>
+        <a href="/quake-duel">Quake 3D</a>
+        <a href="/bumper-duel">Bumper 3D</a>
+        <a href="/hockey-duel">Air Hockey</a>
+        <a href="/curling-duel">Curling</a>
+        <a href="/siege-duel">Siege 3D</a>
+        <a href="/articles/" aria-current="page">Articles</a>
+        <a href="/best-open-source-coding-llm">Open-Source</a>
+        <a href="/compare/">Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">Games ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main class="articles-wrap">
+    <p class="breadcrumbs"><a href="/">Home</a> / Articles</p>
+    <p class="section-kicker">ORIGINAL RESEARCH &amp; BENCHMARK REPORTS</p>
+    <h1>Visual AI Coding <em>Deep Dives</em></h1>
+    <p class="suite-hero-desc">Long-form engineering analyses based on real, unedited 1-shot captures and deterministic browser physics experiments on Guagua Bench. Every claim below links directly to live sandboxes you can inspect and replay.</p>
+
+    <section class="articles-grid" aria-label="Published articles">
+      <a class="article-card" href="/articles/3d-physics-arena-benchmark">
+        <span class="article-meta">3D Physics &amp; AI Control · Dec 31, 2026</span>
+        <h2>Why 1-Shot 3D Physics Duels Expose LLM Reasoning Gaps That Static Benchmarks Miss</h2>
+        <p>From Ammo.js trebuchet wall demolition to seismic tower collapse, ice bumper collisions, and curling tactics—what happens when frontier LLMs have to write real-time control policies instead of textbook algorithms.</p>
+        <span class="article-cta">Read full report →</span>
+      </a>
+
+      <a class="article-card" href="/articles/claude-opus-5-6-vs-sonnet-5-6-webgl">
+        <span class="article-meta">Head-to-Head Analysis · Dec 28, 2026</span>
+        <h2>Claude Opus 5.6 vs Claude Sonnet 5.6: Where the Smaller Model Beats the Flagship on 1-Shot WebGL</h2>
+        <p>A frame-by-frame breakdown across 7 zero-CDN visual suites—explaining why Sonnet 5.6 outshone Opus 5.6 on relativistic black hole raymarching while Opus 5.6 dominated procedural 3D supercar geometry.</p>
+        <span class="article-cta">Read full report →</span>
+      </a>
+
+      <a class="article-card" href="/articles/kimi-k3-2-flash-vs-claude-sonnet-5-6">
+        <span class="article-meta">Model Launch Review · Dec 26, 2026</span>
+        <h2>Benchmarking Moonshot Kimi K3.2 Flash vs Claude Sonnet 5.6 on Real-Time 2D/3D Visual Coding</h2>
+        <p>Testing Moonshot's December 2026 release on frozen single-file prompts: latency, code density, SVG anatomy, rotating-polygon physics, and where fast open-weights models still stumble.</p>
+        <span class="article-cta">Read full report →</span>
+      </a>
+
+      <a class="article-card" href="/articles/open-source-coding-llms-visual-benchmark">
+        <span class="article-meta">Open-Weights Guide · Dec 24, 2026</span>
+        <h2>Open-Weights vs Proprietary LLMs on Single-File Visual Coding: DeepSeek 1214, Qwen4-Max &amp; GLM-5.4</h2>
+        <p>How close are open-weights models to Claude Opus 5.6 and GPT-6.3 Astra when forced to ship self-contained HTML, pure SVG, and Canvas physics without external libraries or second chances?</p>
+        <span class="article-cta">Read full report →</span>
+      </a>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">G</span><span>GUAGUA <b>BENCH</b></span></a>
+        <p>Independent visual AI model evaluations comparing frontier LLMs side by side on identical single-file prompts.</p>
+      </div>
+      <div class="footer-links" aria-label="Benchmarks">
+        <a href="/pelican-bicycle">Pelican 2D</a>
+        <a href="/spinning-hexagon">Hexagon Physics</a>
+        <a href="/one-shot-arcade">Arcade Games</a>
+        <a href="/ui-dashboard">UI Craft</a>
+        <a href="/svg-precision">SVG Benchmark</a>
+        <a href="/christmas-supercar">Christmas Supercar 3D</a>
+        <a href="/black-hole-shader">Black Hole Shader</a>
+        <a href="/cathedral-of-ice">Cathedral of Ice 3D</a>
+        <a href="/dance-battle">3D Dance Battle</a>
+        <a href="/snowball-duel">3D Snowball Duel</a>
+        <a href="/boat-duel">3D Boat Duel</a>
+        <a href="/quake-duel">3D Quake Tower Duel</a>
+        <a href="/bumper-duel">3D Ice Bumper Duel</a>
+        <a href="/hockey-duel">Air Hockey AI Duel</a>
+        <a href="/curling-duel">Curling AI Duel</a>
+        <a href="/siege-duel">3D Trebuchet Duel</a>
+        <a href="/articles/">Articles</a>
+        <a href="/best-open-source-coding-llm">Best Open-Source LLMs</a>
+        <a href="/compare/">1v1 Compare</a>
+        <a href="/models/">Models</a>
+        <a href="https://games.guagua-alvin.top/">AI Games Arcade</a>
+        <a href="/methodology">Methodology</a>
+        <a href="https://github.com/dmf6009/guagua-tools" rel="noopener">GitHub</a>
+        <a href="/sitemap.xml">Sitemap</a>
+      </div>
+      <div class="footer-links" aria-label="Site policies">
+        <a href="/about">About</a>
+        <a href="/contact">Contact</a>
+        <a href="/privacy">Privacy</a>
+        <a href="/terms">Terms</a>
+        <a href="/cookies">Cookies</a>
+      </div>
+      <div class="footer-meta">
+        <span>© 2026 Guagua Bench · Maintained by Alvin Li</span>
+        <span>All model outputs run inside sandboxed iframes</span>
+      </div>
+    </div>
+  </footer>
+  <script src="/script.js" defer></script>
+</body>
+</html>
