@@ -14,17 +14,18 @@
   <link rel="canonical" href="https://guagua-alvin.top/articles/claude-opus-5-6-vs-sonnet-5-6-webgl">
   <link rel="stylesheet" href="/styles.css?v=20261226">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3191558815455000" crossorigin="anonymous"></script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Claude Opus 5.6 vs Claude Sonnet 5.6: Where the Smaller Model Beats the Flagship on 1-Shot WebGL","author":{"@type":"Person","name":"Alvin Li"},"datePublished":"2026-12-28","dateModified":"2026-12-31","publisher":{"@type":"Organization","name":"Guagua Bench","url":"https://guagua-alvin.top/"},"mainEntityOfPage":"https://guagua-alvin.top/articles/claude-opus-5-6-vs-sonnet-5-6-webgl"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Claude Opus 5.6 vs Claude Sonnet 5.6: Where the Smaller Model Beats the Flagship on 1-Shot WebGL","author":{"@type":"Person","name":"Alvin Li"},"datePublished":"2026-12-28","dateModified":"2027-01-02","publisher":{"@type":"Organization","name":"Guagua Bench","url":"https://guagua-alvin.top/"},"mainEntityOfPage":"https://guagua-alvin.top/articles/claude-opus-5-6-vs-sonnet-5-6-webgl"}</script>
   <style>
     .prose-wrap{max-width:820px;margin:0 auto;padding:44px 24px 76px}
     .prose-wrap h1{font-size:clamp(28px,4vw,40px);line-height:1.18;margin:12px 0 16px}
     .prose-meta{color:#5a6055;font-size:14px;margin-bottom:28px;border-bottom:1px solid #d6d3c7;padding-bottom:16px}
     .prose-body h2{margin:34px 0 12px;font-size:23px;line-height:1.3}
+    .prose-body h3{margin:24px 0 8px;font-size:18px}
     .prose-body p,.prose-body li{font-size:16.5px;line-height:1.78;color:#22261e}
-    .prose-body ul{padding-left:22px}
+    .prose-body ul,.prose-body ol{padding-left:22px}
     .prose-body a{color:#1f6f43;text-decoration:underline}
-    .prose-table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14.5px;background:#fff;border:1px solid #d6d3c7}
-    .prose-table th,.prose-table td{padding:11px 14px;border-bottom:1px solid #e4e1d6;text-align:left}
+    .prose-table{width:100%;border-collapse:collapse;margin:22px 0;font-size:14px;background:#fff;border:1px solid #d6d3c7}
+    .prose-table th,.prose-table td{padding:10px 12px;border-bottom:1px solid #e4e1d6;text-align:left}
     .prose-table th{background:#f1eee4;font-weight:700}
     .callout{background:#eef5f0;border-left:4px solid #1f6f43;padding:16px 20px;border-radius:0 12px 12px 0;margin:24px 0}
   </style>
@@ -67,42 +68,59 @@
     <p class="breadcrumbs"><a href="/">Home</a> / <a href="/articles/">Articles</a> / Claude Opus 5.6 vs Sonnet 5.6</p>
     <p class="section-kicker">HEAD-TO-HEAD BENCHMARK REPORT</p>
     <h1>Claude Opus 5.6 vs Claude Sonnet 5.6: Where the Smaller Model Beats the Flagship on 1-Shot WebGL</h1>
-    <div class="prose-meta">By <strong>Alvin Li</strong> · Published December 28, 2026 · 6 min read</div>
+    <div class="prose-meta">By <strong>Alvin Li</strong> · Published December 28, 2026 · Updated January 2, 2027 · 8 min read</div>
 
     <article class="prose-body">
-      <p>When Anthropic released <strong>Claude Opus 5.6</strong> and <strong>Claude Sonnet 5.6</strong> on December 22, 2026, most developers assumed the usual hierarchy: Opus for maximum quality, Sonnet for lower cost and faster latency. To test whether that assumption holds on demanding single-file frontend and graphics engineering, we ran both models through all seven frozen 1-shot suites on <a href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">Guagua Bench's Opus 5.6 vs Sonnet 5.6 comparison</a>.</p>
+      <p>When Anthropic released <strong>Claude Opus 5.6</strong> and <strong>Claude Sonnet 5.6</strong> on December 22, 2026, most engineering teams defaulted to the familiar mental model: reserve Opus for maximum capability on hard problems, and use Sonnet when you need lower cost and faster turnaround. That heuristic works well on multi-file backend refactoring and long-horizon agentic debugging, where Opus's deeper planning horizon pays off. But does the same hierarchy hold on <strong>single-shot (1-shot) visual coding</strong>—where a model must write a complete, zero-CDN, browser-runnable HTML, SVG, Canvas, or WebGL application in a single pass with zero follow-up fixes?</p>
 
-      <p>Every run used the exact same prompt, zero external CDNs, and zero follow-up debugging. The results were far more nuanced than "bigger is always better."</p>
+      <p>To find out, we ran both models through all seven frozen single-shot benchmark suites on <a href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">Guagua Bench's Opus 5.6 vs Sonnet 5.6 showdown</a>. Every single capture was generated from the exact same frozen prompt, with zero external libraries, zero CDN scripts, and zero post-generation human edits. Across 7 suites, <strong>Claude Opus 5.6 averaged 755 lines per file in 268.8 seconds (~4.5 minutes)</strong>, whereas <strong>Claude Sonnet 5.6 averaged 671 lines per file in 146.9 seconds (~2.4 minutes)</strong>—making Sonnet 5.6 <strong>1.83× faster</strong> while producing nearly 89% as much code. More surprisingly, on two of the seven suites, the faster Sonnet 5.6 actually outshone its flagship sibling.</p>
 
-      <h2>Suite-by-Suite Breakdown</h2>
+      <h2>Complete 7-Suite Telemetry Comparison</h2>
+      <p>The table below summarizes the exact line counts, end-to-end generation latencies, rendering engines, and observed visual outcomes across all seven shared benchmarks:</p>
+
       <table class="prose-table">
         <thead>
-          <tr><th>Benchmark Suite</th><th>Primary Skill Tested</th><th>Observed Edge</th><th>Inspect Live</th></tr>
+          <tr><th>Benchmark Suite</th><th>Opus 5.6 (Lines / Time)</th><th>Sonnet 5.6 (Lines / Time)</th><th>Observed Edge</th><th>Inspect Live</th></tr>
         </thead>
         <tbody>
-          <tr><td><strong>Black Hole Shader</strong></td><td>GLSL raymarching, gravitational lensing, Doppler shift</td><td><strong>Claude Sonnet 5.6</strong> — cleaner accretion disk &amp; bloom balance</td><td><a href="/black-hole-shader">Open Suite →</a></td></tr>
-          <tr><td><strong>Christmas Supercar 3D</strong></td><td>Procedural 3D car body, lighting, winter environment</td><td><strong>Claude Opus 5.6</strong> — tighter chassis proportions &amp; reflections</td><td><a href="/christmas-supercar">Open Suite →</a></td></tr>
-          <tr><td><strong>Cathedral of Ice 3D</strong></td><td>Gothic procedural architecture, refractive ice shaders</td><td><strong>Tie / Style preference</strong> — Opus denser geometry, Sonnet crisp lighting</td><td><a href="/cathedral-of-ice">Open Suite →</a></td></tr>
-          <tr><td><strong>Pelican Riding a Bicycle</strong></td><td>2D biological + mechanical kinematics</td><td><strong>Claude Opus 5.6</strong> — more coherent pedal-to-leg sync</td><td><a href="/pelican-bicycle">Open Suite →</a></td></tr>
-          <tr><td><strong>Spinning Hexagon Physics</strong></td><td>Rotating wall normals &amp; sub-stepped collisions</td><td><strong>Tie</strong> — both prevent ball tunneling cleanly</td><td><a href="/spinning-hexagon">Open Suite →</a></td></tr>
-          <tr><td><strong>Pure SVG Precision</strong></td><td>Zero-JS vector composition &amp; layering</td><td><strong>Claude Opus 5.6</strong> — richer shading &amp; path hierarchy</td><td><a href="/svg-precision">Open Suite →</a></td></tr>
-          <tr><td><strong>UI Craft Dashboard</strong></td><td>Information hierarchy, interactive controls, polish</td><td><strong>Claude Sonnet 5.6</strong> — snappier layout density</td><td><a href="/ui-dashboard">Open Suite →</a></td></tr>
+          <tr><td><strong>Black Hole Shader</strong></td><td>781 lines · 265.9s (WebGL/GLSL)</td><td>728 lines · 143.6s (WebGL/GLSL)</td><td><strong>Sonnet 5.6</strong> — cleaner accretion disk &amp; bloom</td><td><a href="/black-hole-shader">Open Suite →</a></td></tr>
+          <tr><td><strong>Christmas Supercar 3D</strong></td><td>952 lines · 572.1s (Canvas 3D)</td><td>1,017 lines · 308.8s (Canvas 3D)</td><td><strong>Opus 5.6</strong> — tighter chassis proportions &amp; lighting</td><td><a href="/christmas-supercar">Open Suite →</a></td></tr>
+          <tr><td><strong>Pelican Riding a Bicycle</strong></td><td>771 lines · 217.8s (Canvas)</td><td>666 lines · 113.9s (Canvas)</td><td><strong>Opus 5.6</strong> — stronger pedal-to-leg kinematics</td><td><a href="/pelican-bicycle">Open Suite →</a></td></tr>
+          <tr><td><strong>Spinning Hexagon Physics</strong></td><td>583 lines · 88.0s (Canvas)</td><td>473 lines · 57.4s (Canvas)</td><td><strong>Tie</strong> — both prevent ball tunneling cleanly</td><td><a href="/spinning-hexagon">Open Suite →</a></td></tr>
+          <tr><td><strong>One-Shot Arcade Game</strong></td><td>965 lines · 296.2s (Canvas)</td><td>830 lines · 136.6s (Canvas)</td><td><strong>Opus 5.6</strong> — richer game loop &amp; particle polish</td><td><a href="/one-shot-arcade">Open Suite →</a></td></tr>
+          <tr><td><strong>Pure SVG Precision</strong></td><td>553 lines · 275.5s (Pure SVG)</td><td>458 lines · 159.6s (Pure SVG)</td><td><strong>Opus 5.6</strong> — deeper layering &amp; vector shading</td><td><a href="/svg-precision">Open Suite →</a></td></tr>
+          <tr><td><strong>UI Craft Dashboard</strong></td><td>678 lines · 166.1s (HTML/Canvas)</td><td>526 lines · 108.2s (HTML/SVG)</td><td><strong>Sonnet 5.6</strong> — crisper hierarchy &amp; density</td><td><a href="/ui-dashboard">Open Suite →</a></td></tr>
         </tbody>
       </table>
 
-      <h2>Why Sonnet 5.6 Outshone Opus 5.6 on the Black Hole Shader</h2>
-      <p>The biggest surprise of the launch day run came on <a href="/black-hole-shader">Black Hole Shader</a>. Writing a relativistic black hole in a single HTML file requires coordinating a fullscreen WebGL2 fragment shader, iterative ray bending around a Schwarzschild photon sphere, volumetric noise for the accretion disk, and tone-mapping so the bright inner edge does not clip into a flat white blob.</p>
-      <p>Opus 5.6 attempted a more ambitious multi-pass architecture, which introduced minor banding in the outer halo. Sonnet 5.6 chose a tighter, mathematically disciplined single-pass raymarcher with smoothstep falloff and well-calibrated ACES-style tone mapping. In 1-shot graphics coding, <strong>architectural restraint often beats raw ambition</strong> when you do not get a second turn to debug visual artifacts.</p>
+      <h2>Why Sonnet 5.6 Beat Opus 5.6 on the Black Hole WebGL Shader</h2>
+      <p>The biggest upset of our December 22 launch-day testing happened on <a href="/black-hole-shader">Black Hole Shader</a>. Writing a relativistic black hole in a single standalone HTML file is one of the hardest graphics prompts you can hand an LLM. Without Three.js or external shader chunks, the model has to bootstrap a WebGL context, compile custom vertex and fragment shaders, trace curved light rays around a Schwarzschild photon sphere, sample volumetric procedural noise for the swirling accretion disk, apply Doppler beaming so the approaching side glows brighter than the receding side, and tone-map the final HDR radiance so the inner ring does not clip into a flat white rectangle.</p>
 
-      <h2>Where Opus 5.6 Still Pulls Ahead</h2>
-      <p>On tasks that require assembling dozens of distinct spatial sub-components—such as the wheel wells, roofline, headlights, and snow particles in <a href="/christmas-supercar">Christmas Supercar 3D</a>, or the beak-pouch-wing-handlebar alignment in <a href="/pelican-bicycle">Pelican 2D</a>—Claude Opus 5.6 maintained stronger global spatial consistency. Fewer floating parts, better proportion ratios, and more cohesive color palettes across complex multi-object scenes.</p>
+      <p><strong>Claude Opus 5.6</strong> spent 265.9 seconds writing 781 lines and reached for an ambitious multi-layer shader pipeline. While mathematically impressive, the extra complexity introduced subtle concentric banding in the outer gravitational-lensing halo and slightly harsh exposure clipping near the event horizon. <strong>Claude Sonnet 5.6</strong> finished in 143.6 seconds (nearly 2× faster) with 728 lines, choosing a tighter, disciplined single-pass raymarcher with smoothstep falloff and well-calibrated ACES-style tone mapping.</p>
+
+      <p>This illustrates a recurring principle we see across all 100+ captures on Guagua Bench: <strong>in 1-shot graphics coding, architectural restraint frequently beats raw ambition.</strong> When a model cannot inspect its own rendered pixels or run a second debugging pass, every extra shader pass or heuristic lighting hack multiplies the chance of an uncalibrated constant ruining the final frame.</p>
+
+      <h2>Where Opus 5.6 Clearly Pulls Ahead</h2>
+      <p>Despite Sonnet 5.6's shader upset, Claude Opus 5.6 still justified its flagship status whenever a prompt demanded <strong>global spatial coordination across dozens of independent visual parts</strong>:</p>
+      <ul>
+        <li><strong>Christmas Supercar 3D (<a href="/christmas-supercar">inspect live</a>):</strong> Remarkably, Sonnet 5.6 actually wrote <em>more</em> lines here (1,017 lines in 308.8s vs. Opus 5.6's 952 lines in 572.1s). Yet Opus 5.6 produced noticeably tighter chassis proportions, cleaner wheel-arch alignment, and more cohesive snowy-night reflections. Longer code did not automatically translate into better 3D geometry.</li>
+        <li><strong>Pelican Riding a Bicycle (<a href="/pelican-bicycle">inspect live</a>):</strong> Drawing a recognizable pelican whose throat pouch, beak, and wings connect naturally to handlebars while its legs track rotating crank pedals exposes spatial reasoning immediately. Opus 5.6 (771 lines) kept the mechanical triangle and biological posture locked together throughout the full pedal cycle, whereas Sonnet 5.6 (666 lines) had slightly looser joint coupling.</li>
+        <li><strong>Pure SVG Precision (<a href="/svg-precision">inspect live</a>):</strong> Without JavaScript to compute coordinates dynamically, pure inline SVG forces the model to reason in raw Bézier control points and z-order layers. Opus 5.6 (553 lines) delivered richer gradient shading and tighter path alignment than Sonnet 5.6 (458 lines).</li>
+        <li><strong>One-Shot Arcade Game (<a href="/one-shot-arcade">inspect live</a>):</strong> Opus 5.6 (965 lines, 296.2s) packed more cohesive game-feel details—hit feedback, wave pacing, and audio/visual polish—into its first-try playable loop.</li>
+      </ul>
+
+      <h2>Latency vs. Quality: The 1.83× Speed Tradeoff</h2>
+      <p>On every single suite, Claude Sonnet 5.6 finished dramatically faster than Opus 5.6—often cutting wait times in half (57.4s vs. 88.0s on Spinning Hexagon, 136.6s vs. 296.2s on Arcade, 308.8s vs. 572.1s on Christmas Supercar). In real frontend workflows where you iterate interactively in a browser, waiting 9.5 minutes for a single 952-line file (Opus 5.6 on Supercar) versus 5 minutes (Sonnet 5.6) changes how you work. You can run two full Sonnet 5.6 iterations—plus visual inspection—in the time it takes Opus 5.6 to finish one blind pass.</p>
+
+      <h2>Spinning Hexagon &amp; UI Craft: Where the Gap Effectively Disappears</h2>
+      <p>On <a href="/spinning-hexagon">Spinning Hexagon Physics</a>, both models implemented proper rotating-wall normal transforms and sub-stepped collision handling so balls never tunnel out of the spinning boundary—making the 57.4s Sonnet 5.6 capture virtually indistinguishable in reliability from the 88.0s Opus 5.6 capture. And on <a href="/ui-dashboard">UI Craft Dashboard</a>, Sonnet 5.6 (526 lines, HTML/CSS/SVG) actually felt snappier and better proportioned than Opus 5.6's heavier 678-line Canvas-mixed build.</p>
 
       <div class="callout">
-        <strong>Practical engineering takeaway:</strong> If you are generating tight, math-heavy shaders, interactive dashboards, or rapid frontend prototypes, <strong>Claude Sonnet 5.6</strong> delivers 95%+ of Opus quality—and occasionally beats it—at lower latency. Reach for <strong>Claude Opus 5.6</strong> when a single file must coordinate complex multi-part 3D geometry or intricate SVG illustration hierarchy.
+        <strong>Practical engineering recommendation:</strong> Default to <strong>Claude Sonnet 5.6</strong> for interactive dashboards, 2D physics utilities, and math-heavy WebGL/GLSL shaders where clean single-pass architecture and 1.8× faster iteration speed shine. Escalate to <strong>Claude Opus 5.6</strong> when a single shot must assemble complex multi-part 3D scenes, intricate pure-SVG illustrations, or feature-rich playable games where global spatial proportions matter most.
       </div>
 
-      <h2>Inspect the Raw Code Yourself</h2>
-      <p>Never trust a summary table alone. Open the <a href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">live Opus 5.6 vs Sonnet 5.6 side-by-side page</a>, toggle <strong>Blind Mode</strong> to vote without seeing model names, and click <strong>Inspect</strong> on any card to read the complete standalone HTML and GLSL source.</p>
+      <h2>Verify Every Claim in Blind Mode</h2>
+      <p>Benchmarks only matter when you can audit the evidence yourself. Open our <a href="/compare/claude-opus-5-6-vs-claude-sonnet-5-6">live Claude Opus 5.6 vs Claude Sonnet 5.6 comparison page</a>, click <strong>Blind Mode</strong> to hide model labels and vote without brand bias, and use <strong>Inspect</strong> on any sandbox to read the full unedited HTML, CSS, JavaScript, and GLSL source code. You can also compare Opus 5.6 against OpenAI and Google flagships on <a href="/compare/claude-opus-5-6-vs-gpt-6-3-astra">Opus 5.6 vs GPT-6.3 Astra</a> and <a href="/compare/claude-opus-5-6-vs-gemini-helium">Opus 5.6 vs Gemini Helium</a>.</p>
     </article>
   </main>
   <footer class="site-footer">
